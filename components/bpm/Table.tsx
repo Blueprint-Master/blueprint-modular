@@ -126,6 +126,17 @@ export interface TableProps {
   totalsLabel?: string;
 }
 
+/** Only interpret grouped text as a number when the column declares numeric semantics.
+ * Enforce consistent three-digit groups so identifiers and malformed inputs stay text. */
+function groupedAmount(value: unknown, column?: TableColumn): unknown {
+  if (typeof value !== "string" || !column) return value;
+  if (column.decimals == null && !column.context && column.total !== "sum" && column.total !== "avg") return value;
+  const text = value.trim();
+  if (!/^-?[1-9]\d{0,2}([ \u00a0\u202f])\d{3}(?:\1\d{3})*(?:,\d+)?$/.test(text)) return value;
+  const amount = Number(text.replace(/[ \u00a0\u202f]/g, "").replace(",", "."));
+  return Number.isFinite(amount) ? amount : value;
+}
+
 function getSortValue(val: unknown): string | number {
   if (val == null) return "";
   if (typeof val === "object" && val !== null && "value" in val) {
@@ -142,7 +153,7 @@ function getColumnAlign(
   data: Record<string, unknown>[]
 ): "left" | "center" | "right" {
   if (col.align) return col.align;
-  const val = data[0]?.[col.key];
+  const val = groupedAmount(data[0]?.[col.key], col);
   if (val != null && typeof val === "number" && Number.isFinite(val)) return "right";
   if (val != null && typeof val === "string" && /^-?\d+([.,]\d+)?\s*%?$/.test(val.trim())) return "right";
   return "left";
@@ -210,7 +221,8 @@ export function Table({
       useGrouping: valueGrouping,
     });
 
-  const formatCellValue = (val: unknown, col: TableColumn): React.ReactNode => {
+  const formatCellValue = (value: unknown, col: TableColumn): React.ReactNode => {
+    const val = groupedAmount(value, col);
     if (val == null) return "—";
     if (isNumericValue(val)) {
       const num = toNumber(val);
@@ -247,9 +259,10 @@ export function Table({
 
   const sortedData = useMemo(() => {
     if (!sortColumn) return data;
+    const column = columns.find(col => col.key === sortColumn);
     return [...data].sort((a, b) => {
-      const aVal = getSortValue(a[sortColumn]);
-      const bVal = getSortValue(b[sortColumn]);
+      const aVal = getSortValue(groupedAmount(a[sortColumn], column));
+      const bVal = getSortValue(groupedAmount(b[sortColumn], column));
       const aNum = typeof aVal === "number" ? aVal : 0;
       const bNum = typeof bVal === "number" ? bVal : 0;
       const bothNum = typeof aVal === "number" && typeof bVal === "number";
@@ -262,7 +275,7 @@ export function Table({
         ? aStr.localeCompare(bStr)
         : bStr.localeCompare(aStr);
     });
-  }, [data, sortColumn, sortDirection]);
+  }, [data, columns, sortColumn, sortDirection]);
 
   /* UN SEUL CADRE (fix 07/07 — « bordures non fermées aux angles ») : le
      wrapper porte l'unique bordure extérieure (+ radius) ; les cellules ne
@@ -292,7 +305,7 @@ export function Table({
       const n = bruts.filter((v) => v != null && v !== "").length;
       return formatNumber(n, 0);
     }
-    const nombres = bruts.filter(isNumericValue).map(toNumber);
+    const nombres = bruts.map(value => groupedAmount(value, col)).filter(isNumericValue).map(toNumber);
     /* Aucune valeur numérique : on ne rend RIEN plutôt que « 0 ». Un zéro
        fabriqué est une valeur qui ment, et c'est précisément ce qu'un total est
        censé ne jamais faire. */
