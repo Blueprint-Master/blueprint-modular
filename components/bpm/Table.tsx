@@ -218,10 +218,11 @@ export function Table({
       const formatted = formatNumber(num, decimals);
       if (col.context) {
         const j = interpret(num, col.context);
+        const difference = j.level.difference ?? num - col.context.reference;
         return (
           <span
             data-judgment={j.level.status}
-            title={`écart ${j.level.gap >= 0 ? "+" : ""}${j.level.gap} vs repère ${col.context.reference}`}
+            title={`écart ${difference >= 0 ? "+" : ""}${difference} vs repère ${col.context.reference}`}
             style={{
               color: judgmentColor(j),
               fontWeight: j.level.status === "unfavorable" ? 600 : undefined,
