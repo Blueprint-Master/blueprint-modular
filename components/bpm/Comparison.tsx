@@ -51,19 +51,20 @@ export function Comparison({
     const m = new Map<string, number>();
     if (!highlightBest) return m;
     for (const d of dimensions) {
-      let max = -Infinity;
-      let maxI = -1;
+      const lower = contexts?.[d]?.direction === "lower_is_better";
+      let bestValue = lower ? Infinity : -Infinity;
+      let bestIndex = -1;
       items.forEach((it, i) => {
         const n = toNum(it[d]);
-        if (n != null && n > max) {
-          max = n;
-          maxI = i;
+        if (n != null && (lower ? n < bestValue : n > bestValue)) {
+          bestValue = n;
+          bestIndex = i;
         }
       });
-      if (maxI >= 0) m.set(d, maxI);
+      if (bestIndex >= 0) m.set(d, bestIndex);
     }
     return m;
-  }, [items, dimensions, highlightBest]);
+  }, [items, dimensions, highlightBest, contexts]);
 
   return (
     <div className={className} style={{ overflow: "auto" }}>
@@ -122,13 +123,14 @@ export function Comparison({
                 const isBest = highlightBest && best.get(d) === rowI && n != null;
                 const ctx = contexts?.[d];
                 const judgment = ctx && n != null ? interpret(n, ctx) : null;
+                const difference = judgment?.level.difference;
                 return (
                   <td
                     key={d}
                     data-judgment={judgment ? judgment.level.status : undefined}
                     title={
-                      judgment
-                        ? `écart ${judgment.level.gap >= 0 ? "+" : ""}${judgment.level.gap} vs repère ${ctx!.reference}`
+                      difference != null
+                        ? `écart ${difference >= 0 ? "+" : ""}${difference} vs repère ${ctx!.reference}`
                         : undefined
                     }
                     style={{
