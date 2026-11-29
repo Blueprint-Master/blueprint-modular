@@ -35,8 +35,8 @@ function num(v: unknown): number | null {
   return null;
 }
 
-function aggregate(values: number[], agg: PivotAgg): number {
-  if (values.length === 0) return 0;
+function aggregate(values: number[], agg: PivotAgg): number | null {
+  if (values.length === 0) return agg === "sum" || agg === "count" ? 0 : null;
   switch (agg) {
     case "count":
       return values.length;
@@ -51,6 +51,17 @@ function aggregate(values: number[], agg: PivotAgg): number {
     default:
       return 0;
   }
+}
+
+function display(value: number | null | undefined, agg: PivotAgg) {
+  if (value == null) return "—";
+  return agg === "avg" ? value.toFixed(2) : String(value);
+}
+
+function descending(a: number | null | undefined, b: number | null | undefined) {
+  if (a == null) return b == null ? 0 : 1;
+  if (b == null) return -1;
+  return b - a;
 }
 
 export function PivotTable({
@@ -85,7 +96,7 @@ export function PivotTable({
     let rowArr = Array.from(rowSet);
     let colArr = Array.from(colSet);
 
-    const mat = new Map<string, Map<string, number>>();
+    const mat = new Map<string, Map<string, number | null>>();
     for (const r of rowArr) {
       mat.set(r, new Map());
       for (const c of colArr) {
@@ -94,7 +105,7 @@ export function PivotTable({
       }
     }
 
-    const rowTotals = new Map<string, number>();
+    const rowTotals = new Map<string, number | null>();
     for (const r of rowArr) {
       const all: number[] = [];
       for (const c of colArr) {
@@ -103,7 +114,7 @@ export function PivotTable({
       rowTotals.set(r, aggregate(all, agg));
     }
 
-    const colTotals = new Map<string, number>();
+    const colTotals = new Map<string, number | null>();
     for (const c of colArr) {
       const all: number[] = [];
       for (const r of rowArr) {
@@ -121,10 +132,10 @@ export function PivotTable({
     const grand = aggregate(allGrand, agg);
 
     if (sortRowDim === "row") {
-      rowArr = [...rowArr].sort((a, b) => (rowTotals.get(b) ?? 0) - (rowTotals.get(a) ?? 0));
+      rowArr = [...rowArr].sort((a, b) => descending(rowTotals.get(a), rowTotals.get(b)));
     }
     if (sortColDim === "col") {
-      colArr = [...colArr].sort((a, b) => (colTotals.get(b) ?? 0) - (colTotals.get(a) ?? 0));
+      colArr = [...colArr].sort((a, b) => descending(colTotals.get(a), colTotals.get(b)));
     }
 
     return {
@@ -207,18 +218,18 @@ export function PivotTable({
                 {r}
               </td>
               {cols.map((c) => {
-                const v = matrix.get(r)?.get(c) ?? 0;
+                const v = matrix.get(r)?.get(c);
                 return (
                   <td
                     key={c}
                     style={{
                       padding: "8px 10px",
                       borderBottom: "1px solid var(--bpm-border)",
-                      background: heat(v),
+                      background: v == null ? undefined : heat(v),
                       textAlign: "right",
                     }}
                   >
-                    {agg === "avg" ? v.toFixed(2) : String(v)}
+                    {display(v, agg)}
                   </td>
                 );
               })}
@@ -231,7 +242,7 @@ export function PivotTable({
                   background: "var(--bpm-accent-light)",
                 }}
               >
-                {agg === "avg" ? rowTotals.get(r)!.toFixed(2) : rowTotals.get(r)}
+                {display(rowTotals.get(r), agg)}
               </td>
             </tr>
           ))}
@@ -255,7 +266,7 @@ export function PivotTable({
                   background: "var(--bpm-bg-tertiary)",
                 }}
               >
-                {agg === "avg" ? colTotals.get(c)!.toFixed(2) : colTotals.get(c)}
+                {display(colTotals.get(c), agg)}
               </td>
             ))}
             <td
@@ -267,7 +278,7 @@ export function PivotTable({
                 color: "var(--bpm-accent-contrast)",
               }}
             >
-              {agg === "avg" ? grand.toFixed(2) : grand}
+              {display(grand, agg)}
             </td>
           </tr>
         </tbody>
