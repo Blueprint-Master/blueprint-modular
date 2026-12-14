@@ -27,3 +27,7 @@ Dans packages/core, lancer le contrôle TypeScript, la construction et les tests
 Avant adoption, parcourir une tâche réelle en français et anglais avec deux niveaux de zoom, en clair et sombre, sur un écran étroit et un grand écran. Confirmer les polices réelles, la lecture des erreurs, la saisie et le retour du focus au clavier. Vérifier spécifiquement les permissions, le stockage et la reprise hors connexion du produit cible. Une recette navigateur ne qualifie ni une application Android native ni son lecteur d’écran.
 
 Pour revenir à la version précédente, restaurer le manifeste et le verrou de dépendances du consommateur puis reconstruire. Les nouveaux points d’entrée doivent aussi être retirés de ce consommateur. Conserver les identités versionnées et les fichiers de projet pour la réouverture.
+
+## Vérification dans le module Rapports
+
+Le parcours installé attendait le nom exact « Choisir un modèle ». La première révision concaténait le libellé et la valeur. Le bouton reprend le nom visible et le libellé reste relié par sa description accessible. Un test couvre la sélection et la valeur choisie. Le scénario du produit installé reste inchangé.

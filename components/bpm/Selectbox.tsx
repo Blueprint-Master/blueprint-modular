@@ -232,7 +232,7 @@ export function Selectbox({
   return (
     <div className="bpm-selectbox-container" ref={containerRef}>
       {label && (
-        <label className="block text-sm font-medium mb-1" style={{ color: "var(--bpm-text-primary)" }}>
+        <label id={listId + "-label"} className="block text-sm font-medium mb-1" style={{ color: "var(--bpm-text-primary)" }}>
           {label}
           {help && <span className="ml-1 opacity-70" title={help}>ⓘ</span>}
         </label>
@@ -243,9 +243,9 @@ export function Selectbox({
           role="button"
           tabIndex={disabled ? -1 : 0}
           aria-expanded={isOpen}
-          aria-label={[label, displayValue].filter(Boolean).join(" · ") || effPlaceholder}
+          aria-label={displayValue || label || effPlaceholder}
           aria-disabled={disabled || undefined}
-          aria-describedby={error ? listId + "-error" : undefined}
+          aria-describedby={[label && displayValue && listId + "-label", error && listId + "-error"].filter(Boolean).join(" ") || undefined}
           aria-controls={isOpen ? listId : undefined}
           aria-activedescendant={isOpen && current >= 0 ? listId + "-" + current : undefined}
           aria-haspopup="listbox"

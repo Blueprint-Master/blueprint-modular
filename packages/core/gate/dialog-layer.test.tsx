@@ -201,7 +201,7 @@ it("retains the product theme scope through a dialog and its keyboard-operated l
     </Modal>
   </div>;
   const view = render(panel("dark"));
-  const field = screen.getByRole("button", {name: /Ville/});
+  const field = screen.getByRole("button", {description: /Ville/});
   field.focus();
   fireEvent.keyDown(field, { key: "ArrowDown" });
   const list = screen.getByRole("listbox");
@@ -228,4 +228,16 @@ it("discards the open list when a field becomes disabled", () => {
   view.rerender(box(false));
   expect(screen.getByRole("button")).toHaveAttribute("aria-expanded", "false");
   expect(screen.queryByRole("listbox")).toBeNull();
+});
+
+it("keeps the visible trigger name exact in the installed reports workflow", () => {
+  const view = (value:string) => <Selectbox label="Modèle" placeholder="Choisir un modèle" value={value} options={["Ventes"]} />;
+  const {rerender}=render(view(""));
+  const trigger=screen.getByRole("button",{name:"Choisir un modèle"});
+  expect(trigger).toHaveAccessibleDescription("Modèle");
+  fireEvent.click(trigger);
+  fireEvent.click(screen.getByRole("option",{name:"Ventes"}));
+  rerender(view("Ventes"));
+  expect(trigger).toHaveAccessibleName("Ventes");
+  expect(trigger).toHaveAccessibleDescription("Modèle");
 });
