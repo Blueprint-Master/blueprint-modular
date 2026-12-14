@@ -1,0 +1,36 @@
+reviewCard|Mémomaki, poser la question puis dévoiler l’explication
+reviewCard|Mémomaki, réviser une fiche en cachant la réponse
+progressRing|Mémomaki, un anneau pour suivre ma progression
+rating|Nidovino, évaluer cette bouteille sur cinq étoiles
+table|Nidovino, trier ma cave par millésime dans un tableau
+numberInput|Nidovino, saisir le prix d’une bouteille
+quantityStepper|Nidovino, diminuer ou augmenter le nombre de bouteilles
+worldClock|Kizanami, comparer les heures de plusieurs villes
+timeInput|Kizanami, régler l’heure de départ
+dateRangePicker|Kizanami, définir la période entre deux dates
+swatchPicker|Mojinobi, choisir une encre parmi les couleurs de la charte
+fontSpecimen|Mojinobi, prévisualiser une police avec une phrase et des chiffres
+slider|Mojinobi, un curseur pour modifier la taille
+colorPicker|Mojinobi, saisir une couleur personnalisée
+toggle|Shimobana, activer ou désactiver les notifications
+locationField|Shimobana, rechercher une ville
+lineChart|Shiotoki, tracer la courbe de marée au fil des heures
+checklist|Beauparleur, cocher une à une les étapes du montage
+timeline|Beauparleur, frise chronologique du montage
+accordion|Beauparleur, des questions fréquentes repliables
+textarea|Notes, rédiger un texte sur plusieurs lignes
+dateInput|Notes, sélectionner une date d’échéance
+tagEditor|Notes, ajouter des mots-clés
+searchField|Notes, retrouver une note en filtrant la liste
+tabs|Mizarelie, passer d’un onglet à l’autre
+progress|Mizarelie, barre de progression de la copie
+copyField|Extension, copier la référence dans le presse-papiers
+waterfall|Finances, expliquer la variation d’EBITDA entre budget et réalisé
+comparison|Finances, comparer deux scénarios côte à côte
+anomalyAlert|Finances, signaler un écart anormal entre attendu et réel
+none|Mémomaki, générer cinquante nouvelles fiches de cours
+none|Mizarelie, dupliquer une application Android
+none|Mojinobi, créer la police propriétaire de mon application
+none|Shimobana, télécharger les prévisions météo de Paris
+none|Kizanami, synchroniser la montre physique en Bluetooth
+none|Nidovino, effectuer un paiement par carte

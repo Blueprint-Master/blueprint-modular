@@ -1,0 +1,99 @@
+import { names, version } from "@blueprint-modular/core/selection";
+import { info, plan } from "./planner.js";
+import { targets } from "./engine.js";
+import { brief, readPlan } from "./assistant.js";
+
+export const release = Object.freeze({
+  core: version,
+  studio: "2.4.0",
+  schema: 1,
+});
+export function prepare(target, intents) {
+  if (
+    !Object.hasOwn(targets, target) ||
+    typeof target !== "string" ||
+    !Array.isArray(intents) ||
+    !intents.length ||
+    intents.length > 12 ||
+    intents.some((i) => typeof i !== "string" || !i.trim() || i.length > 240)
+  )
+    throw Error(
+      "Indiquez un format et 1 à 12 besoins de 240 caractères au plus.",
+    );
+  const result = plan(
+    intents.map((i) => i.trim()),
+    target,
+  );
+  const steps = result.steps.map(({ action, candidates }, i) => ({
+    position: i + 1,
+    action,
+    options: candidates
+      .slice(0, action === "review" ? 3 : 1)
+      .map(({ name, meaning, studio, review }) => ({
+        name,
+        meaning,
+        available: studio.insertable,
+        review,
+      })),
+  }));
+  // Never send a user's search text, project data, or sample values from the editor.
+  const wanted = new Set(
+    steps.filter((s) => s.action === "ready").map((s) => s.options[0].name),
+  );
+  const { product, core, task, rules, controls } = brief(target);
+  const selected = controls.filter((d) => wanted.has(d.name));
+  const example = result.components
+    ? { target, title: "Mon écran", components: result.components }
+    : null;
+  return {
+    product,
+    core,
+    target,
+    task: example
+      ? task
+      : "Traite les étapes non résolues avant de composer. Demande un choix pour review. Signale les services manquants pour unmatched, le code requis pour integrate et le raccordement des exemples pour sample. Ne substitue aucune autre brique.",
+    rules,
+    steps,
+    example,
+    controls: selected,
+  };
+}
+export function check(data) {
+  const { entries, project } = readPlan(JSON.stringify(data));
+  return {
+    ...release,
+    valid: true,
+    target: project.target,
+    items: entries.map((item, i) => {
+      const b = item.studio;
+      return {
+        position: i + 1,
+        name: item.name,
+        sampleOnly: b.sampleOnly,
+        review: item.review,
+        defaults: Object.keys(b.fields).filter(
+          (k) => !Object.hasOwn(data.components[i].fields || {}, k),
+        ),
+        limits: item.constraints || undefined,
+      };
+    }),
+  };
+}
+export function catalogue() {
+  return {
+    ...release,
+    targets: Object.keys(targets),
+    components: names.map((name) => {
+      const d = info(name),
+        b = d.studio;
+      return {
+        name,
+        usage: d.meaning,
+        review: d.review,
+        insertable: b.insertable,
+        sampleOnly: b.sampleOnly,
+        fields: b.insertable ? Object.keys(b.fields) : undefined,
+      };
+    }),
+  };
+}

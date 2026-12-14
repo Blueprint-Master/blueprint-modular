@@ -1,5 +1,5 @@
 /**
- * Source unique de vérité (côté UI) pour l'identité des 4 outils du connecteur MCP :
+ * Source unique de vérité (côté UI) pour l'identité des 6 outils du connecteur MCP :
  * endpoint public + nom et signature de chaque outil.
  *
  * Les outils eux-mêmes sont définis et exécutés dans app/api/mcp/route.ts (transport)
@@ -14,12 +14,14 @@
 /** Endpoint public du connecteur MCP (Streamable HTTP, read-only, sans auth). */
 export const MCP_ENDPOINT = "https://mcp.blueprint-modular.com/api/mcp";
 
-/** Les 4 outils read-only exposés. Signatures = paramètres réels (cf. inputSchema dans route.ts). */
+/** Les 6 outils read-only exposés. Signatures = paramètres réels (cf. inputSchema dans route.ts). */
 export const MCP_TOOLS = [
   { name: "list_components", sig: "category?, cursor?" },
   { name: "search_components", sig: "query, cursor?" },
   { name: "get_component", sig: "name" },
   { name: "suggest_composition", sig: "need, limit?, target?" },
+  { name: "prepare_screen", sig: "target, intents" },
+  { name: "check_screen", sig: "plan" },
 ] as const;
 
 export type McpToolName = (typeof MCP_TOOLS)[number]["name"];

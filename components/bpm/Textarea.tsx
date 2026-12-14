@@ -45,19 +45,22 @@ export function Textarea({
   disabled = false,
   inverted = false,
   className = "",
+  id: suppliedId,
   ...props
 }: TextareaProps) {
+  const generated = React.useId();
+  const id = suppliedId ?? generated;
   return (
     <div className={`bpm-textarea-wrap ${inverted ? "bpm-textarea-inverted" : ""} ${className}`.trim()}>
       {label && (
-        <label
+        <label htmlFor={id}
           className="bpm-textarea-label block text-sm font-medium mb-1"
           style={!inverted ? { color: "var(--bpm-text-primary)" } : undefined}
         >
           {label}
         </label>
       )}
-      <textarea
+      <textarea id={id}
         className="bpm-textarea w-full px-3 py-2 rounded-lg border text-sm resize-y"
         style={
           inverted

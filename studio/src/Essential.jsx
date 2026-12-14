@@ -1,0 +1,352 @@
+import React, { useState } from "react";
+import { bpm, BpmI18nProvider } from "@blueprint-modular/core/essentials";
+import { essentials, problem } from "./essentials.js";
+import { number, rows } from "./engine.js";
+export function Essential({ x, p, t }) {
+  const [state, set] = useState(null);
+  const d = essentials[x.type],
+    k = d.name,
+    r = rows(x.lines || ""),
+    fail = problem(x, r, number);
+  if (fail) return <aside role="status">{fail}</aside>;
+  const label = x.title,
+    body = x.body,
+    options = r.map((a) => a[0]),
+    v = number(x.value),
+    m = number(x.reference),
+    index = (state ?? v) - 1;
+  const control = { label, onChange: set },
+    columnKey = (i) => "field" + i;
+  const values = r.map((a) => number(a[1]));
+  function series() {
+    return r.map(([s, n]) => ({
+      x: k === "scatterChart" ? number(s) : s,
+      y: number(n),
+    }));
+  }
+  const wrap = (child, details = false) => (
+    <>
+      <h2>{label}</h2>
+      {child}
+      {details && (
+        <details>
+          <summary>{t("Lire les données", "Read the data")}</summary>
+          <dl>
+            {r.map(([name, ...nums], i) => (
+              <div key={i}>
+                <dt>{name}</dt>
+                <dd>{nums.join(" · ")}</dd>
+              </div>
+            ))}
+          </dl>
+        </details>
+      )}
+    </>
+  );
+  function view() {
+    switch (k) {
+      case "accordion":
+        return bpm.accordion({
+          sections: r.map(([title, content]) => ({ title, content })),
+        });
+      case "tabs":
+        return bpm.tabs({
+          tabs: r.map(([label, content]) => ({ label, content })),
+        });
+      case "expander":
+        return bpm.expander({ title: label, children: body });
+      case "input":
+        return bpm.input({ ...control, value: state ?? "", placeholder: body });
+      case "numberInput":
+        return bpm.numberInput({ ...control, value: state ?? v });
+      case "textarea":
+        return bpm.textarea({
+          ...control,
+          value: state ?? "",
+          placeholder: body,
+          rows: 4,
+        });
+      case "checkbox":
+        return bpm.checkbox({ ...control, checked: state ?? Boolean(v) });
+      case "toggle":
+        return bpm.toggle({ ...control, value: state ?? Boolean(v) });
+      case "selectbox":
+        return bpm.selectbox({
+          ...control,
+          options,
+          value: state ?? options[0],
+        });
+      case "slider":
+        return bpm.slider({ ...control, value: state ?? v, min: 0, max: m });
+      case "rating":
+        return wrap(bpm.rating({ value: state ?? v, onChange: set }));
+      case "dateInput":
+        return bpm.dateInput({ ...control, value: state });
+      case "timeInput":
+        return bpm.timeInput({ ...control, value: state });
+      case "dateRangePicker":
+        return bpm.dateRangePicker({
+          label,
+          start: state?.[0] ?? null,
+          end: state?.[1] ?? null,
+          onChange: (a, b) => set([a, b]),
+        });
+      case "colorPicker":
+        return bpm.colorPicker({ ...control, value: state ?? body });
+      case "radioGroup":
+        return bpm.radioGroup({
+          ...control,
+          options,
+          value: state ?? options[0],
+          name: "choice-" + x.id,
+        });
+      case "progress":
+        return bpm.progress({ value: v, max: m, label, showValue: true });
+      case "progressRing":
+        return wrap(
+          <div className="gauge">
+            {bpm.progressRing({ value: v, max: m, size: 104 })}
+            <span>
+              {v} / {m}
+            </span>
+          </div>,
+        );
+      case "sparkline":
+        return wrap(bpm.sparkline({ values, width: 240, height: 56 }), true);
+      case "liveGauge":
+        return wrap(
+          <div className="gauge">
+            {bpm.liveGauge({ value: v, min: 0, max: m })}
+            <span>
+              {v} / {m}
+            </span>
+          </div>,
+        );
+      case "labelValue":
+        return bpm.labelValue({ label, value: body, valueStyle: "bold" });
+      case "table":
+      case "comparison": {
+        const columns = r[0].map((s, i) => ({ key: columnKey(i), label: s }));
+        const data = r
+          .slice(1)
+          .map((row) =>
+            Object.fromEntries(
+              row.map((s, i) => [
+                columnKey(i),
+                i > 0 && /^(-?[1-9]\d{0,12}|0)$/.test(s) ? Number(s) : s,
+              ]),
+            ),
+          );
+        return wrap(
+          <div
+            className="scrollData"
+            tabIndex={0}
+            role="region"
+            aria-label={label}
+          >
+            {k === "table"
+              ? bpm.table({ columns, data, striped: true })
+              : bpm.comparison({
+                  items: data,
+                  highlightBest: false,
+                  dimensions: columns.map((c) => c.key),
+                  labels: Object.fromEntries(
+                    columns.map((c) => [c.key, c.label]),
+                  ),
+                })}
+          </div>,
+        );
+      }
+      case "activityFeed":
+        return wrap(
+          bpm.activityFeed({
+            activities: r.map(([date, actor, action, target], i) => ({
+              id: String(i),
+              timestamp: date + "T12:00:00",
+              actor,
+              action,
+              target,
+            })),
+          }),
+        );
+      case "groupedList":
+        return wrap(
+          bpm.groupedList({
+            items: r.map(([group, name]) => ({ group, name })),
+            groupBy: "group",
+            renderItem: (i) => i.name,
+            collapsible: true,
+          }),
+        );
+      case "statusTracker":
+        return bpm.statusTracker({
+          direction: "vertical",
+          stages: options.map((label, i) => ({
+            label,
+            status:
+              i < index ? "completed" : i === index ? "current" : "pending",
+          })),
+        });
+      case "timeline":
+        return wrap(
+          bpm.timeline({
+            events: r.map(([date, title, description]) => ({
+              date: date + "T12:00:00",
+              title,
+              description,
+            })),
+          }),
+        );
+      case "changelog":
+        return wrap(
+          bpm.changelog({
+            changes: r.map(([date, actor, field, before, after]) => ({
+              date: date + "T12:00:00",
+              actor,
+              field,
+              before,
+              after,
+            })),
+          }),
+        );
+      case "stepper":
+        return bpm.stepper({
+          direction: "vertical",
+          steps: options.map((label) => ({ label })),
+          currentStep: index,
+          onStepClick: (i) => set(i + 1),
+        });
+      case "message":
+        return bpm.message({ type: "info", children: body });
+      case "statusBox":
+        return bpm.statusBox({ label, state: "complete", children: body });
+      case "emptyState":
+        return bpm.emptyState({ title: label, description: body });
+      case "codeBlock":
+        return bpm.codeBlock({ code: body });
+      case "card":
+        return bpm.card({ title: label, children: body });
+      case "panel":
+        return bpm.panel({ title: label, children: body });
+      case "chip":
+        return bpm.chip({ label });
+      case "avatar":
+        return (
+          <div className="gauge">
+            {bpm.avatar({
+              name: label,
+              initials: label
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map((s) => Array.from(s)[0])
+                .join("")
+                .toUpperCase(),
+            })}
+            <span>{label}</span>
+          </div>
+        );
+      case "anomalyAlert":
+        return bpm.anomalyAlert({
+          title: label,
+          expected: m,
+          actual: v,
+          severity: "warning",
+        });
+      case "waterfall": {
+        const total = values.reduce((a, b) => a + b, 0);
+        return wrap(
+          <>
+            <div
+              className="scrollData"
+              role="region"
+              aria-label={label}
+              tabIndex={0}
+            >
+              {bpm.waterfall({
+                width: Math.max(360, 80 * (r.length + 1)),
+                data: [
+                  ...r.map(([label, n], i) => ({
+                    label,
+                    value: number(n),
+                    type: i ? "delta" : "start",
+                  })),
+                  { label: "Total", type: "total", value: total },
+                ],
+              })}
+            </div>
+            <output>
+              Total ·{" "}
+              {Number(total.toPrecision(14)).toLocaleString(p.lang, {
+                maximumFractionDigits: 12,
+              })}
+            </output>
+          </>,
+          true,
+        );
+      }
+      case "areaChart":
+        return wrap(bpm.areaChart({ data: series() }), true);
+      case "scatterChart":
+        return wrap(bpm.scatterChart({ data: series() }), true);
+      case "funnelChart":
+        return wrap(
+          bpm.funnelChart({
+            stages: r.map(([label, n]) => ({ label, value: number(n) })),
+            showPercentage: true,
+          }),
+          true,
+        );
+      case "heatmap":
+        return wrap(
+          <div
+            className="scrollData"
+            tabIndex={0}
+            role="region"
+            aria-label={label}
+          >
+            {bpm.heatmap({
+              data: r.slice(1).map((row) => row.slice(1).map(number)),
+              xLabels: r[0].slice(1),
+              yLabels: options.slice(1),
+              colorScale: { min: "#e9f4f9", max: "#18527b" },
+              showValues: true,
+            })}
+          </div>,
+          true,
+        );
+      case "radarChart":
+        return wrap(bpm.radarChart({ axes: options, values, max: 100 }), true);
+      case "qrCode":
+        return (
+          <figure>
+            {bpm.qrCode({
+              value: body,
+              size: 160,
+              fgColor: "#111111",
+              bgColor: "#ffffff",
+            })}
+            <figcaption>{body}</figcaption>
+          </figure>
+        );
+      case "barcode":
+        return (
+          <figure>
+            {bpm.barcode({ value: body, format: "CODE128", height: 70 })}
+            <figcaption>{body}</figcaption>
+          </figure>
+        );
+      case "divider":
+        return bpm.divider({ label });
+      case "caption":
+        return bpm.caption({ children: body });
+      default:
+        throw Error("Composant sans liaison · " + k);
+    }
+  }
+  return (
+    <div className="essential" data-core={"bpm." + k}>
+      <BpmI18nProvider locale={p.lang}>{view()}</BpmI18nProvider>
+    </div>
+  );
+}

@@ -1,0 +1,11 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="org.blueprint.modular.probe" android:versionCode="1" android:versionName="0.4.3">
+ <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="34"/>
+ <application android:allowBackup="false" android:label="Modular Probe" android:theme="@android:style/Theme.Material.Light.NoActionBar">
+  <activity android:name=".ProbeActivity" android:exported="true">
+   <intent-filter>
+    <action android:name="android.intent.action.MAIN"/>
+    <category android:name="android.intent.category.LAUNCHER"/>
+   </intent-filter>
+  </activity>
+ </application>
+</manifest>

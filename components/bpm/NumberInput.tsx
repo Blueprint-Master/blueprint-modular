@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 
 /**
  * @component bpm.numberInput
@@ -50,23 +50,31 @@ export function NumberInput({
   placeholder = "",
   error = null,
 }: NumberInputProps) {
-  const [displayString, setDisplayString] = useState(() =>
-    value !== undefined && value != null ? String(value) : ""
-  );
-  const isControlled = value !== undefined;
-
-  useEffect(() => {
-    if (!isControlled) return;
-    setDisplayString(value != null ? String(value) : "");
-  }, [isControlled, value]);
+  const id = React.useId();
+  // Keep the text being edited (including "1." or "-") when the parent
+  // echoes the parsed value. An external update replaces the draft immediately.
+  const [draft, setDraft] = useState(() => ({
+    prop: value,
+    sent: undefined as number | null | undefined,
+    text: value != null && Number.isFinite(value) ? String(value) : "",
+  }));
+  if (!Object.is(draft.prop, value)) {
+    const echo = value === undefined || Object.is(value, draft.sent);
+    setDraft({
+      prop: value,
+      sent: undefined,
+      text: echo ? draft.text : value != null && Number.isFinite(value) ? String(value) : "",
+    });
+  }
+  const displayString = draft.text;
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const v = e.target.value;
+    const v = e.target.value.replace(/−/g, "-").replace(",", ".");
     const allowed = /^[-+]?(\d*\.?\d*|\.\d*)(e[-+]?\d*)?$/i;
     if (v !== "" && !allowed.test(v)) return;
-    setDisplayString(v);
-    const num = v === "" ? null : parseFloat(v);
-    if (onChange && !disabled) onChange(Number.isNaN(num as number) ? null : num);
+    const num = v.trim() && Number.isFinite(Number(v)) ? Number(v) : null;
+    setDraft({prop:value, sent:num, text:v});
+    if (onChange && !disabled) onChange(num);
   };
 
   const handleBlur = (e: React.FocusEvent<HTMLInputElement>) => {
@@ -75,25 +83,26 @@ export function NumberInput({
        que l'erreur, elle, reste affichée dessous. */
     e.target.style.borderColor = error ? "var(--bpm-error, #dc2626)" : "var(--bpm-border)";
     e.target.style.boxShadow = "none";
-    let val: number | null = displayString === "" ? null : parseFloat(displayString);
+    let val: number | null = displayString && Number.isFinite(Number(displayString)) ? Number(displayString) : null;
     if (val != null && !Number.isNaN(val)) {
       if (min != null && val < min) val = min;
       if (max != null && val > max) val = max;
     }
     const normalized = val != null ? String(val) : "";
-    setDisplayString(normalized);
+    setDraft({prop:value, sent:val, text:normalized});
     if (onChange && !disabled) onChange(val);
   };
 
   return (
     <div className="bpm-number-input-container">
       {label && (
-        <label className="block text-sm font-medium mb-1" style={{ color: "var(--bpm-text-primary)" }}>
+        <label htmlFor={id} className="block text-sm font-medium mb-1" style={{ color: "var(--bpm-text-primary)" }}>
           {label}
-          {help && <span className="ml-1 opacity-70" title={help}>ⓘ</span>}
+          {help && <span aria-hidden="true" className="ml-1 opacity-70" title={help}>ⓘ</span>}
         </label>
       )}
-      <input
+      <input id={id}
+        aria-describedby={[help && id+"-help",error && id+"-error"].filter(Boolean).join(" ") || undefined}
         type="text"
         inputMode="decimal"
         autoComplete="off"
@@ -111,8 +120,9 @@ export function NumberInput({
         disabled={disabled}
         placeholder={placeholder}
       />
+      {help && <span hidden id={id+"-help"}>{help}</span>}
       {error && (
-        <p
+        <p id={id+"-error"}
           role="alert"
           className="bpm-number-input-error mt-1 text-sm"
           style={{ color: "var(--bpm-error, #dc2626)", fontSize: "var(--bpm-font-size-sm)" }}

@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
-import { createPortal } from "react-dom";
+import React, { useState, useRef } from "react";
+import { usePicker } from "./dialog-layer";
 import { useBpmLocale } from "./i18n";
 
 const STRINGS = {
@@ -63,20 +63,7 @@ export function DatePickerPopover({ anchorRef, value, min, max, onSelect, onClos
   });
   const popoverRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    const onClickOutside = (e: MouseEvent) => {
-      const el = popoverRef.current;
-      const anchor = anchorRef.current;
-      if (el && anchor && !el.contains(e.target as Node) && !anchor.contains(e.target as Node)) onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onClickOutside, true);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onClickOutside, true);
-    };
-  }, [onClose, anchorRef]);
+  const renderPicker = usePicker(anchorRef, popoverRef, onClose);
 
   const year = viewMonth.getFullYear();
   const month = viewMonth.getMonth();
@@ -110,21 +97,6 @@ export function DatePickerPopover({ anchorRef, value, min, max, onSelect, onClos
     cells.push({ date, ymd, isCurrent: false, disabled });
   }
 
-  const updatePosition = () => {
-    const el = popoverRef.current;
-    const anchor = anchorRef.current;
-    if (!el || !anchor) return;
-    const r = anchor.getBoundingClientRect();
-    el.style.left = `${r.left}px`;
-    el.style.top = `${r.bottom + 6}px`;
-  };
-
-  useEffect(() => {
-    updatePosition();
-    const t = setTimeout(updatePosition, 0);
-    return () => clearTimeout(t);
-  }, [viewMonth]);
-
   const prevMonth = () => setViewMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1));
   const nextMonth = () => setViewMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1));
 
@@ -132,7 +104,8 @@ export function DatePickerPopover({ anchorRef, value, min, max, onSelect, onClos
     <div
       ref={popoverRef}
       role="dialog"
-      aria-modal="true"
+      aria-label={bpmLocale === "fr" ? "Calendrier" : "Calendar"}
+      data-bpm-popup=""
       className="bpm-date-picker-popover"
       style={{
         position: "fixed",
@@ -142,7 +115,7 @@ export function DatePickerPopover({ anchorRef, value, min, max, onSelect, onClos
         borderRadius: "var(--bpm-radius)",
         boxShadow: "var(--bpm-shadow)",
         padding: 12,
-        minWidth: 280,
+        minWidth: "min(280px, calc(100vw - 16px))",
       }}
     >
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 8 }}>
@@ -213,7 +186,5 @@ export function DatePickerPopover({ anchorRef, value, min, max, onSelect, onClos
     </div>
   );
 
-  const anchor = anchorRef.current;
-  if (!anchor || typeof document === "undefined") return null;
-  return createPortal(content, document.body);
+  return renderPicker(content);
 }

@@ -1,0 +1,16 @@
+{
+  "dependencies": {
+    "@blueprint-modular/core": "file:blueprint-modular-core-0.4.3.tgz",
+    "@fontsource-variable/dm-sans": "^5.2.6",
+    "esbuild": "^0.25.12",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1"
+  },
+  "devDependencies": {
+    "axe-core": "4.10.3",
+    "leaflet": "1.9.4",
+    "plotly.js": "npm:plotly.js-dist-min@2.35.3",
+    "react-leaflet": "4.2.1",
+    "react-plotly.js": "2.6.0"
+  }
+}

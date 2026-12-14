@@ -1,5 +1,6 @@
 "use client";
 
+import { useBpmLocale } from "./i18n";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 
 export type RichTextExportFormat = "html" | "markdown";
@@ -67,6 +68,7 @@ export function RichTextEditor({
   placeholder = "",
   className = "",
 }: RichTextEditorProps) {
+  const en = useBpmLocale() === "en";
   const ref = useRef<HTMLDivElement>(null);
   const [empty, setEmpty] = useState(true);
   const [htmlSnap, setHtmlSnap] = useState(defaultHtml);
@@ -197,6 +199,7 @@ export function RichTextEditor({
         ) : null}
         <div
           ref={ref}
+          role="textbox" aria-multiline="true" aria-readonly={readOnly} aria-label={en ? "Rich text" : "Texte enrichi"}
           contentEditable={!readOnly}
           suppressContentEditableWarning
           onInput={() => {

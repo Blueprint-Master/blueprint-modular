@@ -103,7 +103,7 @@ export function JsonEditor({
       className={className ? `bpm-json-editor ${className}`.trim() : "bpm-json-editor"}
       style={{ display: "flex", flexDirection: "column", gap: 8 }}
     >
-      <textarea
+      <textarea aria-label="JSON"
         value={localValue}
         onChange={handleChange}
         onBlur={handleBlur}

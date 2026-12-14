@@ -126,10 +126,10 @@ export function Waterfall({
 
   const svg = (
     <svg
-      width={width}
+      viewBox={`0 0 ${width} ${height}`} width={width}
       height={height}
       className={judgment ? undefined : className}
-      style={{ background: "var(--bpm-bg-secondary)", borderRadius: "var(--bpm-radius)" }}
+      style={{ maxWidth: "100%", height: "auto", background: "var(--bpm-bg-secondary)", borderRadius: "var(--bpm-radius)" }}
       role="img"
       aria-label={judgment ? `Waterfall — ${judgmentLabel(judgment)}` : "Waterfall"}
       data-judgment={judgment ? judgment.level.status : undefined}

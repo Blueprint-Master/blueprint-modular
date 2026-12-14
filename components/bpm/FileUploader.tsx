@@ -64,7 +64,7 @@ export function FileUploader({
     <div className="bpm-file-uploader">
       <input
         ref={inputRef}
-        type="file"
+        type="file" hidden aria-label={effLabel}
         accept={accept}
         multiple={multiple}
         onChange={handleChange}

@@ -38,7 +38,7 @@ export function QRCode({ value, size = 128, fgColor = "var(--bpm-text-primary)",
   }
   return (
     <div className={"bpm-qrcode " + className} style={{ display: "inline-block", padding: 8, background: bgColor, borderRadius: "var(--bpm-radius)" }}>
-      <QRCodeSVG value={value} size={size} fgColor={fgColor} bgColor={bgColor} level="M" />
+      <QRCodeSVG title="QR code" value={value} size={size} fgColor={fgColor} bgColor={bgColor} level="M" />
     </div>
   );
 }

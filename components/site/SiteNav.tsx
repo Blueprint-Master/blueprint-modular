@@ -23,16 +23,12 @@ const LINKS = [
 export function SiteNav() {
   const { locale, dict, setLocale } = useI18n();
   const pathname = usePathname();
-  const [menuOpen, setMenuOpen] = useState(false);
+  const [menuPath, setMenuPath] = useState<string | null>(null);
+  const menuOpen = menuPath !== null && menuPath === pathname;
 
   // Lien actif : exact pour l'accueil, préfixe pour les sections (ex. /docs/...).
   const isActive = (href: string) =>
     href === "/" ? pathname === "/" : pathname === href || (pathname?.startsWith(href + "/") ?? false);
-
-  // Ferme le menu mobile à chaque changement de route.
-  useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
 
   // Empêche le scroll du body quand le menu plein écran est ouvert.
   useEffect(() => {
@@ -79,8 +75,8 @@ export function SiteNav() {
               </button>
             ))}
           </div>
-          <Link href="/dashboard" className="site-cta-secondary site-nav-app">
-            {dict.common.openApp}
+          <Link href="https://app.blueprint-modular.com/studio" className="site-cta-secondary site-nav-app">
+            {locale === "en" ? "Open Studio" : "Ouvrir Studio"}
           </Link>
           <button
             type="button"
@@ -88,7 +84,7 @@ export function SiteNav() {
             aria-label={menuOpen ? dict.nav.closeMenu : dict.nav.openMenu}
             aria-expanded={menuOpen}
             aria-controls="site-mobile-menu"
-            onClick={() => setMenuOpen((v) => !v)}
+            onClick={() => setMenuPath(menuOpen ? null : pathname)}
           >
             <span className="site-nav-burger-bar" aria-hidden="true" />
             <span className="site-nav-burger-bar" aria-hidden="true" />
@@ -111,18 +107,18 @@ export function SiteNav() {
               href={link.href}
               className="site-mobile-link"
               aria-current={isActive(link.href) ? "page" : undefined}
-              onClick={() => setMenuOpen(false)}
+              onClick={() => setMenuPath(null)}
             >
               {dict.nav[link.key]}
             </Link>
           ))}
         </nav>
         <Link
-          href="/dashboard"
+          href="https://app.blueprint-modular.com/studio"
           className="site-cta-primary site-mobile-cta"
-          onClick={() => setMenuOpen(false)}
+          onClick={() => setMenuPath(null)}
         >
-          {dict.common.openApp}
+          {locale === "en" ? "Open Studio" : "Ouvrir Studio"}
         </Link>
       </div>
     </header>

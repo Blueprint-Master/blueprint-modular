@@ -581,6 +581,7 @@ export function Scheduler({
                   {hourSlots.map((h) => (
                     <button
                       key={h}
+                      aria-label={day.toLocaleDateString(locale, {dateStyle:"full"}) + " · " + String(h).padStart(2, "0") + ":00"}
                       type="button"
                       onClick={() => onSlotClick(startOfLocalDay(day), h)}
                       style={{

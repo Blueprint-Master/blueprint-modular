@@ -1,0 +1,685 @@
+import { Essential } from "./Essential.jsx";
+import { essentials } from "./essentials.js";
+import { Portable } from "./Portable.jsx";
+import { portableKit } from "./portableKit.js";
+import { More } from "./More.jsx";
+import React, { useState, useEffect, useRef } from "react";
+import { bpm } from "@blueprint-modular/core/artifact";
+import {
+  Sun,
+  Moon,
+  Globe2,
+  Clock3,
+  Trash2,
+  Check,
+  Plus,
+  Menu,
+  X,
+  Settings2,
+  BookOpen,
+  Timer,
+  MapPin,
+  Play,
+  Pause,
+  RotateCcw,
+} from "lucide-react";
+import { Dial, Landscape, parts } from "./Dial.jsx";
+import { rows, number, validUrl, zoneOk } from "./engine.js";
+function useTime() {
+  const [now, set] = useState(() => new Date());
+  useEffect(() => {
+    const t = setInterval(() => set(new Date()), 1000);
+    return () => clearInterval(t);
+  }, []);
+  return now;
+}
+function ClockFace({ x, hero, move }) {
+  const now = useTime(),
+    time = parts(now, x.zone);
+  const watch = <Dial zone={x.zone} now={now} />;
+  if (hero)
+    return (
+      <div className="hero">
+        <Landscape />
+        <div className="intro">
+          <small>{x.over}</small>
+          <h1>{x.title}</h1>
+          <p>{x.body}</p>
+          <button className="solid" onClick={() => move(x.to)}>
+            {x.action}
+          </button>
+        </div>
+        {watch}
+      </div>
+    );
+  return (
+    <div className="focus">
+      {watch}
+      <h1>{x.title}</h1>
+      <time>
+        {time.hour} : {time.minute} : {time.second}
+      </time>
+    </div>
+  );
+}
+function Cities({ x, lang }) {
+  const now = useTime();
+  return (
+    <>
+      <h2>{x.title}</h2>
+      <div className="cities">
+        {rows(x.lines).map(([name, z], i) => {
+          const time = parts(now, z),
+            night = time.hour >= 19 || time.hour < 7,
+            Icon = night ? Moon : Sun;
+          return (
+            <div key={i}>
+              <div className="pair">
+                <span>{name}</span>
+                <Icon size={20} />
+              </div>
+              <time>
+                {time.hour}:{time.minute}
+              </time>
+              <div>
+                {zoneOk(z) &&
+                  now.toLocaleDateString(lang, {
+                    day: "numeric",
+                    month: "long",
+                    weekday: "short",
+                    timeZone: z,
+                  })}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+function Stopwatch({ x, t }) {
+  const [started, start] = useState(null),
+    [elapsed, set] = useState(0),
+    [total, commit] = useState(0);
+  useEffect(() => {
+    if (started === null) return;
+    const tick = () => set(performance.now() - started);
+    tick();
+    const id = setInterval(tick, 41);
+    return () => clearInterval(id);
+  }, [started]);
+  const n = Math.floor((elapsed + total) / 10),
+    two = (x) => String(x).padStart(2, "0");
+  return (
+    <div className="focus">
+      <h2>{x.title}</h2>
+      <time>
+        {two(Math.floor(n / 6000))}:{two(Math.floor(n / 100) % 60)}.
+        {two(n % 100)}
+      </time>
+      <div className="center">
+        <button
+          onClick={() => {
+            start(null);
+            set(0);
+            commit(0);
+          }}
+          aria-label={t("Réinitialiser", "Reset")}
+        >
+          <RotateCcw />
+        </button>
+        <button
+          className="solid"
+          onClick={() => {
+            if (started === null) start(performance.now());
+            else {
+              commit(total + performance.now() - started);
+              set(0);
+              start(null);
+            }
+          }}
+        >
+          {started === null ? (
+            <>
+              <Play />
+              {t("Démarrer", "Start")}
+            </>
+          ) : (
+            <>
+              <Pause />
+              Pause
+            </>
+          )}
+        </button>
+      </div>
+    </div>
+  );
+}
+function Grid({ x, t }) {
+  const [sort, set] = useState([0, 1]),
+    [q, search] = useState(""),
+    [header = [], ...data] = rows(x.lines);
+  const list = data
+    .filter((l) => l.join(" ").toLowerCase().includes(q.toLowerCase()))
+    .sort(
+      (a, b) =>
+        sort[1] *
+        String(a[sort[0]]).localeCompare(b[sort[0]], undefined, {
+          numeric: true,
+        }),
+    );
+  return (
+    <>
+      <h2>{x.title}</h2>
+      <input
+        placeholder={t("Rechercher…", "Search…")}
+        aria-label={t("Rechercher", "Search")}
+        value={q}
+        onChange={(e) => search(e.target.value)}
+      />
+      <div className="scroll">
+        <table>
+          <thead>
+            <tr>
+              {header.map((l, i) => (
+                <th
+                  key={i}
+                  aria-sort={
+                    sort[0] === i
+                      ? sort[1] === 1
+                        ? "ascending"
+                        : "descending"
+                      : "none"
+                  }
+                >
+                  <button
+                    onClick={() => set([i, sort[0] === i ? -sort[1] : 1])}
+                  >
+                    {l}
+                    {sort[0] === i ? (sort[1] === 1 ? " +" : " −") : ""}
+                  </button>
+                </th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {list.map((line, i) => (
+              <tr key={i}>
+                {line.map((l, j) => (
+                  <td key={j}>{l}</td>
+                ))}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      {!list.length && t("Aucun résultat", "No results")}
+    </>
+  );
+}
+function useStore(store, key, init) {
+  const [v, set] = useState(() => {
+    try {
+      return JSON.parse(store.get(key)) ?? init;
+    } catch {
+      return init;
+    }
+  });
+  return [
+    v,
+    (val) => {
+      set(val);
+      store.put(key, JSON.stringify(val));
+    },
+  ];
+}
+function Entries({ x, t, store, p }) {
+  const task = x.type === "tasks",
+    ledger = x.type === "ledger",
+    form = x.type === "form";
+  const [list, set] = useStore(
+    store,
+    x.id,
+    task ? rows(x.lines).map(([label]) => ({ label })) : [],
+  );
+  const [q, filter] = useState("");
+  const fields = form
+    ? rows(x.lines).map((l) => l[0])
+    : [
+        task
+          ? t("Nouvelle tâche", "New task")
+          : ledger
+            ? t("Intitulé", "Label")
+            : t("Nouvelle note", "New note"),
+      ];
+  const visible = list
+    .map((l, i) => ({ ...l, i }))
+    .filter((l) => l.label.toLowerCase().includes(q.toLowerCase()));
+  return (
+    <div className="entries">
+      <h2>{x.title}</h2>
+      {ledger && (
+        <time>
+          {list
+            .reduce((a, l) => a + l.n, 0)
+            .toLocaleString(p.lang, { maximumFractionDigits: 2 })}{" "}
+          {x.unit}
+        </time>
+      )}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault();
+          const f = new FormData(e.target),
+            values = f.getAll("val").map((v) => v.trim());
+          if (values.some((v) => !v)) return;
+          set([
+            {
+              label: values
+                .map((v, i) => (form ? fields[i] + " · " + v : v))
+                .join("\n"),
+              n: Number(f.get("amount")),
+            },
+            ...list,
+          ]);
+          filter("");
+          e.target.reset();
+        }}
+      >
+        {fields.map((label, i) => (
+          <label key={i}>
+            {label}
+            {x.type === "notes" ? (
+              <textarea name="val" required maxLength={4000} />
+            ) : (
+              <input name="val" required maxLength={250} pattern=".*\S.*" />
+            )}
+          </label>
+        ))}
+        {ledger && (
+          <label>
+            {t("Montant", "Amount")} ({x.unit})
+            <input name="amount" type="number" step=".01" required />
+          </label>
+        )}
+        <button className="solid">
+          <Plus />
+          {x.action || t("Ajouter", "Add")}
+        </button>
+      </form>
+      {list.length > 0 && (
+        <input
+          type="search"
+          value={q}
+          aria-label={t("Filtrer", "Filter")}
+          placeholder={t("Filtrer…", "Filter…")}
+          onChange={(e) => filter(e.target.value)}
+        />
+      )}
+      {!visible.length && (
+        <p>
+          {q
+            ? t("Aucun résultat", "No results")
+            : t("Aucune entrée", "No entries")}
+        </p>
+      )}
+      {visible.map(({ label, n, done, i }) => (
+        <div key={i} className="entry">
+          {task && (
+            <input
+              type="checkbox"
+              checked={!!done}
+              aria-label={label}
+              onChange={() =>
+                set(list.map((l, j) => (i === j ? { ...l, done: !done } : l)))
+              }
+            />
+          )}
+          <span style={{ textDecoration: done ? "line-through" : "" }}>
+            {label}
+          </span>
+          {ledger && (
+            <strong>
+              {n} {x.unit}
+            </strong>
+          )}
+          <button
+            aria-label={t("Supprimer ", "Delete ") + label}
+            onClick={() => set(list.filter((_, j) => i !== j))}
+          >
+            <Trash2 />
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+function Piece({ x, p, move, page, t, store, prefs, change }) {
+  const [active, set] = useState(0),
+    [menu, toggle] = useState(false);
+  const r = rows(x.lines || ""),
+    items = p.pages.map((q, i) => {
+      const Icon = q.blocks.some((b) => b.type === "timer")
+        ? Timer
+        : q.blocks.some((b) => b.type === "settings")
+          ? Settings2
+          : q.blocks.some((b) => b.type === "dial")
+            ? Clock3
+            : BookOpen;
+      return (
+        <button
+          key={q.id}
+          aria-current={page.id === q.id ? "page" : undefined}
+          onClick={() => {
+            toggle(false);
+            move(q.id);
+          }}
+        >
+          {x.type === "nav" && <Icon />}
+          {q.name}
+        </button>
+      );
+    });
+  switch (x.type) {
+    default:
+      if (Object.hasOwn(essentials, x.type))
+        return <Essential key={JSON.stringify(x)} {...{ x, p, t }} />;
+      if (Object.hasOwn(portableKit, x.type))
+        return <Portable key={JSON.stringify(x)} {...{ x, p, t }} />;
+      return <More {...{ x, p, move, t, store }} />;
+    case "mast":
+      return (
+        <header>
+          <button className="word" onClick={() => move(p.pages[0].id)}>
+            <span className="emblem" /> {p.name}
+          </button>
+          {!page.blocks.some((b) => b.type === "nav") && (
+            <>
+              <button
+                aria-label="Menu"
+                aria-expanded={menu}
+                className="burger"
+                onClick={() => toggle(!menu)}
+              >
+                {menu ? <X /> : <Menu />}
+              </button>
+              <nav className={menu ? "open" : ""}>{items}</nav>
+            </>
+          )}
+        </header>
+      );
+    case "nav":
+      return <nav className="bottom">{items}</nav>;
+    case "hero":
+    case "dial":
+      return <ClockFace x={x} hero={x.type === "hero"} move={move} />;
+    case "clocks":
+      return <Cities x={x} lang={p.lang} />;
+    case "timer":
+      return <Stopwatch x={x} t={t} />;
+    case "heading":
+      return (
+        <>
+          <small>{x.over}</small>
+          <h1>{x.title}</h1>
+        </>
+      );
+    case "text":
+      return <p>{x.body}</p>;
+    case "quote":
+      return (
+        <blockquote>
+          {x.body}
+          <footer>{x.title}</footer>
+        </blockquote>
+      );
+    case "notice":
+      return (
+        <aside>
+          <strong>{x.title}</strong>
+          <p>{x.body}</p>
+        </aside>
+      );
+    case "footer":
+      return <footer>{x.body}</footer>;
+    case "rule":
+      return <hr />;
+    case "picture":
+      return x.image ? (
+        <figure>
+          <img src={x.image} alt={x.alt} />
+          <figcaption>{x.body}</figcaption>
+        </figure>
+      ) : (
+        <aside>{t("Choisissez une image", "Select an image")}</aside>
+      );
+    case "cards":
+      return (
+        <div className="cities">
+          {r.map(([a, b], i) => (
+            <div key={i}>
+              <h2>{a}</h2>
+              <p>{b}</p>
+            </div>
+          ))}
+        </div>
+      );
+    case "faq":
+      return r.map(([a, b], i) => (
+        <details key={i}>
+          <summary>{a}</summary>
+          <p>{b}</p>
+        </details>
+      ));
+    case "action":
+      return (
+        <button className="solid" onClick={() => move(x.to)}>
+          {x.action}
+        </button>
+      );
+    case "external":
+      return (
+        <a
+          className="solid"
+          target="_blank"
+          rel="noopener noreferrer"
+          href={validUrl(x.body) ? x.body : undefined}
+        >
+          {x.action}
+        </a>
+      );
+    case "tabs":
+      return (
+        <>
+          <nav>
+            {r.map(([a], i) => (
+              <button
+                key={i}
+                aria-pressed={i === active}
+                onClick={() => set(i)}
+              >
+                {a}
+              </button>
+            ))}
+          </nav>
+          <p>{r[active]?.[1]}</p>
+        </>
+      );
+    case "settings":
+      return (
+        <aside>
+          <h2>{x.title}</h2>
+          {[
+            ["zoom", t("Agrandir le texte", "Larger text")],
+            ["contrast", t("Contraste renforcé", "High contrast")],
+          ].map(([k, l]) => (
+            <label className="pair" key={k}>
+              {l}
+              <input
+                type="checkbox"
+                checked={!!prefs[k]}
+                onChange={() => change({ ...prefs, [k]: !prefs[k] })}
+              />
+            </label>
+          ))}
+        </aside>
+      );
+    case "range":
+      return (
+        <label>
+          {x.title} · {active || x.value} {x.unit}
+          <input
+            type="range"
+            min="0"
+            max="100"
+            value={active || x.value}
+            onChange={(e) => set(e.target.value)}
+          />
+        </label>
+      );
+    case "picker":
+      return (
+        <label>
+          {x.title}
+          <select>
+            {r.map(([s], i) => (
+              <option key={i}>{s}</option>
+            ))}
+          </select>
+        </label>
+      );
+    case "form":
+    case "ledger":
+    case "notes":
+    case "tasks":
+      return <Entries {...{ x, t, store, p }} />;
+    case "progress":
+      return (
+        <label>
+          {x.title} · {x.value} / {x.reference} {x.unit}
+          <progress
+            value={number(x.value) || 0}
+            max={number(x.reference) || 1}
+          />
+        </label>
+      );
+    case "badge":
+      return bpm.badge({ children: x.title });
+    case "table":
+      return <Grid x={x} t={t} />;
+    case "metric":
+      if (
+        !Number.isFinite(number(x.value)) ||
+        !Number.isFinite(number(x.reference))
+      )
+        return <aside>—</aside>;
+      return bpm.metric({
+        label: x.title + " · " + x.unit,
+        value: number(x.value),
+        context: {
+          reference: number(x.reference),
+          direction: "higher_is_better",
+        },
+        judgmentUnit: x.unit,
+      });
+    case "metrics":
+      return bpm.metricRow({
+        children: r.map(([label, n, u], i) => (
+          <React.Fragment key={i}>
+            {bpm.metric({ label, value: n + " " + (u || "") })}
+          </React.Fragment>
+        )),
+      });
+    case "barChart":
+    case "lineChart":
+      if (r.length < 2 || r.some(([s, n]) => !s || !Number.isFinite(number(n))))
+        return <aside>{t("Données à compléter", "Incomplete data")}</aside>;
+      return (
+        <figure>
+          <h2>
+            {x.title} · {x.unit}
+          </h2>
+          <div className="graph">
+            {bpm[x.type]({
+              data: r.map(([x, v]) => ({ x, y: number(v) || 0 })),
+              color: "var(--accent)",
+              height: 200,
+              width: 560,
+            })}
+          </div>
+          {r.length <= 7 && (
+            <div className="graph-key">
+              {r.map(([l, n], i) => (
+                <span key={i}>
+                  {l}
+                  <b>{n}</b>
+                </span>
+              ))}
+            </div>
+          )}
+          <details>
+            <summary>{t("Voir les valeurs", "Show data")}</summary>
+            <p>{x.lines}</p>
+          </details>
+        </figure>
+      );
+  }
+}
+export function Product({ p, screen, onGo, store, select, selected }) {
+  const [local, go] = useState(() => globalThis.location?.hash.slice(1) || ""),
+    [prefs, change] = useStore(store, "prefs", {}),
+    [lost, warn] = useState(false);
+  const page = p.pages.find((q) => q.id === (screen || local)) || p.pages[0],
+    t = (a, b) => (p.lang === "en" ? b : a);
+  useEffect(() => {
+    if (onGo) return;
+    const pop = () => go(location.hash.slice(1));
+    window.addEventListener("hashchange", pop);
+    return () => window.removeEventListener("hashchange", pop);
+  }, [onGo]);
+  const move = (to) => {
+    if (onGo) return onGo(to);
+    window.location.assign("#" + to);
+    go(to);
+    window.scrollTo(0, 0);
+  };
+  const safe = {
+    get: store.get,
+    put: (k, v) => {
+      try {
+        store.put(k, v);
+      } catch {
+        warn(true);
+      }
+    },
+  };
+  return (
+    <main
+      className={
+        p.target +
+        (prefs.zoom ? " large" : "") +
+        (prefs.contrast ? " strong" : "")
+      }
+    >
+      {lost && (
+        <p role="alert">
+          {t("Stockage local indisponible", "Local storage unavailable")}
+        </p>
+      )}
+      {page.blocks.map((x) => (
+        <section
+          key={page.id + "-" + x.id + "-" + (x.type === "tasks" ? x.lines : "")}
+          className={x.type + (selected === x.id ? " selected" : "")}
+          onClick={(e) => {
+            if (
+              select &&
+              !e.target.closest("button,a,input,select,textarea,summary,label")
+            )
+              select(x.id);
+          }}
+        >
+          <Piece {...{ x, p, page, move, t, prefs, change, store: safe }} />
+        </section>
+      ))}
+    </main>
+  );
+}

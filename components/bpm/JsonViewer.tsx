@@ -64,7 +64,7 @@ function JsonNode({
         type="button"
         onClick={() => setOpen((o) => !o)}
         className="flex items-center gap-1 text-left w-full py-0.5 rounded hover:opacity-80"
-        style={{ color: "var(--bpm-text-primary)" }}
+        style={{ color: "var(--bpm-text-primary)", background: "transparent" }}
       >
         <span className="shrink-0 w-4">{open ? "▼" : "▶"}</span>
         {name != null && (

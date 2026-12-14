@@ -15,7 +15,7 @@
     {
       "slug": "title",
       "name": "bpm.title",
-      "description": "Titre niveaux 1 à 4.",
+      "description": "Titre principal de niveau 1 (children uniquement).",
       "category": "Affichage de données"
     },
     {
@@ -543,7 +543,7 @@
     {
       "slug": "titlebpm",
       "name": "bpm.titleBpm",
-      "description": "Titre (alias bpm.title, niveaux 1 à 4).",
+      "description": "Titre configurable de niveau 1 à 4.",
       "category": "Affichage de données"
     },
     {
@@ -697,6 +697,12 @@
       "category": "IA & Spécialisés"
     },
     {
+      "slug": "checklist",
+      "name": "bpm.checklist",
+      "description": "Cocher plusieurs tâches indépendantes et suivre le nombre de tâches terminées.",
+      "category": "Interaction"
+    },
+    {
       "slug": "commentthread",
       "name": "bpm.commentThread",
       "description": "Fil de commentaires récursif avec réponses inline, dates relatives et profondeur configurable.",
@@ -709,9 +715,27 @@
       "category": "Affichage de données"
     },
     {
+      "slug": "conflictresolver",
+      "name": "bpm.conflictResolver",
+      "description": "Présenter deux versions concurrentes et confirmer un choix explicite sans option présélectionnée.",
+      "category": "Interaction"
+    },
+    {
       "slug": "contextmenu",
       "name": "bpm.contextMenu",
       "description": "Menu contextuel positionné dynamiquement, déclenché par clic droit ou clic simple.",
+      "category": "Interaction"
+    },
+    {
+      "slug": "copyfield",
+      "name": "bpm.copyField",
+      "description": "Copier une valeur et confirmer uniquement après succès de l’adaptateur de presse-papiers.",
+      "category": "Interaction"
+    },
+    {
+      "slug": "creationmenu",
+      "name": "bpm.creationMenu",
+      "description": "Ouvrir un choix de création depuis un bouton plus et rendre le focus à la fermeture.",
       "category": "Interaction"
     },
     {
@@ -731,6 +755,12 @@
       "name": "bpm.emailComposer",
       "description": "Formulaire de composition d'email avec éditeur riche, modèles prédéfinis et envoi.",
       "category": "Interaction"
+    },
+    {
+      "slug": "errorsummary",
+      "name": "bpm.errorSummary",
+      "description": "Regrouper les erreurs de saisie et rejoindre le champ à corriger.",
+      "category": "Feedback"
     },
     {
       "slug": "exportbutton",
@@ -757,9 +787,15 @@
       "category": "Graphiques"
     },
     {
+      "slug": "fontspecimen",
+      "name": "bpm.fontSpecimen",
+      "description": "Comparer une phrase dans les rôles titre, texte et chiffres de la charte active.",
+      "category": "Affichage de données"
+    },
+    {
       "slug": "free",
       "name": "bpm.free",
-      "description": "Composant bpm.free — voir @blueprint-modular/core ou BPM_API.md.",
+      "description": "Zone nommée qui isole les erreurs de rendu de ses enfants et borne leur largeur.",
       "category": "Utilitaires"
     },
     {
@@ -877,6 +913,12 @@
       "category": "Mise en page"
     },
     {
+      "slug": "passwordfield",
+      "name": "bpm.passwordField",
+      "description": "Saisir un mot de passe avec affichage temporaire et masquage à la sortie du groupe.",
+      "category": "Interaction"
+    },
+    {
       "slug": "pivottable",
       "name": "bpm.pivotTable",
       "description": "Tableau croisé dynamique avec agrégation (sum, avg, count, min, max), tri et heatmap.",
@@ -907,6 +949,12 @@
       "category": "Feedback"
     },
     {
+      "slug": "quantitystepper",
+      "name": "bpm.quantityStepper",
+      "description": "Ajuster une quantité entière bornée par pas avec deux commandes.",
+      "category": "Interaction"
+    },
+    {
       "slug": "radarchart",
       "name": "bpm.radarChart",
       "description": "Graphique radar SVG pour comparer des valeurs sur plusieurs axes.",
@@ -923,6 +971,12 @@
       "name": "bpm.reportPage",
       "description": "Page de rapport structurée avec sections (titre, texte, tableau, graphique, KPI), impression PDF via window.print.",
       "category": "Mise en page"
+    },
+    {
+      "slug": "reviewcard",
+      "name": "bpm.reviewCard",
+      "description": "Présenter la question avant la réponse et proposer un rappel actif.",
+      "category": "Interaction"
     },
     {
       "slug": "richtexteditor",
@@ -943,9 +997,21 @@
       "category": "Affichage de données"
     },
     {
+      "slug": "searchfield",
+      "name": "bpm.searchField",
+      "description": "Filtrer une liste avec une requête effaçable, sans perdre le focus.",
+      "category": "Interaction"
+    },
+    {
       "slug": "seatmap",
       "name": "bpm.seatMap",
       "description": "Plan de cabine d'avion configurable : rangées libres, couloirs, classes, issues et sièges disponibles/occupés/bloqués, sélection simple ou multiple et rendu de siège personnalisable.",
+      "category": "Interaction"
+    },
+    {
+      "slug": "segmentedcontrol",
+      "name": "bpm.segmentedControl",
+      "description": "Choisir une valeur exclusive parmi quelques options visibles.",
       "category": "Interaction"
     },
     {
@@ -997,9 +1063,27 @@
       "category": "IA & Spécialisés"
     },
     {
+      "slug": "swatchpicker",
+      "name": "bpm.swatchPicker",
+      "description": "Sélectionner une teinte nommée dans un nuancier fermé, au clavier ou au toucher.",
+      "category": "Interaction"
+    },
+    {
+      "slug": "syncstatus",
+      "name": "bpm.syncStatus",
+      "description": "Préciser si les données sont locales, en attente, en cours, synchronisées ou en erreur.",
+      "category": "Feedback"
+    },
+    {
+      "slug": "tageditor",
+      "name": "bpm.tagEditor",
+      "description": "Ajouter et retirer des étiquettes libres en évitant les doublons.",
+      "category": "Interaction"
+    },
+    {
       "slug": "title4",
       "name": "bpm.title4",
-      "description": "Titre de page ou de section avec niveaux 1–4 pour structurer rapports et tableaux de bord.",
+      "description": "Titre de niveau 4 implicite, ne pas passer level.",
       "category": "Affichage de données"
     },
     {
@@ -1027,10 +1111,22 @@
       "category": "Graphiques"
     },
     {
+      "slug": "undonotice",
+      "name": "bpm.undoNotice",
+      "description": "Confirmer une modification réversible et proposer son annulation explicite.",
+      "category": "Feedback"
+    },
+    {
       "slug": "waterfall",
       "name": "bpm.waterfall",
       "description": "Graphique en cascade (waterfall chart) montrant l'évolution cumulative de valeurs positives/négatives.",
       "category": "Graphiques"
+    },
+    {
+      "slug": "worldclock",
+      "name": "bpm.worldClock",
+      "description": "Afficher un instant dans plusieurs fuseaux horaires avec le jour local.",
+      "category": "Affichage de données"
     }
   ]
 }

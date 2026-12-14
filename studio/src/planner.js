@@ -1,0 +1,162 @@
+import { describe, select, version } from "@blueprint-modular/core/selection";
+import {
+  kit,
+  core,
+  block,
+  blank,
+  sample,
+  validate,
+  targets,
+  auditProduct,
+} from "./engine.js";
+import { portableKit } from "./portableKit.js";
+import { essentials } from "./essentials.js";
+const links = new Map(Object.entries(core).map(([k, v]) => ["bpm." + v, k]));
+for (const name of links.keys())
+  if (!describe(name)) throw Error("Référence Core absente · " + name);
+const object = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
+const simulated = new Set([
+  "syncStatus",
+  "conflictResolver",
+  "passwordField",
+  "creationMenu",
+  "undoNotice",
+  "errorSummary",
+]);
+function binding(name) {
+  const type = links.get(name);
+  if (!type)
+    return {
+      mode: "reference_only",
+      entry: "@blueprint-modular/core",
+      insertable: false,
+    };
+  const detailed = essentials[type];
+  const mode = detailed
+    ? "essentials"
+    : Object.hasOwn(portableKit, type)
+      ? "portable"
+      : "artifact";
+  return {
+    mode,
+    ...(detailed
+      ? { guidance: detailed.hint, fieldLabels: detailed.labels }
+      : {}),
+    type,
+    insertable: true,
+    label: kit[type][0],
+    fields: { ...kit[type][2] },
+    sampleOnly: simulated.has(type),
+    entry: "@blueprint-modular/core/" + mode,
+  };
+}
+export function info(name) {
+  const d = describe(name);
+  if (!d || name !== d.name) throw Error("Nom bpm.* canonique requis.");
+  return { ...d, studio: binding(d.name) };
+}
+export function find(query, target) {
+  const r = select(query, { target, limit: 5 });
+  // Missing context is a request for a human decision, never permission to substitute a control.
+  if (["unmatched", "ambiguous"].includes(r.status)) {
+    const words = String(query)
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "");
+    const possible = [
+      [
+        /^(?:reveler|montrer|afficher|devoiler) (?:la |une )?correction(?: apres (?:reflexion|la question|la reponse|un essai))?$/,
+        "bpm.reviewCard",
+      ],
+      [
+        /^(?:visualiser|montrer|suivre|tracer) (?:la |une )?(?:derive|variation|tendance) (?:au fil du temps|sur la semaine|jour par jour)$/,
+        "bpm.lineChart",
+      ],
+      [
+        /^(?:comparer|observer|examiner) (?:le )?(?:dessin|trace|rendu) (?:de |des )?(?:deux |plusieurs )?(?:caracteres|lettres|glyphes)$/,
+        "bpm.fontSpecimen",
+      ],
+    ].find(([re]) => re.test(words));
+    if (possible) {
+      const option = select(possible[1], { target, limit: 1 }).candidates[0];
+      r.status = "ambiguous";
+      r.candidates = [
+        { ...option, reason: "Piste à confirmer selon le contexte." },
+        ...r.candidates.filter((c) => c.name !== option.name),
+      ].slice(0, 5);
+    }
+  }
+  return {
+    ...r,
+    candidates: r.candidates.map((c) => ({ ...c, studio: binding(c.name) })),
+  };
+}
+export function plan(intents, target) {
+  if (!Array.isArray(intents) || !intents.length || intents.length > 12)
+    throw Error("Une à douze intentions attendues.");
+  const steps = intents.map((query) => {
+    const r = find(query, target),
+      top = r.candidates[0];
+    const action = !top
+      ? "unmatched"
+      : r.status === "ambiguous" || top.review === "needs-curation"
+        ? "review"
+        : !top.studio.insertable
+          ? "integrate"
+          : top.studio.sampleOnly
+            ? "sample"
+            : "ready";
+    return {
+      query,
+      action,
+      status: r.status,
+      candidates: r.candidates.slice(0, 3),
+    };
+  });
+  return {
+    target,
+    version,
+    steps,
+    components: steps.every((x) => x.action === "ready")
+      ? steps.map((x) => ({ name: x.candidates[0].name }))
+      : null,
+  };
+}
+export function compose({ target, title, components }) {
+  if (
+    typeof target !== "string" ||
+    !Object.hasOwn(targets, target) ||
+    typeof title !== "string" ||
+    !title.trim() ||
+    title.length > 60 ||
+    !Array.isArray(components) ||
+    !components.length ||
+    components.length > 58
+  )
+    throw Error(
+      "Vérifiez le support, le titre (1 à 60 caractères) et la liste (1 à 58 composants).",
+    );
+  const p = blank(target, sample(target));
+  p.name = p.pages[0].blocks[1].title = title.trim();
+  for (const item of components) {
+    if (
+      !object(item) ||
+      Object.keys(item).some((k) => !["name", "fields"].includes(k))
+    )
+      throw Error("Nom et champs attendus.");
+    const { name, fields = {} } = item,
+      b = info(name).studio;
+    if (!b.insertable) throw Error(name + " · intégration React requise.");
+    if (
+      !object(fields) ||
+      Object.entries(fields).some(
+        ([k, v]) => !Object.hasOwn(b.fields, k) || typeof v !== "string",
+      )
+    )
+      throw Error(name + " · champs Studio inconnus ou non textuels.");
+    p.pages[0].blocks.push(block(b.type, fields));
+  }
+  const errors = auditProduct(validate(p));
+  if (errors.length) throw Error(errors.map((e) => e.msg).join(" · "));
+  return p;
+}

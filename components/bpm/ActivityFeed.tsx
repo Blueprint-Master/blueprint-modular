@@ -147,7 +147,7 @@ export function ActivityFeed({
           borderRadius: "var(--bpm-radius)",
         }}
       >
-        <span className="material-symbols-outlined" aria-hidden style={{ fontSize: 36, opacity: 0.5, display: "block", marginBottom: 8 }}>
+        <span className="material-symbols-outlined" aria-hidden style={{ fontSize: 36, display: "block", marginBottom: 8 }}>
           history
         </span>
         {effEmptyMessage}
@@ -156,7 +156,7 @@ export function ActivityFeed({
   }
 
   return (
-    <div className={`bpm-activity-feed ${className}`.trim()} role="feed" aria-label={t.feedLabel}>
+    <div className={`bpm-activity-feed ${className}`.trim()} role="region" aria-label={t.feedLabel}>
       <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
         {visible.map((a) => (
           <li key={a.id}>

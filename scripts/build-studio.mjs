@@ -1,0 +1,97 @@
+// Bundle the editor and exports with the exact installed Core build. Only DM Sans is distributable here.
+import {
+  readFileSync as read,
+  writeFileSync as write,
+  mkdtempSync,
+  cpSync,
+  rmSync,
+  mkdirSync,
+  existsSync,
+} from "node:fs";
+import { execFileSync as run } from "node:child_process";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { createHash } from "node:crypto";
+import { fileURLToPath, pathToFileURL } from "node:url";
+import assert from "node:assert/strict";
+const root = fileURLToPath(new URL("../", import.meta.url));
+process.chdir(root);
+const json = (p) => JSON.parse(read(p, "utf8"));
+const digest = (p, hash = "sha256", enc = "hex") =>
+  createHash(hash).update(read(p)).digest(enc);
+const core = resolve("packages/core");
+const npm = (cwd, ...args) => run("npm", args, { cwd, stdio: "inherit" });
+if (!existsSync(core + "/dist/catalogue.json")) {
+  npm(core, "ci", "--ignore-scripts", "--no-fund", "--no-audit");
+  npm(core, "run", "build");
+}
+const wd = mkdtempSync(join(tmpdir(), "modular-build-"));
+const editor = join(wd, "editor");
+const output = resolve("public/atelier");
+try {
+  cpSync("studio", editor, {
+    recursive: true,
+    filter: (f) => !/(^|\/)(node_modules|dist|vendor|\.git)($|\/)/.test(f),
+  });
+  assert.deepEqual(Object.keys(json(editor + "/src/fonts.json")), ["DM Sans"]);
+  const pkg = join(wd, "package");
+  mkdirSync(pkg);
+  for (const file of [
+    "package.json",
+    "dist",
+    "bin",
+    "USAGE.md",
+    "OBJECTS.md",
+    "LICENSE",
+    "NOTICE",
+  ])
+    cpSync(join(core, file), join(pkg, file), {
+      recursive: true,
+      filter: (f) => !f.includes("/dist/assets/objects"),
+    });
+  const tar = editor + "/vendor/core.tgz";
+  mkdirSync(editor + "/vendor");
+  run("tar", ["-czf", tar, "package"], { cwd: wd });
+  const lock = json(editor + "/package-lock.json");
+  const entry = lock.packages["node_modules/@blueprint-modular/core"];
+  assert.equal(entry.version, json(core + "/package.json").version);
+  entry.integrity = "sha512-" + digest(tar, "sha512", "base64");
+  write(editor + "/package-lock.json", JSON.stringify(lock, null, 2));
+  npm(editor, "ci", "--ignore-scripts", "--no-fund", "--no-audit");
+  const { catalogue, release } = await import(
+    pathToFileURL(editor + "/src/bridge.js")
+  );
+  const manifest = catalogue();
+  assert.equal(release.studio, json(editor + "/package.json").version);
+  assert.equal(manifest.core, entry.version);
+  assert.deepEqual(
+    manifest.components.map((c) => c.name).sort(),
+    json("lib/generated/mcp-registry.json")
+      .components.map((c) => c.name)
+      .sort(),
+  );
+  npm(editor, "test");
+  npm(editor, "run", "build", "--", "--base=/atelier/");
+  rmSync(output, { recursive: true, force: true });
+  cpSync(editor + "/dist", output, { recursive: true });
+  write(output + "/catalogue.json", JSON.stringify(manifest));
+  write(
+    output + "/release.json",
+    JSON.stringify(
+      {
+        ...release,
+        total: manifest.components.length,
+        insertable: manifest.components.filter((d) => d.insertable).length,
+        catalogueSha256: digest(output + "/catalogue.json"),
+        coreSha256: digest(core + "/dist/catalogue.json"),
+        mcp: "/api/mcp",
+        editor: "/studio",
+        assistant: "/studio?assistant=1",
+      },
+      null,
+      2,
+    ),
+  );
+} finally {
+  rmSync(wd, { recursive: true, force: true });
+}

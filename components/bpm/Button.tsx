@@ -3,9 +3,9 @@
 import React, { useState } from "react";
 
 /** Accent BPM tokenisé : var(--bpm-*, <hex>) ; fallback = valeur actuelle (apparence préservée hors thème), thématisable quand le token est défini. */
-const ACCENT = "var(--bpm-accent, #00a3e2)";
-const ACCENT_DARK = "var(--bpm-accent-hover, #008bc4)";
-const ACCENT_DARKER = "var(--bpm-accent-active, #007aa8)";
+const ACCENT = "var(--bpm-accent, #2563eb)";
+const ACCENT_DARK = "var(--bpm-accent-hover, #1d4ed8)";
+const ACCENT_DARKER = "var(--bpm-accent-active, #1e40af)";
 const ACCENT_LIGHT = "var(--bpm-accent-muted, #b3e0f4)";
 
 export type ButtonVariant =
@@ -67,7 +67,7 @@ const VARIANTS: Record<ButtonVariant, VariantStyle> = {
     base: {
       background: ACCENT,
       color: "var(--bpm-accent-contrast, #ffffff)",
-      border: `1px solid ${ACCENT_DARK}`,
+      border: `1px solid var(--bpm-accent-border, ${ACCENT_DARK})`,
       boxShadow: "0 1px 2px rgba(0,0,0,0.08)",
     },
     hover: { background: ACCENT_DARK },
@@ -152,6 +152,10 @@ function Spinner({ size }: { size: number }) {
 
 type IconFn = (size: number) => React.ReactNode;
 const ICONS: Record<string, IconFn> = {
+  open_in_new: (s) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6M15 3h6v6M10 14L21 3"/></svg>,
+  edit: (s) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>,
+  search: (s) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>,
+  save: (s) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>,
   add: (s) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round"><path d="M12 5v14M5 12h14"/></svg>,
   arrow_forward: (s) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14M12 5l7 7-7 7"/></svg>,
   chevron_left: (s) => <svg width={s} height={s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="M15 18l-6-6 6-6"/></svg>,
@@ -189,9 +193,9 @@ const ICONS: Record<string, IconFn> = {
 };
 
 function ButtonIcon({ name, size }: { name: string; size: number }) {
-  const fn = ICONS[name];
+  const fn = Object.prototype.hasOwnProperty.call(ICONS, name) ? ICONS[name] : null;
   if (!fn) return null;
-  return <span style={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}>{fn(size)}</span>;
+  return <span aria-hidden="true" style={{ display: "inline-flex", alignItems: "center", flexShrink: 0 }}>{fn(size)}</span>;
 }
 
 const SPINNER_CSS = "@keyframes bpm-btn-spin{to{transform:rotate(360deg)}}";
@@ -251,7 +255,7 @@ export function Button({
     alignItems: "center",
     justifyContent: "center",
     gap: sDef.gap,
-    fontFamily: "inherit",
+    fontFamily: "var(--bpm-font-family, inherit)",
     fontWeight: 500,
     /* ÉTAT DÉSACTIVÉ — le curseur conventionnel, enfin visible.
      *
@@ -265,7 +269,7 @@ export function Button({
      * `wait` pour une attente. */
     cursor: disabled ? "not-allowed" : loading ? "wait" : "pointer",
     whiteSpace: "nowrap",
-    outline: focused ? "2px solid var(--bpm-focus-ring, #0079a8)" : undefined,
+    outline: focused ? "2px solid var(--bpm-focus-color, var(--bpm-accent, #0079a8))" : undefined,
     outlineOffset: focused ? 2 : undefined,
     userSelect: "none",
     transition: "background 0.12s ease, border-color 0.12s ease, color 0.12s ease, box-shadow 0.12s ease, transform 0.12s ease",
@@ -296,7 +300,7 @@ export function Button({
     padding: isIconOnly ? 0 : (variant === "link" ? 0 : sDef.padding),
     width: isIconOnly ? sDef.height : fullWidth ? "100%" : "auto",
     fontSize: sDef.fontSize,
-    borderRadius: sDef.borderRadius,
+    borderRadius: `var(--bpm-button-radius, ${sDef.borderRadius})`,
     ...vDef.base,
     ...(hovered && !disabled && !loading ? vDef.hover : {}),
     ...(pressed && !disabled ? { ...vDef.active, transform: "scale(0.97)" } : {}),
@@ -308,12 +312,12 @@ export function Button({
       <style dangerouslySetInnerHTML={{ __html: SPINNER_CSS }} />
       <button
         type={type}
-        className={className}
+        className={className ? `bpm-button ${className}` : "bpm-button"}
         style={baseStyle}
         disabled={disabled || loading}
         onClick={onClick}
         aria-busy={loading || undefined}
-        aria-label={ariaLabel}
+        aria-label={ariaLabel || (isIconOnly ? (icon || iconRight || undefined)?.replace(/_/g, " ") : undefined)}
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => { setHovered(false); setPressed(false); }}
         onMouseDown={() => setPressed(true)}

@@ -63,6 +63,7 @@ export interface AutocompleteProps {
  * @forbidden Liste figée courte — utiliser bpm.selectbox
  */
 export function Autocomplete(props: AutocompleteProps) {
+  const fieldId = React.useId();
   const { label, placeholder = "", value = "", onChange, onSelect, options, error = null, className = "" } = props;
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
@@ -92,8 +93,8 @@ export function Autocomplete(props: AutocompleteProps) {
 
   return (
     <div ref={wrapperRef} className={"bpm-autocomplete relative " + className}>
-      {label ? <label className="block text-sm font-medium mb-1" style={{ color: "var(--bpm-text-primary)" }}>{label}</label> : null}
-      <input
+      {label ? <label htmlFor={fieldId + "-1"} className="block text-sm font-medium mb-1" style={{ color: "var(--bpm-text-primary)" }}>{label}</label> : null}
+      <input id={fieldId + "-1"}
         type="text"
         value={value}
         onChange={(e) => { if (onChange) onChange(e.target.value); setOpen(true); }}

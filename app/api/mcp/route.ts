@@ -2,7 +2,7 @@
  * Connecteur MCP « Blueprint Modular » — endpoint Streamable HTTP, public, READ-ONLY.
  *
  * Expose le catalogue de composants (@blueprint-modular/core) à Claude, ChatGPT
- * (developer mode) et tout hôte MCP via 4 outils en lecture seule. Aucune écriture,
+ * (developer mode) et tout hôte MCP via 6 outils en lecture seule. Aucune écriture,
  * aucune authentification (le catalogue est public). Aucune donnée ne provient de
  * bpm-prod, aucune donnée de conversation n'est stockée.
  *
@@ -18,6 +18,7 @@
  * Transport : Streamable HTTP sans état (SSE désactivé). Déployable sur Vercel.
  * Source de vérité : lib/generated/mcp-registry.json (généré, voir lib/mcp/registry.ts).
  */
+import { prepare, check } from "@/studio/src/bridge.js";
 import { createMcpHandler } from "mcp-handler";
 import { z } from "zod";
 import {
@@ -46,7 +47,7 @@ const READ_ONLY = { readOnlyHint: true, openWorldHint: false } as const;
 
 /** Emballe une valeur structurée en réponse MCP texte (JSON lisible). */
 function ok(data: unknown) {
-  return { content: [{ type: "text" as const, text: JSON.stringify(data, null, 2) }] };
+  return { content: [{ type: "text" as const, text: JSON.stringify(data) }] };
 }
 
 /** Réponse d'erreur MCP structurée et actionnable (isError:true, jamais un throw nu). */
@@ -88,6 +89,15 @@ async function guard<T>(run: () => T): Promise<ReturnType<typeof ok> | ReturnTyp
   }
 }
 
+const format = z.enum(["site","app","desktop","extension"]);
+const screen = z.object({
+  target: format,
+  title: z.string().trim().min(1).max(60),
+  components: z.array(z.object({
+    name: z.string().max(80).regex(/^bpm[.][a-zA-Z0-9_]+$/),
+    fields: z.record(z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,31}$/),z.string().max(4000)).optional(),
+  }).strict()).min(1).max(58),
+}).strict();
 const mcpHandler = createMcpHandler(
   (server) => {
     // 1) list_components --------------------------------------------------
@@ -191,6 +201,22 @@ const mcpHandler = createMcpHandler(
       },
       async ({ need, limit, target }) => guard(() => suggestComposition(need, limit, target)),
     );
+    server.registerTool("prepare_screen",{
+      title:"Préparer un écran Studio",
+      description:"Pour Studio, appeler en premier. Une intention par bloc, sans données personnelles. Retourne les contrats utiles. Si example est nul, résoudre les ambiguïtés et les intégrations signalées avant de composer.",
+      inputSchema:{target:format,intents:z.array(z.string().trim().min(1).max(240)).min(1).max(12)},
+      annotations:{title:"Préparer un écran Studio",...READ_ONLY},
+    },async ({target,intents})=>guard(()=>prepare(target,intents)));
+    server.registerTool("check_screen",{
+      title:"Vérifier un plan Studio",
+      description:"Vérifie le plan proposé avant import. Expose les valeurs d’exemple implicites et les limites, sans enregistrer le projet. Envoyer seulement des valeurs fictives, jamais de secret.",
+      inputSchema:{plan:screen},
+      annotations:{title:"Vérifier un plan Studio",...READ_ONLY},
+    },async ({plan})=>guard(()=>{
+      if(JSON.stringify(plan).length>48000)throw new RegistryError("Plan trop volumineux.","Vérifiez le plan localement dans Studio.");
+      try { return check(plan) }
+      catch(error){throw new RegistryError(error instanceof Error ? error.message.slice(0,320) : "Plan invalide.","Corrigez les champs du plan fourni par prepare_screen.")}
+    }));
   },
   {
     serverInfo: { name: CONNECTOR_NAME, version: CONNECTOR_VERSION },
@@ -199,7 +225,7 @@ const mcpHandler = createMcpHandler(
       `${TOTAL} composants. Flux conseillé : list_components / search_components pour explorer, ` +
       "get_component pour la signature exacte (props/exemple) et la couche sémantique " +
       "(rôle, frame Ω, indicateur, guidance), suggest_composition pour partir d'un besoin. Pour un artefact ou du HTML autonome, commencer par suggest_composition avec target=html. " +
-      "Aucune écriture, aucune authentification, aucune donnée personnelle.",
+      "Pour Studio utiliser prepare_screen puis check_screen et rendre le plan JSON seul. Ne jamais transmettre de données personnelles. Aucune écriture.",
   },
   {
     // Endpoint dérivé de basePath → "/api/mcp". SSE désactivé (déprécié + Redis).

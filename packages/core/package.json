@@ -1,6 +1,6 @@
 {
   "name": "@blueprint-modular/core",
-  "version": "0.3.18",
+  "version": "0.4.3",
   "description": "Blueprint Modular — composants React pour apps de données",
   "repository": {
     "type": "git",
@@ -12,9 +12,9 @@
   "types": "./dist/packages/core/src/index.d.ts",
   "exports": {
     ".": {
+      "types": "./dist/packages/core/src/index.d.ts",
       "import": "./dist/index.mjs",
-      "require": "./dist/index.js",
-      "types": "./dist/packages/core/src/index.d.ts"
+      "require": "./dist/index.js"
     },
     "./objects": {
       "types": "./dist/packages/core/src/objects/index.d.ts",
@@ -27,9 +27,9 @@
       "require": "./dist/schema/index.js"
     },
     "./connectors": {
+      "types": "./dist/packages/core/src/connectors/index.d.ts",
       "import": "./dist/connectors/index.mjs",
-      "require": "./dist/connectors/index.js",
-      "types": "./dist/packages/core/src/connectors/index.d.ts"
+      "require": "./dist/connectors/index.js"
     },
     "./style.css": "./dist/style.css",
     "./dist/style.css": "./dist/style.css",
@@ -59,21 +59,46 @@
       "import": "./dist/i18n/index.mjs",
       "require": "./dist/i18n/index.js"
     },
+    "./foundations": {
+      "types": "./dist/packages/core/src/foundations/index.d.ts",
+      "import": "./dist/foundations/index.mjs",
+      "require": "./dist/foundations/index.js"
+    },
+    "./shell": {
+      "types": "./dist/packages/core/src/shell/index.d.ts",
+      "import": "./dist/shell/index.mjs",
+      "require": "./dist/shell/index.js"
+    },
+    "./portable.css": "./dist/portable.css",
+    "./shell.css": "./dist/shell.css",
     "./themes": {
       "types": "./dist/packages/core/src/themes/index.d.ts",
       "import": "./dist/themes/index.mjs",
       "require": "./dist/themes/index.js"
+    },
+    "./selection": "./bin/selection.mjs",
+    "./catalogue.json": "./dist/catalogue.json",
+    "./essentials": {
+      "types": "./dist/packages/core/src/essentials/index.d.ts",
+      "import": "./dist/essentials/index.mjs",
+      "require": "./dist/essentials/index.js"
+    },
+    "./portable": {
+      "types": "./dist/packages/core/src/portable/index.d.ts",
+      "import": "./dist/portable/index.mjs",
+      "require": "./dist/portable/index.js"
     }
   },
   "files": [
     "dist/",
+    "bin/*.mjs",
     "USAGE.md",
     "OBJECTS.md",
     "LICENSE",
     "NOTICE"
   ],
   "scripts": {
-    "build": "vite build && node ../../scripts/build-artifact.mjs --package",
+    "build": "vite build && node ../../scripts/build-artifact.mjs --package && node bin/check-package.mjs",
     "dev": "vite build --watch",
     "gate:test": "vitest run gate/",
     "gate:types": "tsc --noEmit"
@@ -126,6 +151,7 @@
     "zod": "^4.6.7"
   },
   "bin": {
+    "bpm-identity": "./bin/bpm-identity.mjs",
     "bpm-artifact": "./dist/artifact/bpm-artifact.cjs"
   }
 }

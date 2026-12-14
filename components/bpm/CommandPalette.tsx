@@ -90,6 +90,7 @@ export function CommandPalette({
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
+  const listId = React.useId();
 
   const close = useCallback(() => {
     if (!controlled) setInternalOpen(false);
@@ -128,9 +129,23 @@ export function CommandPalette({
 
   useEffect(() => {
     if (!open) return;
-    const t = requestAnimationFrame(() => inputRef.current?.focus());
-    return () => cancelAnimationFrame(t);
+    const trigger = document.activeElement;
+    const input = inputRef.current;
+    const frame = requestAnimationFrame(() => input?.focus());
+    return () => {
+      cancelAnimationFrame(frame);
+      if (trigger instanceof HTMLElement && trigger.isConnected &&
+          (document.activeElement === document.body || document.activeElement === input)) {
+        trigger.focus();
+      }
+    };
   }, [open]);
+
+  useEffect(() => {
+    if (open && grouped.flat[active]) {
+      document.getElementById(`${listId}-${active}`)?.scrollIntoView?.({ block: "nearest" });
+    }
+  }, [open, grouped, active, listId]);
 
   useEffect(() => {
     const onOpenShortcut = (e: KeyboardEvent) => {
@@ -146,7 +161,7 @@ export function CommandPalette({
   useEffect(() => {
     if (!open) return;
     const onEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (!e.isComposing && e.key === "Escape") {
         e.preventDefault();
         close();
       }
@@ -163,7 +178,11 @@ export function CommandPalette({
   };
 
   const onPaletteKeyDown = (e: React.KeyboardEvent) => {
-    if (e.key === "ArrowDown") {
+    if (e.nativeEvent.isComposing) return;
+    if (e.key === "Tab") {
+      e.preventDefault();
+      inputRef.current?.focus();
+    } else if (e.key === "ArrowDown") {
       e.preventDefault();
       setActive((i) => Math.min(i + 1, Math.max(grouped.flat.length - 1, 0)));
     } else if (e.key === "ArrowUp") {
@@ -202,6 +221,12 @@ export function CommandPalette({
           from { opacity: 0; transform: scale(0.95); }
           to { opacity: 1; transform: scale(1); }
         }
+        .bpm-command-palette-panel input:focus-visible {
+          box-shadow: inset 0 -2px var(--bpm-focus-color, var(--bpm-accent));
+        }
+        @media (prefers-reduced-motion: reduce) {
+          .bpm-command-palette-panel { animation: none !important; }
+        }
         .bpm-command-palette-panel {
           animation: bpm-cp-open 0.15s ease forwards;
         }
@@ -228,12 +253,18 @@ export function CommandPalette({
           <input
             ref={inputRef}
             type="text"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-controls={listId}
+            aria-expanded={filtered.length > 0}
+            aria-activedescendant={grouped.flat[active] ? `${listId}-${active}` : undefined}
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => { setActive(0); setQuery(e.target.value); }}
             placeholder={effPlaceholder}
-            aria-label={effPlaceholder}
+            aria-label={effPlaceholder || t.dialogLabel}
             style={{
               flex: 1,
+              minWidth: 0,
               border: "none",
               outline: "none",
               fontSize: 16,
@@ -244,7 +275,9 @@ export function CommandPalette({
         </div>
         <div
           role="listbox"
-          aria-activedescendant={grouped.flat[active] ? `bpm-cmd-${grouped.flat[active]!.flatIndex}` : undefined}
+          id={listId}
+          aria-label={t.dialogLabel}
+          hidden={filtered.length === 0}
           style={{ overflowY: "auto", flex: 1 }}
         >
           {(() => {
@@ -264,7 +297,8 @@ export function CommandPalette({
                       key={cmd.id}
                       type="button"
                       role="option"
-                      id={`bpm-cmd-${flatIndex}`}
+                      tabIndex={-1}
+                      id={`${listId}-${flatIndex}`}
                       aria-selected={isActive}
                       onMouseEnter={() => setActive(flatIndex)}
                       onClick={() => runIndex(flatIndex)}
@@ -319,10 +353,10 @@ export function CommandPalette({
               </div>
             ));
           })()}
-          {filtered.length === 0 && (
-            <div style={{ padding: 24, textAlign: "center", color: "var(--bpm-text-secondary)", fontSize: 14 }}>{t.noCommand}</div>
-          )}
         </div>
+        {filtered.length === 0 && (
+          <div role="status" style={{ padding: 24, textAlign: "center", color: "var(--bpm-text-secondary)", fontSize: 14 }}>{t.noCommand}</div>
+        )}
       </div>
     </div>
   );

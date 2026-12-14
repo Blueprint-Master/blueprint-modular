@@ -1,5 +1,6 @@
 "use client";
 
+import { useBpmLocale } from "./i18n";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { MapView } from "./MapView";
 import type { MapMarker, MapPolygonSpec } from "./MapViewLeaflet";
@@ -50,6 +51,7 @@ export function Geofence({
   height = 400,
   className = "",
 }: GeofenceProps) {
+  const en = useBpmLocale() === "en";
   const [local, setLocal] = useState<GeofenceZone[] | null>(null);
   const zones = onZonesChange ? controlledZones : local ?? controlledZones;
   const [selectedId, setSelectedId] = useState<string | null>(
@@ -115,7 +117,7 @@ export function Geofence({
         <span style={{ fontSize: "var(--bpm-font-size-base)", color: "var(--bpm-text-secondary)" }}>
           Zone active :
         </span>
-        <select
+        <select aria-label={en ? "Zone to edit" : "Zone à modifier"}
           value={selectedId ?? ""}
           onChange={(e) => setSelectedId(e.target.value || null)}
           style={{

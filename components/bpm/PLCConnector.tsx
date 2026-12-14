@@ -20,12 +20,14 @@ export interface PLCConnectorProps {
 }
 
 export function PLCConnector({ className = "" }: PLCConnectorProps) {
+  const fieldId = React.useId();
   const [protocol, setProtocol] = useState<PLCProtocol>("modbus-tcp");
   const [endpoint, setEndpoint] = useState("192.168.1.10:502");
   const [topics, setTopics] = useState("line1/pressures/*");
   const [status, setStatus] = useState<"disconnected" | "connecting" | "connected">("disconnected");
 
   const field: React.CSSProperties = {
+    boxSizing: "border-box",
     width: "100%",
     padding: "8px 10px",
     borderRadius: "var(--bpm-radius-sm)",
@@ -58,8 +60,8 @@ export function PLCConnector({ className = "" }: PLCConnectorProps) {
     >
       <div style={{ fontWeight: 700, color: "var(--bpm-text-primary)" }}>Connexion automate</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-        <label style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Protocole</label>
-        <select
+        <label htmlFor={fieldId + "-1"} style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Protocole</label>
+        <select id={fieldId + "-1"}
           value={protocol}
           onChange={(e) => setProtocol(e.target.value as PLCProtocol)}
           style={field}
@@ -71,8 +73,8 @@ export function PLCConnector({ className = "" }: PLCConnectorProps) {
         </select>
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-        <label style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Point de terminaison</label>
-        <input
+        <label htmlFor={fieldId + "-2"} style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Point de terminaison</label>
+        <input id={fieldId + "-2"}
           value={endpoint}
           onChange={(e) => setEndpoint(e.target.value)}
           style={field}
@@ -80,10 +82,10 @@ export function PLCConnector({ className = "" }: PLCConnectorProps) {
         />
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-        <label style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>
+        <label htmlFor={fieldId + "-3"} style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>
           Topics / tags (aperçu)
         </label>
-        <textarea
+        <textarea id={fieldId + "-3"}
           value={topics}
           onChange={(e) => setTopics(e.target.value)}
           rows={3}

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useEffect } from "react";
+import React, { useId } from "react";
+import { useDialogLayer } from "./dialog-layer";
 import { useBpmLocale } from "./i18n";
 
 export type ConfirmModalVariant = "danger" | "warning" | "info";
@@ -77,33 +78,16 @@ export function ConfirmModal({
   const t = STRINGS[bpmLocale];
   const effConfirmLabel = confirmLabel ?? t.confirmDefault;
   const effCancelLabel = cancelLabel ?? t.cancelDefault;
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) onCancel();
-    };
-    if (isOpen) {
-      document.addEventListener("keydown", handleEscape);
-      document.body.style.overflow = "hidden";
-    }
-    return () => {
-      document.removeEventListener("keydown", handleEscape);
-      document.body.style.overflow = "";
-    };
-  }, [isOpen, onCancel]);
-
-  if (!isOpen) return null;
+  const dialog = useDialogLayer(isOpen, onCancel, isLoading);
+  const titleId = useId();
+  const descriptionId = useId();
+  if (!isOpen) return dialog.render(null);
 
   const styles = VARIANT_STYLES[variant];
 
-  const handleBackdropClick = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) onCancel();
-  };
-
-  return (
+  return dialog.render(
     <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="confirm-modal-title"
+      className="bpm-confirm-modal-backdrop"
       style={{
         position: "fixed",
         inset: 0,
@@ -114,15 +98,22 @@ export function ConfirmModal({
         padding: 24,
         background: "var(--bpm-overlay-bg)",
       }}
-      onClick={handleBackdropClick}
+      onClick={dialog.backdropClick}
     >
       <div
+        {...dialog.panelProps}
+        role="dialog"
+        aria-modal="true"
+        aria-busy={isLoading}
+        aria-labelledby={titleId}
+        aria-describedby={descriptionId}
         className="bpm-confirm-modal"
         style={{
           background: "var(--bpm-bg-primary)",
           borderRadius: "var(--bpm-radius)",
           boxShadow: "var(--bpm-shadow)",
           maxWidth: 420,
+          maxHeight: "90vh", overflowWrap: "anywhere",
           width: "100%",
           overflow: "hidden",
           display: "flex",
@@ -142,7 +133,7 @@ export function ConfirmModal({
           }}
         >
           <h2
-            id="confirm-modal-title"
+            id={titleId}
             style={{
               margin: 0,
               fontSize: "var(--bpm-font-size-lg)",
@@ -156,14 +147,14 @@ export function ConfirmModal({
         <div
           style={{
             padding: "16px 24px",
-            flex: 1,
+            flex: 1, overflowY: "auto", overscrollBehavior: "contain",
           }}
         >
-          <p
+          <p id={descriptionId}
             style={{
               margin: 0,
               fontSize: "var(--bpm-font-size-base)",
-              color: "var(--bpm-text-muted)",
+              color: "var(--bpm-text-secondary)",
               lineHeight: 1.5,
             }}
           >
@@ -174,7 +165,7 @@ export function ConfirmModal({
           style={{
             display: "flex",
             alignItems: "stretch",
-            gap: 12,
+            gap: 12, flexWrap: "wrap",
             padding: "16px 24px",
             borderTop: "1px solid var(--bpm-border)",
             background: "var(--bpm-bg-primary)",
@@ -183,10 +174,10 @@ export function ConfirmModal({
           <button
             type="button"
             className="bpm-confirm-modal-cancel"
-            onClick={onCancel}
+            onClick={dialog.dismiss}
             disabled={isLoading}
             style={{
-              flex: 1,
+              flex: "1 1 96px", minHeight: 44,
               padding: "8px 16px",
               border: "1px solid var(--bpm-border)",
               borderRadius: "var(--bpm-radius)",
@@ -205,8 +196,9 @@ export function ConfirmModal({
             className="bpm-confirm-modal-confirm"
             onClick={onConfirm}
             disabled={isLoading}
+            aria-label={isLoading ? effConfirmLabel : undefined}
             style={{
-              flex: 1,
+              flex: "1 1 96px", minHeight: 44,
               padding: "8px 16px",
               border: "none",
               borderRadius: "var(--bpm-radius)",

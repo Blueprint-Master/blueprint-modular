@@ -3,6 +3,246 @@
   "ontology": "packages/core/src/schema/app-spec.ts (Ω AppSpec) — frames câblés dans lib/semantics/types.ts (FRAME_SOURCE)",
   "note": "Valeurs PROPOSÉES par la boucle, jamais arrêtées en autonomie. status: proposed (à valider) | needs-curation (question posée au curateur) | curated (décision humaine). Curation : éditer ce fichier puis régénérer registre + llms.txt (npm run generate:llms && npm run generate:mcp-registry) et valider (python3 scripts/validate-semantics.py).",
   "components": {
+    "searchfield": {
+      "semanticRole": "saisie",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Filtrer une liste avec une requête effaçable, sans perdre le focus.",
+        "pairWith": [
+          "bpm.table"
+        ],
+        "avoid": "Pour compléter une entité distante, utiliser bpm.autocomplete."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "segmentedcontrol": {
+      "semanticRole": "saisie",
+      "frame": "rule",
+      "agentGuidance": {
+        "use": "Choisir une valeur exclusive parmi quelques options visibles.",
+        "pairWith": [
+          "bpm.radioGroup"
+        ],
+        "avoid": "Pour changer de panneau, utiliser bpm.tabs."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "tageditor": {
+      "semanticRole": "saisie",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Ajouter et retirer des étiquettes libres en évitant les doublons.",
+        "pairWith": [
+          "bpm.chip"
+        ],
+        "avoid": "Pour une liste fermée, utiliser bpm.selectbox."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "quantitystepper": {
+      "semanticRole": "saisie",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Ajuster une quantité entière bornée par pas avec deux commandes.",
+        "pairWith": [
+          "bpm.numberInput"
+        ],
+        "avoid": "Pour un montant décimal libre, utiliser bpm.numberInput."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "copyfield": {
+      "semanticRole": "action",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Copier une valeur et confirmer uniquement après succès de l’adaptateur de presse-papiers.",
+        "pairWith": [
+          "bpm.labelValue"
+        ],
+        "avoid": "Pour partager un document, choisir bpm.exportButton."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "passwordfield": {
+      "semanticRole": "saisie",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Saisir un mot de passe avec affichage temporaire et masquage à la sortie du groupe.",
+        "pairWith": [
+          "bpm.input"
+        ],
+        "avoid": "Ce champ ne vérifie pas les identifiants. Pour un texte visible, employer bpm.input."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "errorsummary": {
+      "semanticRole": "feedback",
+      "frame": "workflow",
+      "agentGuidance": {
+        "use": "Regrouper les erreurs de saisie et rejoindre le champ à corriger.",
+        "pairWith": [
+          "bpm.input"
+        ],
+        "avoid": "Pour une panne réseau, préférer bpm.message."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "undonotice": {
+      "semanticRole": "feedback",
+      "frame": "event",
+      "agentGuidance": {
+        "use": "Confirmer une modification réversible et proposer son annulation explicite.",
+        "pairWith": [
+          "bpm.toast"
+        ],
+        "avoid": "Pour une suppression définitive, demander une confirmation avec bpm.confirmModal."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "syncstatus": {
+      "semanticRole": "feedback",
+      "frame": "connector",
+      "agentGuidance": {
+        "use": "Préciser si les données sont locales, en attente, en cours, synchronisées ou en erreur.",
+        "pairWith": [
+          "bpm.offlineIndicator"
+        ],
+        "avoid": "Ne déduire aucun succès de la connexion seule. Pour l’état du réseau, utiliser bpm.offlineIndicator."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "conflictresolver": {
+      "semanticRole": "composite",
+      "frame": "workflow",
+      "agentGuidance": {
+        "use": "Présenter deux versions concurrentes et confirmer un choix explicite sans option présélectionnée.",
+        "pairWith": [
+          "bpm.diffViewer"
+        ],
+        "avoid": "Pour une simple comparaison en lecture seule, utiliser bpm.diffViewer."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "creationmenu": {
+      "semanticRole": "action",
+      "frame": "workflow",
+      "agentGuidance": {
+        "use": "Ouvrir un choix de création depuis un bouton plus et rendre le focus à la fermeture.",
+        "pairWith": [
+          "bpm.fab"
+        ],
+        "avoid": "Pour une seule action directe, utiliser bpm.fab."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "fontspecimen": {
+      "semanticRole": "affichage",
+      "frame": "meta",
+      "agentGuidance": {
+        "use": "Comparer une phrase dans les rôles titre, texte et chiffres de la charte active.",
+        "pairWith": [
+          "bpm.title"
+        ],
+        "avoid": "Pour une édition de police, utiliser un éditeur spécialisé. Pour un titre seul, utiliser bpm.title."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "reviewcard": {
+      "semanticRole": "composite",
+      "frame": "workflow",
+      "agentGuidance": {
+        "use": "Présenter la question avant la réponse et proposer un rappel actif.",
+        "pairWith": [
+          "bpm.progress"
+        ],
+        "avoid": "Pour une liste de réponses consultables, choisir bpm.accordion."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "swatchpicker": {
+      "semanticRole": "saisie",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Sélectionner une teinte nommée dans un nuancier fermé, au clavier ou au toucher.",
+        "pairWith": [
+          "bpm.colorPicker"
+        ],
+        "avoid": "Pour créer une couleur libre, choisir bpm.colorPicker."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "checklist": {
+      "semanticRole": "composite",
+      "frame": "workflow",
+      "agentGuidance": {
+        "use": "Cocher plusieurs tâches indépendantes et suivre le nombre de tâches terminées.",
+        "pairWith": [
+          "bpm.checkbox"
+        ],
+        "avoid": "Pour un choix unique, utiliser bpm.radioGroup."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "worldclock": {
+      "semanticRole": "affichage",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Afficher un instant dans plusieurs fuseaux horaires avec le jour local.",
+        "pairWith": [
+          "bpm.timeInput"
+        ],
+        "avoid": "Pour choisir une heure de rendez-vous, utiliser bpm.timeInput."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
     "metric": {
       "semanticRole": "indicateur",
       "frame": "kpi",
@@ -45,7 +285,7 @@
       "semanticRole": "affichage",
       "frame": "section",
       "agentGuidance": {
-        "use": "Hiérarchiser la page : annoncer une Section Ω et son niveau (1 à 4).",
+        "use": "Annoncer le titre principal de la page avec children uniquement.",
         "pairWith": ["bpm.text", "bpm.divider", "bpm.pageLayout"],
         "avoid": "Mettre en avant une valeur de données (bpm.metric ou bpm.labelValue)."
       },
@@ -180,10 +420,16 @@
       "frame": "entity",
       "agentGuidance": {
         "use": "Représenter un acteur (utilisateur, contact) de façon compacte : initiales ou photo.",
-        "pairWith": ["bpm.activityFeed", "bpm.commentThread", "bpm.table"],
+        "pairWith": [
+          "bpm.activityFeed",
+          "bpm.commentThread",
+          "bpm.table"
+        ],
         "avoid": "Illustration générique (bpm.image) ou statut d'un acteur (bpm.badge)."
       },
-      "contextHints": ["Identité d'un acteur : nom pour les initiales, URL d'image optionnelle."],
+      "contextHints": [
+        "Fournir initials pour le repli si la photo manque et alt pour l’image. Une identité affichée ne suffit pas à vérifier un droit."
+      ],
       "status": "needs-curation",
       "curationQuestion": "Ω n'a pas de frame « acteur » : avatar (et orgChart) sont rattachés à entity par défaut. Faut-il introduire un frame acteur/identité dans le seed Ω, ou les rattacher à permission (Role) ?"
     },
@@ -770,10 +1016,17 @@
       "frame": "event",
       "agentGuidance": {
         "use": "Historique ordonné d'événements datés : audit d'une instance, jalons d'un dossier.",
-        "pairWith": ["bpm.badge", "bpm.card", "bpm.statusTracker"],
+        "pairWith": [
+          "bpm.badge",
+          "bpm.card",
+          "bpm.statusTracker"
+        ],
         "avoid": "Flux social avec acteurs (bpm.activityFeed) ou suivi d'étapes normées (bpm.statusTracker)."
       },
-      "contextHints": ["Événements ISO datés (DomainEvent), groupables par date ; ordre chronologique signifiant."],
+      "contextHints": [
+        "Événements ISO datés (DomainEvent), groupables par date ; ordre chronologique signifiant.",
+        "Fixer le fuseau et le sens de lecture. Pour mesurer une fréquence, agréger les événements par période en amont et fournir la série à bpm.lineChart."
+      ],
       "status": "needs-curation",
       "curationQuestion": "timeline (et activityFeed) : simple affichage d'événements ou indicateur de charge/fréquence (compte d'événements par période) ? Trancher si un bloc indicateur doit être porté et avec quelle temporalité."
     },
@@ -813,10 +1066,17 @@
       "frame": "event",
       "agentGuidance": {
         "use": "Flux d'activité récent avec acteurs (avatars) et dates relatives : qui a fait quoi, quand.",
-        "pairWith": ["bpm.avatar", "bpm.card", "bpm.notificationCenter"],
+        "pairWith": [
+          "bpm.avatar",
+          "bpm.card",
+          "bpm.notificationCenter"
+        ],
         "avoid": "Historique d'audit d'une instance précise (bpm.timeline) ou notifications actionnables (bpm.notificationCenter)."
       },
-      "contextHints": ["Événements multi-acteurs triés du plus récent au plus ancien ; les dates relatives supposent un flux vivant."],
+      "contextHints": [
+        "Événements multi-acteurs triés du plus récent au plus ancien ; les dates relatives supposent un flux vivant.",
+        "Garder un horodatage absolu pour chaque action. La longueur du flux dépend de la pagination et ne mesure pas le volume d’activité."
+      ],
       "status": "needs-curation",
       "curationQuestion": "activityFeed (et timeline) : simple affichage d'événements ou indicateur d'activité (fréquence/volume par période) ? Trancher si un bloc indicateur doit être porté."
     },
@@ -825,10 +1085,16 @@
       "frame": "entity",
       "agentGuidance": {
         "use": "Hiérarchie d'acteurs ou d'unités (organigramme) repliable.",
-        "pairWith": ["bpm.avatar", "bpm.drawer"],
+        "pairWith": [
+          "bpm.avatar",
+          "bpm.drawer"
+        ],
         "avoid": "Arborescence de données génériques (bpm.treeview) ou processus (bpm.flowDiagram)."
       },
-      "contextHints": ["Relation hiérarchique entre acteurs ; profondeur et largeur lisibles."],
+      "contextHints": [
+        "Relation hiérarchique entre acteurs ; profondeur et largeur lisibles.",
+        "Éviter cycles et doublons dans la hiérarchie. Les liens de rattachement ne déterminent pas les permissions des personnes représentées."
+      ],
       "status": "needs-curation",
       "curationQuestion": "Ω n'a pas de frame « acteur » : orgChart (et avatar) sont rattachés à entity par défaut. Faut-il introduire un frame acteur/identité dans le seed Ω, ou les rattacher à permission (Role) ?"
     },
@@ -902,21 +1168,34 @@
       "semanticRole": "indicateur",
       "frame": "kpi",
       "indicator": {
-        "indicatorType": ["tendance", "distribution", "ratio"],
+        "indicatorType": [
+          "tendance",
+          "distribution",
+          "ratio"
+        ],
         "directionality": "contextuel",
         "temporality": "contextuel"
       },
       "agentGuidance": {
-        "use": "Graphique générique des apps générées (règle llms.txt : seul graphique autorisé) : porte le type de mesure que sa trace exprime (ligne=tendance, barres=distribution, jauge=progression…).",
-        "pairWith": ["bpm.metric", "bpm.dateRangePicker", "bpm.dataExplorer"],
-        "avoid": "Visualisations où un composant dédié dit mieux le sens dans CE repo (bpm.lineChart & co servent la vitrine) ; jamais pour une valeur unique (bpm.metric)."
+        "use": "Afficher les graphiques des applications Next générées avec une trace Plotly adaptée à la mesure, par exemple une courbe pour une tendance ou des barres pour des catégories.",
+        "pairWith": [
+          "bpm.metric",
+          "bpm.dateRangePicker",
+          "bpm.dataExplorer"
+        ],
+        "avoid": "Pour une valeur de synthèse isolée, employer bpm.metric."
       },
       "indicatorRelations": [
-        { "type": "contraste-avec", "target": "bpm.metric", "note": "vue détaillée d'une mesure vs scalaire de synthèse" }
+        {
+          "type": "contraste-avec",
+          "target": "bpm.metric",
+          "note": "vue détaillée d'une mesure vs scalaire de synthèse"
+        }
       ],
       "contextHints": [
         "Le sens dépend de la trace Plotly choisie — expliciter type/direction dans la légende.",
-        "Données conformes au schéma de la trace (séries, catégories, valeurs)."
+        "Données conformes au schéma de la trace (séries, catégories, valeurs).",
+        "Nommer axes et unités. Pour une série, préciser le pas de temps et les données manquantes. Pour une jauge, indiquer les bornes et la cible."
       ],
       "status": "needs-curation",
       "curationQuestion": "plotlyChart est LE graphique des apps générées mais son sens dépend de la trace : faut-il décliner la sémantique par usage (sous-types tendance/distribution/jauge) plutôt qu'un indicatorType multiple avec direction/temporalité contextuelles ?"
@@ -952,11 +1231,18 @@
       "semanticRole": "affichage",
       "frame": "connector",
       "agentGuidance": {
-        "use": "Matérialiser l'identifiant d'une entité en code-barres scannable (EAN-13, Code 128) : étiquette, traçabilité logistique.",
-        "pairWith": ["bpm.qrCode", "bpm.labelValue", "bpm.invoiceTemplate"],
+        "use": "Encoder localement un identifiant logistique en EAN-13 ou Code 128 B pour une étiquette à scanner.",
+        "pairWith": [
+          "bpm.qrCode",
+          "bpm.labelValue",
+          "bpm.invoiceTemplate"
+        ],
         "avoid": "Lien ou contenu riche à encoder (bpm.qrCode) ou identifiant à lire par un humain (bpm.labelValue)."
       },
-      "contextHints": ["Identifiant stable et normé de l'entité ; destiné à un scan physique."],
+      "contextHints": [
+        "Identifiant stable et normé de l'entité ; destiné à un scan physique.",
+        "En EAN-13, fournir 12 chiffres ou 13 avec clé correcte, en conservant les zéros initiaux. En Code 128 B, utiliser les caractères ASCII imprimables de 32 à 126. Préserver les zones de silence et vérifier une épreuve imprimée avec un lecteur."
+      ],
       "status": "needs-curation",
       "curationQuestion": "Identification & traçabilité (barcode/qrCode/nfcBadge) : Ω n'a pas de frame identification. Rattachement proposé à connector (pont physique↔numérique) — valider, ou rattacher à entity (identifiant), ou créer un frame dédié dans le seed Ω ?"
     },
@@ -965,10 +1251,16 @@
       "frame": "connector",
       "agentGuidance": {
         "use": "Encoder un lien ou un contenu (URL, vCard, texte) à destination d'un scan mobile : passerelle écran→téléphone.",
-        "pairWith": ["bpm.barcode", "bpm.card"],
+        "pairWith": [
+          "bpm.barcode",
+          "bpm.card"
+        ],
         "avoid": "Identifiant logistique normé (bpm.barcode) ou information à lire à l'œil."
       },
-      "contextHints": ["Contenu encodé court et stable ; tester la scannabilité à la taille rendue."],
+      "contextHints": [
+        "Contenu encodé court et stable ; tester la scannabilité à la taille rendue.",
+        "Vérifier le contraste des modules et de la marge dans les deux thèmes. Afficher aussi une destination lisible et un lien accessible pour le même appareil."
+      ],
       "status": "needs-curation",
       "curationQuestion": "Identification & traçabilité (barcode/qrCode/nfcBadge) : Ω n'a pas de frame identification. Rattachement proposé à connector — valider, ou rattacher à entity, ou créer un frame dédié ?"
     },
@@ -976,11 +1268,17 @@
       "semanticRole": "affichage",
       "frame": "connector",
       "agentGuidance": {
-        "use": "Représenter un badge/tag NFC et son état de lecture (Scannable…) : contrôle d'accès, pointage, inventaire.",
-        "pairWith": ["bpm.badge", "bpm.labelValue", "bpm.toast"],
+        "use": "Afficher le statut communiqué par un lecteur NFC lors d’un inventaire ou d’un pointage.",
+        "pairWith": [
+          "bpm.badge",
+          "bpm.labelValue",
+          "bpm.toast"
+        ],
         "avoid": "Identification visuelle scannable par caméra (bpm.qrCode, bpm.barcode)."
       },
-      "contextHints": ["Représente le support physique et son statut ; la lecture réelle dépend du matériel (Web NFC)."],
+      "contextHints": [
+        "Alimenter label et variant depuis l’état réel du lecteur. Le composant reste visuel et ne lit aucun tag, ne contrôle aucun accès et ne vérifie pas le matériel."
+      ],
       "status": "needs-curation",
       "curationQuestion": "Identification & traçabilité (barcode/qrCode/nfcBadge) : Ω n'a pas de frame identification. Rattachement proposé à connector — valider, ou rattacher à entity, ou créer un frame dédié ?"
     },
@@ -1087,11 +1385,11 @@
       "semanticRole": "affichage",
       "frame": "section",
       "agentGuidance": {
-        "use": "Alias de bpm.title (niveaux 1 à 4) : hiérarchiser la page quand title est masqué par un import local.",
+        "use": "Définir un titre dont le niveau de 1 à 4 dépend de la structure du contenu.",
         "pairWith": ["bpm.text", "bpm.divider"],
         "avoid": "Usage par défaut — préférer bpm.title ou bpm.title1…title4."
       },
-      "contextHints": ["Même sémantique que bpm.title."],
+      "contextHints": ["Passer level pour un niveau dynamique. Les variantes bpm.title1 à bpm.title4 ont un niveau fixe."],
       "status": "proposed"
     },
     "markdown": {
@@ -1220,10 +1518,17 @@
       "frame": "ai",
       "agentGuidance": {
         "use": "Comparer deux versions d'un texte/code (split ou unified) : relecture d'une proposition IA, audit de modification.",
-        "pairWith": ["bpm.codeEditor", "bpm.button", "bpm.confirmModal"],
+        "pairWith": [
+          "bpm.codeEditor",
+          "bpm.button",
+          "bpm.confirmModal"
+        ],
         "avoid": "Affichage d'une seule version (bpm.codeBlock) ou comparaison de données tabulaires (bpm.table)."
       },
-      "contextHints": ["Deux versions comparables du même contenu ; la décision (accepter/rejeter) suit la lecture du diff."],
+      "contextHints": [
+        "Deux versions comparables du même contenu ; la décision (accepter/rejeter) suit la lecture du diff.",
+        "Identifier clairement la version de référence et la proposition. Utiliser unified sur écran étroit. Le composant compare des lignes et laisse la fusion au service appelant."
+      ],
       "status": "needs-curation",
       "curationQuestion": "diffViewer : frame ai (revue de sorties IA, catégorie actuelle) ou entity (versionnage de données métier) ? Le rattachement détermine ses associations sémantiques."
     },
@@ -1265,10 +1570,16 @@
       "frame": "workflow",
       "agentGuidance": {
         "use": "Planifier et suivre des tâches datées avec dépendances et jalons sur un axe temporel : qui fait quoi, quand, dans quel ordre.",
-        "pairWith": ["bpm.statusTracker", "bpm.timeline", "bpm.badge"],
+        "pairWith": [
+          "bpm.statusTracker",
+          "bpm.timeline",
+          "bpm.badge"
+        ],
         "avoid": "Historique d'événements passés en lecture seule (bpm.timeline) ou agenda d'événements ponctuels (bpm.scheduler)."
       },
-      "contextHints": ["Tâches avec start/end et dépendances, arrangées sur un axe temporel ; la todayLine situe l'avancement réel."],
+      "contextHints": [
+        "Vérifier que chaque tâche a un identifiant unique, des dates valides et des dépendances résolues. todayLine repère la date du jour. Seul progress renseigne l’avancement déclaré."
+      ],
       "status": "needs-curation",
       "curationQuestion": "gantt : simple affichage d'un planning ou indicateur de respect d'échéance (retard/avance vs jalons) ? Si indicateur, porter un bloc indicator (statut/progression, temporality série) et trancher le frame — workflow vs un frame 'planning' aujourd'hui absent de Ω."
     },
@@ -1585,6 +1896,941 @@
       },
       "contextHints": [
         "Composant React SSR-safe ; API typée et exemples dans BPM_API.md. Données sérialisables et renderers React optionnels."
+      ],
+      "status": "proposed"
+    },
+    "anomalyalert": {
+      "semanticRole": "indicateur",
+      "frame": "kpi",
+      "indicator": {
+        "indicatorType": [
+          "scalaire-kpi",
+          "statut"
+        ],
+        "directionality": "contextuel",
+        "temporality": "instantane"
+      },
+      "agentGuidance": {
+        "use": "Signaler un écart entre mesure attendue et mesure observée, avec une gravité explicite ou calculée.",
+        "pairWith": [
+          "bpm.metric",
+          "bpm.lineChart",
+          "bpm.alarmPanel"
+        ],
+        "avoid": "Une simple information sans repère relève de bpm.message."
+      },
+      "indicatorRelations": [
+        {
+          "type": "derive-de",
+          "target": "bpm.metric",
+          "note": "L’alerte attire l’attention sur une mesure qui s’écarte de son repère."
+        }
+      ],
+      "contextHints": [
+        "Aligner expected, actual et context.reference dans la même unité.",
+        "Lorsque history est fourni, vérifier que le dernier point correspond à la mesure signalée."
+      ],
+      "status": "proposed"
+    },
+    "livegauge": {
+      "semanticRole": "indicateur",
+      "frame": "kpi",
+      "indicator": {
+        "indicatorType": [
+          "scalaire-kpi",
+          "ratio"
+        ],
+        "directionality": "borne-cible",
+        "temporality": "instantane"
+      },
+      "agentGuidance": {
+        "use": "Positionner la dernière mesure sur un cadran gradué avec des seuils hauts.",
+        "pairWith": [
+          "bpm.liveChart",
+          "bpm.sensorGrid",
+          "bpm.labelValue"
+        ],
+        "avoid": "Une tendance demande bpm.liveChart. Pour un seuil bas critique, éviter de le représenter comme un dépassement haut."
+      },
+      "indicatorRelations": [
+        {
+          "type": "contraste-avec",
+          "target": "bpm.liveChart",
+          "note": "La jauge situe le niveau actuel, la courbe révèle les franchissements antérieurs."
+        }
+      ],
+      "contextHints": [
+        "Indiquer l’unité dans le libellé et garantir min < max.",
+        "Garder warningAbove et criticalAbove dans l’échelle et dans cet ordre."
+      ],
+      "status": "proposed"
+    },
+    "approvalflow": {
+      "semanticRole": "composite",
+      "frame": "workflow",
+      "agentGuidance": {
+        "use": "Présenter les approbateurs successifs et enregistrer leur décision avec un commentaire éventuel.",
+        "pairWith": [
+          "bpm.statusTracker",
+          "bpm.commentThread",
+          "bpm.changelog"
+        ],
+        "avoid": "Un parcours de saisie relève de bpm.wizardForm. Une validation visuelle ne confère aucun droit."
+      },
+      "contextHints": [
+        "Identifier chaque étape et son responsable.",
+        "Relier onApprove et onReject au service qui vérifie les droits et persiste la décision."
+      ],
+      "status": "proposed"
+    },
+    "addressinput": {
+      "semanticRole": "saisie",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Saisir une adresse postale en texte libre ou en lignes, code postal et ville séparés.",
+        "pairWith": [
+          "bpm.wizardForm",
+          "bpm.labelValue"
+        ],
+        "avoid": "Un point géographique ou une emprise cadastrale demande bpm.locationField."
+      },
+      "contextHints": [
+        "Choisir le mode selon les champs à conserver. Vérifier la compatibilité des règles postales avec le pays avant de les appliquer."
+      ],
+      "status": "proposed"
+    },
+    "aiquerybar": {
+      "semanticRole": "saisie",
+      "frame": "ai",
+      "agentGuidance": {
+        "use": "Recueillir une question en langage naturel sur les données avec des suggestions de départ.",
+        "pairWith": [
+          "bpm.dataExplorer",
+          "bpm.table",
+          "bpm.streamingText"
+        ],
+        "avoid": "Pour suivre plusieurs tours de conversation, utiliser bpm.chatInterface."
+      },
+      "contextHints": [
+        "Relier onQuery au périmètre de données autorisé et répercuter loading pendant le calcul. La barre ne traite pas la requête."
+      ],
+      "status": "proposed"
+    },
+    "alarmpanel": {
+      "semanticRole": "composite",
+      "frame": "event",
+      "agentGuidance": {
+        "use": "Trier les alarmes par gravité et distinguer l’acquittement du retrait de la liste.",
+        "pairWith": [
+          "bpm.machineStatus",
+          "bpm.sensorGrid",
+          "bpm.anomalyAlert"
+        ],
+        "avoid": "Les notifications ordinaires relèvent de bpm.notificationCenter. Retirer une alarme ne prouve pas sa résolution."
+      },
+      "contextHints": [
+        "Conserver un identifiant par alarme et relier onAcknowledge et onDismiss à des actions distinctes."
+      ],
+      "status": "proposed"
+    },
+    "assistantpanel": {
+      "semanticRole": "composite",
+      "frame": "ai",
+      "agentGuidance": {
+        "use": "Ouvrir un assistant latéral contextuel avec des questions préétablies et une réponse progressive.",
+        "pairWith": [
+          "bpm.suggestionCard",
+          "bpm.diffViewer"
+        ],
+        "avoid": "Pour un dialogue dont l’application pilote tous les échanges, préférer bpm.chatInterface."
+      },
+      "contextHints": [
+        "Vérifier la disponibilité de /api/ai/chat. Pour une démonstration isolée, couvrir chaque question avec demoAnswers. Le mode demo seul ne garantit pas l’absence d’appel."
+      ],
+      "status": "proposed"
+    },
+    "breadcrumbs": {
+      "semanticRole": "navigation",
+      "frame": "section",
+      "agentGuidance": {
+        "use": "Indiquer le chemin vers la vue courante et réduire les niveaux intermédiaires lorsque la place manque.",
+        "pairWith": [
+          "bpm.drillDown",
+          "bpm.title1"
+        ],
+        "avoid": "Pour naviguer entre vues de même rang, employer bpm.tabs."
+      },
+      "contextHints": [
+        "Ordonner items de la racine à la feuille. Ajuster maxItems sur petit écran et vérifier l’accès aux ancêtres masqués."
+      ],
+      "status": "proposed"
+    },
+    "changelog": {
+      "semanticRole": "affichage",
+      "frame": "event",
+      "agentGuidance": {
+        "use": "Retracer les modifications d’un objet en associant ancienne valeur, nouvelle valeur, auteur et date.",
+        "pairWith": [
+          "bpm.diffViewer",
+          "bpm.timeline",
+          "bpm.avatar"
+        ],
+        "avoid": "Pour comparer deux textes ligne par ligne, employer bpm.diffViewer."
+      },
+      "contextHints": [
+        "Fournir les changements dans l’ordre attendu avec des dates explicites. Masquer les champs confidentiels avant transmission."
+      ],
+      "status": "proposed"
+    },
+    "chat": {
+      "semanticRole": "composite",
+      "frame": "ai",
+      "agentGuidance": {
+        "use": "Essayer une conversation avec un modèle Ollama installé sur le poste qui exécute le navigateur.",
+        "pairWith": [
+          "bpm.modelSelector"
+        ],
+        "avoid": "Pour une messagerie déployée ou un service distant, employer bpm.chatInterface."
+      },
+      "contextHints": [
+        "Vérifier le modèle installé et la disponibilité du service local sur le port 11434. Une URL localhost désigne le poste de l’utilisateur."
+      ],
+      "status": "proposed"
+    },
+    "commentthread": {
+      "semanticRole": "composite",
+      "frame": "event",
+      "agentGuidance": {
+        "use": "Organiser les commentaires et réponses rattachés à une même fiche ou décision.",
+        "pairWith": [
+          "bpm.avatar",
+          "bpm.approvalFlow"
+        ],
+        "avoid": "Une suite d’événements en lecture seule relève de bpm.timeline."
+      },
+      "contextHints": [
+        "Conserver les identifiants de parent, les auteurs et les dates. Limiter la profondeur avec maxDepth et persister les réponses via onPost."
+      ],
+      "status": "proposed"
+    },
+    "comparison": {
+      "semanticRole": "indicateur",
+      "frame": "kpi",
+      "indicator": {
+        "indicatorType": [
+          "distribution",
+          "scalaire-kpi"
+        ],
+        "directionality": "contextuel",
+        "temporality": "instantane"
+      },
+      "agentGuidance": {
+        "use": "Comparer plusieurs options sur les mêmes critères chiffrés, avec un repère propre à chaque critère.",
+        "pairWith": [
+          "bpm.metric",
+          "bpm.table",
+          "bpm.radarChart"
+        ],
+        "avoid": "Une liste de faits sans classement relève de bpm.table. Écarter la surbrillance si aucun ordre de préférence n’est défini."
+      },
+      "indicatorRelations": [
+        {
+          "type": "contraste-avec",
+          "target": "bpm.metric",
+          "note": "Chaque dimension est lue pour plusieurs options au lieu d’une valeur isolée."
+        }
+      ],
+      "contextHints": [
+        "Aligner dimensions et clés de chaque option. Vérifier unité et direction dans contexts pour chaque critère.",
+        "Une valeur manquante ne doit pas compter comme un zéro."
+      ],
+      "status": "proposed"
+    },
+    "contextmenu": {
+      "semanticRole": "action",
+      "frame": "section",
+      "agentGuidance": {
+        "use": "Proposer des actions secondaires liées à la ligne ou à l’objet ciblé.",
+        "pairWith": [
+          "bpm.table",
+          "bpm.groupedList",
+          "bpm.button"
+        ],
+        "avoid": "Une action essentielle doit avoir une commande visible, par exemple bpm.button."
+      },
+      "contextHints": [
+        "Relier chaque entrée à l’objet courant. Rendre les actions disponibles par clic simple et au clavier sans exiger de clic droit."
+      ],
+      "status": "proposed"
+    },
+    "decisiontree": {
+      "semanticRole": "composite",
+      "frame": "rule",
+      "agentGuidance": {
+        "use": "Faire parcourir une suite de questions conditionnelles jusqu’à une action ou une conclusion.",
+        "pairWith": [
+          "bpm.message",
+          "bpm.button"
+        ],
+        "avoid": "Une suite d’états persistants et de transitions autorisées relève de bpm.stateMachine."
+      },
+      "contextHints": [
+        "Fournir une racine, des identifiants distincts et des cibles résolues. Vérifier que chaque branche mène à une issue."
+      ],
+      "status": "proposed"
+    },
+    "drilldown": {
+      "semanticRole": "navigation",
+      "frame": "section",
+      "agentGuidance": {
+        "use": "Descendre de la synthèse au détail par niveaux successifs et remonter au niveau parent.",
+        "pairWith": [
+          "bpm.breadcrumbs",
+          "bpm.table",
+          "bpm.metric"
+        ],
+        "avoid": "Pour ouvrir une fiche tout en gardant la liste visible, employer bpm.masterDetail."
+      },
+      "contextHints": [
+        "Piloter currentLevel, onDrill et onBack avec le même chemin. Conserver les filtres à chaque remontée."
+      ],
+      "status": "proposed"
+    },
+    "emailcomposer": {
+      "semanticRole": "composite",
+      "frame": "connector",
+      "agentGuidance": {
+        "use": "Préparer un courriel avec destinataire, objet, corps et modèle éventuel, puis transmettre le brouillon au service d’envoi.",
+        "pairWith": [
+          "bpm.richTextEditor",
+          "bpm.confirmModal"
+        ],
+        "avoid": "Pour enregistrer uniquement du texte, employer bpm.textarea. Ouvrir le formulaire ne livre aucun message."
+      },
+      "contextHints": [
+        "Vérifier le destinataire et le contenu avant onSend. Ne confirmer l’envoi qu’après réponse du service."
+      ],
+      "status": "proposed"
+    },
+    "exportbutton": {
+      "semanticRole": "action",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Télécharger un jeu de données délimité en CSV ou en JSON.",
+        "pairWith": [
+          "bpm.table",
+          "bpm.filterPanel",
+          "bpm.dataExplorer"
+        ],
+        "avoid": "Pour une sortie paginée destinée à l’impression, préférer bpm.reportPage."
+      },
+      "contextHints": [
+        "Limiter data aux lignes autorisées et sélectionnées. Vérifier colonnes, séparateur et encodage dans le lecteur cible."
+      ],
+      "status": "proposed"
+    },
+    "free": {
+      "semanticRole": "conteneur",
+      "frame": "section",
+      "agentGuidance": {
+        "use": "Isoler un fragment React personnalisé et le repérer par un nom stable pour diagnostiquer son rendu.",
+        "pairWith": [
+          "bpm.container",
+          "bpm.grid"
+        ],
+        "avoid": "Préférer un composant du catalogue si son contrat convient. Ne pas employer cette frontière d’erreur pour exécuter du contenu non fiable."
+      },
+      "contextHints": [
+        "Fournir name et children. Si le fragment échoue au rendu client, il peut disparaître. Garder les actions essentielles hors de la zone."
+      ],
+      "status": "proposed"
+    },
+    "geofence": {
+      "semanticRole": "saisie",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Dessiner et modifier des périmètres géographiques polygonaux sur une carte.",
+        "pairWith": [
+          "bpm.mapView",
+          "bpm.locationField"
+        ],
+        "avoid": "Pour afficher une position sans édition, employer bpm.mapView. Le dessin ne détecte pas à lui seul les entrées de zone."
+      },
+      "contextHints": [
+        "Charger les zones enregistrées et contrôler les sommets avant de persister onZonesChange."
+      ],
+      "status": "proposed"
+    },
+    "groupedlist": {
+      "semanticRole": "conteneur",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Répartir des éléments sous des en-têtes de groupe, avec sections repliables au besoin.",
+        "pairWith": [
+          "bpm.badge",
+          "bpm.inlineEdit"
+        ],
+        "avoid": "Pour agréger des valeurs à deux dimensions, utiliser bpm.pivotTable."
+      },
+      "contextHints": [
+        "Définir une clé de groupe stable, un libellé pour les valeurs absentes et un rendu renderItem qui conserve l’identité de chaque ligne."
+      ],
+      "status": "proposed"
+    },
+    "inlineedit": {
+      "semanticRole": "saisie",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Corriger directement une valeur de texte, de nombre ou de liste dans son contexte de lecture.",
+        "pairWith": [
+          "bpm.table",
+          "bpm.groupedList",
+          "bpm.toast"
+        ],
+        "avoid": "Pour des champs interdépendants, préférer un formulaire avec validation globale."
+      },
+      "contextHints": [
+        "Charger la valeur courante, fournir les options du sélecteur et conserver l’ancienne valeur si la sauvegarde échoue."
+      ],
+      "status": "proposed"
+    },
+    "invoicetemplate": {
+      "semanticRole": "affichage",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Composer un document de facturation avec émetteur, destinataire, quantités, prix unitaires et taux de taxe unique.",
+        "pairWith": [
+          "bpm.printLayout",
+          "bpm.labelValue"
+        ],
+        "avoid": "Pour plusieurs taux ou un calcul réglementaire complexe, préparer les calculs en amont et employer une mise en page dédiée."
+      },
+      "contextHints": [
+        "Préciser numéro et date. Exprimer le taux en fraction, puis rapprocher les totaux de ceux du système de facturation."
+      ],
+      "status": "proposed"
+    },
+    "livechart": {
+      "semanticRole": "indicateur",
+      "frame": "kpi",
+      "indicator": {
+        "indicatorType": [
+          "tendance"
+        ],
+        "directionality": "contextuel",
+        "temporality": "serie"
+      },
+      "agentGuidance": {
+        "use": "Suivre une mesure horodatée dans une fenêtre glissante et repérer ses franchissements de seuil.",
+        "pairWith": [
+          "bpm.liveGauge",
+          "bpm.alarmPanel",
+          "bpm.sensorGrid"
+        ],
+        "avoid": "Pour une série historique fixe, préférer bpm.lineChart."
+      },
+      "indicatorRelations": [
+        {
+          "type": "contraste-avec",
+          "target": "bpm.lineChart",
+          "note": "La fenêtre se décale au fil du temps alors que la série historique reste fixe."
+        }
+      ],
+      "contextHints": [
+        "Alimenter data avec des points ordonnés. Exprimer les horodatages et refreshInterval en millisecondes, bufferDuration en secondes.",
+        "Vérifier l’ancienneté du dernier point avant de présenter la série comme actuelle."
+      ],
+      "status": "proposed"
+    },
+    "locationfield": {
+      "semanticRole": "saisie",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Rechercher un lieu par adresse, préciser son contour et lire la surface calculée en hectares.",
+        "pairWith": [
+          "bpm.addressInput",
+          "bpm.mapView"
+        ],
+        "avoid": "Pour une adresse postale sans géocodage, employer bpm.addressInput."
+      },
+      "contextHints": [
+        "Préciser le pays de recherche et vérifier les conditions de transmission de l’adresse au géocodeur. Conserver la géométrie avec la mesure."
+      ],
+      "status": "proposed"
+    },
+    "machinestatus": {
+      "semanticRole": "indicateur",
+      "frame": "connector",
+      "indicator": {
+        "indicatorType": [
+          "statut"
+        ],
+        "directionality": "contextuel",
+        "temporality": "instantane"
+      },
+      "agentGuidance": {
+        "use": "Lire l’état courant d’un équipement et un détail de fonctionnement.",
+        "pairWith": [
+          "bpm.alarmPanel",
+          "bpm.sensorGrid",
+          "bpm.liveChart"
+        ],
+        "avoid": "Pour un indicateur numérique sans état de machine, préférer bpm.metric."
+      },
+      "contextHints": [
+        "Fournir un état issu du système métier avec une indication de fraîcheur. Une absence de données ne vaut pas un fonctionnement normal."
+      ],
+      "status": "proposed"
+    },
+    "mapview": {
+      "semanticRole": "affichage",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Superposer marqueurs, trajets et polygones sur un fond de carte Leaflet.",
+        "pairWith": [
+          "bpm.mapLegend",
+          "bpm.locationField"
+        ],
+        "avoid": "Pour une composition cartographique à plusieurs couches pilotées, préférer bpm.cartographicMap."
+      },
+      "contextHints": [
+        "Vérifier projection, ordre des coordonnées, hauteur du conteneur et attribution des tuiles. Prévoir une liste accessible des lieux."
+      ],
+      "status": "proposed"
+    },
+    "offlineindicator": {
+      "semanticRole": "feedback",
+      "frame": "connector",
+      "agentGuidance": {
+        "use": "Signaler une perte de connectivité ou des opérations locales à synchroniser.",
+        "pairWith": [
+          "bpm.toast",
+          "bpm.statusBox"
+        ],
+        "avoid": "Pour un incident du serveur avec réseau disponible, utiliser bpm.message. L’état du navigateur ne prouve pas la disponibilité du service."
+      },
+      "contextHints": [
+        "Brancher la file de synchronisation utilisée par l’application. Distinguer une tentative de reprise d’une confirmation de traitement."
+      ],
+      "status": "proposed"
+    },
+    "page": {
+      "semanticRole": "conteneur",
+      "frame": "section",
+      "agentGuidance": {
+        "use": "Centrer une courte page de lecture dans une colonne à largeur limitée.",
+        "pairWith": [
+          "bpm.title",
+          "bpm.text"
+        ],
+        "avoid": "Pour une application avec navigation et panneaux persistants, préférer bpm.pageLayout."
+      },
+      "contextHints": [
+        "Passer le contenu dans children. Vérifier l’espace disponible avant d’y loger un tableau large."
+      ],
+      "status": "proposed"
+    },
+    "plcconnector": {
+      "semanticRole": "saisie",
+      "frame": "connector",
+      "agentGuidance": {
+        "use": "Maquetter les réglages de protocole et de point de terminaison d’un automate industriel.",
+        "pairWith": [
+          "bpm.machineStatus",
+          "bpm.sensorGrid"
+        ],
+        "avoid": "Ne pas interpréter le statut simulé comme une session réseau réelle ni une validation des paramètres."
+      },
+      "contextHints": [
+        "Utiliser des données fictives. Pour des mesures réelles, alimenter les composants de lecture depuis un service métier distinct."
+      ],
+      "status": "proposed"
+    },
+    "predictivechart": {
+      "semanticRole": "indicateur",
+      "frame": "ai",
+      "indicator": {
+        "indicatorType": [
+          "tendance"
+        ],
+        "directionality": "contextuel",
+        "temporality": "serie"
+      },
+      "agentGuidance": {
+        "use": "Distinguer historique observé et prévisions, avec bornes d’incertitude si elles sont disponibles.",
+        "pairWith": [
+          "bpm.lineChart",
+          "bpm.anomalyAlert",
+          "bpm.metric"
+        ],
+        "avoid": "Pour des observations seules, utiliser bpm.lineChart. Éviter de prolonger une série sans prévision documentée."
+      },
+      "indicatorRelations": [
+        {
+          "type": "contraste-avec",
+          "target": "bpm.lineChart",
+          "note": "La projection complète les valeurs observées avec une série estimée."
+        }
+      ],
+      "contextHints": [
+        "Aligner les bornes sur les points prédits, préciser l’horizon et la rupture entre observations et estimations. Le graphique reçoit les prévisions."
+      ],
+      "status": "proposed"
+    },
+    "printlayout": {
+      "semanticRole": "conteneur",
+      "frame": "section",
+      "agentGuidance": {
+        "use": "Organiser un document imprimable au format A4 avec orientation, marges et en-têtes définis.",
+        "pairWith": [
+          "bpm.invoiceTemplate",
+          "bpm.reportPage"
+        ],
+        "avoid": "Pour une vue de navigation interactive, employer bpm.pageLayout."
+      },
+      "contextHints": [
+        "Définir les marges en millimètres et contrôler les sauts de page sur les textes et tableaux les plus longs."
+      ],
+      "status": "proposed"
+    },
+    "progressring": {
+      "semanticRole": "indicateur",
+      "frame": "kpi",
+      "indicator": {
+        "indicatorType": [
+          "progression",
+          "ratio"
+        ],
+        "directionality": "borne-cible",
+        "temporality": "instantane"
+      },
+      "agentGuidance": {
+        "use": "Résumer dans un anneau la part accomplie d’un objectif borné.",
+        "pairWith": [
+          "bpm.labelValue",
+          "bpm.metric"
+        ],
+        "avoid": "Employer bpm.spinner lorsque l’effort restant est inconnu."
+      },
+      "indicatorRelations": [
+        {
+          "type": "contraste-avec",
+          "target": "bpm.progress",
+          "note": "L’anneau isole une progression, les barres alignées facilitent la comparaison."
+        }
+      ],
+      "contextHints": [
+        "Utiliser un maximum strictement positif et une valeur dans la même unité. Indiquer aussi le rapport sous forme textuelle."
+      ],
+      "status": "proposed"
+    },
+    "relationgraph": {
+      "semanticRole": "affichage",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Explorer les liens entre entités d’un réseau dont plusieurs chemins sont possibles.",
+        "pairWith": [
+          "bpm.drawer",
+          "bpm.labelValue"
+        ],
+        "avoid": "Une hiérarchie à parent unique se parcourt avec bpm.treeview."
+      },
+      "contextHints": [
+        "Identifier chaque nœud et vérifier les deux extrémités de chaque lien. Prévoir une liste des relations pour les lectures précises."
+      ],
+      "status": "proposed"
+    },
+    "reportpage": {
+      "semanticRole": "composite",
+      "frame": "section",
+      "agentGuidance": {
+        "use": "Assembler un rapport daté en sections de texte, tableaux, indicateurs et graphiques imprimables.",
+        "pairWith": [
+          "bpm.printLayout",
+          "bpm.metric",
+          "bpm.table"
+        ],
+        "avoid": "Pour une analyse interactive de lignes brutes, préférer bpm.dataExplorer."
+      },
+      "contextHints": [
+        "Préciser la date d’arrêté, les unités et les sources. La sortie PDF dépend de la fonction d’impression du navigateur."
+      ],
+      "status": "proposed"
+    },
+    "richtexteditor": {
+      "semanticRole": "saisie",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Éditer un texte avec titres, listes et liens et récupérer le résultat en HTML ou en Markdown.",
+        "pairWith": [
+          "bpm.filePreview",
+          "bpm.button"
+        ],
+        "avoid": "Pour une valeur sans mise en forme, préférer bpm.textarea."
+      },
+      "contextHints": [
+        "Choisir le format attendu par la sauvegarde. Contrôler le contenu importé et nettoyer le balisage avant tout réaffichage."
+      ],
+      "status": "proposed"
+    },
+    "routeplanner": {
+      "semanticRole": "composite",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Réordonner des étapes géolocalisées et examiner la distance directe entre points successifs.",
+        "pairWith": [
+          "bpm.mapView",
+          "bpm.groupedList"
+        ],
+        "avoid": "Pour des temps routiers ou un trajet sur voirie, utiliser un calculateur d’itinéraire externe."
+      },
+      "contextHints": [
+        "Valider les coordonnées et conserver le nouvel ordre avec onReorder. La distance orthodromique ne tient pas compte du réseau routier."
+      ],
+      "status": "proposed"
+    },
+    "sensorgrid": {
+      "semanticRole": "indicateur",
+      "frame": "connector",
+      "indicator": {
+        "indicatorType": [
+          "statut",
+          "scalaire-kpi"
+        ],
+        "directionality": "contextuel",
+        "temporality": "instantane"
+      },
+      "agentGuidance": {
+        "use": "Surveiller simultanément les dernières valeurs et les états de plusieurs capteurs.",
+        "pairWith": [
+          "bpm.liveChart",
+          "bpm.machineStatus",
+          "bpm.alarmPanel"
+        ],
+        "avoid": "Pour étudier les variations d’un capteur dans le temps, employer bpm.liveChart."
+      },
+      "contextHints": [
+        "Fournir les unités et les statuts par capteur. Ne pas classer ensemble des mesures d’unités différentes."
+      ],
+      "status": "proposed"
+    },
+    "signaturepad": {
+      "semanticRole": "saisie",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Recueillir un tracé manuscrit et restituer son image PNG.",
+        "pairWith": [
+          "bpm.confirmModal",
+          "bpm.filePreview"
+        ],
+        "avoid": "Pour prouver une identité ou l’intégrité d’un document, employer un service de signature adapté."
+      },
+      "contextHints": [
+        "Prévoir l’effacement et la reprise avant enregistrement. L’image seule ne constitue pas un contrôle d’identité."
+      ],
+      "status": "proposed"
+    },
+    "skymap": {
+      "semanticRole": "affichage",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Placer des observations célestes en ascension droite et déclinaison sur une projection de Hammer.",
+        "pairWith": [
+          "bpm.table",
+          "bpm.labelValue"
+        ],
+        "avoid": "Une position terrestre relève de bpm.mapView. Une scène orbitale animée relève de bpm.orbitalSystem."
+      },
+      "contextHints": [
+        "Indiquer raUnit pour les valeurs décimales. L’ascension droite sexagésimale est en heures. Vérifier le nombre de points sans coordonnées valides."
+      ],
+      "status": "proposed"
+    },
+    "sparkline": {
+      "semanticRole": "indicateur",
+      "frame": "kpi",
+      "indicator": {
+        "indicatorType": [
+          "tendance"
+        ],
+        "directionality": "contextuel",
+        "temporality": "serie"
+      },
+      "agentGuidance": {
+        "use": "Comparer la tendance de séries courtes au sein de plusieurs lignes sans multiplier les axes.",
+        "pairWith": [
+          "bpm.table",
+          "bpm.metric"
+        ],
+        "avoid": "Pour relever une valeur à une date précise, préférer bpm.lineChart avec une table de valeurs."
+      },
+      "indicatorRelations": [
+        {
+          "type": "contraste-avec",
+          "target": "bpm.lineChart",
+          "note": "Une miniature privilégie la forme de la série, une courbe détaillée la lecture des points."
+        }
+      ],
+      "contextHints": [
+        "Ordonner la série et indiquer sa période. Distinguer le sens de variation du caractère favorable ou défavorable de la mesure."
+      ],
+      "status": "proposed"
+    },
+    "splitview": {
+      "semanticRole": "conteneur",
+      "frame": "section",
+      "agentGuidance": {
+        "use": "Comparer deux vues redimensionnables ou garder un éditeur et son résultat côte à côte.",
+        "pairWith": [
+          "bpm.codeEditor",
+          "bpm.filePreview"
+        ],
+        "avoid": "Pour alterner des vues sur un écran trop étroit, utiliser bpm.tabs."
+      },
+      "contextHints": [
+        "Prévoir une largeur minimale pour chaque volet et une solution de repli quand leur somme dépasse la place disponible."
+      ],
+      "status": "proposed"
+    },
+    "statemachine": {
+      "semanticRole": "composite",
+      "frame": "workflow",
+      "agentGuidance": {
+        "use": "Visualiser l’état actuel, les transitions possibles et l’historique d’un processus.",
+        "pairWith": [
+          "bpm.timeline",
+          "bpm.statusTracker"
+        ],
+        "avoid": "Pour un questionnaire dont chaque réponse ouvre une branche, préférer bpm.decisionTree."
+      },
+      "contextHints": [
+        "Vérifier que chaque transition relie deux états connus. Le service métier contrôle et persiste la transition demandée par onTransition."
+      ],
+      "status": "proposed"
+    },
+    "suggestioncard": {
+      "semanticRole": "composite",
+      "frame": "ai",
+      "agentGuidance": {
+        "use": "Présenter une proposition avec ses explications et laisser l’utilisateur choisir une action ou la rejeter.",
+        "pairWith": [
+          "bpm.diffViewer",
+          "bpm.confirmModal"
+        ],
+        "avoid": "Pour un fait avéré sans décision à prendre, employer bpm.message."
+      },
+      "contextHints": [
+        "Renseigner la confiance uniquement si sa signification est connue. Distinguer la fermeture de la carte de l’exécution d’une action."
+      ],
+      "status": "proposed"
+    },
+    "title4": {
+      "semanticRole": "affichage",
+      "frame": "section",
+      "agentGuidance": {
+        "use": "Nommer une sous-section de quatrième niveau dans un rapport structuré.",
+        "pairWith": [
+          "bpm.title3",
+          "bpm.text",
+          "bpm.divider"
+        ],
+        "avoid": "Pour un simple libellé visuel, employer bpm.caption. Ne pas sauter un niveau pour réduire la taille du texte."
+      },
+      "contextHints": [
+        "Conserver un parent de niveau trois. Le niveau du titre est implicite."
+      ],
+      "status": "proposed"
+    },
+    "tour": {
+      "semanticRole": "navigation",
+      "frame": "section",
+      "agentGuidance": {
+        "use": "Guider une première utilisation par des étapes qui désignent les commandes présentes à l’écran.",
+        "pairWith": [
+          "bpm.tooltip",
+          "bpm.button"
+        ],
+        "avoid": "Pour une aide permanente sur un champ, préférer une consigne visible à proximité."
+      },
+      "contextHints": [
+        "Vérifier les cibles à chaque format, prévoir une sortie avec onClose et laisser le parcours accessible sans visite guidée."
+      ],
+      "status": "proposed"
+    },
+    "transition": {
+      "semanticRole": "conteneur",
+      "frame": "section",
+      "agentGuidance": {
+        "use": "Animer le passage entre vues successives commandées par un index actif.",
+        "pairWith": [
+          "bpm.stepper",
+          "bpm.tabs"
+        ],
+        "avoid": "Pour organiser des sections simultanément visibles, employer bpm.grid."
+      },
+      "contextHints": [
+        "Maintenir activeIndex dans la liste des vues et garantir que la navigation reste possible lorsque le mouvement est réduit."
+      ],
+      "status": "proposed"
+    },
+    "treemap": {
+      "semanticRole": "indicateur",
+      "frame": "kpi",
+      "indicator": {
+        "indicatorType": [
+          "distribution"
+        ],
+        "directionality": "contextuel",
+        "temporality": "contextuel"
+      },
+      "agentGuidance": {
+        "use": "Repérer les principales contributions à un ensemble par des surfaces proportionnelles.",
+        "pairWith": [
+          "bpm.table",
+          "bpm.barChart"
+        ],
+        "avoid": "Pour des contributions négatives ou une réconciliation entre deux soldes, utiliser bpm.waterfall."
+      },
+      "indicatorRelations": [
+        {
+          "type": "contraste-avec",
+          "target": "bpm.barChart",
+          "note": "Les aires indiquent les parts d’un ensemble, les longueurs alignées les écarts entre catégories."
+        }
+      ],
+      "contextHints": [
+        "Fournir des valeurs non négatives dans une unité commune. Comparer les tuiles au même repère uniquement si leurs définitions sont homogènes."
+      ],
+      "status": "proposed"
+    },
+    "waterfall": {
+      "semanticRole": "indicateur",
+      "frame": "kpi",
+      "indicator": {
+        "indicatorType": [
+          "monetaire",
+          "scalaire-kpi"
+        ],
+        "directionality": "contextuel",
+        "temporality": "cumule"
+      },
+      "agentGuidance": {
+        "use": "Réconcilier deux soldes par leurs contributions positives et négatives dans un graphique en cascade.",
+        "pairWith": [
+          "bpm.metric",
+          "bpm.table"
+        ],
+        "avoid": "Pour une série de niveaux successifs sans flux explicatifs, employer bpm.lineChart."
+      },
+      "indicatorRelations": [
+        {
+          "type": "contraste-avec",
+          "target": "bpm.barChart",
+          "note": "Une cascade montre comment chaque variation transforme le solde de départ."
+        }
+      ],
+      "contextHints": [
+        "Identifier le niveau initial, les variations signées et le total. Vérifier séparément que la somme des variations explique l’écart entre les soldes."
       ],
       "status": "proposed"
     }

@@ -160,6 +160,7 @@ export function FilterPanel({
 
   /** Le CADRE : surface, filet, rayon, largeur. Rien sur l'agencement interne. */
   const frameStyle: React.CSSProperties = {
+    boxSizing: "border-box", maxWidth: "100%",
     width: orientation === "vertical" ? 240 : "100%",
     padding: 12,
     background: "var(--bpm-surface)",

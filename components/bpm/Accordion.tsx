@@ -38,6 +38,7 @@ export function Accordion({
   defaultOpenIds = [],
   className = "",
 }: AccordionProps) {
+  const groupId = React.useId();
   const [openIds, setOpenIds] = useState<Set<string>>(() => new Set(defaultOpenIds));
 
   const toggle = (id: string) => {
@@ -56,6 +57,7 @@ export function Accordion({
     <div className={`bpm-accordion border rounded-lg overflow-hidden ${className}`.trim()} style={{ borderColor: "var(--bpm-border)" }}>
       {sections.map((section, i) => {
         const id = section.id ?? `acc-${i}`;
+        const domId = groupId + "-" + i;
         const isOpen = openIds.has(id);
         return (
           <div key={id} className="bpm-accordion-item border-b last:border-b-0" style={{ borderColor: "var(--bpm-border)" }}>
@@ -70,8 +72,8 @@ export function Accordion({
               }}
               onClick={() => toggle(id)}
               aria-expanded={isOpen}
-              aria-controls={`${id}-panel`}
-              id={`${id}-head`}
+              aria-controls={`${domId}-panel`}
+              id={`${domId}-head`}
             >
               <span className="bpm-accordion-icon w-5 text-center" aria-hidden style={{ color: "var(--bpm-text-secondary)" }}>
                 {isOpen ? "−" : "+"}
@@ -79,9 +81,9 @@ export function Accordion({
               <span className="bpm-accordion-title">{section.title}</span>
             </button>
             <div
-              id={`${id}-panel`}
-              role="region"
-              aria-labelledby={`${id}-head`}
+              id={`${domId}-panel`}
+              role="region" hidden={!isOpen}
+              aria-labelledby={`${domId}-head`}
               className={`bpm-accordion-panel ${isOpen ? "bpm-accordion-panel--open" : ""}`.trim()}
             >
               <div className="bpm-accordion-panel-inner">

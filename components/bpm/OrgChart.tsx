@@ -63,6 +63,7 @@ interface NodeCardProps {
 function NodeCard({ node, onNodeClick, expandable, expanded, toggle }: NodeCardProps) {
   const hasKids = (node.children?.length ?? 0) > 0;
   const isOpen = expanded.has(node.id);
+  const name = node.name || (node as OrgChartNode & {label?:string}).label || node.id;
   const av = node.avatar?.trim() ?? "";
 
   return (
@@ -77,6 +78,7 @@ function NodeCard({ node, onNodeClick, expandable, expanded, toggle }: NodeCardP
     >
       <button
         type="button"
+        disabled={!onNodeClick}
         onClick={() => onNodeClick?.(node)}
         style={{
           width: "100%",
@@ -116,11 +118,11 @@ function NodeCard({ node, onNodeClick, expandable, expanded, toggle }: NodeCardP
                 fontSize: 14,
               }}
             >
-              {(av || node.name).slice(0, 2).toUpperCase()}
+              {(av || name).slice(0, 2).toUpperCase()}
             </div>
           )}
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ fontWeight: 600, fontSize: 14, color: "var(--bpm-text-primary)" }}>{node.name}</div>
+            <div style={{ fontWeight: 600, fontSize: 14, color: "var(--bpm-text-primary)" }}>{name}</div>
             {node.role && <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)", marginTop: 2 }}>{node.role}</div>}
             {node.metadata &&
               Object.entries(node.metadata).map(([k, v]) => (
@@ -129,37 +131,14 @@ function NodeCard({ node, onNodeClick, expandable, expanded, toggle }: NodeCardP
                 </div>
               ))}
           </div>
-          {expandable && hasKids && (
-            <span
-              role="button"
-              tabIndex={0}
-              aria-expanded={isOpen}
-              aria-label={isOpen ? "Replier" : "Déplier"}
-              className="material-symbols-outlined"
-              onClick={(e) => {
-                e.stopPropagation();
-                toggle(node.id);
-              }}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  e.stopPropagation();
-                  toggle(node.id);
-                }
-              }}
-              style={{
-                cursor: "pointer",
-                fontSize: 22,
-                color: "var(--bpm-text-secondary)",
-                fontFamily: "Material Symbols Outlined",
-                fontVariationSettings: "'FILL' 0, 'wght' 400",
-              }}
-            >
-              {isOpen ? "expand_less" : "expand_more"}
-            </span>
-          )}
         </div>
       </button>
+      {expandable && hasKids && (
+        <button type="button" aria-expanded={isOpen} aria-label={(isOpen?"Replier ":"Déplier ")+name} onClick={()=>toggle(node.id)}
+          style={{minWidth:44,minHeight:44,color:"var(--bpm-text-primary)",background:"var(--bpm-surface)",border:"1px solid var(--bpm-border)",borderRadius:"50%",fontSize:20,cursor:"pointer"}}>
+          {isOpen?"−":"+"}
+        </button>
+      )}
     </div>
   );
 }
@@ -263,7 +242,7 @@ function Subtree({
  * @component bpm.orgChart
  * @description Organigramme hiérarchique HTML/CSS, repliable.
  * @example
- * bpm.orgChart({ nodes: [{ id: "1", label: "CEO" }, { id: "2", label: "CTO", parentId: "1" }], expandable: true })
+ * bpm.orgChart({ nodes: [{ id: "1", name: "CEO" }, { id: "2", name: "CTO", parentId: "1" }], expandable: true })
  * @props
  * - nodes (OrgChartNode[], obligatoire) — Nœuds { id, label, parentId?, ... }.
  * - direction ("vertical"|"horizontal", optionnel) — Sens de l’arbre. Default: "vertical".
@@ -296,7 +275,7 @@ export function OrgChart({
   };
 
   return (
-    <div className={`bpm-org-chart ${className}`.trim()} style={{ overflowX: "auto", padding: 8 }} role="tree">
+    <div className={`bpm-org-chart ${className}`.trim()} style={{ overflowX: "auto", padding: 8 }} role="group" aria-label="Organigramme">
       <div style={{ display: "flex", flexDirection: direction === "vertical" ? "row" : "column", gap: 32, justifyContent: "center", flexWrap: "wrap" }}>
         {roots.map((r) => (
           <Subtree

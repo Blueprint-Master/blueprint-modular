@@ -1,0 +1,12 @@
+/fixtures.ts
+/*.tgz
+/*.apk
+/Modular-*.html
+/manifest.sha256.json
+/package-lock.json
+/audit/
+/desktop/
+/site/
+/extension/
+/android/assets/
+/evidence/

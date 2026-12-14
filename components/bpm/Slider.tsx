@@ -44,16 +44,17 @@ export function Slider({
   disabled = false,
   className = "",
 }: SliderProps) {
+  const fieldId = React.useId();
   const v = value ?? min;
   return (
     <div className={`bpm-slider-wrap ${className}`.trim()}>
       {label && (
-        <label className="block text-sm font-medium mb-1" style={{ color: "var(--bpm-text-primary)" }}>
+        <label htmlFor={fieldId + "-1"} className="block text-sm font-medium mb-1" style={{ color: "var(--bpm-text-primary)" }}>
           {label}
         </label>
       )}
       <div className="flex items-center gap-3">
-        <input
+        <input id={fieldId + "-1"}
           type="range"
           className="bpm-slider flex-1 accent-[var(--bpm-accent)]"
           min={min}

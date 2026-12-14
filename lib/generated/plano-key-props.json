@@ -139,6 +139,11 @@
     "checked",
     "disabled"
   ],
+  "checklist": [
+    "label",
+    "items",
+    "checked"
+  ],
   "chip": [
     "label",
     "variant",
@@ -182,15 +187,35 @@
     "title",
     "message"
   ],
+  "conflictresolver": [
+    "revision",
+    "local",
+    "remote"
+  ],
   "contextmenu": [
     "items",
     "trigger",
     "triggerOn"
   ],
+  "copyfield": [
+    "label",
+    "value",
+    "copy"
+  ],
+  "creationmenu": [
+    "label",
+    "actions",
+    "disabled"
+  ],
   "crud": [
     "title",
     "endpoint",
     "columns"
+  ],
+  "dataexplorer": [
+    "data",
+    "columns",
+    "title"
   ],
   "dateinput": [
     "label",
@@ -236,6 +261,9 @@
     "title",
     "description",
     "icon"
+  ],
+  "errorsummary": [
+    "issues"
   ],
   "expander": [
     "title",
@@ -285,6 +313,14 @@
     "states",
     "transitions",
     "currentState"
+  ],
+  "fontspecimen": [
+    "sample",
+    "numbers",
+    "size"
+  ],
+  "free": [
+    "name"
   ],
   "funnelchart": [
     "stages",
@@ -491,6 +527,11 @@
     "title",
     "icon"
   ],
+  "passwordfield": [
+    "label",
+    "name",
+    "newPassword"
+  ],
   "pdfviewer": [
     "src",
     "title",
@@ -540,6 +581,11 @@
     "size",
     "fgColor"
   ],
+  "quantitystepper": [
+    "label",
+    "value",
+    "min"
+  ],
   "radarchart": [
     "axes",
     "values",
@@ -564,6 +610,10 @@
     "title",
     "sections",
     "subtitle"
+  ],
+  "reviewcard": [
+    "question",
+    "answer"
   ],
   "richtexteditor": [
     "defaultHtml",
@@ -590,10 +640,20 @@
     "maxHeight",
     "direction"
   ],
+  "searchfield": [
+    "label",
+    "value",
+    "disabled"
+  ],
   "seatmap": [
     "rows",
     "selectedSeatIds",
     "defaultSelectedSeatIds"
+  ],
+  "segmentedcontrol": [
+    "label",
+    "options",
+    "value"
   ],
   "selectbox": [
     "label",
@@ -677,6 +737,14 @@
     "description",
     "actions"
   ],
+  "swatchpicker": [
+    "label",
+    "options",
+    "value"
+  ],
+  "syncstatus": [
+    "state"
+  ],
   "table": [
     "columns",
     "data",
@@ -685,6 +753,11 @@
   "tabs": [
     "tabs",
     "defaultTab"
+  ],
+  "tageditor": [
+    "label",
+    "value",
+    "disabled"
   ],
   "text": [
     "mono"
@@ -710,24 +783,24 @@
     "maxItems"
   ],
   "title1": [
-    "level",
     "size",
-    "bold"
+    "bold",
+    "color"
   ],
   "title2": [
-    "level",
     "size",
-    "bold"
+    "bold",
+    "color"
   ],
   "title3": [
-    "level",
     "size",
-    "bold"
+    "bold",
+    "color"
   ],
   "title4": [
-    "level",
     "size",
-    "bold"
+    "bold",
+    "color"
   ],
   "titlebpm": [
     "level",
@@ -772,6 +845,10 @@
     "nodes",
     "selectedId"
   ],
+  "undonotice": [
+    "message",
+    "pending"
+  ],
   "video": [
     "src",
     "controls",
@@ -786,5 +863,9 @@
     "steps",
     "submitLabel",
     "showSummary"
+  ],
+  "worldclock": [
+    "instant",
+    "cities"
   ]
 }

@@ -67,6 +67,11 @@ export function InvoiceTemplate({
             display: none !important;
           }
         }
+        @media screen {
+          .bpm-invoice-root { max-width: 100%; overflow-wrap: anywhere; padding-inline: min(16mm, 4%) !important; }
+          .bpm-invoice-root table { table-layout: fixed; }
+          .bpm-invoice-root th, .bpm-invoice-root td { padding-inline: clamp(2px, 1vw, 8px) !important; }
+        }
         .bpm-invoice-root {
           width: 210mm;
           min-height: 297mm;
@@ -147,7 +152,7 @@ export function InvoiceTemplate({
             ))}
           </tbody>
         </table>
-        <div style={{ marginLeft: "auto", width: 220, fontSize: 11 }}>
+        <div style={{ marginLeft: "auto", width: 220, maxWidth: "100%", fontSize: 11 }}>
           <div style={{ display: "flex", justifyContent: "space-between", marginBottom: 6 }}>
             <span style={{ color: "var(--bpm-text-secondary)" }}>Sous-total</span>
             <span>{sub.toFixed(2)}</span>

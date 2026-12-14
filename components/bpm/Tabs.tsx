@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState } from "react";
 
 /**
  * @component bpm.tabs
@@ -46,16 +46,19 @@ export function Tabs({
   onChange,
   className = "",
 }: TabsProps) {
-  const [activeTab, setActiveTab] = useState(defaultTab);
-
-  useEffect(() => {
-    if (defaultTab !== undefined && defaultTab !== activeTab) {
-      setActiveTab(defaultTab);
-    }
-  }, [defaultTab]);
+  const uid = React.useId();
+  const [selection, choose] = useState({ base: defaultTab, index: defaultTab });
+  const chosen = selection.index;
+  if (!Object.is(selection.base, defaultTab))
+    choose({ base: defaultTab, index: defaultTab });
+  const activeTab =
+    Number.isInteger(chosen) && chosen >= 0 && chosen < tabs.length
+      ? chosen
+      : 0;
+  if (!tabs.length) return null;
 
   const handleTabClick = (index: number) => {
-    setActiveTab(index);
+    choose({ base: defaultTab, index });
     onChange?.(index);
   };
 
@@ -65,8 +68,6 @@ export function Tabs({
     }
     return { ...tab, key: tab.key ?? index };
   });
-
-  const activeContent = normalizedTabs[activeTab]?.content;
 
   return (
     <div className={`bpm-tabs-container w-full ${className}`}>
@@ -80,11 +81,34 @@ export function Tabs({
             key={tab.key ?? index}
             type="button"
             role="tab"
+            id={uid + "-t" + index}
+            aria-controls={uid + "-p" + index}
+            tabIndex={activeTab === index ? 0 : -1}
+            onKeyDown={(e) => {
+              const n = tabs.length;
+              const next =
+                e.key === "Home"
+                  ? 0
+                  : e.key === "End"
+                    ? n - 1
+                    : e.key === "ArrowRight"
+                      ? (index + 1) % n
+                      : e.key === "ArrowLeft"
+                        ? (index + n - 1) % n
+                        : -1;
+              if (next < 0) return;
+              e.preventDefault();
+              handleTabClick(next);
+              e.currentTarget.ownerDocument
+                .getElementById(uid + "-t" + next)
+                ?.focus();
+            }}
             aria-selected={activeTab === index}
             className={`bpm-tab-button inline-flex items-center py-3 px-2 text-sm whitespace-nowrap flex-shrink-0 transition-colors ${
               activeTab === index ? "bpm-tab-active font-medium" : ""
             }`}
             style={{
+              background: "transparent",
               color:
                 activeTab === index
                   ? "var(--bpm-accent)"
@@ -123,9 +147,19 @@ export function Tabs({
         ))}
         <div className="flex-1 min-w-px" aria-hidden />
       </div>
-      <div className="bpm-tabs-content py-4 w-full overflow-x-hidden">
-        {activeContent}
-      </div>
+      {normalizedTabs.map((tab, index) => (
+        <div
+          key={tab.key ?? index}
+          role="tabpanel"
+          hidden={index !== activeTab}
+          id={uid + "-p" + index}
+          aria-labelledby={uid + "-t" + index}
+          tabIndex={0}
+          className="bpm-tabs-content py-4 w-full overflow-x-hidden"
+        >
+          {activeTab === index ? tab.content : null}
+        </div>
+      ))}
     </div>
   );
 }

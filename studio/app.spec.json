@@ -1,0 +1,718 @@
+{
+  "schemaVersion": 1,
+  "revision": 1,
+  "start": "studio",
+  "intent": "Suivre le cours euro/dollar sur 13 semaines",
+  "activeData": "fx",
+  "activeScreen": "analyse",
+  "theme": {
+    "mode": "light",
+    "unit": 4,
+    "light": {
+      "text": "#202522",
+      "muted": "#59625c",
+      "surface": "#ffffff",
+      "paper": "#f6f7f3",
+      "border": "#d9ddd6",
+      "accent": "#a33d19",
+      "tint": "#f9e9e0",
+      "onAccent": "#ffffff"
+    },
+    "dark": {
+      "text": "#f0f2eb",
+      "muted": "#b4bcb5",
+      "surface": "#202622",
+      "paper": "#171c19",
+      "border": "#454e47",
+      "accent": "#f5a37d",
+      "tint": "#3c2d25",
+      "onAccent": "#211811"
+    }
+  },
+  "data": [
+    {
+      "id": "fx",
+      "terms": ["euro dollar", "euro/dollar", "eur/usd", "eur usd"],
+      "title": "Euro / Dollar",
+      "periodKey": "period",
+      "valueKey": "value",
+      "fields": [
+        {
+          "key": "period",
+          "label": "Date",
+          "type": "string"
+        },
+        {
+          "key": "value",
+          "label": "Cours de référence",
+          "type": "number"
+        }
+      ],
+      "unit": "USD",
+      "digits": 4,
+      "rows": [
+        {
+          "period": "2025-01-03",
+          "value": 1.0299
+        },
+        {
+          "period": "2025-01-10",
+          "value": 1.0304
+        },
+        {
+          "period": "2025-01-17",
+          "value": 1.0298
+        },
+        {
+          "period": "2025-01-24",
+          "value": 1.0472
+        },
+        {
+          "period": "2025-01-31",
+          "value": 1.0393
+        },
+        {
+          "period": "2025-02-07",
+          "value": 1.0377
+        },
+        {
+          "period": "2025-02-14",
+          "value": 1.0478
+        },
+        {
+          "period": "2025-02-21",
+          "value": 1.0465
+        },
+        {
+          "period": "2025-02-28",
+          "value": 1.0411
+        },
+        {
+          "period": "2025-03-07",
+          "value": 1.0857
+        },
+        {
+          "period": "2025-03-14",
+          "value": 1.0889
+        },
+        {
+          "period": "2025-03-21",
+          "value": 1.0827
+        },
+        {
+          "period": "2025-03-28",
+          "value": 1.0797
+        }
+      ],
+      "source": "BCE · Un vendredi par semaine, du 3 janvier au 28 mars 2025.",
+      "sourceUrl": "https://data-api.ecb.europa.eu/service/data/EXR/D.USD.EUR.SP00.A?startPeriod=2025-01-03&endPeriod=2025-03-28&format=csvdata",
+      "kind": "observed",
+      "family": "series"
+    },
+    {
+      "id": "cash",
+      "terms": ["tresorerie", "cash", "liquidite"],
+      "title": "Plan de trésorerie",
+      "periodKey": "period",
+      "valueKey": "value",
+      "fields": [
+        {
+          "key": "period",
+          "label": "Période",
+          "type": "string"
+        },
+        {
+          "key": "value",
+          "label": "Solde de trésorerie",
+          "type": "number"
+        },
+        {
+          "key": "receipts",
+          "label": "Encaissements (€)",
+          "type": "number"
+        },
+        {
+          "key": "payments",
+          "label": "Décaissements (€)",
+          "type": "number"
+        }
+      ],
+      "unit": "€",
+      "digits": 0,
+      "rows": [],
+      "source": "Données à renseigner.",
+      "sourceUrl": "",
+      "kind": "template",
+      "family": "cashflow"
+    },
+    {
+      "id": "sales",
+      "terms": ["ventes", "commercial", "chiffre d affaires"],
+      "title": "Suivi des ventes",
+      "periodKey": "period",
+      "valueKey": "value",
+      "fields": [
+        {
+          "key": "period",
+          "label": "Période",
+          "type": "string"
+        },
+        {
+          "key": "value",
+          "label": "Chiffre d’affaires",
+          "type": "number"
+        }
+      ],
+      "unit": "€",
+      "digits": 0,
+      "rows": [],
+      "source": "Données à renseigner.",
+      "sourceUrl": "",
+      "kind": "template",
+      "family": "series"
+    },
+    {
+      "id": "stocks",
+      "terms": ["stock", "inventaire"],
+      "title": "Suivi des stocks",
+      "periodKey": "period",
+      "valueKey": "value",
+      "fields": [
+        {
+          "key": "period",
+          "label": "Période",
+          "type": "string"
+        },
+        {
+          "key": "value",
+          "label": "Quantité en stock",
+          "type": "number"
+        }
+      ],
+      "unit": "unités",
+      "digits": 0,
+      "rows": [],
+      "source": "Données à renseigner.",
+      "sourceUrl": "",
+      "kind": "template",
+      "family": "series"
+    },
+    {
+      "id": "operations",
+      "terms": ["interventions", "incidents", "taches", "projet"],
+      "title": "Suivi des opérations",
+      "periodKey": "period",
+      "valueKey": "value",
+      "fields": [
+        {
+          "key": "period",
+          "label": "Période",
+          "type": "string"
+        },
+        {
+          "key": "value",
+          "label": "Opérations traitées",
+          "type": "number"
+        },
+        {
+          "key": "owner",
+          "label": "Responsable",
+          "type": "string"
+        },
+        {
+          "key": "status",
+          "label": "Statut",
+          "type": "string"
+        }
+      ],
+      "unit": "",
+      "digits": 0,
+      "rows": [],
+      "source": "Données à renseigner.",
+      "sourceUrl": "",
+      "kind": "template",
+      "family": "workflow"
+    },
+    {
+      "id": "generic",
+      "terms": [],
+      "title": "Suivi personnalisé",
+      "periodKey": "period",
+      "valueKey": "value",
+      "fields": [
+        {
+          "key": "period",
+          "label": "Période",
+          "type": "string"
+        },
+        {
+          "key": "value",
+          "label": "Indicateur",
+          "type": "number"
+        }
+      ],
+      "unit": "",
+      "digits": 2,
+      "rows": [],
+      "source": "Données à renseigner.",
+      "sourceUrl": "",
+      "kind": "template",
+      "family": "series"
+    }
+  ],
+  "screens": [
+    {
+      "id": "analyse",
+      "name": "Analyste",
+      "logic": "Comparer les valeurs et retrouver le détail.",
+      "columns": 6,
+      "gap": 14,
+      "padding": 16,
+      "density": "compact",
+      "band": [11, 17],
+      "rowLimit": 10,
+      "ink": "text",
+      "blocks": [
+        {
+          "id": "series",
+          "role": "trend",
+          "component": "bpm.areaChart",
+          "label": "Évolution sur la période",
+          "span": 6,
+          "focal": true,
+          "operation": "last"
+        },
+        {
+          "id": "last",
+          "role": "scalar",
+          "component": "bpm.metric",
+          "label": "Dernière valeur",
+          "span": 2,
+          "focal": false,
+          "operation": "last"
+        },
+        {
+          "id": "low",
+          "role": "scalar",
+          "component": "bpm.metric",
+          "label": "Point bas",
+          "span": 2,
+          "focal": false,
+          "operation": "min"
+        },
+        {
+          "id": "high",
+          "role": "scalar",
+          "component": "bpm.metric",
+          "label": "Point haut",
+          "span": 2,
+          "focal": false,
+          "operation": "max"
+        },
+        {
+          "id": "records",
+          "role": "records",
+          "component": "bpm.table",
+          "label": "Relevé détaillé",
+          "span": 5,
+          "focal": false,
+          "operation": "last"
+        }
+      ],
+      "family": "series"
+    },
+    {
+      "id": "comite",
+      "name": "Comité",
+      "logic": "Lire la conclusion, puis examiner sa preuve.",
+      "columns": 4,
+      "gap": 20,
+      "padding": 20,
+      "density": "normal",
+      "band": [4, 7],
+      "rowLimit": 4,
+      "ink": "text",
+      "blocks": [
+        {
+          "id": "read",
+          "role": "narrative",
+          "component": "bpm.text",
+          "label": "À retenir",
+          "span": 4,
+          "focal": true,
+          "operation": "last"
+        },
+        {
+          "id": "series",
+          "role": "trend",
+          "component": "bpm.lineChart",
+          "label": "Trajectoire",
+          "span": 4,
+          "focal": false,
+          "operation": "last"
+        },
+        {
+          "id": "last",
+          "role": "scalar",
+          "component": "bpm.labelValue",
+          "label": "Dernière valeur",
+          "span": 2,
+          "focal": false,
+          "operation": "last"
+        }
+      ],
+      "family": "series"
+    },
+    {
+      "id": "mobile",
+      "name": "Mobile",
+      "logic": "Consulter une valeur et sa trajectoire en un regard.",
+      "columns": 1,
+      "gap": 12,
+      "padding": 12,
+      "density": "compact",
+      "band": [2, 3],
+      "rowLimit": 2,
+      "ink": "text",
+      "blocks": [
+        {
+          "id": "last",
+          "role": "scalar",
+          "component": "bpm.metric",
+          "label": "Dernière valeur",
+          "span": 1,
+          "focal": true,
+          "operation": "last"
+        },
+        {
+          "id": "series",
+          "role": "trend",
+          "component": "bpm.lineChart",
+          "label": "Tendance",
+          "span": 1,
+          "focal": false,
+          "operation": "last"
+        }
+      ],
+      "family": "series"
+    },
+    {
+      "id": "cashflow-analyse",
+      "name": "Analyste",
+      "logic": "Examiner les soldes, les entrées et les sorties.",
+      "columns": 6,
+      "gap": 14,
+      "padding": 16,
+      "density": "compact",
+      "band": [11, 17],
+      "rowLimit": 10,
+      "ink": "text",
+      "blocks": [
+        {
+          "id": "last",
+          "role": "scalar",
+          "component": "bpm.metric",
+          "label": "Dernière valeur",
+          "span": 2,
+          "focal": false,
+          "operation": "last"
+        },
+        {
+          "id": "low",
+          "role": "scalar",
+          "component": "bpm.metric",
+          "label": "Point bas",
+          "span": 2,
+          "focal": false,
+          "operation": "min"
+        },
+        {
+          "id": "high",
+          "role": "scalar",
+          "component": "bpm.metric",
+          "label": "Point haut",
+          "span": 2,
+          "focal": false,
+          "operation": "max"
+        },
+        {
+          "id": "series",
+          "role": "trend",
+          "component": "bpm.areaChart",
+          "label": "Trajectoire de trésorerie",
+          "span": 6,
+          "focal": true,
+          "operation": "last"
+        },
+        {
+          "id": "records",
+          "role": "records",
+          "component": "bpm.table",
+          "label": "Flux de la période",
+          "span": 5,
+          "focal": false,
+          "operation": "last"
+        }
+      ],
+      "family": "cashflow"
+    },
+    {
+      "id": "cashflow-comite",
+      "name": "Comité",
+      "logic": "Repérer le point bas puis lire la trajectoire.",
+      "columns": 4,
+      "gap": 20,
+      "padding": 20,
+      "density": "normal",
+      "band": [4, 7],
+      "rowLimit": 4,
+      "ink": "text",
+      "blocks": [
+        {
+          "id": "read",
+          "role": "scalar",
+          "component": "bpm.metric",
+          "label": "Solde minimum",
+          "span": 4,
+          "focal": true,
+          "operation": "min"
+        },
+        {
+          "id": "series",
+          "role": "trend",
+          "component": "bpm.lineChart",
+          "label": "Trajectoire de trésorerie",
+          "span": 4,
+          "focal": false,
+          "operation": "last"
+        },
+        {
+          "id": "last",
+          "role": "narrative",
+          "component": "bpm.text",
+          "label": "Lecture de la période",
+          "span": 4,
+          "focal": false,
+          "operation": "last"
+        }
+      ],
+      "family": "cashflow"
+    },
+    {
+      "id": "cashflow-mobile",
+      "name": "Mobile",
+      "logic": "Consulter le dernier solde en un regard.",
+      "columns": 1,
+      "gap": 12,
+      "padding": 12,
+      "density": "compact",
+      "band": [2, 3],
+      "rowLimit": 2,
+      "ink": "text",
+      "blocks": [
+        {
+          "id": "last",
+          "role": "scalar",
+          "component": "bpm.metric",
+          "label": "Dernière valeur",
+          "span": 1,
+          "focal": true,
+          "operation": "last"
+        },
+        {
+          "id": "series",
+          "role": "trend",
+          "component": "bpm.lineChart",
+          "label": "Trajectoire de trésorerie",
+          "span": 1,
+          "focal": false,
+          "operation": "last"
+        }
+      ],
+      "family": "cashflow"
+    },
+    {
+      "id": "workflow-analyse",
+      "name": "Analyste",
+      "logic": "Inspecter le journal, les statuts et les responsables.",
+      "columns": 6,
+      "gap": 14,
+      "padding": 16,
+      "density": "compact",
+      "band": [11, 17],
+      "rowLimit": 10,
+      "ink": "text",
+      "blocks": [
+        {
+          "id": "records",
+          "role": "records",
+          "component": "bpm.table",
+          "label": "Journal des opérations",
+          "span": 6,
+          "focal": true,
+          "operation": "last"
+        },
+        {
+          "id": "last",
+          "role": "scalar",
+          "component": "bpm.metric",
+          "label": "Dernière valeur",
+          "span": 2,
+          "focal": false,
+          "operation": "last"
+        },
+        {
+          "id": "series",
+          "role": "trend",
+          "component": "bpm.areaChart",
+          "label": "Évolution sur la période",
+          "span": 4,
+          "focal": false,
+          "operation": "last"
+        }
+      ],
+      "family": "workflow"
+    },
+    {
+      "id": "workflow-comite",
+      "name": "Comité",
+      "logic": "Lire le bilan avant le détail des interventions.",
+      "columns": 4,
+      "gap": 20,
+      "padding": 20,
+      "density": "normal",
+      "band": [4, 7],
+      "rowLimit": 4,
+      "ink": "text",
+      "blocks": [
+        {
+          "id": "read",
+          "role": "narrative",
+          "component": "bpm.text",
+          "label": "À retenir",
+          "span": 4,
+          "focal": true,
+          "operation": "last"
+        },
+        {
+          "id": "series",
+          "role": "records",
+          "component": "bpm.table",
+          "label": "Journal récent",
+          "span": 4,
+          "focal": false,
+          "operation": "last"
+        },
+        {
+          "id": "last",
+          "role": "scalar",
+          "component": "bpm.labelValue",
+          "label": "Dernière valeur",
+          "span": 2,
+          "focal": false,
+          "operation": "last"
+        }
+      ],
+      "family": "workflow"
+    },
+    {
+      "id": "workflow-mobile",
+      "name": "Mobile",
+      "logic": "Relire les dernières opérations sur le terrain.",
+      "columns": 1,
+      "gap": 12,
+      "padding": 12,
+      "density": "compact",
+      "band": [2, 3],
+      "rowLimit": 2,
+      "ink": "text",
+      "blocks": [
+        {
+          "id": "last",
+          "role": "scalar",
+          "component": "bpm.metric",
+          "label": "Dernière valeur",
+          "span": 1,
+          "focal": true,
+          "operation": "last"
+        },
+        {
+          "id": "series",
+          "role": "records",
+          "component": "bpm.grid",
+          "label": "Dernières opérations",
+          "span": 1,
+          "focal": false,
+          "operation": "last"
+        }
+      ],
+      "family": "workflow"
+    }
+  ],
+  "roles": {
+    "scalar": ["bpm.metric", "bpm.labelValue"],
+    "trend": ["bpm.lineChart", "bpm.areaChart"],
+    "records": ["bpm.table", "bpm.grid"],
+    "narrative": ["bpm.text", "bpm.markdown"]
+  },
+  "doctrine": [
+    [
+      "Hiérarchie",
+      "Une lecture commence par une question. Un seul bloc reçoit l’accent visuel pour indiquer où chercher la réponse."
+    ],
+    [
+      "Densité",
+      "Un analyste compare plusieurs observations. Un lecteur sur téléphone cherche un signal. Le budget de lecture dépend du public."
+    ],
+    [
+      "Alignements",
+      "Des bords communs rendent les valeurs comparables. Une rangée sans trou évite de suggérer un regroupement involontaire."
+    ],
+    [
+      "Rythme vertical",
+      "Un pas régulier rapproche les éléments apparentés et distingue les sections. La spécification exprime ces distances en pixels."
+    ],
+    [
+      "Contraste",
+      "Une information doit rester lisible dans les deux thèmes. La note retient le couple texte/fond ou tracé/fond le plus faible."
+    ],
+    [
+      "Sémantique",
+      "Une courbe révèle une trajectoire. Une table permet de retrouver une observation. Le composant doit servir la question posée."
+    ]
+  ],
+  "shell": {
+    "brand": "Studio",
+    "product": "Blueprint Modular",
+    "title": "Atelier de composition",
+    "intro": "Décrivez un écran, comparez trois lectures et affinez votre composition.",
+    "views": [
+      {
+        "id": "atelier",
+        "label": "Atelier",
+        "sections": ["intent", "choices", "workspace"]
+      },
+      {
+        "id": "doctrine",
+        "label": "Doctrine",
+        "sections": ["doctrine"]
+      }
+    ]
+  },
+  "policy": {
+    "focusPenalty": 45,
+    "textContrast": 4.5,
+    "chartContrast": 3,
+    "densityFactors": {
+      "compact": 1.25,
+      "normal": 1,
+      "airy": 0.8
+    },
+    "readCost": {
+      "scalar": 1,
+      "trend": 2,
+      "records": 1,
+      "narrative": 1
+    }
+  }
+}

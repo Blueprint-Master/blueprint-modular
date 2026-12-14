@@ -4,9 +4,9 @@
   "private": true,
   "scripts": {
     "clean": "node scripts/clear-cache.cjs",
-    "dev": "node scripts/build-artifact.mjs && node scripts/dev.mjs",
-    "build": "node scripts/build-artifact.mjs && node scripts/generate-versions.mjs && node scripts/generate-changelog.mjs && node scripts/generate-component-examples.mjs && next build",
-    "build:standalone": "node scripts/build-artifact.mjs && node scripts/generate-versions.mjs && node scripts/generate-changelog.mjs && node scripts/generate-component-examples.mjs && next build && bash deploy/copy-standalone-assets.sh",
+    "dev": "node scripts/build-artifact.mjs && node scripts/build-studio.mjs && node scripts/dev.mjs",
+    "build": "node scripts/build-artifact.mjs && node scripts/build-studio.mjs && node scripts/generate-versions.mjs && node scripts/generate-changelog.mjs && node scripts/generate-component-examples.mjs && next build --webpack",
+    "build:standalone": "node scripts/build-artifact.mjs && node scripts/build-studio.mjs && node scripts/generate-versions.mjs && node scripts/generate-changelog.mjs && node scripts/generate-component-examples.mjs && next build --webpack && bash deploy/copy-standalone-assets.sh",
     "start": "next start",
     "lint": "next lint",
     "test": "vitest run",

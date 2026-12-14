@@ -1,0 +1,119 @@
+@font-face {
+  font-family: "DM Sans";
+  src: url(./dm.woff2) format("woff2");
+  font-weight: 100 1000;
+  font-display: swap;
+}
+* {
+  box-sizing: border-box;
+}
+body,
+h1,
+h2,
+p {
+  margin: 0;
+}
+main {
+  min-height: 100vh;
+  padding-bottom: 48px;
+}
+header,
+article {
+  margin: auto;
+  max-width: 1072px;
+  padding: 0 clamp(14px, 4vw, 36px);
+}
+header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  padding-block: 12px;
+  border-bottom: 1px solid var(--bpm-border);
+}
+header b {
+  font-size: 1.25rem;
+  letter-spacing: -0.05em;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+header i {
+  display: inline-block;
+  width: 20px;
+  height: 20px;
+  border-radius: 4px 12px 4px 4px;
+  background: conic-gradient(
+    from 90deg,
+    var(--bpm-accent) 25%,
+    var(--bpm-detail) 25% 50%,
+    var(--bpm-accent) 50%
+  );
+  transform: rotate(90deg);
+}
+button {
+  cursor: pointer;
+  background: var(--bpm-surface);
+  border: 1px solid var(--bpm-border);
+  border-radius: var(--bpm-radius);
+  font: inherit;
+  color: var(--bpm-accent);
+  padding: 0.5rem 0.75rem;
+  min-height: var(--bpm-target-size);
+}
+header button {
+  margin-left: 6px;
+  min-width: 48px;
+}
+article {
+  padding-top: 2rem;
+}
+small {
+  font-size: 0.875rem;
+  letter-spacing: 0.03em;
+  color: var(--bpm-text-muted);
+}
+h1 {
+  font-size: clamp(2rem, 4vw, 3rem);
+  letter-spacing: -0.05em;
+  line-height: 1.1;
+  margin: 0.3rem 0 0.85rem;
+}
+h2 {
+  font-size: 1.35rem;
+  letter-spacing: -0.03em;
+  margin: 0 0 1.15rem;
+}
+p {
+  max-width: 51ch;
+  margin: 0 0 1.5rem;
+}
+.filters,
+.samples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr));
+  gap: 16px;
+}
+.filters {
+  padding: 0 0 1.5rem;
+  align-items: start;
+}
+section {
+  padding: clamp(0.9rem, 3vw, 1.55rem);
+  border-radius: 16px;
+  background: var(--bpm-surface);
+  border: 1px solid var(--bpm-border);
+}
+section section {
+  padding: 0;
+  border: 0;
+}
+section[data-proof="creationMenu"] output {
+  display: block;
+  margin-top: 0.5rem;
+}
+@media (min-width: 710px) {
+  article {
+    padding-top: 3rem;
+  }
+}

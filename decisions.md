@@ -1,0 +1,80 @@
+# .modular 0.4.2 et Studio 2.2
+
+Journal du 14 décembre 2026 · Rémi Cabrit · Codex
+
+## D01 · Partir de l’intention
+
+Une IA doit pouvoir demander « question avant la réponse », retrouver bpm.reviewCard et savoir quelles données fournir. Le moteur se trouve dans Core. L’interface de Studio, la ligne de commande et le serveur MCP interrogent le même index local. Aucun modèle distant ni clé d’API ne sont requis pour la recherche. Le client IA se configure séparément.
+
+## D02 · Rendre le choix vérifiable
+
+Conserver 188 identifiants canoniques et 914 formulations indexées en français et en anglais. Le classement s’appuie sur les mots reconnus, leur proximité et le contexte d’usage positif. Les contre-indications sont communiquées au lecteur sans favoriser le composant. Une fiche restitue le contrat, un exemple, les associations, les limites connues et l’état de relecture. Le mécanisme est lexical. Les formulations inédites, doubles négations et demandes composites demandent encore du jugement.
+
+## D03 · Préserver les ambiguïtés
+
+« Carte » peut désigner une surface de contenu, un plan ou une carte de révision. Si le besoin reste ambigu, inconnu ou à arbitrer, suspendre l’assemblage automatique. Même traitement pour une référence nécessitant du code ou une simulation métier. Un besoin par entrée. Le choix explicite reste possible pour une démonstration. La validation refuse un nom inventé, une propriété inconnue, une couleur hors format ou un fuseau invalide.
+
+## D04 · Ajouter quatre usages transversaux
+
+- bpm.reviewCard sépare question et réponse et transmet le résultat du rappel. Cas de départ, Mémomaki.
+- bpm.worldClock affiche un instant commun dans plusieurs villes. Cas de départ, Kizanami.
+- bpm.swatchPicker limite le choix à des teintes nommées d’une charte. Cas de départ, Mojinobi.
+- bpm.checklist suit des tâches indépendantes. Cas de départ, les carnets de préparation.
+
+Les seize contrôles portables utilisent la même implémentation React aux deux points d’entrée de Core. Les valeurs d’identité et les polices relèvent du produit. Le même composant signifie le même contrat, le même code et les mêmes règles d’interaction pour le rendu web embarqué. Une interface entièrement native nécessite sa propre vérification.
+
+## D05 · Séparer référence et insertion
+
+Studio passe de 44 à 60 blocs. Seize contrôles portables rejoignent cinq rendus de données déjà liés à Core, soit 21 références insérables directement. Les 167 autres fiches restent consultables et exploitables en React. Les 39 autres blocs Studio ne sont pas présentés comme des équivalents certifiés. Les projets v2 restent importables. Le groupe de blocs s’annule en une action. Réparer aussi la réutilisation de Mes blocs et supprimer le chargement externe de la feuille d’icônes de Studio.
+
+## D06 · Livrer une chaîne utilisable hors ligne
+
+Le paquet complet Core reste distinct de la copie Studio, qui omet les objets 3D facultatifs. Les commandes find, describe, plan, compose, audit et build s’exécutent sous Node 22.12 ou ultérieur. Les quatre nouveaux outils MCP complètent les six existants. La composition n’exécute aucun code proposé par un modèle. Les projets donnent des exemples modifiables. L’authentification, les services, le stockage et les permissions relèvent de l’application.
+
+## D07 · Mesurer avant de généraliser
+
+Deux séries synthétiques couvrent 75 puis 20 intentions ciblées, 8 ambiguïtés et 14 demandes hors couverture. Le deuxième lot a été rédigé après le réglage initial. 95 premières réponses attendues, 8 ambiguïtés signalées, 14 abstentions. Les 188 noms exacts sont reconnus et 914 formulations sur 914 retrouvent la fiche dans les trois premiers résultats. Ce contrôle interne ne mesure ni les performances futures d’un assistant ni les usages d’une population réelle.
+
+Les contrôles automatiques de rendu concernent les 188 exemples minimaux en clair et sombre, à 360 et 1 280 px. Ils laissent 38 composants à examiner manuellement. La relecture du sens est un autre contrôle, avec 178 propositions et 10 fiches à arbitrer. Les parcours comparent site, fichier local et fenêtre d’extension ouverte isolément. L’égalité des empreintes couvre aussi les ressources Android. Elle ne suffit pas pour valider un appareil Android ou une extension installée. Aucune diffusion publique, publication npm ni signature Android dans ce lot.
+
+## D08 · 14 décembre 2026 · Core 0.4.3 et Studio 2.3
+
+Une IA doit pouvoir choisir une brique par son identifiant, connaître ses limites, puis obtenir le même composant dans l’éditeur et le produit. L’entrée essentials expose 48 composants existants du cœur. Le catalogue conserve 188 références. Studio propose 108 blocs, dont 69 liaisons directes au cœur. Les 119 autres références nécessitent du code pour leur intégration. Un adaptateur limite les champs éditables et précise les données d’exemple et les interactions à raccorder. Les styles nécessaires sont embarqués et délimités. La personnalisation conserve la charte du projet.
+
+## D09 · Rendre l’assistant facultatif et interchangeable
+
+Six assemblages modifiables servent de points de départ. Le même ensemble est disponible par la commande recipes et par list_recipes dans MCP. Le parcours « Avec une IA » transmet les 69 contrats utilisables dans Studio, le format et un exemple fictif. Il exclut les données du projet courant. Studio contrôle le plan reçu, présente les choix et leurs réserves et ouvre un nouveau projet sur action explicite. Aucun code de l’assistant n’est exécuté. Un plan valide peut encore contenir des données inexactes ou un choix d’usage erroné. L’auteur garde la main sur ce contrôle.
+
+## D10 · Distinguer une interface du service demandé
+
+La troisième série, inspirée de situations des applications, a révélé 10 erreurs sur 36 demandes avant correction. Un graphique de prévision ne télécharge aucune météo. La recherche doit pouvoir s’abstenir. Après réglage, les trois séries totalisent 125 premiers choix attendus, 8 ambiguïtés reconnues et 20 abstentions attendues. Les 188 identifiants sont reconnus et 983 formulations retrouvent leur fiche dans les trois premiers résultats. Ce sont des tests internes de non-régression, dont les cas ont servi au réglage. Ils ne mesurent pas la précision d’une IA en usage libre.
+
+## D11 · Contrôler les exemples avec des données
+
+Les contrôles portent aussi sur des arbres remplis, des tableaux, les états sélectionnés, le clavier et le refus du presse-papiers. Le contrôle automatique des 188 exemples dans quatre configurations laisse 32 composants à examiner manuellement. Dix fiches demandent encore un arbitrage sur leur sens. Ces deux listes peuvent se recouper. Les 48 nouvelles liaisons sont aussi exercées dans le moteur Studio, sur fond clair et sombre à 360 et 1 280 px. Une absence de défaut automatique ne vaut pas validation humaine.
+
+Le même moteur est inclus dans les quatre exports d’exemple. La vérification locale de la fenêtre d’extension isolée et des ressources Android ne prouve pas l’équivalence d’une extension installée ou d’une application sur téléphone. L’essai du navigateur avec extension installée a été bloqué au démarrage. Aucun APK signé, aucune publication npm ou publique. Le journal historique ci-dessus conserve les chiffres de chaque version.
+
+## D12 · 14 décembre 2026 · Studio 2.4 et la sélection ciblée
+
+Les retours sur Mojinobi demandent que l’assistant fasse gagner du temps et rende ses choix vérifiables. L’utilisateur choisit son format et ses besoins. Studio limite le fichier aux contrats retenus. Les noms, les contraintes et les valeurs d’exemple sont conservés. Une répétition crée deux blocs et transmet la fiche une seule fois. La mesure porte sur les octets UTF-8 d’un JSON compact. Elle ne prédit ni le coût en jetons d’un modèle, ni le temps gagné par son utilisateur.
+
+Pour « Révision » au format application, les trois fiches occupent 2 981 octets contre 27 120 pour les 69 fiches. Le sélecteur conserve les situations qu’il ne sait pas résoudre. Une chronologie du carnet de montage nécessitait une relecture. Le parcours automatique s’arrête et le parcours manuel affiche la réserve. Trois formulations autour de la correction, de la dérive et du dessin des caractères demandent confirmation explicite. Ce sont des cas de régression internes.
+
+## D13 · L’auteur essaie avant d’accepter
+
+Sur ordinateur, bouton dans la barre principale et raccourci Ctrl ou Cmd + K. Sur téléphone, accès IA dans la barre du bas et lecture en une colonne. La proposition s’essaie dans le même moteur de rendu, avec un état temporaire séparé. Le format, les champs autorisés, les noms et l’ordre des composants demandés sont contrôlés. Les valeurs d’exemple restantes sont indiquées avant création d’une copie. Le JSON du projet reste nécessaire pour changer de navigateur ou de domaine.
+
+## D14 · Une distribution vérifiable
+
+Le dépôt de Blueprint Modular contient le code pour construire Studio depuis le même paquet que le site. Le catalogue et les deux nouveaux outils prepare_screen et check_screen partagent les mêmes fonctions avec Studio. Le serveur historique conserve ses quatre outils et son mode sans écriture. L’édition destinée au domaine ne contient que DM Sans. Les polices privées de Mojinobi restent dans l’édition privée. Lors d’un import entre éditions, toute substitution de ces polices requiert une confirmation.
+
+La branche proposée pour master regroupe le chantier de convergence. Une demande d’intégration ne déploie pas le serveur. Le script de vérification distingue explicitement l’hôte local de la production. Aucune fusion automatique, aucune publication npm ou sur une boutique.
+
+## D15 · Maintenir la continuité Android
+
+L’archive distribuée porte le paquet com.blueprintmodular.app, version 1.0.4, code 5. Son certificat correspond au fichier Asset Links du dépôt. Son démarrage vise /dashboard. Le tableau de bord propose un accès à Studio et reconnaît le référent Android lorsqu’il est transmis. En son absence, le lien manuel reste visible. Aucun droit ne dépend du référent. Les réglages PWA pointent vers Studio. Le parcours doit être essayé sur appareil après déploiement. L’ancien workflow TWA ne fournit pas le reçu de signature BEAM pour une nouvelle version. Aucune clé remplacée, aucun numéro réservé et aucune nouvelle APK distribuée.
+
+## D16 · 14 décembre 2026 · Éprouver la distribution extraite
+
+Le premier contrôle sur GitHub a décelé un défaut absent du dépôt de travail. L’archive d’installation sélectionnait ses sources et omettait le constructeur de Studio. La liste inclut désormais les sources de Studio et les scripts de construction et de vérification. La compilation Webpack testée localement devient explicite pour les deux variantes de production. Les contrôles portent sur le ZIP extrait en plus du répertoire de travail. Conserver la distinction entre la vérification d’un paquet, une mise en ligne et un essai sur appareil.
