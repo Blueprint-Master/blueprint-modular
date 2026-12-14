@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T08:38:56.927Z",
+  "generatedAt": "2026-12-14T09:58:41.891Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -2452,7 +2452,7 @@
       "status": "uncurated",
       "fullDescription": "Organigramme hiérarchique HTML/CSS, repliable.",
       "props": "  nodes*: OrgChartNode[]\n  direction?: \"vertical\" | \"horizontal\"\n  onNodeClick?: (node: OrgChartNode) => void\n  expandable?: boolean\n  rootId?: string\n  className?: string",
-      "example": "bpm.orgChart({ nodes: [{ id: \"1\", label: \"CEO\" }, { id: \"2\", label: \"CTO\", parentId: \"1\" }], expandable: true })",
+      "example": "bpm.orgChart({ nodes: [{ id: \"1\", name: \"CEO\" }, { id: \"2\", name: \"CTO\", parentId: \"1\" }], expandable: true })",
       "associated": [
         "bpm.treeview",
         "bpm.flowDiagram"

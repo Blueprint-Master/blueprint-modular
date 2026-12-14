@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useBpmLocale } from "./i18n";
 import {
   interpret,
   judgmentColor,
@@ -41,10 +42,23 @@ export interface RatingProps {
   context?: InterpretContext;
 }
 
-const sizeClasses: Record<string, string> = { small: "text-lg", medium: "text-2xl", large: "text-3xl" };
+const sizeClasses: Record<string, string> = {
+  small: "text-lg",
+  medium: "text-2xl",
+  large: "text-3xl",
+};
 
 export function Rating(props: RatingProps) {
-  const { value = 0, max = 5, onChange, disabled = false, size = "medium", history, context } = props;
+  const {
+    value = 0,
+    max = 5,
+    onChange,
+    disabled = false,
+    size = "medium",
+    history,
+    context,
+  } = props;
+  const en = useBpmLocale() === "en";
   const v = Math.max(0, Math.min(max, Math.round(value)));
   const stars = Array.from({ length: max }, (_, i) => i + 1);
   const judgment = context
@@ -56,7 +70,13 @@ export function Rating(props: RatingProps) {
     <div
       className="bpm-rating flex gap-0.5 items-center"
       role="group"
-      aria-label={"Note " + v + " sur " + max + (judgment ? " — " + judgmentLabel(judgment) : "")}
+      aria-label={
+        (en ? "Rating " : "Note ") +
+        v +
+        (en ? " out of " : " sur ") +
+        max +
+        (judgment ? " — " + judgmentLabel(judgment) : "")
+      }
       data-judgment={judgment ? judgment.level.status : undefined}
     >
       {stars.map((star) => {
@@ -67,20 +87,29 @@ export function Rating(props: RatingProps) {
             type="button"
             disabled={disabled}
             onClick={() => onChange && onChange(star)}
-            className={"p-0.5 rounded transition-opacity " + (sizeClasses[size] || sizeClasses.medium)}
+            className={
+              "p-0.5 rounded transition-opacity " +
+              (sizeClasses[size] || sizeClasses.medium)
+            }
             style={{
-              color: filled ? filledColor : "var(--bpm-border)",
+              color: filled ? filledColor : "var(--bpm-text-muted)",
               cursor: disabled ? "default" : "pointer",
             }}
-            aria-pressed={filled}
+            aria-label={star + (en ? " out of " : " sur ") + max}
+            aria-pressed={star === v}
           >
-            ★
+            {filled ? "★" : "☆"}
           </button>
         );
       })}
       {judgment && (
-        <span role="status" className="text-xs ml-1" style={{ color: filledColor }}>
-          {judgment.level.gap >= 0 ? "▲" : "▼"} {Math.abs(judgment.level.gap).toFixed(1)} vs cible
+        <span
+          role="status"
+          className="text-xs ml-1"
+          style={{ color: filledColor }}
+        >
+          {judgment.level.gap >= 0 ? "▲" : "▼"}{" "}
+          {Math.abs(judgment.level.gap).toFixed(1)} vs cible
           {judgment.trend ? ` ${trendArrow(judgment)}` : ""}
         </span>
       )}

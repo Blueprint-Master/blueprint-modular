@@ -1,10 +1,10 @@
 # Une brique, quatre hôtes
 
-Ouvrir `Modular-0.4.2.html` dans le téléchargement pour parcourir le registre complet, puis essayer les seize commandes. Les exemples sont locaux. La synchronisation, les versions et l’annulation manipulent des données fictives. Ne jamais saisir de vrai mot de passe dans une démonstration.
+Ouvrir `Modular-0.4.3.html` dans le téléchargement pour parcourir le registre complet, puis essayer les seize commandes. Les exemples sont locaux. La synchronisation, les versions et l’annulation manipulent des données fictives. Ne jamais saisir de vrai mot de passe dans une démonstration.
 
 ## Construction
 
-Dans le dépôt, construire Core 0.4.2 puis préparer le consommateur autonome. Le paquet n’a pas à être publié sur npm.
+Dans le dépôt, construire Core 0.4.3 puis préparer le consommateur autonome. Le paquet n’a pas à être publié sur npm.
 
 ```sh
 cd packages/core

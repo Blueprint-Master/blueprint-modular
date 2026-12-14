@@ -156,7 +156,7 @@ export function ActivityFeed({
   }
 
   return (
-    <div className={`bpm-activity-feed ${className}`.trim()} role="feed" aria-label={t.feedLabel}>
+    <div className={`bpm-activity-feed ${className}`.trim()} role="region" aria-label={t.feedLabel}>
       <ul style={{ listStyle: "none", margin: 0, padding: 0 }}>
         {visible.map((a) => (
           <li key={a.id}>

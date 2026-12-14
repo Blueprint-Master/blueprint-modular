@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useBpmLocale } from "./i18n";
 
 /**
  * @component bpm.codeBlock
@@ -24,13 +25,36 @@ export interface CodeBlockProps {
  * @usage Documentation API, procédures d'installation, exemples de requêtes.
  * @context PARENT: bpm.panel | bpm.card. ASSOCIATED: bpm.markdown, bpm.title. FORBIDDEN: aucun.
  */
-export function CodeBlock({ code, language = "text", className = "" }: CodeBlockProps) {
-  const [copied, setCopied] = useState(false);
-
-  const copy = () => {
-    navigator.clipboard.writeText(code);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+export function CodeBlock({
+  code,
+  language = "text",
+  className = "",
+}: CodeBlockProps) {
+  const en = useBpmLocale() === "en";
+  const [state, set] = useState<"idle" | "pending" | "done" | "refused">(
+    "idle",
+  );
+  const generation = React.useRef(0);
+  React.useEffect(() => {
+    set("idle");
+    return () => {
+      generation.current += 1;
+    };
+  }, [code]);
+  React.useEffect(() => {
+    if (state !== "done" && state !== "refused") return;
+    const timeout = setTimeout(() => set("idle"), 2600);
+    return () => clearTimeout(timeout);
+  }, [state]);
+  const copy = async () => {
+    const current = ++generation.current;
+    set("pending");
+    try {
+      await navigator.clipboard.writeText(code);
+      if (generation.current === current) set("done");
+    } catch {
+      if (generation.current === current) set("refused");
+    }
   };
 
   // Barre d'en-tête pour le bouton Copier : en position absolue, il masquait la
@@ -63,6 +87,7 @@ export function CodeBlock({ code, language = "text", className = "" }: CodeBlock
         <button
           type="button"
           onClick={copy}
+          disabled={state === "pending"}
           aria-live="polite"
           style={{
             background: "transparent",
@@ -74,7 +99,19 @@ export function CodeBlock({ code, language = "text", className = "" }: CodeBlock
             font: "inherit",
           }}
         >
-          {copied ? "Copié" : "Copier"}
+          {state === "pending"
+            ? "…"
+            : state === "done"
+              ? en
+                ? "Copied"
+                : "Copié"
+              : state === "refused"
+                ? en
+                  ? "Cannot copy"
+                  : "Copie impossible"
+                : en
+                  ? "Copy"
+                  : "Copier"}
         </button>
       </div>
       <pre

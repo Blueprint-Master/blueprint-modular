@@ -184,3 +184,20 @@ if (["exact","suggested"].includes(result.status)) {
 exact signifie que le nom a été reconnu. suggested est une piste lexicale. ambiguous demande de lire les alternatives. unmatched appelle une abstention. Vérifier la fiche complète, ses dépendances et la validité des données avant insertion. Ne pas évaluer le code d’un exemple et ne pas inventer de fonction de rappel. La liste required est un aide-mémoire extrait du texte de props, pas un validateur TypeScript.
 
 Les quatre nouveaux exports portables sont reviewCard, swatchPicker, checklist et worldClock. Le premier ne planifie pas les révisions. Le second attend des couleurs #RRGGBB nommées. Le troisième délègue le stockage des identifiants cochés à l’hôte. Le dernier attend des millisecondes et des zones IANA. Utiliser le CSS et le fournisseur de langue de la section précédente.
+
+## Composants supplémentaires de Studio · 0.4.3
+
+L’entrée @blueprint-modular/core/essentials regroupe 48 composants existants. Elle utilise les mêmes constructeurs React que l’entrée principale. Ce découpage évite de charger la cartographie et les vues 3D dans les produits composés avec ces contrôles. Il ne modifie aucun identifiant bpm.*.
+
+```jsx
+import { bpm, BpmI18nProvider } from "@blueprint-modular/core/essentials"
+import "@blueprint-modular/core/style.css"
+
+export function Fiche({active,change}) {
+  return <BpmI18nProvider locale="fr">
+    {bpm.toggle({label:"Rappels",value:active,onChange:change})}
+  </BpmI18nProvider>
+}
+```
+
+Conserver les variables de thème du produit. Le style global de Core peut importer des symboles distants. Studio retire cet import pour ses exports autonomes et fournit ses styles de mise en page. Vérifier séparément le rendu dans chaque hôte. Les champs du projet Studio se traduisent en props React lors du rendu.

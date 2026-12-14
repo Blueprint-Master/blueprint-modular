@@ -1,7 +1,7 @@
 // Positive, human-authored retrieval terms only. Negative guidance stays out of the index.
 export const vocabulary = `
 metric|indicateur clé|kpi|chiffre affaires|écart objectif|valeur cible|valeur variation|key figure|single metric|revenue delta|valeur delta
-table|tableau triable|tableau données|trier colonnes|liste triable|tableau commandes|sortable table|sort rows|data table
+table|tableau triable|tableau données|trier colonnes|liste triable|tableau commandes|sortable table|sort rows|data table|trier tableau|colonnes triables|table with sorting
 title|titre principal|main heading|page title
 title1|titre niveau 1|h1|heading level 1
 title2|titre niveau 2|sous titre|h2|heading level 2
@@ -15,7 +15,7 @@ skeleton|chargement squelette|contenu fantôme|loading skeleton|skeleton loader
 jsonViewer|visualiser json|lire json|arbre json|inspect json|json viewer
 avatar|photo profil|portrait utilisateur|profile picture
 panel|panneau information|info panel
-tabs|onglets|changer panneau|tabbed navigation|tab bar
+tabs|onglets|changer panneau|tabbed navigation|tab bar|changer onglet|passer onglet|navigation onglets
 expander|bloc repliable|déplier détail|collapsible section
 accordion|accordéon|faq|sections repliables|questions fréquentes|expandable sections
 card|carte contenu|fiche visuelle|content card
@@ -29,16 +29,16 @@ empty|message vide minimal|minimal placeholder
 popover|bulle interactive|panneau flottant|click popover
 button|bouton principal|bouton action|valider formulaire|primary button|submit button
 theme|mode sombre|thème clair|thème sombre|changer thème|dark mode|light dark|theme switch
-selectbox|liste déroulante|menu déroulant|sélecteur déroulant|dropdown|select box
-numberInput|nombre décimal|saisie numérique|saisir montant|numeric input|decimal number|enter amount
+selectbox|liste déroulante|menu déroulant|sélecteur déroulant|dropdown|select box|menu déroulant formulaire|dropdown list
+numberInput|nombre décimal|saisie numérique|saisir montant|numeric input|decimal number|enter amount|saisir prix|entrer prix|saisir nombre|entrer montant|enter a price|price input
 input|champ texte|saisir nom|texte court|text field|single line
-textarea|texte multiligne|plusieurs lignes|commentaire long|multiline|long text
+textarea|texte multiligne|plusieurs lignes|commentaire long|multiline|long text|saisir commentaire|write comment
 checkbox|case cocher|consentement|accepter conditions|checkbox|accept terms
 radioGroup|boutons radio|choix unique|groupe radio|radio buttons|radio group
 slider|curseur|glissière|régler volume|range slider|volume control
-dateInput|choisir date|date unique|saisie date|date picker|single date
-dateRangePicker|plage dates|intervalle dates|période début fin|deux dates|date range|start end date|dates séjour|date arrivée départ
-timeInput|choisir heure|saisie heure|saisir horaire|time picker|enter time
+dateInput|choisir date|date unique|saisie date|date picker|single date|date échéance|sélectionner date|renseigner date|due date|pick date
+dateRangePicker|plage dates|intervalle dates|période début fin|deux dates|date range|start end date|dates séjour|date arrivée départ|période deux dates|début fin séjour|sélectionner période|range of dates
+timeInput|choisir heure|saisie heure|saisir horaire|time picker|enter time|régler heure|heure départ|choisir horaire|set time|saisir heure
 rating|notation étoiles|note étoiles|noter étoiles|star rating|évaluer étoiles
 fileUploader|joindre fichier|déposer fichier|importer fichier|joindre document|téléverser|file upload|upload attachments|drag drop files
 colorPicker|couleur libre|couleur personnalisée|choisir couleur|roue chromatique|color picker|custom colour|choisir teinte libre
@@ -48,7 +48,7 @@ spinner|roue chargement|attente tournante|loading spinner
 loadingBar|barre chargement|chargement indéterminé|loading bar
 tooltip|infobulle|info bulle|aide survol|hover hint
 statusBox|encadré statut|boîte statut|status box
-anomalyAlert|anomalie|alerte écart|écart attendu réel|anomaly detection|anomaly alert
+anomalyAlert|anomalie|alerte écart|écart attendu réel|anomaly detection|anomaly alert|écart anormal|signaler anomalie
 breadcrumb|fil ariane|chemin navigation|breadcrumb trail
 stepper|étapes numérotées|indicateur étapes|step indicator
 audio|lecteur audio|écouter musique|audio player|play sound
@@ -117,9 +117,9 @@ celestialBody|astre isolé|dessiner planète|single planet|celestial body
 celestialScene|scène céleste|scène astronomique|celestial scene|star scene
 changelog|journal modifications|historique changements|historique modifications|change log|field history
 chat|ollama|chat local
-checklist|liste tâches|liste cocher|cocher tâches|cases cocher progression|checklist|todo list|task list|liste vérification
+checklist|liste tâches|liste cocher|cocher tâches|cases cocher progression|todo list|task list|liste vérification|cocher étapes|liste préparatifs|valider étapes|tick off tasks
 commentThread|fil commentaires|répondre commentaire|commentaires imbriqués|comment thread|nested replies
-comparison|tableau comparatif|comparer offres|comparaison multicritère|tableau comparaison|comparison table|compare plans
+comparison|tableau comparatif|comparer offres|comparaison multicritère|tableau comparaison|comparison table|compare plans|comparer scénarios|comparaison scénarios|comparer produits|compare scenarios|compare products
 conflictResolver|conflit versions|conflit synchronisation|conserver deux versions|choisir version locale distante|version appareil serveur|résoudre conflit|version conflict|merge conflict|keep both|sync conflict
 contextMenu|menu contextuel|clic droit|right click|context menu
 copyField|copier référence|copier valeur|copier lien|presse papiers|copier identifiant|copier adresse|copy field|copy link|clipboard|copier
@@ -158,16 +158,16 @@ pivotTable|tableau croisé|tcd|agréger lignes colonnes|pivot table|cross tab
 plcConnector|automate industriel|modbus|opc ua|plc connection
 predictiveChart|prévision|historique prévision|projection ventes|forecast|predictive chart
 printLayout|impression a4|mise page imprimable|print layout|printable page
-progressRing|anneau progression|progression circulaire|cercle progression|progression rond|progress ring|circular progress
-quantityStepper|modifier quantité|quantité boutons|ajuster quantité|nombre exemplaires|incrémenter|plus moins|quantité entière|compteur quantité|quantity stepper|increase quantity|increment decrement
+progressRing|anneau progression|progression circulaire|cercle progression|progression rond|progress ring|circular progress|progression anneau|anneau avancement|circular meter
+quantityStepper|modifier quantité|quantité boutons|ajuster quantité|nombre exemplaires|incrémenter|plus moins|quantité entière|compteur quantité|quantity stepper|increase quantity|increment decrement|augmenter nombre|diminuer nombre|augmenter quantité|réduire quantité|increase number|decrease quantity
 radarChart|graphique radar|toile araignée|radar chart|spider chart
 relationGraph|graphe relations|réseau liens|graphe relationnel|relationship graph|node network
 reportPage|rapport sections|rapport structuré|report page
-reviewCard|question puis réponse|carte révision|question avant réponse|révéler réponse|rappel actif|fiche mémorisation|cacher réponse|flashcard|flash card|reveal answer|active recall
+reviewCard|question puis réponse|carte révision|question avant réponse|révéler réponse|rappel actif|fiche mémorisation|cacher réponse|flashcard|flash card|reveal answer|active recall|réviser fiche|réviser cartes|masquer réponse|question explication|réponse cachée|self testing
 richTextEditor|texte riche|éditeur enrichi|mise forme texte|wysiwyg|rich text editor
 routePlanner|planifier itinéraire|calcul trajet|itinéraire étapes|route planner|waypoints
 scheduler|agenda|rendez vous|planning semaine|calendrier|calendar|meeting schedule
-searchField|champ recherche|barre recherche|filtrer liste|recherche effaçable|recherche texte|chercher liste|search field|search bar|filter list
+searchField|champ recherche|barre recherche|filtrer liste|recherche effaçable|recherche texte|chercher liste|search field|search bar|filter list|retrouver note|rechercher texte|search notes|filtrage de liste
 seatMap|plan cabine|choisir siège|seat map|airplane seats
 segmentedControl|contrôle segmenté|boutons segmentés|choix exclusif visible|options visibles|choix segmenté|segmented control|segmented buttons
 sensorGrid|grille capteurs|capteurs mesures|sensor grid
@@ -178,15 +178,15 @@ sparkline|mini courbe|courbe miniature|tendance compacte|tendance cellule|sparkl
 splitView|volets redimensionnables|séparateur mobile|split view|resizable panes
 stateMachine|machine états|graphe transitions|state machine
 suggestionCard|suggestion ia|proposition assistant|ai suggestion
-swatchPicker|choisir couleur nuancier|choisir dans nuancier|couleur nuancier|nuancier|couleurs imposées|teintes nommées|couleurs prédéfinies|palette fermée|choisir couleur charte|color swatches|preset colours|swatch picker
+swatchPicker|choisir couleur nuancier|choisir dans nuancier|couleur nuancier|nuancier|couleurs imposées|teintes nommées|couleurs prédéfinies|palette fermée|choisir couleur charte|color swatches|preset colours|swatch picker|teinte charte|sélectionner encre|encres prédéfinies
 syncStatus|état synchronisation|échec synchronisation|réessayer synchronisation|synchro échouée|en attente envoi|synchronisation appareil|sync status|sync failed|retry sync|synchronisation
 tagEditor|étiquettes|étiquettes libres|ajouter étiquettes|éditer tags|mots clés|supprimer tags|tags|tag editor|editable tags
-toggle|interrupteur|activer désactiver|bascule binaire|on off|switch
+toggle|interrupteur|activer désactiver|bascule binaire|on off|switch|interrupteur réglage|enable disable
 tour|visite guidée|guide interactif|onboarding|guided tour|walkthrough
 transition|transition animée|animation écrans|animated transition
 treemap|treemap|rectangles imbriqués|carte hiérarchique|nested rectangles
 undoNotice|annuler suppression|annuler archivage|rétablir action|action réversible|annuler dernière action|undo delete|undo action|undo
-waterfall|cascade|pont ebitda|pont résultat|waterfall chart|profit bridge
+waterfall|cascade|pont ebitda|pont résultat|waterfall chart|profit bridge|variation EBITDA|décomposer variation|pont marge|expliquer évolution résultat|margin bridge
 worldClock|horloge mondiale|heure mondiale|heures monde|fuseaux horaires|heure plusieurs villes|heure paris tokyo|décalage horaire|world clock|time zones|timezone
 `
   .trim()

@@ -243,7 +243,7 @@ function Bench() {
           </div>
         </header>
         <article>
-          <small>CORE 0.4.2</small>
+          <small>CORE 0.4.3</small>
           <h1>{t("Épreuve de composants", "Component proofs")}</h1>
           <p>
             {t(

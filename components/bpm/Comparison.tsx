@@ -79,7 +79,7 @@ export function Comparison({
                 textAlign: "left",
                 padding: "10px 12px",
                 borderBottom: "2px solid var(--bpm-border-strong)",
-                color: "var(--bpm-text-secondary)",
+                color: "var(--bpm-text-primary)",
                 background: "var(--bpm-bg-tertiary)",
               }}
             >
@@ -92,7 +92,7 @@ export function Comparison({
                   textAlign: "right",
                   padding: "10px 12px",
                   borderBottom: "2px solid var(--bpm-border-strong)",
-                  color: "var(--bpm-text-secondary)",
+                  color: "var(--bpm-text-primary)",
                   background: "var(--bpm-bg-tertiary)",
                 }}
               >

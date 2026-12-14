@@ -70,7 +70,7 @@ export function Barcode({
   // The quiet zones belong to the SVG itself, even when printed without its caption.
   // Never squeeze a module to fit a card. Narrow hosts scroll inside this wrapper.
   return (
-    <div className={"bpm-barcode " + className}
+    <div className={"bpm-barcode " + className} tabIndex={0} role="group" aria-label={en ? "Barcode" : "Code-barres"}
       style={{ background, display: "inline-block", maxWidth: "100%", overflowX: "auto", direction: "ltr" }}>
       <svg xmlns="http://www.w3.org/2000/svg" width={totalWidth} height={height}
         style={{ display: "block", maxWidth: "none" }} role="img"

@@ -36,3 +36,21 @@ Le paquet complet Core reste distinct de la copie Studio, qui omet les objets 3D
 Deux séries synthétiques couvrent 75 puis 20 intentions ciblées, 8 ambiguïtés et 14 demandes hors couverture. Le deuxième lot a été rédigé après le réglage initial. 95 premières réponses attendues, 8 ambiguïtés signalées, 14 abstentions. Les 188 noms exacts sont reconnus et 914 formulations sur 914 retrouvent la fiche dans les trois premiers résultats. Ce contrôle interne ne mesure ni les performances futures d’un assistant ni les usages d’une population réelle.
 
 Les contrôles automatiques de rendu concernent les 188 exemples minimaux en clair et sombre, à 360 et 1 280 px. Ils laissent 38 composants à examiner manuellement. La relecture du sens est un autre contrôle, avec 178 propositions et 10 fiches à arbitrer. Les parcours comparent site, fichier local et fenêtre d’extension ouverte isolément. L’égalité des empreintes couvre aussi les ressources Android. Elle ne suffit pas pour valider un appareil Android ou une extension installée. Aucune diffusion publique, publication npm ni signature Android dans ce lot.
+
+## D08 · 14 décembre 2026 · Core 0.4.3 et Studio 2.3
+
+Une IA doit pouvoir choisir une brique par son identifiant, connaître ses limites, puis obtenir le même composant dans l’éditeur et le produit. L’entrée essentials expose 48 composants existants du cœur. Le catalogue conserve 188 références. Studio propose 108 blocs, dont 69 liaisons directes au cœur. Les 119 autres références nécessitent du code pour leur intégration. Un adaptateur limite les champs éditables et précise les données d’exemple et les interactions à raccorder. Les styles nécessaires sont embarqués et délimités. La personnalisation conserve la charte du projet.
+
+## D09 · Rendre l’assistant facultatif et interchangeable
+
+Six assemblages modifiables servent de points de départ. Le même ensemble est disponible par la commande recipes et par list_recipes dans MCP. Le parcours « Avec une IA » transmet les 69 contrats utilisables dans Studio, le format et un exemple fictif. Il exclut les données du projet courant. Studio contrôle le plan reçu, présente les choix et leurs réserves et ouvre un nouveau projet sur action explicite. Aucun code de l’assistant n’est exécuté. Un plan valide peut encore contenir des données inexactes ou un choix d’usage erroné. L’auteur garde la main sur ce contrôle.
+
+## D10 · Distinguer une interface du service demandé
+
+La troisième série, inspirée de situations des applications, a révélé 10 erreurs sur 36 demandes avant correction. Un graphique de prévision ne télécharge aucune météo. La recherche doit pouvoir s’abstenir. Après réglage, les trois séries totalisent 125 premiers choix attendus, 8 ambiguïtés reconnues et 20 abstentions attendues. Les 188 identifiants sont reconnus et 983 formulations retrouvent leur fiche dans les trois premiers résultats. Ce sont des tests internes de non-régression, dont les cas ont servi au réglage. Ils ne mesurent pas la précision d’une IA en usage libre.
+
+## D11 · Contrôler les exemples avec des données
+
+Les contrôles portent aussi sur des arbres remplis, des tableaux, les états sélectionnés, le clavier et le refus du presse-papiers. Le contrôle automatique des 188 exemples dans quatre configurations laisse 32 composants à examiner manuellement. Dix fiches demandent encore un arbitrage sur leur sens. Ces deux listes peuvent se recouper. Les 48 nouvelles liaisons sont aussi exercées dans le moteur Studio, sur fond clair et sombre à 360 et 1 280 px. Une absence de défaut automatique ne vaut pas validation humaine.
+
+Le même moteur est inclus dans les quatre exports d’exemple. La vérification locale de la fenêtre d’extension isolée et des ressources Android ne prouve pas l’équivalence d’une extension installée ou d’une application sur téléphone. L’essai du navigateur avec extension installée a été bloqué au démarrage. Aucun APK signé, aucune publication npm ou publique. Le journal historique ci-dessus conserve les chiffres de chaque version.

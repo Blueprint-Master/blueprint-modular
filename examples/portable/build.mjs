@@ -65,7 +65,7 @@ write(
   JSON.stringify(
     {
       name: "Modular · Épreuve",
-      version: "0.4.2",
+      version: "0.4.3",
       manifest_version: 3,
       action: { default_popup: "index.html" },
     },

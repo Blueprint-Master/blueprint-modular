@@ -75,9 +75,9 @@ policy="default-src 'none'; script-src "+hash_script(js)+" "+hash_script(ui)+"; 
 page=f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>.modular · Catalogue et essais</title><style>{css}</style></head>
 <body><button id="open" aria-haspopup="dialog">Explorer les 188 composants</button>
 <dialog id="catalogue" aria-labelledby="titre"><header><h2 id="titre">Catalogue .modular</h2><button id="close">Fermer</button></header>
-<p>Core 0.4.2 · Résultats sur des exemples minimaux, à 360 et 1 280 pixels, en clair et en sombre. Le contrôle automatique porte sur les erreurs de rendu, le débordement horizontal et une sélection de règles d’accessibilité. Il ne valide ni tous les états ni tous les appareils.</p>
+<p>Core 0.4.3 · Résultats sur des exemples minimaux, à 360 et 1 280 pixels, en clair et en sombre. Le contrôle automatique porte sur les erreurs de rendu, le débordement horizontal et une sélection de règles d’accessibilité. Il ne valide ni tous les états ni tous les appareils.</p>
 <nav aria-label="Filtres"><input id="find" type="search" aria-label="Recherche" placeholder="Nom ou description"><select id="group" aria-label="Catégorie"><option value="">Toutes les catégories</option>{options}</select>
 <select id="scope" aria-label="Sélection"><option value="">Tout le registre</option><option value="bench">Les seize composants portables</option><option value="review">Points à vérifier</option></select><output id="total">188 / 188</output></nav>
 {''.join(rows)}</dialog><div id="app"></div>{script(js)}{script(ui)}
 <details style="padding:18px;font:1rem sans-serif"><summary>Crédits et licences</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">{esc(read('site/NOTICE.txt'))}</pre></details></body></html>"""
-Path('Modular-0.4.2.html').write_text(page)
+Path('Modular-0.4.3.html').write_text(page)

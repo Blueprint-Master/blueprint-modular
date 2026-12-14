@@ -148,6 +148,7 @@ export default defineConfig({
         index: resolve(__dirname, 'src/index.ts'),
         'i18n/index': resolve(__dirname, 'src/i18n/index.ts'),
         'foundations/index': resolve(__dirname, 'src/foundations/index.ts'),
+        'essentials/index': resolve(__dirname, 'src/essentials/index.ts'),
         'portable/index': resolve(__dirname, 'src/portable/index.ts'),
         'shell/index': resolve(__dirname, 'src/shell/index.ts'),
         'themes/index': resolve(__dirname, 'src/themes/index.ts'),

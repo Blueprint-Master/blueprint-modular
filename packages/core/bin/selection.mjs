@@ -15,10 +15,20 @@ const norm = (s) =>
     .replace(/[\u0300-\u036f]/g, "")
     .replace(/[^a-z0-9]+/g, " ")
     .trim();
+// Normalize a small set of French participles, without stemming component identifiers.
+const forms = new Map([
+  ["filtrant", "filtrer"],
+  ["cachant", "cacher"],
+  ["saisissant", "saisir"],
+  ["cochant", "cocher"],
+  ["comparant", "comparer"],
+  ["recherchant", "rechercher"],
+]);
 const tokens = (s) =>
   norm(s)
     .split(" ")
     .filter((t) => t && !stop.has(t))
+    .map((t) => forms.get(t) ?? t)
     .map((t) => (t.length >= 5 ? t.replace(/s$/, "") : t));
 const words = new Map(vocabulary.map(([key, ...aliases]) => [key, aliases]));
 const byName = new Map(
@@ -191,6 +201,21 @@ function rank({ a, c, main }, input) {
 const absent = () => ({ status: "unmatched", candidates: [] });
 function match(query, limit) {
   const source = query.trim();
+  // Distinguish external operations from a visible control representing their state.
+  if (
+    !/\bbpm\./i.test(source) &&
+    /\b(telecharger|recuperer|obtenir|download|fetch|synchroniser|connecter|installer|signer|deployer|dupliquer|send|envoyer|publier)\b/.test(
+      norm(source),
+    ) &&
+    !/\b(bouton|controle|champ|formulaire|progression|etat|statut|interface|button|status|indicator|field|tableau|csv|doigt|stylet|signature|export|pdf|fichier)\b/.test(
+      norm(source),
+    )
+  )
+    return {
+      ...absent(),
+      reason:
+        "Opération à connecter au produit. Préciser le contrôle visible recherché.",
+    };
   if (
     /\b(?:paiement|payer|checkout|payment|credit card|carte bancaire)\b/i.test(
       source,

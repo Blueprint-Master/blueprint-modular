@@ -9,6 +9,7 @@ import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { bpm } from "@blueprint-modular/core";
+import { bpm as essentials } from "@blueprint-modular/core/essentials";
 import { bpm as portable } from "@blueprint-modular/core/portable";
 import { ProductShell } from "@blueprint-modular/core/shell";
 import {
@@ -16,7 +17,7 @@ import {
   identityExample,
 } from "@blueprint-modular/core/foundations";
 
-for(const [name,component] of Object.entries(portable)){
+for(const [name,component] of Object.entries({...portable,...essentials})){
   assert.equal(component({}).type, bpm[name]({}).type, name + " must use the same component");
 }
 const require = createRequire(import.meta.url);

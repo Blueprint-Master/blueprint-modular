@@ -1,0 +1,75 @@
+import React from "react";
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { bpm as full } from "../src/bpm";
+import { bpm, BpmI18nProvider } from "../src/essentials";
+import { FIXTURES } from "./fixtures";
+describe("Studio and Core share renderers", () => {
+  const keys = Object.keys(bpm) as (keyof typeof bpm)[];
+  it("has exactly 48 verified mappings", () => expect(keys.length).toBe(48));
+  it.each(keys)("%s uses the root component in both locales", (key) => {
+    const props = FIXTURES[key] as never;
+    expect(bpm[key](props).type).toBe(full[key](props).type);
+    for (const locale of ["fr", "en"] as const) {
+      const render = (child: React.ReactNode) =>
+        renderToStaticMarkup(
+          <BpmI18nProvider locale={locale}>{child}</BpmI18nProvider>,
+        );
+      expect(render(bpm[key](props))).toBe(render(full[key](props)));
+    }
+  });
+});
+import { fireEvent, render, screen } from "@testing-library/react";
+it("moves between tabs by keyboard and handles a removed tab", () => {
+  const view = render(
+    bpm.tabs({
+      tabs: [
+        { label: "Un", content: "A" },
+        { label: "Deux", content: "B" },
+      ],
+    }),
+  );
+  fireEvent.keyDown(screen.getByRole("tab", { name: "Un" }), {
+    key: "ArrowLeft",
+  });
+  expect(document.activeElement).toBe(
+    screen.getByRole("tab", { name: "Deux" }),
+  );
+  expect(screen.getByRole("tabpanel").textContent).toBe("B");
+  expect(screen.queryByText("A")).toBeNull();
+  view.rerender(bpm.tabs({ tabs: ["Un"] }));
+  expect(screen.getByRole("tab").getAttribute("aria-selected")).toBe("true");
+  view.rerender(bpm.tabs({ tabs: [] }));
+  expect(screen.queryByRole("tablist")).toBeNull();
+});
+it("names all rating values and indicates only the selected grade", () => {
+  render(bpm.rating({ value: 3 }));
+  expect(screen.getAllByRole("button", { pressed: true })).toHaveLength(1);
+  expect(
+    screen
+      .getByRole("button", { name: "3 sur 5" })
+      .getAttribute("aria-pressed"),
+  ).toBe("true");
+});
+it("does not claim clipboard success without a clipboard", async () => {
+  render(bpm.codeBlock({ code: "a" }));
+  fireEvent.click(screen.getByRole("button"));
+  expect(await screen.findByText("Copie impossible")).toBeTruthy();
+});
+it("keeps closed answers mounted, hidden and uniquely associated", () => {
+  const sections = [{ title: "Voir", content: "Texte" }];
+  render(
+    <>
+      {bpm.accordion({ sections })}
+      {bpm.accordion({ sections })}
+    </>,
+  );
+  const [a, b] = screen.getAllByRole("button", { name: "Voir" });
+  expect(a.getAttribute("aria-controls")).not.toBe(
+    b.getAttribute("aria-controls"),
+  );
+  expect(screen.queryAllByRole("region")).toHaveLength(0);
+  fireEvent.click(b);
+  expect(screen.getByRole("region").id).toBe(b.getAttribute("aria-controls"));
+  expect(screen.getAllByText("Texte")).toHaveLength(2);
+});

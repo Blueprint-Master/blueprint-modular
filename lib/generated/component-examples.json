@@ -109,7 +109,7 @@
   "numberinput": "bpm.numberInput({ label: \"Quantité\", value: 10, onChange: setQty, min: 0, max: 100, step: 1 })",
   "offlineindicator": "bpm.offlineIndicator({ demo: false })",
   "orbitalsystem": "bpm.orbitalSystem({ bodies: [{ id: \"star\", label: \"Étoile\", kind: \"star\", color: \"#ffc778\" }, { id: \"planet\", label: \"Planète\", parentId: \"star\", orbit: { semiMajorAxis: 70, period: 30, eccentricity: 0.2 } }] })",
-  "orgchart": "bpm.orgChart({ nodes: [{ id: \"1\", label: \"CEO\" }, { id: \"2\", label: \"CTO\", parentId: \"1\" }], expandable: true })",
+  "orgchart": "bpm.orgChart({ nodes: [{ id: \"1\", name: \"CEO\" }, { id: \"2\", name: \"CTO\", parentId: \"1\" }], expandable: true })",
   "page": "bpm.page({ children: bpm.title({ children: \"Rapport\" }) })",
   "pagelayout": "bpm.pageLayout({ title: \"Mon App\", items: [{ key: \"home\", label: \"Accueil\", icon: \"home\" }], currentItem: \"home\", onNavigate: setPage, children: <Content /> })",
   "pagination": "bpm.pagination({ page: 1, totalPages: 10, onPageChange: setPage, totalItems: 100, pageSize: 10 })",

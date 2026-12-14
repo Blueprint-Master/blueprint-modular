@@ -109,9 +109,7 @@ export function MasterDetail<T extends Record<string, unknown>>({
   const [mobileDetailOpen, setMobileDetailOpen] = useState(false);
   const [query, setQuery] = useState("");
 
-  useEffect(() => {
-    if (!isMobile) setMobileDetailOpen(false);
-  }, [isMobile]);
+  if (!isMobile && mobileDetailOpen) setMobileDetailOpen(false);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -159,7 +157,7 @@ export function MasterDetail<T extends Record<string, unknown>>({
           />
         </div>
       )}
-      <ul role="listbox" aria-label={t.listAria} style={{ listStyle: "none", margin: 0, padding: 0, overflowY: "auto", flex: 1 }}>
+      <ul aria-label={t.listAria} style={{ listStyle: "none", margin: 0, padding: 0, overflowY: "auto", flex: 1 }}>
         {filtered.map((item) => {
           const id = getId(item, idKey);
           const isSel = id === selectedId;
@@ -167,8 +165,7 @@ export function MasterDetail<T extends Record<string, unknown>>({
             <li key={id || JSON.stringify(item)}>
               <button
                 type="button"
-                role="option"
-                aria-selected={isSel}
+                aria-current={isSel ? "true":undefined}
                 onClick={() => handleSelect(item)}
                 style={{
                   width: "100%",

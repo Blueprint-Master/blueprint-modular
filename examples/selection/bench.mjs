@@ -9,7 +9,11 @@ import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 let prompts = readFileSync(
   new URL(
-    process.argv.includes("--extra") ? "./unseen.txt" : "./cases.txt",
+    process.argv.includes("--products")
+      ? "./products.txt"
+      : process.argv.includes("--extra")
+        ? "./unseen.txt"
+        : "./cases.txt",
     import.meta.url,
   ),
   "utf8",

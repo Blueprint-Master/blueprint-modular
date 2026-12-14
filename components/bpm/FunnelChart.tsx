@@ -47,7 +47,7 @@ export function FunnelChart({
 
   if (!stages.length) {
     return (
-      <div className={className} style={{ padding: 16, color: "var(--bpm-text-secondary)", fontSize: 13 }}>
+      <div className={className} style={{ padding: 16, color: "var(--bpm-text-primary)", fontSize: 13 }}>
         Aucune donnée
       </div>
     );
@@ -91,14 +91,14 @@ export function FunnelChart({
                   position: "absolute",
                   inset: 4,
                   clipPath: `polygon(${poly})`,
-                  background: `color-mix(in srgb, var(--bpm-accent) ${30 + (i * 50) / Math.max(1, stages.length)}%, var(--bpm-surface))`,
+                  background: `color-mix(in srgb, var(--bpm-accent) ${8 + (i * 14) / Math.max(1, stages.length)}%, var(--bpm-surface))`,
                   border: "1px solid var(--bpm-border)",
                 }}
               />
               <div style={{ position: "relative", zIndex: 1, textAlign: "center", padding: 8, fontSize: 11, color: "var(--bpm-text-primary)" }}>
                 <div style={{ fontWeight: 600 }}>{stage.label}</div>
                 <div>{stage.value}</div>
-                {showPercentage ? <div style={{ color: "var(--bpm-text-secondary)" }}>{pct}%</div> : null}
+                {showPercentage ? <div style={{ color: "var(--bpm-text-primary)" }}>{pct}%</div> : null}
               </div>
             </div>
           );
@@ -143,13 +143,13 @@ export function FunnelChart({
                 position: "absolute",
                 inset: 2,
                 clipPath: `polygon(${poly})`,
-                background: `color-mix(in srgb, var(--bpm-accent) ${28 + (i * 55) / Math.max(1, stages.length)}%, var(--bpm-surface))`,
+                background: `color-mix(in srgb, var(--bpm-accent) ${8 + (i * 14) / Math.max(1, stages.length)}%, var(--bpm-surface))`,
                 borderBottom: i < stages.length - 1 ? "1px solid var(--bpm-border)" : undefined,
               }}
             />
             <div style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", alignItems: "center", fontSize: 12 }}>
               <span style={{ fontWeight: 600, color: "var(--bpm-text-primary)" }}>{stage.label}</span>
-              <span style={{ color: "var(--bpm-text-secondary)" }}>
+              <span style={{ color: "var(--bpm-text-primary)" }}>
                 {stage.value}
                 {showPercentage ? ` (${pct}%)` : ""}
               </span>
