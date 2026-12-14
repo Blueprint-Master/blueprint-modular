@@ -1,0 +1,1874 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Studio · spécification v1",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "revision",
+    "start",
+    "intent",
+    "activeData",
+    "activeScreen",
+    "theme",
+    "data",
+    "screens",
+    "roles",
+    "doctrine",
+    "shell",
+    "policy"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 2147483647
+    },
+    "start": {
+      "enum": ["studio", "screen"]
+    },
+    "intent": {
+      "type": "string",
+      "minLength": 1
+    },
+    "activeData": {
+      "type": "string",
+      "minLength": 1
+    },
+    "activeScreen": {
+      "type": "string",
+      "minLength": 1
+    },
+    "theme": {
+      "type": "object",
+      "required": ["mode", "unit", "light", "dark"],
+      "properties": {
+        "mode": {
+          "enum": ["light", "dark"]
+        },
+        "unit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 16
+        },
+        "light": {
+          "$ref": "#/definitions/palette"
+        },
+        "dark": {
+          "$ref": "#/definitions/palette"
+        }
+      },
+      "additionalProperties": false
+    },
+    "data": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/data"
+      },
+      "minItems": 1
+    },
+    "screens": {
+      "type": "array",
+      "items": {
+        "$ref": "#/definitions/screen"
+      },
+      "minItems": 1
+    },
+    "roles": {
+      "type": "object",
+      "required": ["scalar", "trend", "records", "narrative"],
+      "properties": {
+        "scalar": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "bpm.metric",
+              "bpm.labelValue",
+              "bpm.table",
+              "bpm.grid",
+              "bpm.text",
+              "bpm.markdown",
+              "bpm.lineChart",
+              "bpm.areaChart"
+            ]
+          },
+          "minItems": 1
+        },
+        "trend": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "bpm.metric",
+              "bpm.labelValue",
+              "bpm.table",
+              "bpm.grid",
+              "bpm.text",
+              "bpm.markdown",
+              "bpm.lineChart",
+              "bpm.areaChart"
+            ]
+          },
+          "minItems": 1
+        },
+        "records": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "bpm.metric",
+              "bpm.labelValue",
+              "bpm.table",
+              "bpm.grid",
+              "bpm.text",
+              "bpm.markdown",
+              "bpm.lineChart",
+              "bpm.areaChart"
+            ]
+          },
+          "minItems": 1
+        },
+        "narrative": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "bpm.metric",
+              "bpm.labelValue",
+              "bpm.table",
+              "bpm.grid",
+              "bpm.text",
+              "bpm.markdown",
+              "bpm.lineChart",
+              "bpm.areaChart"
+            ]
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "doctrine": {
+      "type": "array",
+      "minItems": 6,
+      "maxItems": 6,
+      "items": {
+        "type": "array",
+        "minItems": 2,
+        "maxItems": 2,
+        "items": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "shell": {
+      "type": "object",
+      "required": ["brand", "product", "title", "intro", "views"],
+      "properties": {
+        "brand": {
+          "type": "string",
+          "minLength": 1
+        },
+        "product": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "intro": {
+          "type": "string"
+        },
+        "views": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["id", "label", "sections"],
+            "properties": {
+              "id": {
+                "type": "string",
+                "minLength": 1
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sections": {
+                "type": "array",
+                "items": {
+                  "oneOf": [
+                    {
+                      "enum": ["intent", "choices", "workspace", "doctrine"]
+                    },
+                    {
+                      "$ref": "#/definitions/node"
+                    }
+                  ]
+                },
+                "minItems": 1
+              }
+            },
+            "additionalProperties": false
+          },
+          "minItems": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "policy": {
+      "type": "object",
+      "properties": {
+        "focusPenalty": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "maximum": 100
+        },
+        "textContrast": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 21
+        },
+        "chartContrast": {
+          "type": "number",
+          "minimum": 1,
+          "maximum": 21
+        },
+        "densityFactors": {
+          "type": "object",
+          "properties": {
+            "compact": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            },
+            "normal": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            },
+            "airy": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": ["compact", "normal", "airy"],
+          "additionalProperties": false
+        },
+        "readCost": {
+          "type": "object",
+          "properties": {
+            "scalar": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            },
+            "trend": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            },
+            "records": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            },
+            "narrative": {
+              "type": "number",
+              "exclusiveMinimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": ["scalar", "trend", "records", "narrative"],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "focusPenalty",
+        "textContrast",
+        "chartContrast",
+        "densityFactors",
+        "readCost"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false,
+  "definitions": {
+    "palette": {
+      "type": "object",
+      "required": [
+        "text",
+        "muted",
+        "surface",
+        "paper",
+        "border",
+        "accent",
+        "tint",
+        "onAccent"
+      ],
+      "properties": {
+        "text": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "muted": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "surface": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "paper": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "border": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "accent": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "tint": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        },
+        "onAccent": {
+          "type": "string",
+          "pattern": "^#[0-9a-fA-F]{6}$"
+        }
+      },
+      "additionalProperties": false
+    },
+    "field": {
+      "type": "object",
+      "required": ["key", "label", "type"],
+      "properties": {
+        "key": {
+          "type": "string",
+          "minLength": 1
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "type": {
+          "enum": ["string", "number"]
+        }
+      },
+      "additionalProperties": false
+    },
+    "data": {
+      "type": "object",
+      "required": [
+        "id",
+        "terms",
+        "title",
+        "periodKey",
+        "valueKey",
+        "fields",
+        "unit",
+        "digits",
+        "rows",
+        "source",
+        "sourceUrl",
+        "kind",
+        "family"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "minItems": 0
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "periodKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "valueKey": {
+          "type": "string",
+          "minLength": 1
+        },
+        "fields": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/field"
+          },
+          "minItems": 2
+        },
+        "unit": {
+          "type": "string"
+        },
+        "digits": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 8
+        },
+        "rows": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": {
+              "type": ["string", "number", "null"]
+            }
+          },
+          "minItems": 0
+        },
+        "source": {
+          "type": "string"
+        },
+        "sourceUrl": {
+          "type": "string",
+          "pattern": "^(https://[^ ]+)?$"
+        },
+        "kind": {
+          "enum": ["observed", "template", "entered"]
+        },
+        "family": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "block": {
+      "type": "object",
+      "required": [
+        "id",
+        "role",
+        "component",
+        "label",
+        "span",
+        "focal",
+        "operation"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "role": {
+          "enum": ["scalar", "trend", "records", "narrative"]
+        },
+        "component": {
+          "enum": [
+            "bpm.card",
+            "bpm.grid",
+            "bpm.container",
+            "bpm.title1",
+            "bpm.title2",
+            "bpm.title3",
+            "bpm.text",
+            "bpm.badge",
+            "bpm.progress",
+            "bpm.markdown",
+            "bpm.metric",
+            "bpm.labelValue",
+            "bpm.table",
+            "bpm.lineChart",
+            "bpm.areaChart"
+          ]
+        },
+        "label": {
+          "type": "string",
+          "minLength": 1
+        },
+        "span": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "focal": {
+          "type": "boolean"
+        },
+        "operation": {
+          "enum": ["last", "min", "max", "first"]
+        },
+        "node": {
+          "$ref": "#/definitions/node"
+        }
+      },
+      "additionalProperties": false
+    },
+    "screen": {
+      "type": "object",
+      "required": [
+        "id",
+        "name",
+        "logic",
+        "columns",
+        "gap",
+        "padding",
+        "density",
+        "band",
+        "rowLimit",
+        "ink",
+        "blocks",
+        "family"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1
+        },
+        "logic": {
+          "type": "string"
+        },
+        "columns": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 12
+        },
+        "gap": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "padding": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 64
+        },
+        "density": {
+          "enum": ["compact", "normal", "airy"]
+        },
+        "band": {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1000
+          },
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "rowLimit": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 100
+        },
+        "ink": {
+          "enum": ["text", "muted", "accent"]
+        },
+        "blocks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/block"
+          },
+          "minItems": 1
+        },
+        "family": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
+    "node": {
+      "type": "object",
+      "required": ["component"],
+      "additionalProperties": false,
+      "properties": {
+        "component": {
+          "enum": [
+            "bpm.card",
+            "bpm.grid",
+            "bpm.container",
+            "bpm.title1",
+            "bpm.title2",
+            "bpm.title3",
+            "bpm.text",
+            "bpm.badge",
+            "bpm.progress",
+            "bpm.markdown",
+            "bpm.metric",
+            "bpm.labelValue",
+            "bpm.table",
+            "bpm.lineChart",
+            "bpm.areaChart"
+          ]
+        },
+        "props": {
+          "type": "object"
+        },
+        "children": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/node"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "bpm.card"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "title": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "subtitle": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "variant": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "inverted": {
+                    "type": "boolean"
+                  },
+                  "className": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "bpm.grid"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "cols": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "gap": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "className": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "bpm.container"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "className": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "bpm.title1"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "children": {
+                    "anyOf": [
+                      {
+                        "type": ["string", "number", "null"]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": [
+                              "intent",
+                              "title",
+                              "unit",
+                              "source",
+                              "last",
+                              "minimum",
+                              "maximum"
+                            ]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "size": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "bold": {
+                    "type": ["boolean", "number"]
+                  },
+                  "color": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "className": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "bpm.title2"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "children": {
+                    "anyOf": [
+                      {
+                        "type": ["string", "number", "null"]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": [
+                              "intent",
+                              "title",
+                              "unit",
+                              "source",
+                              "last",
+                              "minimum",
+                              "maximum"
+                            ]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "size": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "bold": {
+                    "type": ["boolean", "number"]
+                  },
+                  "color": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "className": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "bpm.title3"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "children": {
+                    "anyOf": [
+                      {
+                        "type": ["string", "number", "null"]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": [
+                              "intent",
+                              "title",
+                              "unit",
+                              "source",
+                              "last",
+                              "minimum",
+                              "maximum"
+                            ]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "size": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "bold": {
+                    "type": ["boolean", "number"]
+                  },
+                  "color": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "className": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "bpm.text"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "children": {
+                    "anyOf": [
+                      {
+                        "type": ["string", "number", "null"]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": [
+                              "intent",
+                              "title",
+                              "unit",
+                              "source",
+                              "last",
+                              "minimum",
+                              "maximum"
+                            ]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "mono": {
+                    "type": "boolean"
+                  },
+                  "className": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "bpm.badge"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "children": {
+                    "anyOf": [
+                      {
+                        "type": ["string", "number", "null"]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": [
+                              "intent",
+                              "title",
+                              "unit",
+                              "source",
+                              "last",
+                              "minimum",
+                              "maximum"
+                            ]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "variant": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "size": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "className": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "bpm.progress"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": "number"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["last", "minimum", "maximum"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "max": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "label": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "showValue": {
+                    "type": "boolean"
+                  },
+                  "className": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                }
+              },
+              "children": {
+                "type": "array",
+                "maxItems": 0
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "bpm.markdown"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "text": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "className": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": ["text"]
+              },
+              "children": {
+                "type": "array",
+                "maxItems": 0
+              }
+            },
+            "required": ["props"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "bpm.metric"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": ["string", "number", "null"]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": [
+                              "intent",
+                              "title",
+                              "unit",
+                              "source",
+                              "last",
+                              "minimum",
+                              "maximum"
+                            ]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "currency": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "delta": {
+                    "type": ["string", "number", "null"]
+                  },
+                  "compact": {
+                    "type": "boolean"
+                  },
+                  "border": {
+                    "type": "boolean"
+                  },
+                  "trackContext": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["label", "value"]
+              },
+              "children": {
+                "type": "array",
+                "maxItems": 0
+              }
+            },
+            "required": ["props"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "bpm.labelValue"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "label": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "value": {
+                    "anyOf": [
+                      {
+                        "type": ["string", "number", "null"]
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": [
+                              "intent",
+                              "title",
+                              "unit",
+                              "source",
+                              "last",
+                              "minimum",
+                              "maximum"
+                            ]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "orientation": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "size": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "valueStyle": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "className": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": ["label", "value"]
+              },
+              "children": {
+                "type": "array",
+                "maxItems": 0
+              }
+            },
+            "required": ["props"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "bpm.table"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "columns": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "properties": {
+                        "key": {
+                          "type": "string"
+                        },
+                        "label": {
+                          "type": "string"
+                        },
+                        "align": {
+                          "enum": ["left", "center", "right"]
+                        }
+                      },
+                      "required": ["key", "label"],
+                      "additionalProperties": false
+                    }
+                  },
+                  "data": {
+                    "anyOf": [
+                      {
+                        "type": "array",
+                        "items": {
+                          "type": "object",
+                          "additionalProperties": {
+                            "type": ["string", "number", "null", "boolean"]
+                          }
+                        }
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["rows"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "density": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "minWidth": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "trackContext": {
+                    "type": "boolean"
+                  }
+                },
+                "required": ["data", "columns"]
+              },
+              "children": {
+                "type": "array",
+                "maxItems": 0
+              }
+            },
+            "required": ["props"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "bpm.lineChart"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["x", "y"],
+                      "properties": {
+                        "x": {
+                          "type": ["number", "string"]
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "height": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "color": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "className": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": ["data"]
+              },
+              "children": {
+                "type": "array",
+                "maxItems": 0
+              }
+            },
+            "required": ["props"]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "component": {
+                "const": "bpm.areaChart"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "props": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "data": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["x", "y"],
+                      "properties": {
+                        "x": {
+                          "type": ["number", "string"]
+                        },
+                        "y": {
+                          "type": "number"
+                        }
+                      },
+                      "additionalProperties": false
+                    }
+                  },
+                  "width": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "height": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "color": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  },
+                  "className": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "object",
+                        "properties": {
+                          "$bind": {
+                            "enum": ["intent", "title", "unit", "source"]
+                          }
+                        },
+                        "required": ["$bind"],
+                        "additionalProperties": false
+                      }
+                    ]
+                  }
+                },
+                "required": ["data"]
+              },
+              "children": {
+                "type": "array",
+                "maxItems": 0
+              }
+            },
+            "required": ["props"]
+          }
+        }
+      ]
+    }
+  }
+}

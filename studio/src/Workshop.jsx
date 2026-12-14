@@ -1,0 +1,1642 @@
+import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
+import { createPortal } from "react-dom";
+import {
+  PanelsTopLeft,
+  Braces,
+  ChartNoAxesCombined,
+  Monitor,
+  Smartphone,
+  Tablet,
+  Plus,
+  ChevronDown,
+  Check,
+  Copy,
+  Trash2,
+  Undo2,
+  Redo2,
+  Play,
+  Box,
+  Settings2,
+  Layers3,
+  GripVertical,
+  ChevronUp,
+  Eye,
+  Menu,
+  FileText,
+  Clock3,
+  PanelTop,
+  PanelBottom,
+  Type,
+  PictureInPicture2,
+  SunMoon,
+  SlidersHorizontal,
+  Grid2X2,
+  Image,
+  BookOpen,
+  SquareMousePointer,
+  Globe2,
+  Palette,
+  Search,
+  Scan,
+  ShieldCheck,
+  X,
+  Download,
+  FolderOpen,
+  Save,
+  Puzzle,
+  Component,
+  Code2,
+  FileJson,
+  Archive,
+  AlertCircle,
+  Settings,
+  MoreHorizontal,
+  Maximize2,
+  CheckCheck,
+} from "lucide-react";
+import { Review } from "./Review.jsx";
+import logo from "./logo.js";
+import { Product } from "./Product.jsx";
+import {
+  applyStyle,
+  mode as colorMode,
+  swap,
+  preset,
+  identity,
+  blank,
+  fromDataset,
+  kit,
+  targets,
+  groups,
+  id,
+  sample,
+  block,
+  core,
+  labels,
+  auditProduct,
+  validate,
+  palettes,
+  sheet,
+  faces,
+  families,
+} from "./engine.js";
+import { essentials } from "./essentials.js";
+import utilities from "./core-utilities.css?raw";
+import { brief } from "./assistant.js";
+import { catalogue } from "./bridge.js";
+import { Assistant } from "./Assistant.jsx";
+import { Recipes } from "./Recipes.jsx";
+import rootCss from "@blueprint-modular/core/style.css?raw";
+import portableCss from "@blueprint-modular/core/portable.css?raw";
+import css from "./product.css?raw";
+import { contrast } from "./model.js";
+import { download } from "./export.js";
+import { archive, produce, json, designFiles } from "./pack.js";
+const key = "modular-ateliers-v2";
+const icons = {
+  mast: PanelTop,
+  hero: PictureInPicture2,
+  heading: Type,
+  text: FileText,
+  picture: Image,
+  clocks: Globe2,
+  dial: Clock3,
+  table: Grid2X2,
+  nav: PanelBottom,
+  action: SquareMousePointer,
+  metric: ChartNoAxesCombined,
+};
+const devices = {
+  auto: [Monitor, "Largeur disponible", 0],
+  tablet: [Tablet, "Tablette", 768],
+  phone: [Smartphone, "Téléphone", 390],
+  popup: [Puzzle, "Fenêtre d’extension", 370],
+};
+const device = (p) =>
+  ({ app: "phone", extension: "popup" })[p.target] || "auto";
+const Ic = ({ type, ...rest }) => React.createElement(icons[type] || Box, rest);
+function Tool({ icon: Icon, label, active, ...rest }) {
+  return (
+    <button
+      className={"tool " + (active ? "active" : "")}
+      aria-label={label}
+      title={label}
+      {...rest}
+    >
+      <Icon />
+    </button>
+  );
+}
+function Dialog({ title, close, children, wide = false }) {
+  const ref = useRef();
+  useEffect(() => {
+    const d = ref.current;
+    d.showModal();
+    return () => d.close();
+  }, []);
+  return (
+    <dialog
+      className={wide ? "wide" : ""}
+      ref={ref}
+      aria-label={title}
+      onCancel={close}
+      onClick={(e) => {
+        if (e.target === ref.current) close();
+      }}
+    >
+      <div className="dialogbody">
+        <div className="between title">
+          <h2>{title}</h2>
+          <Tool icon={X} label="Fermer" onClick={close} />
+        </div>
+        {children}
+      </div>
+    </dialog>
+  );
+}
+function Frame({ p, pageId, select, selected, go, mode, full }) {
+  const ref = useRef(),
+    map = useRef(new Map()),
+    [doc, setDoc] = useState(null);
+  const store = {
+    get: (k) => map.current.get(k),
+    put: (k, v) => map.current.set(k, v),
+  };
+  const styling = React.useMemo(
+    () =>
+      rootCss.replace(/^@import"[^"]*fonts[.]googleapis[.]com[^"]*";/, "") +
+      sheet(p) +
+      utilities +
+      css +
+      portableCss,
+    [
+      p.id,
+      p.font,
+      p.numbers,
+      p.body,
+      p.colors,
+      p.alternate,
+      p.mode,
+      p.reduce,
+      p.hit,
+      p.custom,
+      p.space,
+      p.size,
+      p.radius,
+    ],
+  );
+  useLayoutEffect(() => {
+    if (!doc) return;
+    doc.documentElement.lang = p.lang;
+    doc.documentElement.dataset.bpmProduct = identity(p).id;
+    doc.documentElement.dataset.theme = colorMode(p);
+    doc.head.replaceChildren();
+    const style = doc.createElement("style");
+    style.textContent = styling;
+    doc.head.append(style);
+  }, [doc, styling, p.lang, p.mode, p.colors, p.id]);
+  useEffect(() => {
+    doc?.defaultView?.scrollTo(0, 0);
+  }, [pageId, doc]);
+  useEffect(() => {
+    if (selected)
+      doc?.querySelector(".selected")?.scrollIntoView({ block: "nearest" });
+  }, [selected, doc]);
+  const width = devices[mode][2];
+  return (
+    <div
+      className={"frame " + mode + (full ? " full" : "")}
+      style={{ width: width || "100%" }}
+    >
+      <iframe
+        ref={ref}
+        title="Produit interactif"
+        onLoad={() => setDoc(ref.current.contentDocument)}
+        srcDoc="<!doctype html><html><head></head><body></body></html>"
+      />
+      {doc &&
+        createPortal(
+          <Product
+            p={p}
+            screen={pageId}
+            store={store}
+            onGo={go}
+            select={select}
+            selected={selected}
+          />,
+          doc.body,
+        )}
+    </div>
+  );
+}
+import { Intent } from "./Intent.jsx";
+function Library({ add, target, all, clone, insert, activate }) {
+  const [q, set] = useState(""),
+    [group, filter] = useState(-1),
+    [api, load] = useState([]);
+  useEffect(() => {
+    if (group === 5) import("./reference.js").then((m) => load(m.default));
+  }, [group]);
+  const matches = (s) =>
+    s
+      .toLowerCase()
+      .normalize("NFD")
+      .replace(/[\u0300-\u036f]/g, "")
+      .includes(
+        q
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, ""),
+      );
+  const hits = Object.entries(kit).filter(
+    ([k, [name, g]]) =>
+      (group === -1 || group === g) &&
+      matches(name + " " + k + " " + (core[k] || "")),
+  );
+  const refs = api.filter((item) => matches(item.join(" ")));
+  return (
+    <>
+      {group < 7 && (
+        <div className="search">
+          <Search />
+          <input
+            autoFocus
+            maxLength={500}
+            placeholder="Décrire un besoin ou séparer plusieurs besoins par un point-virgule"
+            aria-label="Rechercher un composant"
+            value={q}
+            onChange={(e) => set(e.target.value)}
+          />
+        </div>
+      )}
+      <div className="filters">
+        {[
+          "Tous",
+          ...groups,
+          "Référence bpm.*",
+          "Mes blocs",
+          "Assemblages",
+          "Avec une IA",
+        ].map((l, i) => (
+          <button
+            key={l}
+            className={group === i - 1 ? "active" : ""}
+            onClick={() => filter(i - 1)}
+          >
+            {l}
+          </button>
+        ))}
+      </div>
+      {group === -1 && <Intent {...{ q, target, add, insert }} set={set} />}
+      {group === -1 && q.trim() && hits.length > 0 && (
+        <h3>Dans les blocs Studio</h3>
+      )}
+      {group === 8 && <Assistant {...{ target, activate, Frame }} />}
+      {group === 7 && <Recipes insert={insert} />}
+      {group === 6 &&
+        all.map((q) => (
+          <div key={q.id}>
+            <h3>{q.name}</h3>
+            <div className="catalog">
+              {q.pages.flatMap((page) =>
+                page.blocks
+                  .filter((b) =>
+                    matches(kit[b.type][0] + " " + page.name + " " + b.title),
+                  )
+                  .map((b) => (
+                    <button key={b.id} onClick={() => clone(b)}>
+                      <Ic type={b.type} />
+                      <span>
+                        {kit[b.type][0]}
+                        <small>
+                          {page.name} · {b.title || b.action || kit[b.type][0]}
+                        </small>
+                      </span>
+                      <Plus />
+                    </button>
+                  )),
+              )}
+            </div>
+          </div>
+        ))}
+      {group === 5 ? (
+        <>
+          <p>
+            {refs.length} fiches publiques · Core 0.4.3. Les blocs intégrés
+            peuvent être ajoutés au projet.
+          </p>
+          {refs.map(([name, desc, guide, props, example, status]) => {
+            const type = Object.keys(core).find((k) => core[k] === name);
+            return (
+              <details key={name}>
+                <summary>bpm.{name}</summary>
+                <p>{desc}</p>
+                {status === "needs-curation" && (
+                  <p>
+                    <b>Choix à arbitrer selon le contexte</b>
+                  </p>
+                )}
+                <p>{guide}</p>
+                <pre>{example}</pre>
+                <pre>{props}</pre>
+                {type && (
+                  <button className="primary" onClick={() => add(type)}>
+                    Ajouter au projet
+                  </button>
+                )}
+              </details>
+            );
+          })}
+        </>
+      ) : (
+        <div className="catalog">
+          {hits.map(([k, [name, g]]) => (
+            <button key={k} onClick={() => add(k)}>
+              <Ic type={k} />
+              <span>
+                {name}
+                <small>{core[k] ? "bpm." + core[k] : groups[g]}</small>
+              </span>
+              <Plus />
+            </button>
+          ))}
+        </div>
+      )}
+      {group < 7 &&
+        group !== -1 &&
+        group !== 6 &&
+        !(group === 5 ? refs : hits).length && <p>Aucun résultat.</p>}
+    </>
+  );
+}
+function restore() {
+  try {
+    const a = JSON.parse(localStorage.getItem(key));
+    if (a?.length) return a.map(validate);
+  } catch {}
+  return [sample()];
+}
+const fileData = (f) =>
+  new Promise((yes, no) => {
+    const reader = new FileReader();
+    reader.onload = () => yes(reader.result.split(",")[1]);
+    reader.onerror = no;
+    reader.readAsDataURL(f);
+  });
+const forms = {
+  ...Object.fromEntries(
+    Object.entries(essentials).map(([k, v]) => [k, v.hint]),
+  ),
+  hero: "Cadran en direct et accès à un autre écran.",
+  clocks: "Une ville par ligne · Paris | Europe/Paris",
+  metrics: "Un indicateur par ligne · Nom | Valeur | Unité",
+  table: "En-têtes sur la première ligne. Séparer les colonnes par |.",
+  lineChart: "Une ligne par point · Libellé | Valeur",
+  barChart: "Une ligne par barre · Libellé | Valeur",
+  faq: "Question | Réponse",
+  tabs: "Onglet | Texte",
+  cards: "Titre | Description",
+  metric: "Un résultat supérieur au repère est ici favorable.",
+  dial: "Fuseau IANA, par exemple Europe/Paris.",
+};
+export default function Workshop() {
+  const [all, setAll] = useState(restore),
+    p = all[0];
+  const [pageId, to] = useState(p.pages[0].id),
+    [selected, pick] = useState(""),
+    [tab, show] = useState("Style"),
+    [modal, open] = useState(() =>
+      new URLSearchParams(location.search).get("assistant") === "1"
+        ? "assistant"
+        : "",
+    ),
+    [mode, deviceTo] = useState(device(p)),
+    [full, zoom] = useState(false),
+    [left, drawer] = useState(""),
+    [past, history] = useState([]),
+    [future, redo] = useState([]),
+    [error, say] = useState(""),
+    [saved, save] = useState(true),
+    [busy, wait] = useState(false),
+    [width, measure] = useState(0);
+  const canvas = useRef(),
+    drag = useRef(),
+    last = useRef({}),
+    file = useRef(),
+    timer = useRef();
+  const page = p.pages.find((x) => x.id === pageId) || p.pages[0],
+    x = page.blocks.find((b) => b.id === selected),
+    idx = page.blocks.indexOf(x),
+    errors = auditProduct(p);
+  const info = (msg) => {
+    say(msg);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => say(""), 4200);
+  };
+  useEffect(() => {
+    try {
+      localStorage.setItem(key, json(all));
+      save(true);
+    } catch {
+      save(false);
+    }
+  }, [all]);
+  useEffect(() => {
+    const o = new ResizeObserver(([entry]) =>
+      measure(Math.round(entry.contentRect.width)),
+    );
+    o.observe(canvas.current);
+    return () => o.disconnect();
+  }, []);
+  useEffect(() => {
+    const fn = (e) => {
+      if (e.key === "Escape") {
+        zoom(false);
+        drawer("");
+      }
+      if (
+        !(e.metaKey || e.ctrlKey) ||
+        e.target.matches("input,textarea,select") ||
+        modal
+      )
+        return;
+      if (e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        open("assistant");
+      }
+      if (e.key.toLowerCase() === "z") {
+        e.preventDefault();
+        travel(e.shiftKey);
+      }
+      if (e.key.toLowerCase() === "s") {
+        e.preventDefault();
+        output("json");
+      }
+    };
+    window.addEventListener("keydown", fn);
+    return () => window.removeEventListener("keydown", fn);
+  });
+  function close() {
+    open("");
+  }
+  function go(id) {
+    to(id);
+    pick("");
+    show("Style");
+    drawer("");
+  }
+  function choose(id) {
+    pick(id);
+    show("Bloc");
+    if (id) drawer("right");
+  }
+  function update(q, field = "") {
+    try {
+      validate(q);
+    } catch (e) {
+      info(e.message);
+      return false;
+    }
+    if (
+      field === "" ||
+      last.current.key !== field ||
+      Date.now() - last.current.time > 900
+    )
+      history([...past.slice(-39), p]);
+    last.current = { key: field, time: Date.now() };
+    redo([]);
+    setAll([q, ...all.slice(1)]);
+    return true;
+  }
+  const patch = (obj, k) => update({ ...p, ...obj }, k);
+  function change(o, k) {
+    return patch(
+      { pages: p.pages.map((a) => (a === page ? { ...page, ...o } : a)) },
+      k,
+    );
+  }
+  function blocks(bs, k) {
+    return change({ blocks: bs }, k);
+  }
+  function modify(k, v) {
+    blocks(
+      page.blocks.map((a) => (a === x ? { ...x, [k]: v } : a)),
+      x.id + k,
+    );
+  }
+  function travel(forward) {
+    const list = forward ? future : past;
+    if (!list.length) return;
+    const old = list.at(-1);
+    history(forward ? [...past, p] : past.slice(0, -1));
+    redo(forward ? future.slice(0, -1) : [...future, p]);
+    last.current = {};
+    setAll([old, ...all.slice(1)]);
+    if (!old.pages.some((q) => q.id === pageId)) go(old.pages[0].id);
+  }
+  function move(i, j) {
+    const bs = [...page.blocks];
+    bs.splice(j, 0, ...bs.splice(i, 1));
+    blocks(bs);
+  }
+  function add(type, source) {
+    const obj = source ? { ...source, id: id() } : block(type);
+    if ("to" in obj)
+      obj.to = source
+        ? ""
+        : p.pages.find((q) => q.id !== page.id)?.id || page.id;
+    let bs = [...page.blocks];
+    bs.splice(
+      type === "mast"
+        ? 0
+        : type === "nav"
+          ? bs.length
+          : bs.at(-1)?.type === "nav"
+            ? bs.length - 1
+            : bs.length,
+      0,
+      obj,
+    );
+    if (blocks(bs)) {
+      close();
+      choose(obj.id);
+    }
+  }
+  function activate(q) {
+    setAll([q, ...all.filter((a) => a.id !== q.id)]);
+    history([]);
+    redo([]);
+    last.current = {};
+    go(q.pages[0].id);
+    deviceTo(device(q));
+    close();
+  }
+  function newPage(copy) {
+    const q = {
+      id: id(),
+      name: copy
+        ? page.name.slice(0, 49) + " · copie"
+        : "Écran " + (p.pages.length + 1),
+      blocks: copy
+        ? page.blocks.map((b) => ({ ...b, id: id() }))
+        : [
+            block("mast"),
+            block("heading"),
+            ...(p.target === "app" ? [block("nav")] : []),
+          ],
+    };
+    if (patch({ pages: [...p.pages, q] })) {
+      go(q.id);
+      open("page");
+    }
+  }
+  async function read(f, kind) {
+    if (!f) return;
+    try {
+      if (kind === "project") {
+        if (f.size > 8000000) throw Error("Fichier trop lourd.");
+        const parsed = JSON.parse(await f.text());
+        const missing = ["font", "body", "numbers"].filter(
+          (k) =>
+            ["Mojinobi", "Cadran", "Selene", "Sillage"].includes(parsed?.[k]) &&
+            !families.includes(parsed[k]),
+        );
+        if (missing.length) {
+          const list = [...new Set(missing.map((k) => parsed[k]))].join(", ");
+          if (
+            !window.confirm(
+              "Polices absentes de cette édition · " +
+                list +
+                ". Ouvrir une copie avec DM Sans ? Le fichier original sera conservé.",
+            )
+          )
+            return;
+          for (const k of missing) parsed[k] = "DM Sans";
+        }
+        const a = validate(parsed);
+        activate({ ...a, id: all.some((q) => q.id === a.id) ? id() : a.id });
+        return;
+      }
+      if (kind === "font") {
+        const ext = f.name.split(".").pop().toLowerCase();
+        if (!["woff", "woff2", "otf", "ttf"].includes(ext) || f.size > 1050000)
+          throw Error("Choisir une police de 1 Mo maximum.");
+        const custom = "data:font/" + ext + ";base64," + (await fileData(f));
+        await new FontFace("Verification", "url(" + custom + ")").load();
+        patch({ font: "Import", custom });
+      } else {
+        if (
+          !["image/png", "image/jpeg", "image/webp"].includes(f.type) ||
+          f.size > 2100000
+        )
+          throw Error("PNG, JPEG ou WebP de 2 Mo maximum.");
+        const image = "data:" + f.type + ";base64," + (await fileData(f));
+        let img = new Image();
+        img.src = image;
+        await img.decode();
+        modify("image", image);
+      }
+    } catch (e) {
+      info("Import refusé · " + e.message);
+    }
+  }
+  async function output(format) {
+    if (busy) return;
+    wait(true);
+    try {
+      const name = p.name.replace(/[^\p{L}0-9_-]+/gu, "-") || "modular";
+      if (format === "json")
+        download(name + ".json", json(p), "application/json");
+      else if (format === "tokens")
+        download("tokens.zip", archive(designFiles(p)), "application/zip");
+      else if (format === "log") {
+        const { default: files } = await import("virtual:studio-files");
+        download("decisions.md", files["decisions.md"], "text/markdown");
+      } else {
+        const {
+          default: { cli, ...assets },
+        } = await import("virtual:assets");
+        if (format === "tools") {
+          const { default: files } = await import("virtual:studio-files");
+          const [a, b] = await Promise.all([
+            import("virtual:core-kit-a"),
+            import("virtual:core-kit-b"),
+          ]);
+          const base64 = a.default + b.default;
+          const coreFile = Uint8Array.from(atob(base64), (c) =>
+            c.charCodeAt(0),
+          );
+          if (coreFile[0] !== 31 || coreFile[1] !== 139)
+            throw Error("Paquet Core illisible");
+          download(
+            "Modular-Studio-2.4.zip",
+            archive({
+              ...files,
+              "vendor/core.tgz": coreFile,
+              "tools/modular.mjs": cli,
+              "tools/assets.json": json(assets),
+              "tools/NOTICE.txt": assets.license,
+              "tools/project.json": json(p),
+              "tools/catalogue-ia.json": json(catalogue()),
+              ...Object.fromEntries(
+                Object.keys(targets).map((t) => [
+                  "tools/Modular-IA-" + t + ".json",
+                  JSON.stringify(brief(t)),
+                ]),
+              ),
+              "tools/exemple.json": json({
+                target: "app",
+                title: "Carnet du ciel",
+                components: [
+                  {
+                    name: "bpm.reviewCard",
+                    fields: {
+                      title:
+                        "Pourquoi voit-on toujours la même face de la Lune ?",
+                      body: "Elle tourne sur elle-même en autant de temps qu’elle fait le tour de la Terre.",
+                    },
+                  },
+                  {
+                    name: "bpm.checklist",
+                    fields: {
+                      title: "Préparer la sortie",
+                      lines: "Charger la batterie\nEmporter les jumelles",
+                    },
+                  },
+                ],
+              }),
+            }),
+            "application/zip",
+          );
+        } else {
+          const data = produce(p, format, assets);
+          format === "html"
+            ? download(name + ".html", data, "text/html")
+            : download(
+                name + "-" + format + ".zip",
+                archive(data),
+                "application/zip",
+              );
+        }
+      }
+      close();
+      info("Téléchargement préparé");
+    } catch (e) {
+      info(e.message);
+    } finally {
+      wait(false);
+    }
+  }
+  const field = (title, value, set, max = 60, multi = false) => {
+    const Input = multi ? "textarea" : "input";
+    return (
+      <label key={title}>
+        {title}
+        <Input
+          value={value}
+          maxLength={max}
+          rows={
+            multi
+              ? Math.min(10, Math.max(3, value.split("\n").length))
+              : undefined
+          }
+          onChange={(e) => set(e.target.value)}
+        />
+      </label>
+    );
+  };
+  const select = (title, values, v, set) => (
+    <label key={title}>
+      {title}
+      <span className="select">
+        <select value={v} onChange={(e) => set(e.target.value)}>
+          {Object.entries(values).map(([v, n]) => (
+            <option key={v} value={v}>
+              {n}
+            </option>
+          ))}
+        </select>
+        <ChevronDown />
+      </span>
+    </label>
+  );
+  const fontOptions = Object.fromEntries(
+    [...families, ...(p.custom ? ["Import"] : [])].map((f) => [
+      f,
+      f === "Selene" ? "Sélène" : f,
+    ]),
+  );
+  const style = (
+    <>
+      <div className="between">
+        <h3>Palette</h3>
+        <button className="charter" onClick={() => open("charter")}>
+          Réutiliser
+        </button>
+      </div>
+      <div className="themes" role="group" aria-label="Thème en cours">
+        {["light", "dark"].map((k) => (
+          <button
+            key={k}
+            aria-pressed={colorMode(p) === k}
+            onClick={() => {
+              if (colorMode(p) !== k) patch(swap(p));
+            }}
+          >
+            {k === "light" ? "Clair" : "Sombre"}
+          </button>
+        ))}
+      </div>
+      <label className="opt">
+        <input
+          type="checkbox"
+          checked={!!p.follow}
+          onChange={(e) => patch({ follow: e.target.checked })}
+        />
+        Suivre le système à l’export
+      </label>
+      <div className="palettes">
+        {Object.entries(palettes).map(([name, colors]) => (
+          <button
+            key={name}
+            title={name}
+            aria-label={name}
+            className={String(colors) === String(p.colors) ? "chosen" : ""}
+            onClick={() => patch(preset(p, colors))}
+          >
+            <span
+              style={{
+                background:
+                  "linear-gradient(130deg," +
+                  colors[0] +
+                  " 55%," +
+                  colors[1] +
+                  " 55%)",
+              }}
+            />
+          </button>
+        ))}
+      </div>
+      <div className="colorlist">
+        {p.colors.map((c, i) => (
+          <label key={i}>
+            <input
+              type="color"
+              value={c}
+              onChange={(e) =>
+                patch(
+                  {
+                    mode: colorMode(p),
+                    colors: p.colors.map((v, j) =>
+                      i === j ? e.target.value : v,
+                    ),
+                  },
+                  "color" + i,
+                )
+              }
+            />
+            {["Accent", "Fond", "Texte", "Détail"][i]}
+            <code>{c.toUpperCase()}</code>
+          </label>
+        ))}
+      </div>
+      <hr />
+      <div className="between">
+        <h3>Typographie</h3>
+        <label className="upload">
+          Importer
+          <input
+            type="file"
+            accept=".woff2,.ttf,.otf,.woff"
+            onChange={(e) => read(e.target.files[0], "font")}
+          />
+        </label>
+      </div>
+      {select("Titres", fontOptions, p.font, (font) => patch({ font }))}
+      {select("Texte courant", fontOptions, p.body, (body) => patch({ body }))}
+      {select(
+        "Chiffres",
+        { "": "Comme le texte", ...fontOptions },
+        p.numbers || "",
+        (numbers) => patch({ numbers: numbers || undefined }),
+      )}
+      <button className="specimen" onClick={() => open("fonts")}>
+        <Type />
+        Essayer les polices
+      </button>
+      <hr />
+      <h3>Dimensions</h3>
+      {[
+        ["size", "Corps", 16, 22],
+        ["space", "Espacement", 12, 48],
+        ["radius", "Rayon", 0, 36],
+        ["hit", "Cible tactile", 44, 72],
+      ].map(([k, l, min, max]) => (
+        <label key={k} className="slider">
+          {l}
+          <span>{p[k] ?? 48} px</span>
+          <input
+            type="range"
+            min={min}
+            max={max}
+            value={p[k] ?? 48}
+            onChange={(e) => patch({ [k]: +e.target.value }, k)}
+          />
+        </label>
+      ))}
+      <label className="opt">
+        <input
+          type="checkbox"
+          checked={!!p.reduce}
+          onChange={(e) => patch({ reduce: e.target.checked })}
+        />
+        Réduire les animations
+      </label>
+    </>
+  );
+  const control = (
+    <>
+      <h3>
+        {errors.length
+          ? errors.length + " point(s) à corriger"
+          : "Contrôles réussis"}
+      </h3>
+      {errors.map((e, i) => (
+        <button
+          key={i}
+          className="issue"
+          onClick={() => {
+            if (e.page) to(e.page);
+            e.block ? choose(e.block) : show("Style");
+          }}
+        >
+          <AlertCircle />
+          {p.pages.find((q) => q.id === e.page)?.name} {e.msg}
+        </button>
+      ))}
+      <p>
+        Vérification des {p.pages.length} écrans · liens, contenu, données,
+        images et couleurs.
+      </p>
+      {[0, 2].map((j, i) => (
+        <div key={i} className="between ratio">
+          {i ? "Texte" : "Accent"} sur fond
+          <strong>{contrast(p.colors[j], p.colors[1]).toFixed(2)} ∶ 1</strong>
+        </div>
+      ))}
+      <hr />
+      <Review p={p} go={go} />
+      <hr />
+      <h3>Relecture manuelle</h3>
+      <p>
+        Essayer le clavier, les libellés longs, les images, le zoom et la
+        lecture sur téléphone. Le contrôle automatique ne certifie pas
+        l’accessibilité.
+      </p>
+      <button
+        className="border"
+        onClick={() => {
+          drawer("");
+          zoom(true);
+        }}
+      >
+        <Play />
+        Essayer le parcours
+      </button>
+    </>
+  );
+  const inspector = x ? (
+    <>
+      <div className="between">
+        <h3>{kit[x.type][0]}</h3>
+        <Tool
+          label="Dupliquer"
+          icon={Copy}
+          onClick={() => {
+            let q = { ...x, id: id() },
+              bs = [...page.blocks];
+            bs.splice(idx + 1, 0, q);
+            if (blocks(bs)) choose(q.id);
+          }}
+        />
+      </div>
+      {core[x.type] && <code>bpm.{core[x.type]}</code>}
+      {forms[x.type] && <p>{forms[x.type]}</p>}
+      {Object.keys(kit[x.type][2]).map((k) =>
+        k === "to" ? (
+          select(
+            "Destination",
+            Object.fromEntries([
+              ["", "Choisir…"],
+              ...p.pages.map((q) => [q.id, q.name]),
+            ]),
+            x[k],
+            (v) => modify(k, v),
+          )
+        ) : k === "image" ? (
+          <label className="upload" key={k}>
+            Choisir une image
+            <input
+              type="file"
+              accept="image/png,image/webp,image/jpeg"
+              onChange={(e) => read(e.target.files[0], "picture")}
+            />
+          </label>
+        ) : (
+          field(
+            essentials[x.type]?.labels[k] || labels[k],
+            x[k],
+            (v) => modify(k, v),
+            k === "lines" ? 30000 : 2000,
+            ["body", "lines"].includes(k) ||
+              (k === "title" && x.type === "hero"),
+          )
+        ),
+      )}
+      {["table", "lineChart", "barChart"].includes(x.type) && (
+        <button
+          className="specimen"
+          onClick={() => {
+            try {
+              const spec = JSON.parse(
+                localStorage.getItem("blueprint-studio-v1"),
+              )?.spec;
+              const d = spec?.data?.find((a) => a.id === spec.activeData);
+              if (!d)
+                throw Error(
+                  "Ouvrez d’abord Données et sélectionnez une série.",
+                );
+              const input = fromDataset(d, x.type);
+              blocks(
+                page.blocks.map((b) => (b === x ? { ...b, ...input } : b)),
+              );
+              info("Copie de la série · " + d.title);
+            } catch (e) {
+              info(e.message);
+            }
+          }}
+        >
+          Copier la série de Données
+        </button>
+      )}
+      {["mast", "nav"].includes(x.type) && (
+        <p>
+          La navigation reprend les noms des écrans et leur ordre dans le
+          projet.
+        </p>
+      )}
+      <hr />
+      <div className="between">
+        <Tool
+          label="Monter"
+          icon={ChevronUp}
+          disabled={idx === 0}
+          onClick={() => move(idx, idx - 1)}
+        />
+        <Tool
+          label="Descendre"
+          icon={ChevronDown}
+          disabled={idx === page.blocks.length - 1}
+          onClick={() => move(idx, idx + 1)}
+        />
+        <button
+          className="danger"
+          onClick={() => {
+            blocks(page.blocks.filter((b) => b !== x));
+            pick("");
+          }}
+        >
+          <Trash2 />
+          Supprimer
+        </button>
+      </div>
+    </>
+  ) : (
+    <p>
+      Sélectionnez un bloc dans la structure ou dans l’aperçu pour modifier son
+      contenu.
+    </p>
+  );
+  return (
+    <div className={"atelier " + (full ? "playing" : "")}>
+      <header className="bar">
+        <button className="logo" onClick={() => open("projects")}>
+          <img src={logo} alt="" />
+          .modular
+        </button>
+        <nav>
+          <button
+            className="current"
+            onClick={() => {
+              drawer("");
+              show("Style");
+              pick("");
+            }}
+          >
+            <PanelsTopLeft />
+            Composer
+          </button>
+          <button onClick={() => open("library")}>
+            <Grid2X2 />
+            Bibliothèque
+          </button>
+          <button
+            title="Composer avec une IA · Ctrl ou Cmd + K"
+            onClick={() => open("assistant")}
+          >
+            <Braces />
+            Avec une IA
+          </button>
+          <a href="#donnees">
+            <ChartNoAxesCombined />
+            Données
+          </a>
+        </nav>
+        <div className="actions">
+          <Tool
+            label="Paramètres"
+            icon={Settings}
+            onClick={() => open("settings")}
+          />
+          <button className="try" onClick={() => zoom(true)}>
+            <Play />
+            Aperçu
+          </button>
+          <button className="primary" onClick={() => open("export")}>
+            <Download />
+            Exporter
+          </button>
+        </div>
+      </header>
+      <main className="workspace">
+        {left && (
+          <button
+            className="veil"
+            aria-label="Fermer le panneau"
+            onClick={() => drawer("")}
+          />
+        )}
+        <aside className={"side left " + (left === "left" ? "opened" : "")}>
+          <button className="project" onClick={() => open("projects")}>
+            <span className="square">
+              <FolderOpen />
+            </span>
+            <span>
+              {p.name || "Sans titre"}
+              <small>{targets[p.target]}</small>
+            </span>
+            <ChevronDown />
+          </button>
+          <div className="sidebody">
+            <div className="between">
+              <h3>Écrans</h3>
+              <Tool
+                label="Nouvel écran"
+                icon={Plus}
+                onClick={() => newPage(false)}
+              />
+            </div>
+            {p.pages.map((q) => (
+              <div key={q.id} className={"row " + (q === page ? "active" : "")}>
+                <button onClick={() => go(q.id)}>
+                  <PanelsTopLeft />
+                  {q.name || "Sans titre"}
+                </button>
+                {q === page && (
+                  <Tool
+                    icon={MoreHorizontal}
+                    label="Modifier l’écran"
+                    onClick={() => open("page")}
+                  />
+                )}
+              </div>
+            ))}
+            <hr />
+            <div className="between">
+              <h3>Structure</h3>
+              <Tool
+                icon={Plus}
+                label="Ajouter un bloc"
+                onClick={() => open("library")}
+              />
+            </div>
+            {page.blocks.map((b, i) => (
+              <div
+                draggable
+                onDragStart={(e) => {
+                  drag.current = i;
+                  e.dataTransfer.setData("text/plain", b.id);
+                }}
+                onDragEnd={() => (drag.current = null)}
+                onDragOver={(e) => e.preventDefault()}
+                onDrop={(e) => {
+                  e.preventDefault();
+                  if (drag.current != null) move(drag.current, i);
+                }}
+                className={
+                  "row layer " + (b === x && tab === "Bloc" ? "active" : "")
+                }
+                key={b.id}
+              >
+                <button onClick={() => choose(b.id)}>
+                  <Ic type={b.type} />
+                  {kit[b.type][0]}
+                  <GripVertical />
+                </button>
+              </div>
+            ))}
+            <button className="border add" onClick={() => open("library")}>
+              <Plus />
+              Ajouter un bloc
+            </button>
+          </div>
+          <button
+            className="save"
+            onClick={() => output("json")}
+            title="Télécharger le projet"
+          >
+            {saved ? <CheckCheck /> : <AlertCircle />}
+            {saved
+              ? "Enregistré sur cet appareil"
+              : "Stockage plein · exporter"}
+          </button>
+        </aside>
+        <section className="stage">
+          <div className="toolbar">
+            <div className="actions">
+              {full ? (
+                <button onClick={() => zoom(false)}>
+                  <X />
+                  Fermer
+                </button>
+              ) : (
+                <>
+                  <Tool
+                    label="Annuler"
+                    icon={Undo2}
+                    disabled={!past.length}
+                    onClick={() => travel(false)}
+                  />
+                  <Tool
+                    label="Rétablir"
+                    icon={Redo2}
+                    disabled={!future.length}
+                    onClick={() => travel(true)}
+                  />
+                </>
+              )}
+            </div>
+            <div className="devices">
+              {Object.entries(devices).map(([k, [Icon, label]]) => (
+                <Tool
+                  key={k}
+                  label={label}
+                  icon={Icon}
+                  active={k === mode}
+                  onClick={() => deviceTo(k)}
+                />
+              ))}
+            </div>
+            <div className="actions">
+              <span className="pixels">
+                {Math.min(width, devices[mode][2] || width)} px
+              </span>
+              <Tool
+                icon={full ? X : Maximize2}
+                label={full ? "Quitter" : "Plein écran"}
+                onClick={() => zoom(!full)}
+              />
+            </div>
+          </div>
+          <div className="desk" ref={canvas}>
+            <Frame
+              key={p.id + full}
+              p={p}
+              mode={mode}
+              pageId={page.id}
+              selected={!full && tab === "Bloc" ? selected : ""}
+              select={full ? null : choose}
+              go={go}
+              full={full}
+            />
+          </div>
+          {!full && (
+            <div className="mobile">
+              <button onClick={() => drawer("left")}>
+                <Layers3 />
+                Écrans
+              </button>
+              <button onClick={() => open("library")}>
+                <Plus />
+                Ajouter
+              </button>
+              <button
+                aria-label="Avec une IA"
+                onClick={() => open("assistant")}
+              >
+                <Braces />
+                IA
+              </button>
+              <button onClick={() => drawer("right")}>
+                <SlidersHorizontal />
+                Réglages
+              </button>
+              <a href="#donnees">
+                <ChartNoAxesCombined />
+                Données
+              </a>
+            </div>
+          )}
+        </section>
+        <aside className={"side right " + (left === "right" ? "opened" : "")}>
+          <div className="tabs">
+            {["Style", "Bloc", "Contrôle"].map((l) => (
+              <button
+                key={l}
+                className={l === tab ? "current" : ""}
+                onClick={() => {
+                  show(l);
+                  if (l === "Bloc" && !x) pick(page.blocks[0]?.id || "");
+                }}
+              >
+                {l}
+                {l === "Contrôle" &&
+                  (errors.length ? (
+                    <AlertCircle color="#b34221" />
+                  ) : (
+                    <Check color="#27765d" />
+                  ))}
+              </button>
+            ))}
+          </div>
+          <div key={tab + selected} className="sidebody">
+            {tab === "Style" ? style : tab === "Bloc" ? inspector : control}
+          </div>
+        </aside>
+      </main>
+      {modal === "assistant" && (
+        <Dialog title="Composer avec une IA" close={close} wide>
+          <Assistant target={p.target} activate={activate} Frame={Frame} />
+        </Dialog>
+      )}
+      {modal === "library" && (
+        <Dialog title="Bibliothèque" close={close} wide>
+          <Library
+            activate={activate}
+            add={add}
+            all={all}
+            target={p.target}
+            clone={(b) => add(b.type, b)}
+            insert={(types) => {
+              const bs = [...page.blocks],
+                more = types.map((type) =>
+                  typeof type === "string"
+                    ? block(type)
+                    : block(type.type, type.fields),
+                );
+              bs.splice(
+                bs.at(-1)?.type === "nav" ? bs.length - 1 : bs.length,
+                0,
+                ...more,
+              );
+              if (blocks(bs)) {
+                close();
+                choose(more[0].id);
+              }
+            }}
+          />
+        </Dialog>
+      )}
+      {modal === "page" && (
+        <Dialog title="Écran" close={close}>
+          {field("Nom de l’écran", page.name, (name) =>
+            change({ name }, "screen"),
+          )}
+          <div className="filters">
+            <button className="border" onClick={() => newPage(true)}>
+              Dupliquer
+            </button>
+            <button
+              className="border"
+              disabled={p.pages[0] === page}
+              onClick={() =>
+                patch({ pages: [page, ...p.pages.filter((q) => q !== page)] })
+              }
+            >
+              Définir comme accueil
+            </button>
+            <button
+              className="danger"
+              disabled={p.pages.length < 2}
+              onClick={() => {
+                const pages = p.pages.filter((q) => q !== page);
+                patch({ pages });
+                go(pages[0].id);
+                close();
+              }}
+            >
+              Supprimer
+            </button>
+          </div>
+          <button className="primary" onClick={close}>
+            Terminer
+          </button>
+        </Dialog>
+      )}
+      {modal === "projects" && (
+        <Dialog title="Mes projets" close={close}>
+          {all.map((q) => (
+            <div className="between line" key={q.id}>
+              <button onClick={() => activate(q)}>
+                <FolderOpen />
+                {q.name} · {targets[q.target]}
+              </button>
+              {q === p ? (
+                <Check />
+              ) : (
+                <Tool
+                  icon={Trash2}
+                  label="Supprimer le projet"
+                  onClick={() => {
+                    if (confirm("Supprimer ce projet de cet appareil ?"))
+                      setAll(all.filter((a) => a !== q));
+                  }}
+                />
+              )}
+            </div>
+          ))}
+          <h3>Nouveau projet</h3>
+          <p>
+            Choisissez un modèle ou partez d’une page vide avec la charte de{" "}
+            {p.name}.
+          </p>
+          <div className="catalog">
+            {Object.entries(targets).map(([k, v]) => (
+              <button
+                key={k}
+                onClick={() => activate(sample(k, p.lang === "en"))}
+              >
+                <Plus />
+                {v}
+              </button>
+            ))}
+          </div>
+          <div className="filters">
+            <button
+              className="border"
+              onClick={() => activate(blank(p.target, p))}
+            >
+              Page vide
+            </button>
+            <button
+              className="border"
+              onClick={() =>
+                activate({
+                  ...p,
+                  id: id(),
+                  name: p.name.slice(0, 49) + " · copie",
+                })
+              }
+            >
+              <Copy />
+              Dupliquer
+            </button>
+            <button className="border" onClick={() => file.current.click()}>
+              Importer JSON
+            </button>
+            <button className="border" onClick={() => open("settings")}>
+              Paramètres
+            </button>
+          </div>
+          <input
+            hidden
+            type="file"
+            accept=".json"
+            ref={file}
+            onChange={(e) => read(e.target.files[0], "project")}
+          />
+        </Dialog>
+      )}
+      {modal === "charter" && (
+        <Dialog title="Reprendre une charte" close={close}>
+          <p>
+            Appliquer les règles d’un autre projet à {p.name}. La copie reste
+            indépendante et peut être annulée.
+          </p>
+          {all.slice(1).map((q) => (
+            <div key={q.id}>
+              <h3>
+                {q.name} · {targets[q.target]}
+              </h3>
+              <div className="filters">
+                {[
+                  ["layout", "Dimensions"],
+                  ["type", "Dimensions et polices"],
+                  ["all", "Charte complète"],
+                ].map(([m, l]) => (
+                  <button
+                    key={m}
+                    className="border"
+                    onClick={() => {
+                      update(applyStyle(p, q, m));
+                      close();
+                    }}
+                  >
+                    {l}
+                  </button>
+                ))}
+              </div>
+            </div>
+          ))}
+          {all.length === 1 && (
+            <button className="border" onClick={() => open("projects")}>
+              Créer ou importer un autre projet
+            </button>
+          )}
+        </Dialog>
+      )}
+      {modal === "fonts" && (
+        <Dialog title="Bibliothèque typographique" close={close} wide>
+          <style>
+            {Object.keys(fontOptions)
+              .map((f) => faces({ ...p, font: f, body: f }))
+              .join("")}
+          </style>
+          <p>
+            Choisissez une famille pour les titres. Vous pouvez aussi importer
+            une police depuis Mojinobi dans Style.
+          </p>
+          {Object.entries(fontOptions).map(([k, l]) => (
+            <button
+              key={k}
+              className="fontrow"
+              onClick={() => {
+                patch({ font: k });
+                close();
+              }}
+            >
+              <span>{l}</span>
+              <b style={{ fontFamily: k === "Système" ? "system-ui" : k }}>
+                L’heure bleue · 18 h 42
+              </b>
+              {p.font === k && <Check />}
+            </button>
+          ))}
+        </Dialog>
+      )}
+      {modal === "settings" && (
+        <Dialog title="Paramètres" close={close}>
+          {field("Nom du projet", p.name, (name) => patch({ name }, "project"))}
+          {select("Format principal", targets, p.target, (target) => {
+            patch({ target });
+            deviceTo(device({ target }));
+          })}
+          {select(
+            "Langue des commandes du produit",
+            { fr: "Français", en: "English" },
+            p.lang,
+            (lang) => patch({ lang }),
+          )}
+          <p>
+            Le texte éditorial reste tel que vous l’avez écrit. Les nouveaux
+            modèles reprennent la langue sélectionnée.
+          </p>
+          <h3>L’histoire du nom</h3>
+          <p>
+            Dans <b>bpm.metric</b>, le point relie la bibliothèque à un
+            instrument. Le nom .modular reprend ce geste pour évoquer
+            l’assemblage de briques qui partagent les mêmes règles.
+          </p>
+          <p>Studio 2.4 · Core 0.4.3</p>
+          <button className="border" onClick={() => output("log")}>
+            Lire decisions.md
+          </button>
+        </Dialog>
+      )}
+      {modal === "export" && (
+        <Dialog title="Exporter" close={close}>
+          <p>
+            {p.name} · {p.pages.length} écrans ·{" "}
+            {p.pages.reduce((n, q) => n + q.blocks.length, 0)} blocs
+          </p>
+          {!!errors.length && (
+            <button
+              className="issue"
+              onClick={() => {
+                close();
+                show("Contrôle");
+                drawer("right");
+              }}
+            >
+              <AlertCircle />
+              {errors.length} point(s) à corriger avant compilation
+            </button>
+          )}
+          {[
+            [
+              p.target,
+              Archive,
+              targets[p.target] + " · ZIP",
+              {
+                site: "Site statique prêt à héberger",
+                extension: "Manifest V3 · fenêtre sans permission",
+                app: "PWA installable · mode hors ligne",
+                desktop: "PWA pour ordinateur · mode hors ligne",
+              }[p.target],
+            ],
+            [
+              "html",
+              Code2,
+              "HTML autonome",
+              "Un fichier interactif à ouvrir hors ligne",
+            ],
+            [
+              "json",
+              FileJson,
+              "Projet modifiable",
+              "Rouvrir dans .modular sur un autre appareil",
+            ],
+            [
+              "tokens",
+              Palette,
+              "Charte web et Android",
+              "Clair et sombre · CSS, JSON et XML",
+            ],
+            [
+              "tools",
+              Braces,
+              "Studio, moteur et MCP",
+              "Sources, outils Node et projet courant",
+            ],
+          ].map(([k, I, l, d], i) => (
+            <button
+              key={k}
+              className="output"
+              disabled={busy || (i < 2 && !!errors.length)}
+              onClick={() => output(k)}
+            >
+              <I />
+              <span>
+                {l}
+                <small>{d}</small>
+              </span>
+              <Download />
+            </button>
+          ))}
+          <p>
+            Les saisies de l’aperçu sont temporaires. Vérifiez les droits des
+            polices et des images avant diffusion.
+          </p>
+        </Dialog>
+      )}
+      {error &&
+        createPortal(
+          <div role="status" className="modtoast">
+            {error}
+          </div>,
+          document.querySelector(".atelier dialog[open] .dialogbody") ||
+            document.body,
+        )}
+    </div>
+  );
+}

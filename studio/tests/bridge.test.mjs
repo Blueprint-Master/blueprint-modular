@@ -1,0 +1,101 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { catalogue, prepare, check, release } from "../src/bridge.js";
+import { brief } from "../src/assistant.js";
+import { recipes } from "../src/recipes.js";
+const size = (x) => Buffer.byteLength(JSON.stringify(x));
+test("La version et les mêmes identifiants sont servis au Studio et au catalogue", () => {
+  const c = catalogue();
+  assert.equal(
+    release.studio,
+    JSON.parse(readFileSync("package.json")).version,
+  );
+  assert.equal(c.components.length, 188);
+  assert.deepEqual(
+    c.components.filter((x) => x.insertable).map((x) => x.name),
+    brief("site").controls.map((x) => x.name),
+  );
+});
+for (const target of catalogue().targets) {
+  for (const { title, components } of recipes)
+    test(target + " · " + title + " · sélection ciblée et retour", () => {
+      const a = prepare(
+        target,
+        components.map((x) => x.name),
+      );
+      if (title === "Carnet de montage") {
+        assert.equal(a.example, null);
+        assert.equal(a.steps[1].action, "review");
+        assert.equal(
+          check({ target, title, components }).items[1].review,
+          "needs-curation",
+        );
+        return;
+      }
+      assert.deepEqual(
+        a.example.components.map((c) => c.name),
+        components.map((c) => c.name),
+      );
+      assert.ok(size(a) < size(brief(target)) * 0.35);
+      assert.equal(check({ target, title, components }).valid, true);
+    });
+}
+test("Ne pas joindre les mots de la recherche ni déduire un service", () => {
+  const r = prepare("app", [
+    "télécharger les prévisions météo de Paris",
+    "bpm.metric",
+  ]);
+  assert.equal(r.example, null);
+  assert.ok(!JSON.stringify(r).includes("prévisions météo de Paris"));
+  assert.deepEqual(
+    r.steps.map((s) => s.action),
+    ["unmatched", "ready"],
+  );
+});
+test("Arbitrages, exemples et références nécessitant du code", () => {
+  const r = prepare("app", ["carte", "bpm.skyMap", "bpm.syncStatus"]);
+  assert.equal(r.example, null);
+  assert.deepEqual(
+    r.steps.map((s) => s.action),
+    ["review", "integrate", "sample"],
+  );
+});
+test("Une fiche par composant, deux blocs dans le bon ordre et les valeurs implicites visibles", () => {
+  const a = prepare("app", ["bpm.metric", "bpm.metric"]);
+  assert.equal(a.controls.length, 1);
+  assert.equal(check(a.example).items.length, 2);
+  assert.ok(check(a.example).items[0].defaults.includes("value"));
+});
+test("Refus d’un format, d’une clé ou d’un champ inconnu", () => {
+  for (const a of [
+    [],
+    [null],
+    [" "],
+    ["a".repeat(241)],
+    Array(13).fill("bpm.metric"),
+  ])
+    assert.throws(() => prepare("site", a));
+  assert.throws(() => prepare("other", ["a"]));
+  const p = prepare("site", ["bpm.metric"]).example;
+  assert.throws(() => check({ ...p, action: "send" }));
+  assert.throws(() =>
+    check({
+      ...p,
+      components: [{ name: "bpm.metric", fields: { onClick: "a" } }],
+    }),
+  );
+});
+for (const [query, name] of [
+  ["révéler la correction après réflexion", "bpm.reviewCard"],
+  ["visualiser la dérive au fil du temps", "bpm.lineChart"],
+  ["comparer le dessin de deux caractères", "bpm.fontSpecimen"],
+]) {
+  test("Faire confirmer · " + query, () => {
+    const r = prepare("app", [query]);
+    assert.equal(r.example, null);
+    assert.equal(r.steps[0].action, "review");
+    assert.equal(r.steps[0].options[0].name, name);
+    assert.ok(prepare("app", [name]).example);
+  });
+}

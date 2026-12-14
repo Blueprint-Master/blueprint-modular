@@ -1,0 +1,67 @@
+import { test, expect } from "vitest";
+import { POST } from "../app/api/mcp/route";
+import { MCP_TOOLS } from "../lib/mcp/tools";
+import { catalogue, prepare } from "../studio/src/bridge.js";
+import { TOTAL } from "../lib/mcp/registry";
+async function request(method: string, params: object) {
+  const response = await POST(
+    new Request("http://localhost/api/mcp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+      },
+      body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
+    }),
+  );
+  const body = await response.text();
+  expect(response.status, body.slice(0, 250)).toBe(200);
+  return JSON.parse(
+    body.startsWith("event:") || body.startsWith("data:")
+      ? body
+          .split("\n")
+          .find((x) => x.startsWith("data:"))
+          .slice(5)
+      : body,
+  ).result;
+}
+const call = (name: string, args: object) =>
+  request("tools/call", { name, arguments: args });
+test("MCP · six outils publiés, contrats identiques au Studio", async () => {
+  const result = await request("tools/list", {});
+  expect(result.tools.map((t) => t.name)).toEqual(MCP_TOOLS.map((t) => t.name));
+  expect(catalogue().components.length).toEqual(TOTAL);
+});
+for (const target of ["app", "site", "desktop", "extension"])
+  test(target + " · aller-retour HTTP sans projet utilisateur", async () => {
+    const intents = ["Heure mondiale", "bpm.lineChart", "bpm.timeInput"];
+    const r = await call("prepare_screen", { intents, target });
+    const plan = JSON.parse(r.content[0].text);
+    expect(plan).toEqual(JSON.parse(JSON.stringify(prepare(target, intents))));
+    expect(plan.controls.length).toBe(3);
+    const result = await call("check_screen", { plan: plan.example });
+    expect(JSON.parse(result.content[0].text).items[0].defaults).toContain(
+      "lines",
+    );
+  });
+test("MCP · les demandes non couvertes ou ambiguës empêchent la composition", async () => {
+  const r = await call("prepare_screen", {
+    target: "site",
+    intents: ["carte", "télécharger les prévisions météo de Paris"],
+  });
+  const p = JSON.parse(r.content[0].text);
+  expect(p.example).toBeNull();
+  expect(p.steps.map((x) => x.action)).toEqual(["review", "unmatched"]);
+});
+test("MCP · aucune écriture ni exécution de champs libres", async () => {
+  for (const item of [
+    { name: "bpm.inconnu" },
+    { name: "bpm.metric", fields: { onClick: "a" } },
+    { name: "bpm.skyMap" },
+  ]) {
+    const r = await call("check_screen", {
+      plan: { target: "app", title: "Test", components: [item] },
+    });
+    expect(r.isError).toBe(true);
+  }
+});

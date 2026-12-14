@@ -28,7 +28,7 @@ const INITIALIZE_EXAMPLE = `curl -X POST ${MCP_ENDPOINT} \\
   }'`;
 
 export function McpContent() {
-  const { dict } = useI18n();
+  const { dict, locale } = useI18n();
   const mcp = dict.mcp;
 
   const propEntries = [
@@ -87,6 +87,10 @@ export function McpContent() {
         <div className="site-container">
           <h2>{mcp.toolsTitle}</h2>
           <p className="site-section-body">{mcp.toolsBody}</p>
+          <div className="site-hero-actions">
+            <a className="site-cta-primary" href="https://app.blueprint-modular.com/studio?assistant=1">{locale==="en"?"Try a Studio plan":"Essayer un plan dans Studio"}</a>
+            <a className="site-cta-secondary" href="/atelier/catalogue.json" download="modular-catalogue.json">{locale==="en"?"Download JSON catalogue":"Télécharger le catalogue JSON"}</a>
+          </div>
           <ul className="site-tool-grid">
             {TOOLS.map((tool) => (
               <li className="site-tool-card" key={tool.name}>

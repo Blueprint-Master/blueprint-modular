@@ -79,8 +79,8 @@ export function SiteNav() {
               </button>
             ))}
           </div>
-          <Link href="/dashboard" className="site-cta-secondary site-nav-app">
-            {dict.common.openApp}
+          <Link href="https://app.blueprint-modular.com/studio" className="site-cta-secondary site-nav-app">
+            {locale === "en" ? "Open Studio" : "Ouvrir Studio"}
           </Link>
           <button
             type="button"
@@ -118,11 +118,11 @@ export function SiteNav() {
           ))}
         </nav>
         <Link
-          href="/dashboard"
+          href="https://app.blueprint-modular.com/studio"
           className="site-cta-primary site-mobile-cta"
           onClick={() => setMenuOpen(false)}
         >
-          {dict.common.openApp}
+          {locale === "en" ? "Open Studio" : "Ouvrir Studio"}
         </Link>
       </div>
     </header>

@@ -1,0 +1,67 @@
+import { names, version } from "@blueprint-modular/core/selection";
+import { info, compose } from "./planner.js";
+import { recipes } from "./recipes.js";
+export const samplePlan = (target) => ({
+  target,
+  title: recipes[0].title,
+  components: recipes[0].components,
+});
+export function brief(target) {
+  const controls = names
+    .map(info)
+    .filter((d) => d.studio.insertable)
+    .map((d) => ({
+      name: d.name,
+      usage: d.meaning,
+      avoid: d.avoid,
+      limits: d.constraints,
+      review: d.review,
+      fields: d.studio.fields,
+      fieldLabels: d.studio.fieldLabels,
+      format: d.studio.guidance,
+      sampleOnly: d.studio.sampleOnly,
+    }));
+  return {
+    product: ".modular Studio 2.4",
+    core: version,
+    target,
+    task: "Compose une page de Studio selon la demande. Rends un objet JSON seul, sans Markdown, de la forme illustrée dans example. Remplace le contenu d’exemple. Si des services ou contrôles indispensables sont absents, explique ce qui manque avant de proposer un exemple réduit.",
+    rules: [
+      "Champs racine autorisés : target, title et components. Titre de 1 à 60 caractères, de 1 à 58 composants.",
+      "Utilise uniquement les name exacts du catalogue. Chaque entrée contient name et éventuellement fields avec les seules clés indiquées et des valeurs texte, y compris les nombres. Ni code exécutable ni propriété de rappel.",
+      "Une valeur de lines contient un saut de ligne entre les enregistrements et | entre colonnes. Les données manquantes reprennent les exemples. Explicite toutes les données spécifiques demandées.",
+      "Respecte avoid et limits, les fiches à arbitrer et sampleOnly. Les saisies sont locales à la vue. Ne promets ni service de compte ni enregistrement distant ni connexion entre blocs.",
+      "Utilise des données fictives et ne demande jamais de secret.",
+    ],
+    example: samplePlan(target),
+    controls,
+  };
+}
+export function readPlan(raw) {
+  if (typeof raw !== "string" || raw.length > 500000)
+    throw Error("Plan limité à 500 000 caractères.");
+  let data;
+  try {
+    data = JSON.parse(
+      raw.trim().replace(/^```(?:json)?\s*\n([\s\S]*?)\n```$/i, "$1"),
+    );
+  } catch {
+    throw Error(
+      "JSON illisible. Collez uniquement le plan, avec ses accolades.",
+    );
+  }
+  if (
+    !data ||
+    typeof data !== "object" ||
+    Array.isArray(data) ||
+    Object.keys(data).some(
+      (k) => !["target", "title", "components"].includes(k),
+    )
+  )
+    throw Error(
+      "Le plan doit contenir uniquement target, title et components.",
+    );
+  const project = compose(data);
+  const entries = data.components.map(({ name }) => info(name));
+  return { project, entries };
+}

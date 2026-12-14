@@ -613,7 +613,7 @@ const fr = {
         body: "Tout le registre, filtrable par catégorie et interrogeable en langage naturel.",
       },
     },
-    toolsTitle: "Quatre outils exposés",
+    toolsTitle: "Six outils exposés",
     toolsBody: "Chaque outil renvoie une réponse paginée et bornée, pensée pour le contexte d'un LLM.",
     toolSigLabel: "Signature",
     tools: {
@@ -621,6 +621,8 @@ const fr = {
       search_components: "Recherche par pertinence sur le nom, la description, la catégorie et les tags.",
       get_component: "Détail d'un composant : description, props et types, exemple d'usage, composants associés.",
       suggest_composition: "Suggère des composants répondant à un besoin décrit en langage naturel.",
+      prepare_screen: "Prépare les fiches utiles pour Studio. Signale les choix à arbitrer, les exemples et les services manquants.",
+      check_screen: "Vérifie un plan Studio et repère les champs laissés à leur valeur d’exemple. Utiliser des données fictives.",
     },
     addTitle: "Ajouter le connecteur",
     addBody:
@@ -631,7 +633,7 @@ const fr = {
         "Ouvrez Réglages → Connecteurs.",
         "Choisissez « Ajouter un connecteur personnalisé ».",
         "Collez l'URL de l'endpoint ci-dessus : aucune authentification à configurer.",
-        "Validez : les quatre outils apparaissent dans vos conversations.",
+        "Validez : les six outils apparaissent dans vos conversations.",
       ],
     },
     addGeneric: {
@@ -655,15 +657,15 @@ const fr = {
     eyebrow: "Built for AI",
     title: "Un design system que les agents IA savent lire et composer.",
     lead:
-      "Quatre outils MCP read-only exposent les {count} composants à n'importe quel agent. Décrivez un écran en langage naturel : suggest_composition le traduit en composants bpm.* réels, vérifiés, puis rendus. C'est le différenciateur : un catalogue qu'on consomme, pas qu'on consulte.",
+      "Six outils MCP read-only exposent les {count} composants à n'importe quel agent. Décrivez un écran en langage naturel : suggest_composition le traduit en composants bpm.* réels, vérifiés, puis rendus. C'est le différenciateur : un catalogue qu'on consomme, pas qu'on consulte.",
     endpointLabel: "Endpoint MCP",
     ctaTry: "Essayer la démo",
     ctaMcp: "Détail du connecteur MCP",
-    toolsTitle: "Les quatre outils exposés à un agent",
+    toolsTitle: "Les six outils exposés à un agent",
     toolsBody:
       "Read-only, sans authentification. Un agent déclare le serveur MCP distant à l'URL ci-dessus, liste les outils via tools/list, puis les appelle via tools/call.",
     toolsConnectNote:
-      "Ajoutez l'endpoint comme connecteur MCP distant (Claude : Réglages → Connecteurs) : les quatre outils apparaissent aussitôt.",
+      "Ajoutez l'endpoint comme connecteur MCP distant (Claude : Réglages → Connecteurs) : les six outils apparaissent aussitôt.",
     demoTitle: "Démonstration : du langage naturel aux composants",
     demoBody:
       "Décrivez l'écran voulu. La page appelle suggest_composition (la même logique d'outil que le serveur MCP), affiche la réponse brute reçue par un agent, vérifie chaque composant via get_component, puis rend les composants bpm.* correspondants.",

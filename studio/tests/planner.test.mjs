@@ -1,0 +1,126 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { find, info, compose, plan } from "../src/planner.js";
+import { core, kit, auditProduct } from "../src/engine.js";
+import { names } from "@blueprint-modular/core/selection";
+test("exact links across targets", () => {
+  assert.equal(names.length, 188);
+  assert.equal(names.filter((n) => info(n).studio.insertable).length, 69);
+  assert.equal(Object.keys(kit).length, 108);
+  for (const target of ["site", "app", "desktop", "extension"]) {
+    for (const part of [
+      Object.values(core).slice(0, 40),
+      Object.values(core).slice(40),
+    ]) {
+      const components = part.map((k) => ({ name: "bpm." + k }));
+      const p = compose({ title: "Essai", target, components });
+      assert.deepEqual(auditProduct(p), []);
+      assert.deepEqual(
+        p.pages[0].blocks.slice(2).map((b) => core[b.type]),
+        part,
+      );
+    }
+  }
+});
+test("no silent substitution or execution", () => {
+  for (const intent of [
+    "bpm.skyMap",
+    "carte",
+    "bpm.something",
+    "bpm.syncStatus",
+    "bpm.conflictResolver",
+    "payer par carte bancaire",
+  ]) {
+    assert.equal(plan([intent], "site").components, null, intent);
+  }
+  assert.equal(
+    find("Question avant la réponse", "app").candidates[0].name,
+    "bpm.reviewCard",
+  );
+  assert.equal(
+    plan(["Liste à cocher", "heure mondiale"], "desktop").components.length,
+    2,
+  );
+  for (const item of [
+    { name: "bpm.skyMap" },
+    { name: "bpm.x" },
+    { name: "bpm.reviewCard", fields: { onReview: "eval()" } },
+    { name: "bpm.reviewCard", fields: { body: 42 } },
+    { name: "bpm.reviewCard", fields: { body: "" } },
+    { name: "bpm.worldClock", fields: { lines: "Paris | Europe/Faux" } },
+    { name: "bpm.swatchPicker", fields: { lines: "X | blue" } },
+    { name: "bpm.quantityStepper", fields: { value: "-1" } },
+  ]) {
+    assert.throws(() =>
+      compose({ title: "Projet", target: "app", components: [item] }),
+    );
+  }
+});
+import { recipes } from "../src/recipes.js";
+import { essentials } from "../src/essentials.js";
+test("Six assemblages utilisent les liaisons Core sur quatre cibles", () => {
+  assert.equal(recipes.length, 6);
+  for (const { title, components } of recipes)
+    for (const target of ["app", "site", "extension", "desktop"]) {
+      const p = compose({ title, target, components });
+      assert.deepEqual(auditProduct(p), []);
+      assert.deepEqual(
+        p.pages[0].blocks.slice(2).map((b) => "bpm." + core[b.type]),
+        components.map((c) => c.name),
+      );
+    }
+});
+test("Bloquer les données invalides avant export", () => {
+  for (const [name, fields] of [
+    ["table", { lines: "Ville | Pays\nLyon" }],
+    ["colorPicker", { body: "url(test)" }],
+    ["statusTracker", { value: "14" }],
+    ["radioGroup", { lines: "Un\nUn" }],
+    ["heatmap", { lines: "Mois | Lot\nJanvier | inconnu" }],
+    ["activityFeed", { lines: "2026-02-31 | Émile | a vu | Zoé" }],
+    ["qrCode", { body: "A".repeat(300) }],
+    ["waterfall", { lines: "Prix | 8\nVolume | x" }],
+    ["funnelChart", { lines: "Visite | 1\nEssai | 2" }],
+    ["rating", { value: "12" }],
+  ]) {
+    assert.throws(
+      () =>
+        compose({
+          title: "Essai",
+          target: "app",
+          components: [{ name: "bpm." + name, fields }],
+        }),
+      undefined,
+      name,
+    );
+  }
+});
+test("Le serveur décrit les champs de chaque liaison", () => {
+  for (const d of Object.values(essentials)) {
+    const b = info("bpm." + d.name).studio;
+    assert.equal(b.mode, "essentials");
+    assert.deepEqual(b.fields, d.fields);
+    assert.equal(b.guidance, d.hint);
+  }
+});
+import { brief, readPlan } from "../src/assistant.js";
+test("Le fichier pour IA permet de composer sans client MCP", () => {
+  for (const t of ["site", "desktop", "app", "extension"]) {
+    const b = brief(t);
+    assert.equal(b.controls.length, 69);
+    const raw = JSON.stringify(b.example);
+    assert.equal(readPlan(raw).project.target, t);
+    assert.equal(readPlan("```json\n" + raw + "\n```").entries.length, 3);
+    assert.throws(() => readPlan(JSON.stringify({ ...b.example, extra: "x" })));
+    assert.throws(() =>
+      readPlan(
+        JSON.stringify({ ...b.example, components: [{ name: "bpm.skyMap" }] }),
+      ),
+    );
+    assert.throws(() =>
+      readPlan(
+        JSON.stringify({ ...b.example, components: [{ name: "bpm.unknown" }] }),
+      ),
+    );
+  }
+});

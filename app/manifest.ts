@@ -6,8 +6,8 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Blueprint Modular",
     short_name: "Blueprint Modular",
-    description: "App Blueprint Modular — Wiki, modules, sandbox, paramètres.",
-    start_url: "/dashboard",
+    description: "Studio .modular · Composer, vérifier et exporter des interfaces.",
+    start_url: "/studio",
     scope: "/",
     display: "standalone",
     display_override: ["window-controls-overlay"],

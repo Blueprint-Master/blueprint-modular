@@ -65,3 +65,5 @@ frontend/static/i18n/_frag2/
 android/out/
 /public/artifacts/bpm-artifact.cjs
 /public/artifacts/bpm.min.js
+
+/public/atelier/

@@ -613,7 +613,7 @@ const en: Dictionary = {
         body: "The whole registry, filterable by category and queryable in natural language.",
       },
     },
-    toolsTitle: "Four exposed tools",
+    toolsTitle: "Six exposed tools",
     toolsBody: "Each tool returns a paginated, bounded response, designed for an LLM's context window.",
     toolSigLabel: "Signature",
     tools: {
@@ -621,6 +621,8 @@ const en: Dictionary = {
       search_components: "Relevance search across name, description, category and tags.",
       get_component: "Component detail: description, props and types, usage example, related components.",
       suggest_composition: "Suggests components matching a need described in natural language.",
+      prepare_screen: "Get only the Studio contracts needed for the screen. Flags ambiguous choices, samples and missing services.",
+      check_screen: "Validate a Studio plan and flag sample defaults. Use fictional data only.",
     },
     addTitle: "Add the connector",
     addBody:
@@ -631,7 +633,7 @@ const en: Dictionary = {
         "Open Settings → Connectors.",
         "Choose “Add custom connector”.",
         "Paste the endpoint URL above — no authentication to configure.",
-        "Confirm: the four tools appear in your conversations.",
+        "Confirm: the six tools appear in your conversations.",
       ],
     },
     addGeneric: {
@@ -655,15 +657,15 @@ const en: Dictionary = {
     eyebrow: "Built for AI",
     title: "A design system that AI agents can read and compose.",
     lead:
-      "Four read-only MCP tools expose the {count} components to any agent. Describe a screen in natural language: suggest_composition turns it into real, verified bpm.* components, then renders them. That's the difference: a catalog you consume, not just read.",
+      "Six read-only MCP tools expose the {count} components to any agent. Describe a screen in natural language: suggest_composition turns it into real, verified bpm.* components, then renders them. That's the difference: a catalog you consume, not just read.",
     endpointLabel: "MCP endpoint",
     ctaTry: "Try the demo",
     ctaMcp: "MCP connector details",
-    toolsTitle: "The four tools exposed to an agent",
+    toolsTitle: "The six tools exposed to an agent",
     toolsBody:
       "Read-only, no authentication. An agent declares the remote MCP server at the URL above, lists tools via tools/list, then calls them via tools/call.",
     toolsConnectNote:
-      "Add the endpoint as a remote MCP connector (Claude: Settings → Connectors) — the four tools appear immediately.",
+      "Add the endpoint as a remote MCP connector (Claude: Settings → Connectors) — the six tools appear immediately.",
     demoTitle: "Demo: from natural language to components",
     demoBody:
       "Describe the screen you want. The page calls suggest_composition (the same tool logic as the MCP server), shows the raw response an agent receives, verifies each component via get_component, then renders the matching bpm.* components.",

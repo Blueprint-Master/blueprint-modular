@@ -41,11 +41,14 @@ const nextConfig = {
   },
   async rewrites() {
     return [
+      { source: "/studio", destination: "/atelier/index.html" },
       { source: "/favicon.ico", destination: "/img/logo-bpm.png" },
     ];
   },
   async redirects() {
     return [
+      { source: "/", has: [{ type: "host", value: "app[.]blueprint-modular[.]com" }], destination: "https://app.blueprint-modular.com/studio", permanent: false },
+      { source: "/studio", has: [{ type: "host", value: "(?:www[.])?blueprint-modular[.]com" }], destination: "https://app.blueprint-modular.com/studio", permanent: false },
       { source: "/docs/components", destination: "/composants", permanent: true },
       { source: "/docs/components/:slug", destination: "/composants/:slug", permanent: true },
       { source: "/components", destination: "/composants", permanent: true },
