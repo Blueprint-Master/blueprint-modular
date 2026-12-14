@@ -135,10 +135,9 @@ function main() {
     // passer une forme de plus. Un index bâti sur les seuls champs CURÉS n'a
     // pas ce problème : il n'y a rien à trier.
     //
-    // Rien de réel n'est perdu : les noms de props ET leurs valeurs
-    // d'énumération vivent dans `props`, documenté pour 154 composants sur 156
-    // (`bpm.free` et `bpm.dataExplorer` exceptés — tenu par test, ils restent
-    // trouvables par leur nom, leur description et leur sémantique).
+    // Les props et les valeurs d’énumération sont indexées directement.
+    // Chaque fiche publique doit documenter ses props et rester trouvable
+    // par son nom sans indexer son exemple (tests/mcp-search-honest.test.ts).
     //
     // La CASSE EST CONSERVÉE, délibérément : le moteur découpe `barChart` en
     // `bar` + `chart` pour ancrer les correspondances sur un début de mot, et

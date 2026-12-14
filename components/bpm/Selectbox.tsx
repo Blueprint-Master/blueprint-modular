@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useLayoutEffect, useState, useRef, useEffect } from "react";
-import { createPortal } from "react-dom";
+import React, { useLayoutEffect, useState, useRef, useEffect, useId } from "react";
+import { usePopupHost, usePopupEscape } from "./dialog-layer";
 import { useBpmLocale } from "./i18n";
 
 const STRINGS = {
@@ -74,14 +74,24 @@ export function Selectbox({
   const bpmLocale = useBpmLocale();
   const t = STRINGS[bpmLocale];
   const effPlaceholder = placeholder ?? t.placeholderDefault;
-  const [isOpen, setIsOpen] = useState(false);
+  const [expanded, setIsOpen] = useState(false);
+  const isOpen = expanded && !disabled;
+  const listId = useId();
+  const [cursor, setCursor] = useState(-1);
+  const current = Math.min(cursor, options.length - 1);
+  if (expanded && disabled) setIsOpen(false);
+  useEffect(() => {
+    if (isOpen && current >= 0) dropdownRef.current?.children[current]?.scrollIntoView?.({ block: "nearest" });
+  }, [isOpen, current]);
   const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({});
   const containerRef = useRef<HTMLDivElement>(null);
   const selectboxRef = useRef<HTMLDivElement>(null);
+  const portal = usePopupHost(selectboxRef);
   const dropdownRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (!isOpen) return;
+    const doc = selectboxRef.current?.ownerDocument;
+    if (!isOpen || !doc) return;
     const handleClickOutside = (e: MouseEvent) => {
       if (
         dropdownRef.current?.contains(e.target as Node) ||
@@ -90,22 +100,22 @@ export function Selectbox({
         return;
       setIsOpen(false);
     };
-    const t = setTimeout(() => document.addEventListener("click", handleClickOutside, true), 100);
+    doc.addEventListener("click", handleClickOutside, true);
     return () => {
-      clearTimeout(t);
-      document.removeEventListener("click", handleClickOutside, true);
+      doc.removeEventListener("click", handleClickOutside, true);
     };
   }, [isOpen]);
 
   useLayoutEffect(() => {
-    if (!isOpen) return;
+    const view = selectboxRef.current?.ownerDocument.defaultView;
+    if (!isOpen || !view) return;
     const update = () => {
       if (!selectboxRef.current || !dropdownRef.current) return;
       const rect = selectboxRef.current.getBoundingClientRect();
       const margin = 8;
       const gap = 4;
-      const viewHeight = window.innerHeight;
-      const viewWidth = window.innerWidth;
+      const viewHeight = view.innerHeight;
+      const viewWidth = view.innerWidth;
       const width = Math.min(Math.max(rect.width, 220), Math.max(0, viewWidth - 2 * margin));
       const below = Math.max(0, viewHeight - rect.bottom - gap - margin);
       const above = Math.max(0, rect.top - gap - margin);
@@ -122,23 +132,15 @@ export function Selectbox({
       });
     };
     update();
-    window.addEventListener("scroll", update, true);
-    window.addEventListener("resize", update);
+    view.addEventListener("scroll", update, true);
+    view.addEventListener("resize", update);
     return () => {
-      window.removeEventListener("scroll", update, true);
-      window.removeEventListener("resize", update);
+      view.removeEventListener("scroll", update, true);
+      view.removeEventListener("resize", update);
     };
-  }, [isOpen, options.length]);
+  }, [isOpen, options.length, portal.host]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) setIsOpen(false);
-    };
-    if (isOpen) {
-      document.addEventListener("keydown", onKey);
-      return () => document.removeEventListener("keydown", onKey);
-    }
-  }, [isOpen]);
+  usePopupEscape(selectboxRef, isOpen && !disabled, () => setIsOpen(false));
 
   const selectedOption = options.find((o) => getOptionValue(o) === value);
   const displayValue = selectedOption
@@ -147,14 +149,17 @@ export function Selectbox({
       ? effPlaceholder
       : "";
 
-  const handleToggle = (e: React.MouseEvent) => {
+  const handleToggle = (e: React.SyntheticEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!disabled) setIsOpen((prev) => !prev);
+    if (disabled) return;
+    setCursor(options.findIndex(opt => getOptionValue(opt) === value));
+    setIsOpen(prev => !prev);
   };
 
   const handleSelect = (optionValue: string) => {
     if (disabled) return;
+    selectboxRef.current?.focus({ preventScroll: true });
     onChange?.(optionValue);
     setIsOpen(false);
   };
@@ -162,6 +167,10 @@ export function Selectbox({
   const dropdownContent = isOpen && !disabled && (
     <div
       ref={dropdownRef as React.RefObject<HTMLDivElement>}
+      data-bpm-popup=""
+      role="listbox"
+      id={listId}
+      aria-label={label || effPlaceholder}
       className="bpm-selectbox-dropdown overflow-auto"
       style={{
         ...dropdownStyle,
@@ -182,6 +191,7 @@ export function Selectbox({
             <div
               key={idx}
               role="option"
+              id={listId + "-" + idx}
               aria-selected={isSelected}
               className="bpm-selectbox-option cursor-pointer"
               data-value={optValue}
@@ -196,6 +206,8 @@ export function Selectbox({
                 overflow: "hidden",
                 textOverflow: "ellipsis",
                 position: "relative",
+                outline: idx === current ? "2px solid currentColor" : undefined,
+                outlineOffset: -2,
               }}
               onClick={() => handleSelect(optValue)}
               onMouseEnter={(e) => {
@@ -231,6 +243,11 @@ export function Selectbox({
           role="button"
           tabIndex={disabled ? -1 : 0}
           aria-expanded={isOpen}
+          aria-label={[label, displayValue].filter(Boolean).join(" · ") || effPlaceholder}
+          aria-disabled={disabled || undefined}
+          aria-describedby={error ? listId + "-error" : undefined}
+          aria-controls={isOpen ? listId : undefined}
+          aria-activedescendant={isOpen && current >= 0 ? listId + "-" + current : undefined}
           aria-haspopup="listbox"
           className={`bpm-selectbox flex items-center justify-between gap-2 px-3 py-2 rounded-lg border cursor-pointer text-sm ${
             disabled ? "opacity-60 cursor-not-allowed" : ""
@@ -246,19 +263,34 @@ export function Selectbox({
           }}
           onClick={handleToggle}
           onKeyDown={(e) => {
-            if (e.key === "Enter" || e.key === " ") {
+            if (disabled || e.nativeEvent.isComposing || e.ctrlKey || e.metaKey) return;
+            if (e.key === "Tab") {
+              setIsOpen(false);
+            } else if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
-              handleToggle(e as unknown as React.MouseEvent);
+              if (isOpen && current >= 0) handleSelect(getOptionValue(options[current]));
+              else handleToggle(e);
+            } else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key) && options.length) {
+              e.preventDefault();
+              const last = options.length - 1;
+              const selected = options.findIndex(opt => getOptionValue(opt) === value);
+              const from = isOpen ? current : selected;
+              if (e.key === "Home") setCursor(0);
+              if (e.key === "End") setCursor(last);
+              if (e.key === "ArrowDown") setCursor(from === last ? 0 : from + 1);
+              if (e.key === "ArrowUp") setCursor(from <= 0 ? last : from - 1);
+              setIsOpen(true);
             }
           }}
         >
           <span className="truncate">{displayValue}</span>
         </div>
-        {typeof document !== "undefined" && dropdownContent && createPortal(dropdownContent, document.body)}
+        {portal.render(dropdownContent)}
       </div>
       {error && (
         <p
           role="alert"
+          id={listId + "-error"}
           className="bpm-selectbox-error mt-1 text-sm"
           style={{ color: "var(--bpm-error, #dc2626)", fontSize: "var(--bpm-font-size-sm)" }}
         >

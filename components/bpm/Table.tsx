@@ -6,6 +6,7 @@ import { useIsMobile } from "@/hooks/useIsMobile";
 import { useBPMContext } from "@/lib/ai/context";
 import type { MetricValueLocale } from "./Metric";
 import { interpret, judgmentColor, type InterpretContext } from "./interpret";
+import { readMeasure, measureTitle, Measures } from "./data-values";
 import { useBpmLocale } from "./i18n";
 
 const STRINGS = {
@@ -126,38 +127,23 @@ export interface TableProps {
   totalsLabel?: string;
 }
 
-function getSortValue(val: unknown): string | number {
-  if (val == null) return "";
-  if (typeof val === "object" && val !== null && "value" in val) {
-    return parseFloat((val as { value: unknown }).value as string) ?? "";
-  }
-  const num = parseFloat(String(val));
-  if (!Number.isNaN(num) && isFinite(num)) return num;
-  return String(val).toLowerCase();
+function numericColumn(col?: TableColumn) {
+  return col?.decimals != null || !!col?.context || col?.total === "sum" || col?.total === "avg";
 }
 
-/** Alignement par défaut : nombre → droite, sinon gauche. Surchargeable via col.align. */
-function getColumnAlign(
-  col: TableColumn,
-  data: Record<string, unknown>[]
-): "left" | "center" | "right" {
-  if (col.align) return col.align;
-  const val = data[0]?.[col.key];
-  if (val != null && typeof val === "number" && Number.isFinite(val)) return "right";
-  if (val != null && typeof val === "string" && /^-?\d+([.,]\d+)?\s*%?$/.test(val.trim())) return "right";
-  return "left";
+function sortKey(raw: unknown, grouped: boolean): number | string | null {
+  // Preserve custom renderers that use a nested sorting value.
+  const val = raw && typeof raw === "object" && "value" in raw ? raw.value : raw;
+  if (val == null || (typeof val === "string" && !val.trim())) return null;
+  return readMeasure(val, grouped) ?? String(val).toLowerCase();
 }
 
-function isNumericValue(val: unknown): val is number {
-  if (val == null) return false;
-  if (typeof val === "number" && Number.isFinite(val)) return true;
-  if (typeof val === "string" && /^-?\d+([.,]\d+)?\s*%?$/.test(val.trim())) return true;
-  return false;
-}
-
-function toNumber(val: unknown): number {
-  if (typeof val === "number") return val;
-  return parseFloat(String(val).replace(",", ".")) || 0;
+/** Total order even on mixed data. Missing values are last in both directions. */
+function order(a: string | number | null, b: string | number | null, direction: number) {
+  if (a == null || b == null) return a == null ? (b == null ? 0 : 1) : -1;
+  if (typeof a === "number" && typeof b === "number") return direction * (a - b);
+  if (typeof a === "string" && typeof b === "string") return direction * a.localeCompare(b);
+  return typeof a === "number" ? -1 : 1;
 }
 
 export function Table({
@@ -212,8 +198,8 @@ export function Table({
 
   const formatCellValue = (val: unknown, col: TableColumn): React.ReactNode => {
     if (val == null) return "—";
-    if (isNumericValue(val)) {
-      const num = toNumber(val);
+    const num = readMeasure(val, numericColumn(col));
+    if (num != null) {
       const decimals = col.decimals ?? valueDecimals;
       const formatted = formatNumber(num, decimals);
       if (col.context) {
@@ -221,7 +207,7 @@ export function Table({
         return (
           <span
             data-judgment={j.level.status}
-            title={`écart ${j.level.gap >= 0 ? "+" : ""}${j.level.gap} vs repère ${col.context.reference}`}
+            title={measureTitle(j.level.difference ?? num - col.context.reference, col.context.reference, bpmLocale)}
             style={{
               color: judgmentColor(j),
               fontWeight: j.level.status === "unfavorable" ? 600 : undefined,
@@ -245,24 +231,21 @@ export function Table({
     }
   };
 
+  const alignments = useMemo(() => columns.map(col => {
+    if (col.align) return col.align;
+    const value = data.find(row => row[col.key] != null && row[col.key] !== "")?.[col.key];
+    return readMeasure(value, numericColumn(col)) == null ? "left" : "right";
+  }), [columns, data]);
+
   const sortedData = useMemo(() => {
     if (!sortColumn) return data;
-    return [...data].sort((a, b) => {
-      const aVal = getSortValue(a[sortColumn]);
-      const bVal = getSortValue(b[sortColumn]);
-      const aNum = typeof aVal === "number" ? aVal : 0;
-      const bNum = typeof bVal === "number" ? bVal : 0;
-      const bothNum = typeof aVal === "number" && typeof bVal === "number";
-      if (bothNum) {
-        return sortDirection === "asc" ? aNum - bNum : bNum - aNum;
-      }
-      const aStr = String(aVal);
-      const bStr = String(bVal);
-      return sortDirection === "asc"
-        ? aStr.localeCompare(bStr)
-        : bStr.localeCompare(aStr);
-    });
-  }, [data, sortColumn, sortDirection]);
+    const grouped = numericColumn(columns.find(c => c.key === sortColumn));
+    const direction = sortDirection === "asc" ? 1 : -1;
+    return data
+      .map(row => ({ row, value: sortKey(row[sortColumn], grouped) }))
+      .sort((a, b) => order(a.value, b.value, direction))
+      .map(entry => entry.row);
+  }, [columns, data, sortColumn, sortDirection]);
 
   /* UN SEUL CADRE (fix 07/07 — « bordures non fermées aux angles ») : le
      wrapper porte l'unique bordure extérieure (+ radius) ; les cellules ne
@@ -287,19 +270,20 @@ export function Table({
   const wantsTotals = columns.some((c) => c.total) && sortedData.length > 0 && !loading && !error;
   const totalFor = (col: TableColumn): string | null => {
     if (!col.total) return null;
-    const bruts = sortedData.map((r) => r[col.key]);
-    if (col.total === "count") {
-      const n = bruts.filter((v) => v != null && v !== "").length;
-      return formatNumber(n, 0);
+    const aggregate = new Measures();
+    // Data order is invariant under display sorting, including cancellation in large sums.
+    for (const row of data) {
+      const raw = row[col.key];
+      if (col.total === "count") {
+        if (raw != null && raw !== "") aggregate.add(1);
+      } else {
+        const value = readMeasure(raw, true);
+        if (value != null) aggregate.add(value);
+      }
     }
-    const nombres = bruts.filter(isNumericValue).map(toNumber);
-    /* Aucune valeur numérique : on ne rend RIEN plutôt que « 0 ». Un zéro
-       fabriqué est une valeur qui ment, et c'est précisément ce qu'un total est
-       censé ne jamais faire. */
-    if (nombres.length === 0) return null;
-    const somme = nombres.reduce((a, b) => a + b, 0);
-    const val = col.total === "avg" ? somme / nombres.length : somme;
-    return formatNumber(val, col.decimals ?? valueDecimals);
+    const result = aggregate.result(col.total);
+    if (result == null) return null;
+    return formatNumber(result, col.total === "count" ? 0 : col.decimals ?? valueDecimals);
   };
 
   return (
@@ -344,11 +328,18 @@ export function Table({
                       : ""
                   } ${col.className ?? ""}`}
                   style={{
-                    textAlign: getColumnAlign(col, data),
+                    textAlign: alignments[idx],
                     cursor: col.key ? "pointer" : "default",
                     backgroundColor: "var(--bpm-bg-secondary, #f8fafc)",
                     ...cellBorder(idx, false),
                     color: "var(--bpm-text-secondary, #64748b)",
+                  }}
+                  tabIndex={col.key ? 0 : undefined}
+                  onKeyDown={(e) => {
+                    if (col.key && e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+                      e.preventDefault();
+                      handleSort(col.key);
+                    }
                   }}
                   onClick={() => col.key && handleSort(col.key)}
                 >
@@ -424,7 +415,7 @@ export function Table({
                     key={col.key || colIdx}
                     className={`${density === "compact" ? "px-2 py-1" : "px-3 py-2"} text-sm ${col.className ?? ""}`}
                     style={{
-                      textAlign: getColumnAlign(col, data),
+                      textAlign: alignments[colIdx],
                       ...cellBorder(colIdx, rowIdx === sortedData.length - 1),
                     }}
                   >
@@ -446,7 +437,7 @@ export function Table({
                       key={col.key || colIdx}
                       className={`${density === "compact" ? "px-2 py-1" : "px-3 py-2"} text-sm`}
                       style={{
-                        textAlign: getColumnAlign(col, data),
+                        textAlign: alignments[colIdx],
                         borderTop: "2px solid var(--bpm-border, #e5e7eb)",
                         background: "var(--bpm-bg-secondary, #f8fafc)",
                       }}

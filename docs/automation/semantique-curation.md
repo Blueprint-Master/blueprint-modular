@@ -1,10 +1,11 @@
 # Couche sémantique — surface de curation
 
-> **Décision de moat.** Les valeurs ci-dessous sont des PROPOSITIONS de la boucle
-> (draftées depuis les descriptions existantes du registre). L'ontologie reste curée :
-> valider ou corriger chaque ligne dans `lib/semantics/bpm-semantics.json`, passer
-> `status` à `curated` (ou corriger les valeurs), puis régénérer et valider :
-> `npm run generate:llms && npm run generate:mcp-registry && python3 scripts/validate-semantics.py --write-ledger`.
+> Chaque fiche décrit un usage, ses limites et les associations proposées.
+> Une fiche complète reste une proposition jusqu’à sa validation humaine.
+> Après arbitrage, corriger la fiche dans `lib/semantics/bpm-semantics.json`,
+> retirer la question résolue et passer le statut à `curated` si la fiche est validée.
+> Régénérer avec `npm run generate:llms && npm run generate:components && npm run generate:mcp-registry && npm run generate:component-examples`
+> puis exécuter `python3 scripts/validate-semantics.py --strict --write-ledger --write-curation`.
 >
 > Frames Ω = tranches de l'AppSpec (`packages/core/src/schema/app-spec.ts`),
 > câblage typé dans `lib/semantics/types.ts` (FRAME_SOURCE).
@@ -20,8 +21,13 @@
 - **bpm.qrCode** — Identification & traçabilité (barcode/qrCode/nfcBadge) : Ω n'a pas de frame identification. Rattachement proposé à connector — valider, ou rattacher à entity, ou créer un frame dédié ?
 - **bpm.nfcBadge** — Identification & traçabilité (barcode/qrCode/nfcBadge) : Ω n'a pas de frame identification. Rattachement proposé à connector — valider, ou rattacher à entity, ou créer un frame dédié ?
 - **bpm.diffViewer** — diffViewer : frame ai (revue de sorties IA, catégorie actuelle) ou entity (versionnage de données métier) ? Le rattachement détermine ses associations sémantiques.
+- **bpm.gantt** — gantt : simple affichage d'un planning ou indicateur de respect d'échéance (retard/avance vs jalons) ? Si indicateur, porter un bloc indicator (statut/progression, temporality série) et trancher le frame — workflow vs un frame 'planning' aujourd'hui absent de Ω.
 
-## Valeurs proposées par composant
+## Backlog de curation — 0 composants sans sémantique
+
+_Couverture complète._
+
+## Valeurs proposées par composant (sémantique présente)
 
 | Composant | Rôle | Frame Ω | Type d'indicateur | Direction | Temporalité | Relations d'indicateurs | Statut |
 |---|---|---|---|---|---|---|---|
@@ -72,6 +78,7 @@
 | bpm.loadingBar | feedback | section | — | — | — | — | proposed |
 | bpm.tooltip | feedback | section | — | — | — | — | proposed |
 | bpm.statusBox | indicateur | workflow | statut | neutre | instantane | contraste-avec → bpm.badge | proposed |
+| bpm.anomalyAlert | indicateur | kpi | scalaire-kpi, statut | contextuel | instantane | derive-de → bpm.metric | proposed |
 | bpm.breadcrumb | navigation | section | — | — | — | — | proposed |
 | bpm.stepper | navigation | workflow | — | — | — | — | proposed |
 | bpm.audio | affichage | entity | — | — | — | — | proposed |
@@ -90,6 +97,8 @@
 | bpm.flowDiagram | affichage | workflow | — | — | — | — | proposed |
 | bpm.statusTracker | indicateur | workflow | progression, statut | borne-cible | instantane | derive-de → bpm.badge; contraste-avec → bpm.progress | proposed |
 | bpm.activityFeed | affichage | event | — | — | — | — | **needs-curation** |
+| bpm.liveGauge | indicateur | kpi | scalaire-kpi, ratio | borne-cible | instantane | contraste-avec → bpm.liveChart | proposed |
+| bpm.approvalFlow | composite | workflow | — | — | — | — | proposed |
 | bpm.orgChart | affichage | entity | — | — | — | — | **needs-curation** |
 | bpm.masterDetail | conteneur | entity | — | — | — | — | proposed |
 | bpm.wizardForm | saisie | entity | — | — | — | — | proposed |
@@ -126,6 +135,74 @@
 | bpm.streamingText | affichage | ai | — | — | — | — | proposed |
 | bpm.diffViewer | affichage | ai | — | — | — | — | **needs-curation** |
 | bpm.modelSelector | saisie | ai | — | — | — | — | proposed |
+| bpm.addressInput | saisie | entity | — | — | — | — | proposed |
+| bpm.aiQueryBar | saisie | ai | — | — | — | — | proposed |
+| bpm.aircraftMarker | affichage | entity | — | — | — | — | proposed |
+| bpm.airportBoard | composite | entity | — | — | — | — | proposed |
+| bpm.alarmPanel | composite | event | — | — | — | — | proposed |
+| bpm.assistantPanel | composite | ai | — | — | — | — | proposed |
+| bpm.breadcrumbs | navigation | section | — | — | — | — | proposed |
+| bpm.cartographicMap | composite | entity | — | — | — | — | proposed |
+| bpm.celestialBody | affichage | entity | — | — | — | — | proposed |
+| bpm.celestialScene | composite | entity | — | — | — | — | proposed |
+| bpm.changelog | affichage | event | — | — | — | — | proposed |
+| bpm.chat | composite | ai | — | — | — | — | proposed |
+| bpm.commentThread | composite | event | — | — | — | — | proposed |
+| bpm.comparison | indicateur | kpi | distribution, scalaire-kpi | contextuel | instantane | contraste-avec → bpm.metric | proposed |
+| bpm.contextMenu | action | section | — | — | — | — | proposed |
+| bpm.decisionTree | composite | rule | — | — | — | — | proposed |
+| bpm.drillDown | navigation | section | — | — | — | — | proposed |
+| bpm.emailComposer | composite | connector | — | — | — | — | proposed |
+| bpm.exportButton | action | entity | — | — | — | — | proposed |
+| bpm.flightInstruments | affichage | entity | — | — | — | — | proposed |
+| bpm.flightMap | composite | entity | — | — | — | — | proposed |
+| bpm.flightProfile | affichage | entity | — | — | — | — | proposed |
+| bpm.free | conteneur | section | — | — | — | — | proposed |
+| bpm.funnelChart | indicateur | kpi | taux, compte | hausse=bon | instantane | contraste-avec → bpm.statusTracker | proposed |
+| bpm.galaxyView | composite | entity | — | — | — | — | proposed |
+| bpm.gantt | affichage | workflow | — | — | — | — | **needs-curation** |
+| bpm.geofence | saisie | entity | — | — | — | — | proposed |
+| bpm.groupedList | conteneur | entity | — | — | — | — | proposed |
+| bpm.heatmap | indicateur | kpi | distribution, compte | contextuel | instantane | contraste-avec → bpm.barChart | proposed |
+| bpm.inlineEdit | saisie | entity | — | — | — | — | proposed |
+| bpm.invoiceTemplate | affichage | entity | — | — | — | — | proposed |
+| bpm.liveChart | indicateur | kpi | tendance | contextuel | serie | contraste-avec → bpm.lineChart | proposed |
+| bpm.locationField | saisie | entity | — | — | — | — | proposed |
+| bpm.machineStatus | indicateur | connector | statut | contextuel | instantane | — | proposed |
+| bpm.mapLayerControl | action | entity | — | — | — | — | proposed |
+| bpm.mapLegend | affichage | entity | — | — | — | — | proposed |
+| bpm.mapView | affichage | entity | — | — | — | — | proposed |
+| bpm.metricRow | conteneur | section | — | — | — | — | proposed |
+| bpm.moonPhase | affichage | entity | — | — | — | — | proposed |
+| bpm.offlineIndicator | feedback | connector | — | — | — | — | proposed |
+| bpm.orbitalSystem | composite | entity | — | — | — | — | proposed |
+| bpm.page | conteneur | section | — | — | — | — | proposed |
+| bpm.pivotTable | indicateur | kpi | distribution, compte | contextuel | instantane | contraste-avec → bpm.barChart | proposed |
+| bpm.plcConnector | saisie | connector | — | — | — | — | proposed |
+| bpm.predictiveChart | indicateur | ai | tendance | contextuel | serie | contraste-avec → bpm.lineChart | proposed |
+| bpm.printLayout | conteneur | section | — | — | — | — | proposed |
+| bpm.progressRing | indicateur | kpi | progression, ratio | borne-cible | instantane | contraste-avec → bpm.progress | proposed |
+| bpm.radarChart | indicateur | kpi | distribution | contextuel | instantane | contraste-avec → bpm.barChart | proposed |
+| bpm.relationGraph | affichage | entity | — | — | — | — | proposed |
+| bpm.reportPage | composite | section | — | — | — | — | proposed |
+| bpm.richTextEditor | saisie | entity | — | — | — | — | proposed |
+| bpm.routePlanner | composite | entity | — | — | — | — | proposed |
+| bpm.scheduler | composite | event | — | — | — | — | proposed |
+| bpm.seatMap | saisie | entity | — | — | — | — | proposed |
+| bpm.sensorGrid | indicateur | connector | statut, scalaire-kpi | contextuel | instantane | — | proposed |
+| bpm.signaturePad | saisie | entity | — | — | — | — | proposed |
+| bpm.skyMap | affichage | entity | — | — | — | — | proposed |
+| bpm.solarSystem | composite | entity | — | — | — | — | proposed |
+| bpm.sparkline | indicateur | kpi | tendance | contextuel | serie | contraste-avec → bpm.lineChart | proposed |
+| bpm.splitView | conteneur | section | — | — | — | — | proposed |
+| bpm.stateMachine | composite | workflow | — | — | — | — | proposed |
+| bpm.suggestionCard | composite | ai | — | — | — | — | proposed |
+| bpm.title4 | affichage | section | — | — | — | — | proposed |
+| bpm.toggle | saisie | entity | — | — | — | — | proposed |
+| bpm.tour | navigation | section | — | — | — | — | proposed |
+| bpm.transition | conteneur | section | — | — | — | — | proposed |
+| bpm.treemap | indicateur | kpi | distribution | contextuel | contextuel | contraste-avec → bpm.barChart | proposed |
+| bpm.waterfall | indicateur | kpi | monetaire, scalaire-kpi | contextuel | cumule | contraste-avec → bpm.barChart | proposed |
 
 ## Légende
 

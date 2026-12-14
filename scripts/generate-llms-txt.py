@@ -99,6 +99,9 @@ def parse_jsdoc(block: str) -> str:
     lines = []
     for line in block.strip().splitlines():
         line = re.sub(r"^\s*/?\*+/?\s*", "", line).strip()
+        # Une ligne // aplatie avec le code commenterait l’exemple entier.
+        if line.startswith("//"):
+            continue
         if line:
             lines.append(line)
     return " ".join(lines)
@@ -130,7 +133,7 @@ def parse_interface_non_export(source: str, interface_name: str) -> list[dict]:
         if jsdoc_m:
             pending_doc = jsdoc_m.group(1).strip().strip("*").strip()
             continue
-        prop_m = re.match(r"\s*(\w+)(\??):\s*(.+?)(?:;|$)", line)
+        prop_m = re.match(r"\s*(\w+)(\??):\s*(.+?)\s*;?\s*(?://.*)?$", line)
         if prop_m:
             name = prop_m.group(1)
             optional = prop_m.group(2) == "?"
@@ -185,7 +188,7 @@ def parse_props_interface(source: str, interface_name: str) -> list[dict]:
             pending_doc = jsdoc_m.group(1).strip().strip("*").strip()
             continue
         # Prop : name?: type ou name: type
-        prop_m = re.match(r"\s*(\w+)(\??):\s*(.+?)(?:;|$)", line)
+        prop_m = re.match(r"\s*(\w+)(\??):\s*(.+?)\s*;?\s*(?://.*)?$", line)
         if prop_m:
             name     = prop_m.group(1)
             optional = prop_m.group(2) == "?"
@@ -509,6 +512,7 @@ def semantic_lines(bpm_key: str) -> list[str]:
     return [
         "@semantic " + " ".join(parts),
         "@guidance " + guidance.strip(),
+        *("@hint " + hint for hint in sem.get("contextHints", [])),
     ]
 
 
@@ -517,7 +521,10 @@ def format_component_full(comp: dict) -> str:
     lines = [f"## bpm.{name}"]
     if comp["doc"]:
         lines.append(comp["doc"])
-    lines.extend(semantic_lines(name))
+    if comp.get("internal"):
+        lines.append("@internal Référence interne uniquement, aucun appel public sur bpm.")
+    else:
+        lines.extend(semantic_lines(name))
     lines.append("```")
     for p in comp["props"]:
         lines.append(format_prop(p))
@@ -576,7 +583,7 @@ def main():
                 "name": "Page",
                 "bpm_name": "page",
                 "props": parse_props_interface(bpm_source_text, "PageProps"),
-                "doc": "Conteneur page (core) — props : children.",
+                "doc": '@description Conteneur page (core). @example bpm.page({ children: bpm.title({ children: "Rapport" }) })',
                 "anti_patterns": [],
             })
             continue
@@ -587,7 +594,7 @@ def main():
                 "name": "Title",
                 "bpm_name": "title",
                 "props": tp,
-                "doc": "Titre h1 minimal (core) — children uniquement. Pour titres hiérarchiques : bpm.title1 … title4 ou titleBpm.",
+                "doc": '@description Titre h1 minimal avec children uniquement. @example bpm.title({ children: "Rapport" })',
                 "anti_patterns": [],
             })
             continue
@@ -596,7 +603,7 @@ def main():
                 "name": "Chat",
                 "bpm_name": "chat",
                 "props": parse_interface_non_export(bpm_source_text, "ChatProps"),
-                "doc": "Chat Ollama local (démo).",
+                "doc": '@description Chat Ollama local (démo). @example bpm.chat({ placeholder: "Votre question" })',
                 "anti_patterns": [],
             })
             continue
@@ -605,18 +612,17 @@ def main():
                 "name": "Toast",
                 "bpm_name": "toast",
                 "props": [
-                    {"name": "message", "type": "string", "required": True,
-                     "doc": "Texte principal"},
-                    {"name": "type", "type": "string", "required": False,
-                     "doc": "success | error | warning | info"},
-                    {"name": "title", "type": "string | null", "required": False, "doc": ""},
-                    {"name": "pageName", "type": "string | null", "required": False, "doc": ""},
-                    {"name": "pageIcon", "type": "string | null", "required": False, "doc": "SVG HTML"},
-                    {"name": "id", "type": "number", "required": False, "doc": "Clé React"},
-                    {"name": "onClose", "type": "() => void", "required": True,
-                     "doc": "Fermeture — apps : ToastProvider + useToast()"},
+                    {"name": "message", "type": "string", "required": True, "doc": "Texte principal"},
+                    {"name": "type", "type": "string", "required": True, "doc": "success | error | warning | info"},
+                    {"name": "title", "type": "string | null", "required": True, "doc": ""},
+                    {"name": "pageName", "type": "string | null", "required": True, "doc": ""},
+                    {"name": "pageIcon", "type": "string | null", "required": True, "doc": "SVG de confiance uniquement"},
+                    {"name": "id", "type": "number", "required": True, "doc": "Clé React"},
+                    {"name": "onClose", "type": "() => void", "required": True, "doc": "Fermeture"},
                 ],
-                "doc": "Toast visuel ; en production préférer useToast().",
+                "doc": '@description Notification visuelle. En application, préférer ToastProvider et useToast(). '
+                       '@example bpm.toast({ id: 1, type: "success", message: "Enregistré", title: null, '
+                       'pageName: null, pageIcon: null, onClose: dismiss })',
                 "anti_patterns": [],
             })
             continue
@@ -631,6 +637,7 @@ def main():
             "title3": "Title",
             "title4": "Title",
             "crud": "CrudPage",
+            "free": "FreeZone",
             "selectbox": "Selectbox",
             "nfcBadge": "NfcBadge",
             "qrCode": "QRCode",
@@ -668,11 +675,54 @@ def main():
             continue
         comp["bpm_name"] = bpm_key
         if bpm_key in ("title1", "title2", "title3", "title4"):
-            lv = bpm_key.replace("title", "")
+            lv = bpm_key[-1]
+            comp["props"] = [p for p in comp["props"] if p["name"] != "level"]
             comp["doc"] = (
-                (comp.get("doc") or "").rstrip()
-                + f" — bpm.{bpm_key} : niveau {lv} implicite, ne pas passer level."
-            ).strip()
+                f"@component bpm.{bpm_key} @description Titre de niveau {lv} implicite, ne pas passer level. "
+                f'@example bpm.{bpm_key}({{ children: "Résultats" }})'
+            )
+        elif bpm_key == "titleBpm":
+            comp["doc"] = re.sub(r"bpm\.title\b", "bpm.titleBpm", comp["doc"])
+        elif bpm_key == "crud":
+            comp["doc"] = re.sub(r"bpm\.crudPage\b", "bpm.crud", comp["doc"])
+        elif bpm_key == "free":
+            comp["doc"] = (
+                "@description Zone nommée qui isole les erreurs de rendu de ses enfants et borne leur largeur. "
+                '@example bpm.free({ name: "Overview", children: bpm.title({ children: "Synthèse" }) })'
+            )
+        elif bpm_key == "dataExplorer":
+            # L'union discriminée est exposée par une seule entrée publique.
+            # Lire les deux interfaces sans rendre leurs clés interchangeables.
+            classic, analytics = (
+                parse_props_interface((COMP_DIR / f"{stem}.tsx").read_text(encoding="utf-8"), stem + "Props")
+                for stem in ("DataExplorerClassic", "DataExplorerAnalytics")
+            )
+            variants = {"classique": classic, "analytics": analytics}
+            by_name = {}
+            for mode, props in variants.items():
+                for prop in props:
+                    by_name.setdefault(prop["name"], {})[mode] = prop
+            for name, modes in by_name.items():
+                if modes.get("classique") == modes.get("analytics"):
+                    comp["props"].append(modes["classique"])
+                    continue
+                notes = []
+                for mode, prop in modes.items():
+                    required = "requis" if prop["required"] else "optionnel"
+                    notes.append(f"{mode} ({required})")
+                comp["props"].append({
+                    "name": name,
+                    "type": " | ".join(dict.fromkeys(prop["type"] for prop in modes.values())),
+                    "required": False,
+                    "doc": " | ".join(notes),
+                })
+            comp["doc"] = (
+                "@description Explorateur de données. Omettre mode pour le tableau classique. "
+                'Avec mode "analytics", fournir columns de type ExplorerAnalyticsColumn[]. '
+                '@example bpm.dataExplorer({ data: [{ mois: "Mai", ventes: 20 }], searchable: true }) '
+                "@associated bpm.table, bpm.filterPanel, bpm.barChart @parent bpm.page, bpm.pageLayout, bpm.card "
+                "@forbidden Petite liste statique — utiliser bpm.table"
+            )
         components.append(comp)
         if args.verbose:
             print(f"  [OK] bpm.{bpm_key} — {len(comp['props'])} props")
@@ -699,6 +749,7 @@ def main():
         else:
             comp["bpm_name"] = bpm_key
             components.append(comp)
+        components[-1]["internal"] = True
         extras_added += 1
         if args.verbose:
             print(f"  [EXTRA] bpm.{bpm_key} — {file_stem}.tsx")

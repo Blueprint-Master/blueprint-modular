@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useMemo } from "react";
+import { readMeasure, measureTitle } from "./data-values";
+import { useBpmLocale } from "./i18n";
 import { interpret, judgmentColor, type InterpretContext } from "./interpret";
 
 /**
@@ -15,12 +17,6 @@ export interface ComparisonProps {
   className?: string;
   /** Contextes de jugement PAR DIMENSION { dim: { reference, direction } } : chaque cellule de la dimension est jugée par interpret — valeur colorée par le verdict, écart au repère en title, data-judgment par cellule. Additif : sans contexts, rendu inchangé. */
   contexts?: Record<string, InterpretContext>;
-}
-
-function toNum(v: unknown): number | null {
-  if (typeof v === "number" && !Number.isNaN(v)) return v;
-  if (typeof v === "string" && v.trim() !== "" && !Number.isNaN(Number(v))) return Number(v);
-  return null;
 }
 
 /**
@@ -47,23 +43,25 @@ export function Comparison({
   className = "",
   contexts,
 }: ComparisonProps) {
+  const locale = useBpmLocale();
   const best = useMemo(() => {
     const m = new Map<string, number>();
     if (!highlightBest) return m;
     for (const d of dimensions) {
-      let max = -Infinity;
-      let maxI = -1;
+      const lower = contexts?.[d]?.direction === "lower_is_better";
+      let bestValue = lower ? Infinity : -Infinity;
+      let bestIndex = -1;
       items.forEach((it, i) => {
-        const n = toNum(it[d]);
-        if (n != null && n > max) {
-          max = n;
-          maxI = i;
+        const n = readMeasure(it[d], !!contexts?.[d], true);
+        if (n != null && (lower ? n < bestValue : n > bestValue)) {
+          bestValue = n;
+          bestIndex = i;
         }
       });
-      if (maxI >= 0) m.set(d, maxI);
+      if (bestIndex >= 0) m.set(d, bestIndex);
     }
     return m;
-  }, [items, dimensions, highlightBest]);
+  }, [items, dimensions, highlightBest, contexts]);
 
   return (
     <div className={className} style={{ overflow: "auto" }}>
@@ -118,7 +116,7 @@ export function Comparison({
               </td>
               {dimensions.map((d) => {
                 const raw = it[d];
-                const n = toNum(raw);
+                const n = readMeasure(raw, !!contexts?.[d], true);
                 const isBest = highlightBest && best.get(d) === rowI && n != null;
                 const ctx = contexts?.[d];
                 const judgment = ctx && n != null ? interpret(n, ctx) : null;
@@ -127,8 +125,8 @@ export function Comparison({
                     key={d}
                     data-judgment={judgment ? judgment.level.status : undefined}
                     title={
-                      judgment
-                        ? `écart ${judgment.level.gap >= 0 ? "+" : ""}${judgment.level.gap} vs repère ${ctx!.reference}`
+                      ctx && judgment && n != null
+                        ? measureTitle(judgment.level.difference ?? n - ctx.reference, ctx.reference, locale)
                         : undefined
                     }
                     style={{

@@ -1,12 +1,12 @@
 {
   "mission": "couche-semantique",
-  "standard": "9 checks (cf. scripts/validate-semantics.py) ; valeurs proposed/needs-curation/curated",
+  "standard": "9 checks (cf. scripts/validate-semantics.py) ; forme bloquante, backlog informatif",
   "generated_by": "scripts/validate-semantics.py --write-ledger",
   "totals": {
     "components": {
-      "total": 101,
-      "proposed": 92,
-      "needs-curation": 9
+      "total": 172,
+      "proposed": 162,
+      "needs-curation": 10
     }
   },
   "needsCuration": [
@@ -54,6 +54,11 @@
       "slug": "diffviewer",
       "bpm": "bpm.diffViewer",
       "question": "diffViewer : frame ai (revue de sorties IA, catégorie actuelle) ou entity (versionnage de données métier) ? Le rattachement détermine ses associations sémantiques."
+    },
+    {
+      "slug": "gantt",
+      "bpm": "bpm.gantt",
+      "question": "gantt : simple affichage d'un planning ou indicateur de respect d'échéance (retard/avance vs jalons) ? Si indicateur, porter un bloc indicator (statut/progression, temporality série) et trancher le frame — workflow vs un frame 'planning' aujourd'hui absent de Ω."
     }
   ],
   "components": [
@@ -857,6 +862,23 @@
       "gap": ""
     },
     {
+      "slug": "anomalyalert",
+      "bpm": "bpm.anomalyAlert",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
       "slug": "breadcrumb",
       "bpm": "bpm.breadcrumb",
       "checks": {
@@ -1160,6 +1182,40 @@
         "wired": true
       },
       "status": "needs-curation",
+      "gap": ""
+    },
+    {
+      "slug": "livegauge",
+      "bpm": "bpm.liveGauge",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "approvalflow",
+      "bpm": "bpm.approvalFlow",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
       "gap": ""
     },
     {
@@ -1760,6 +1816,1162 @@
     {
       "slug": "modelselector",
       "bpm": "bpm.modelSelector",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "addressinput",
+      "bpm": "bpm.addressInput",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "aiquerybar",
+      "bpm": "bpm.aiQueryBar",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "aircraftmarker",
+      "bpm": "bpm.aircraftMarker",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "airportboard",
+      "bpm": "bpm.airportBoard",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "alarmpanel",
+      "bpm": "bpm.alarmPanel",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "assistantpanel",
+      "bpm": "bpm.assistantPanel",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "breadcrumbs",
+      "bpm": "bpm.breadcrumbs",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "cartographicmap",
+      "bpm": "bpm.cartographicMap",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "celestialbody",
+      "bpm": "bpm.celestialBody",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "celestialscene",
+      "bpm": "bpm.celestialScene",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "changelog",
+      "bpm": "bpm.changelog",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "chat",
+      "bpm": "bpm.chat",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "commentthread",
+      "bpm": "bpm.commentThread",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "comparison",
+      "bpm": "bpm.comparison",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "contextmenu",
+      "bpm": "bpm.contextMenu",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "decisiontree",
+      "bpm": "bpm.decisionTree",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "drilldown",
+      "bpm": "bpm.drillDown",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "emailcomposer",
+      "bpm": "bpm.emailComposer",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "exportbutton",
+      "bpm": "bpm.exportButton",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "flightinstruments",
+      "bpm": "bpm.flightInstruments",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "flightmap",
+      "bpm": "bpm.flightMap",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "flightprofile",
+      "bpm": "bpm.flightProfile",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "free",
+      "bpm": "bpm.free",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "funnelchart",
+      "bpm": "bpm.funnelChart",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "galaxyview",
+      "bpm": "bpm.galaxyView",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "gantt",
+      "bpm": "bpm.gantt",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "needs-curation",
+      "gap": ""
+    },
+    {
+      "slug": "geofence",
+      "bpm": "bpm.geofence",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "groupedlist",
+      "bpm": "bpm.groupedList",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "heatmap",
+      "bpm": "bpm.heatmap",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "inlineedit",
+      "bpm": "bpm.inlineEdit",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "invoicetemplate",
+      "bpm": "bpm.invoiceTemplate",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "livechart",
+      "bpm": "bpm.liveChart",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "locationfield",
+      "bpm": "bpm.locationField",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "machinestatus",
+      "bpm": "bpm.machineStatus",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "maplayercontrol",
+      "bpm": "bpm.mapLayerControl",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "maplegend",
+      "bpm": "bpm.mapLegend",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "mapview",
+      "bpm": "bpm.mapView",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "metricrow",
+      "bpm": "bpm.metricRow",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "moonphase",
+      "bpm": "bpm.moonPhase",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "offlineindicator",
+      "bpm": "bpm.offlineIndicator",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "orbitalsystem",
+      "bpm": "bpm.orbitalSystem",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "page",
+      "bpm": "bpm.page",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "pivottable",
+      "bpm": "bpm.pivotTable",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "plcconnector",
+      "bpm": "bpm.plcConnector",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "predictivechart",
+      "bpm": "bpm.predictiveChart",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "printlayout",
+      "bpm": "bpm.printLayout",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "progressring",
+      "bpm": "bpm.progressRing",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "radarchart",
+      "bpm": "bpm.radarChart",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "relationgraph",
+      "bpm": "bpm.relationGraph",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "reportpage",
+      "bpm": "bpm.reportPage",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "richtexteditor",
+      "bpm": "bpm.richTextEditor",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "routeplanner",
+      "bpm": "bpm.routePlanner",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "scheduler",
+      "bpm": "bpm.scheduler",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "seatmap",
+      "bpm": "bpm.seatMap",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "sensorgrid",
+      "bpm": "bpm.sensorGrid",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "signaturepad",
+      "bpm": "bpm.signaturePad",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "skymap",
+      "bpm": "bpm.skyMap",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "solarsystem",
+      "bpm": "bpm.solarSystem",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "sparkline",
+      "bpm": "bpm.sparkline",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "splitview",
+      "bpm": "bpm.splitView",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "statemachine",
+      "bpm": "bpm.stateMachine",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "suggestioncard",
+      "bpm": "bpm.suggestionCard",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "title4",
+      "bpm": "bpm.title4",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "toggle",
+      "bpm": "bpm.toggle",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "tour",
+      "bpm": "bpm.tour",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "transition",
+      "bpm": "bpm.transition",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "treemap",
+      "bpm": "bpm.treemap",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "waterfall",
+      "bpm": "bpm.waterfall",
       "checks": {
         "present": true,
         "role": true,

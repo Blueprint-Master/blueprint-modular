@@ -1,12 +1,12 @@
 "use client";
 
-import React, { useEffect, useId, useState } from "react";
-import { createPortal } from "react-dom";
+import React, { useId } from "react";
+import { useDialogLayer } from "./dialog-layer";
 import { useBpmLocale } from "./i18n";
 
 const STRINGS = {
-  fr: { close: "Fermer" },
-  en: { close: "Close" },
+  fr: { close: "Fermer", dialog: "Fenêtre" },
+  en: { close: "Close", dialog: "Dialog" },
 } as const;
 
 const MODAL_PORTAL_ZINDEX = 100000;
@@ -61,60 +61,47 @@ export function Modal({
 }: ModalProps) {
   const bpmLocale = useBpmLocale();
   const t = STRINGS[bpmLocale];
-  const [mounted, setMounted] = useState(false);
+  const dialog = useDialogLayer(isOpen, onClose);
   const titleId = useId();
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) onClose();
-    };
-    if (isOpen) {
-      document.addEventListener("keydown", handleEscape);
-      document.body.style.overflow = "hidden";
-    }
-    return () => {
-      document.removeEventListener("keydown", handleEscape);
-      document.body.style.overflow = "";
-    };
-  }, [isOpen, onClose]);
-
-  const handleBackdropClick = (e: React.MouseEvent) => {
-    if (e.target === e.currentTarget) onClose();
-  };
+  const hasTitle = typeof title === "string" ? title.trim() !== "" : title != null && typeof title !== "boolean";
 
   const handleCloseClick = (e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    onClose();
+    dialog.dismiss();
   };
 
-  const modalContent = (
+  return dialog.render(
     <div
       className={`bpm-modal-backdrop fixed inset-0 flex items-center justify-center p-4 sm:p-8 transition-opacity ${
         !isOpen ? "opacity-0 invisible pointer-events-none" : ""
       }`}
       style={{
         zIndex: MODAL_PORTAL_ZINDEX,
+        display: isOpen ? "flex" : "none",
+        position: "fixed", inset: 0, alignItems: "center", justifyContent: "center",
+        padding: "max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom))",
         backgroundColor: "var(--bpm-overlay-bg)",
       }}
-      onClick={handleBackdropClick}
+      onClick={dialog.backdropClick}
     >
       <div
         /* Le rôle n'est porté que fenêtre OUVERTE : le voile reste dans le DOM
            fermé (invisible), et un lecteur d'écran comme un outil de test
            compteraient sinon un dialogue qui n'existe pas. */
+        {...dialog.panelProps}
         role={isOpen ? "dialog" : undefined}
         aria-modal={isOpen ? true : undefined}
-        aria-labelledby={isOpen && title != null ? titleId : undefined}
+        aria-labelledby={isOpen && hasTitle ? titleId : undefined}
+        aria-label={isOpen && !hasTitle ? t.dialog : undefined}
         className={`bpm-modal flex flex-col max-h-[90vh] overflow-hidden transition-all ${sizeClasses[size]} ${
           !isOpen ? "opacity-0 scale-95 pointer-events-none" : ""
         }`}
         style={{
           zIndex: MODAL_PORTAL_ZINDEX + 1,
+          display: "flex", flexDirection: "column", maxHeight: "90vh", width: "100%",
+          maxWidth: { small: 400, medium: 600, large: 800 }[size], overflow: "hidden",
+          overflowWrap: "anywhere",
           background: "var(--bpm-surface)",
           color: "var(--bpm-text-primary)",
           borderRadius: "var(--bpm-radius)",
@@ -144,7 +131,7 @@ export function Modal({
               className="bpm-modal-close w-8 h-8 flex items-center justify-center text-2xl leading-none rounded transition-colors hover:opacity-80"
               onClick={handleCloseClick}
               aria-label={t.close}
-              style={{ color: "var(--bpm-text)", background: "transparent", border: "none" }}
+              style={{ minWidth: 44, minHeight: 44, marginInlineStart: "auto", color: "var(--bpm-text)", background: "transparent", border: "none" }}
             >
               ×
             </button>
@@ -152,14 +139,11 @@ export function Modal({
         </div>
         <div
           className="bpm-modal-content p-6 overflow-y-auto overflow-x-visible flex-1 min-h-0"
-          style={{ background: "var(--bpm-surface)", color: "var(--bpm-text-primary)" }}
+          style={{ background: "var(--bpm-surface)", color: "var(--bpm-text-primary)", overflowY: "auto", overscrollBehavior: "contain", minHeight: 0 }}
         >
           {children}
         </div>
       </div>
     </div>
   );
-
-  if (!mounted || typeof document === "undefined") return null;
-  return createPortal(modalContent, document.body);
 }

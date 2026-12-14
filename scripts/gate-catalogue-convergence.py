@@ -22,15 +22,16 @@ comparaison est strictement TS ↔ catalogue ; le registre Python historique
   - un composant public exporté sur bpm.* est absent du catalogue (TS \\ CAT) ;
   - une entrée du catalogue n'a pas de pendant exporté sur le barrel (CAT \\ TS).
 
-Garde optionnelle (warning, jamais d'échec) : alerte si le nombre d'entrées
-annotées du registre MCP a diminué sous une référence — détecte une perte
-accidentelle de curation.
+Le registre doit documenter chaque entrée publique avec des props, un
+exemple et une annotation. Seul un humain peut valider une proposition.
+Les fiches de détail internes restent identifiées séparément dans llms.txt.
 
 Run depuis la racine du repo :
   python scripts/gate-catalogue-convergence.py
 """
 import importlib.util
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -39,13 +40,9 @@ GENERATOR = REPO_ROOT / "scripts" / "generate-bpm-components-json.py"
 CATALOGUE = REPO_ROOT / "lib" / "generated" / "bpm-components.json"
 MCP_REGISTRY = REPO_ROOT / "lib" / "generated" / "mcp-registry.json"
 
-# Compteur de référence de curation (entrées annotées du registre MCP).
-# Garde de NON-RÉGRESSION : warning si on descend en dessous, jamais d'échec.
-# À relever volontairement (avec la PR qui ajoute de la curation), jamais à
-# baisser pour masquer une perte. 101 après PR1 ; 109 après CAT-3 (curation des
-# 8 primitives : metricRow, toggle, gantt, scheduler, heatmap, funnelChart,
-# pivotTable, radarChart).
-ANNOTATED_BASELINE = 109
+# La couverture doit suivre les futurs ajouts. Le plancher détecte aussi
+# un retrait accidentel du barrel qui se propagerait à tous les fichiers.
+ANNOTATED_BASELINE = 172
 
 
 def load_generator():
@@ -96,33 +93,52 @@ def main() -> int:
         for name in orphan_in_catalogue:
             print(f"         - {name}")
 
+    if len(catalogue) != len(set_cat) or len({c["slug"] for c in catalogue}) != len(catalogue):
+        ok = False
+        print("  [FAIL] doublon de nom ou de slug dans le catalogue.")
+
     if ok:
-        print(
-            f"  [OK] catalogue ≡ barrel TS − internes : "
-            f"{len(set_cat)} composants (barrel {len(barrel)} − {len(gen.INTERNAL_COMPONENTS)} internes)."
-        )
+        print(f"  [OK] catalogue ≡ barrel TS : {len(set_cat)} composants publics.")
 
-    # ── Garde optionnelle : non-régression de curation (warning only) ──────────
+    # Contrôler les noms, pas seulement les totaux. Une fiche interne ne doit
+    # jamais compenser une fiche publique absente ou usurper son nom.
     try:
-        registry = json.loads(MCP_REGISTRY.read_text(encoding="utf-8"))
-        annotated = sum(1 for c in registry["components"] if c.get("semantics"))
-        if annotated < ANNOTATED_BASELINE:
-            print(
-                f"  [WARN] couverture en baisse : {annotated} entrées annotées "
-                f"< référence {ANNOTATED_BASELINE}. Perte d’annotations accidentelle ? "
-                f"(non bloquant)"
-            )
+        sections = re.split(r"^## (bpm\.\w+)\s*$", gen.LLMS_TXT.read_text(encoding="utf-8"), flags=re.M)
+        names = sections[1::2]
+        internal = {name for name, body in zip(names, sections[2::2]) if re.search(r"^@internal ", body, re.M)}
+        if (len(names) != len(set(names)) or set(names) - internal != set_cat
+                or internal != {f"bpm.{key}" for key in gen.INTERNAL_COMPONENTS}):
+            ok = False
+            print("  [FAIL] fiches publiques ou internes de llms.txt désynchronisées.")
         else:
-            print(f"  [OK] couverture : {annotated} entrées annotées (référence {ANNOTATED_BASELINE}).")
-    except (FileNotFoundError, KeyError, ValueError):
-        # Registre absent/illisible : la garde de curation est best-effort, on n'échoue pas.
-        print("  [WARN] mcp-registry.json absent/illisible — garde de curation ignorée.")
+            print(f"  [OK] llms.txt : {len(set_cat)} fiches publiques et {len(internal)} fiches internes.")
 
-    print("── Catalogue convergence : " + ("PASS" if ok else "FAIL — barrel et catalogue désynchronisés") + " ──")
+        entries = json.loads(MCP_REGISTRY.read_text(encoding="utf-8"))["components"]
+        expected = {(c["name"], c["slug"]) for c in catalogue}
+        actual = {(c["name"], c["slug"]) for c in entries}
+        if expected != actual or len(entries) != len(expected):
+            ok = False
+            print(f"  [FAIL] registre MCP différent du catalogue : {sorted(expected ^ actual)} (vérifier les doublons).")
+
+        incomplete = [c["name"] for c in entries if not (
+            c.get("semantics") and (c.get("props") or "").strip() and (c.get("example") or "").strip()
+        )]
+        if incomplete or len(entries) < ANNOTATED_BASELINE:
+            ok = False
+            print(f"  [FAIL] fiches incomplètes : {incomplete} (minimum {ANNOTATED_BASELINE} fiches complètes).")
+        else:
+            print(f"  [OK] registre MCP : {len(entries)} fiches avec annotation, props et exemple.")
+    except (OSError, KeyError, ValueError, TypeError) as error:
+        ok = False
+        print(f"  [FAIL] document ou registre absent ou illisible : {error}")
+
+    print("── Catalogue convergence : " + ("PASS" if ok else "FAIL") + " ──")
     if not ok:
         print("     Le catalogue est dérivé du barrel : régénérez puis committez —")
+        print("     python scripts/generate-llms-txt.py")
         print("     python scripts/generate-bpm-components-json.py")
         print("     node scripts/generate-mcp-registry.mjs")
+        print("     node scripts/generate-component-examples.mjs")
 
     return 0 if ok else 1
 

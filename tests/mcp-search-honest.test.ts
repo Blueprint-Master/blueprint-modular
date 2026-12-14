@@ -89,18 +89,11 @@ describe("l'index ne contient pas de FICTION", () => {
     expect(avecFiction.length).toBeGreaterThan(50);
   });
 
-  it("les composants SANS props documentées restent trouvables — le coût est nommé", () => {
-    /* `bpm.free` et `bpm.dataExplorer` n'ont aucune `props` documentée :
-       l'exemple était leur seul vocabulaire de props, et il quitte l'index. Ce
-       n'est acceptable que si le nom, la description et la sémantique suffisent
-       — on le vérifie plutôt que de le supposer. */
-    const sansProps = COMPOSANTS.filter((c) => !String(c.props ?? "").trim());
-    expect(sansProps.length).toBeGreaterThan(0);
-    for (const c of sansProps) {
-      const r = searchComponents(c.name.replace(/^bpm\./, "")) as unknown as {
-        results: { name: string }[];
-      };
-      expect(r.results.map((x) => x.name), c.name).toContain(c.name);
+  it("chaque fiche publique documente ses props et fournit un exemple", () => {
+    expect(COMPOSANTS.length).toBeGreaterThan(0);
+    for (const c of COMPOSANTS) {
+      expect(c.props?.trim(), c.name).toBeTruthy();
+      expect(c.example?.startsWith(c.name + "("), c.name).toBe(true);
     }
   });
 });

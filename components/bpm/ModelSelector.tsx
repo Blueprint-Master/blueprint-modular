@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useState, useRef, useEffect } from "react";
-import { createPortal } from "react-dom";
+import React, { useState, useRef, useLayoutEffect } from "react";
+import { usePopupHost, usePopupEscape } from "./dialog-layer";
 import { useBpmLocale } from "./i18n";
 
 const STRINGS = {
@@ -66,6 +66,7 @@ export function ModelSelector({
   const [open, setOpen] = useState(false);
   const [dropdownStyle, setDropdownStyle] = useState<React.CSSProperties>({});
   const triggerRef = useRef<HTMLDivElement>(null);
+  const portal = usePopupHost(triggerRef);
 
   const selectedModel = models.find((m) => m.id === selected);
   const byProvider = models.reduce<Record<string, ModelOption[]>>((acc, m) => {
@@ -74,11 +75,9 @@ export function ModelSelector({
     return acc;
   }, {});
 
-  useEffect(() => {
-    if (!open) {
-      setDropdownStyle({});
-      return;
-    }
+  useLayoutEffect(() => {
+    const view = triggerRef.current?.ownerDocument.defaultView;
+    if (!open || !view) return;
     const update = () => {
       if (!triggerRef.current) return;
       const rect = triggerRef.current.getBoundingClientRect();
@@ -87,8 +86,8 @@ export function ModelSelector({
           top: rect.bottom + 4,
           left: rect.left,
           minWidth: Math.max(280, rect.width),
-          maxWidth: typeof window !== "undefined" ? Math.min(400, window.innerWidth - rect.left - 16) : 400,
-          maxHeight: typeof window !== "undefined" ? Math.min(320, window.innerHeight - rect.bottom - 16) : 320,
+          maxWidth: Math.min(400, view.innerWidth - rect.left - 16),
+          maxHeight: Math.min(320, view.innerHeight - rect.bottom - 16),
           overflowY: "auto",
           overflowX: "hidden",
           border: "1px solid var(--bpm-border)",
@@ -98,25 +97,17 @@ export function ModelSelector({
           zIndex: 9999,
         });
     };
-    const t = setTimeout(update, 10);
-    window.addEventListener("scroll", update, true);
-    window.addEventListener("resize", update);
+    update();
+    view.addEventListener("scroll", update, true);
+    view.addEventListener("resize", update);
     return () => {
-      clearTimeout(t);
-      window.removeEventListener("scroll", update, true);
-      window.removeEventListener("resize", update);
+      view.removeEventListener("scroll", update, true);
+      view.removeEventListener("resize", update);
     };
   }, [open, models.length]);
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && open) setOpen(false);
-    };
-    if (open) {
-      document.addEventListener("keydown", onKey);
-      return () => document.removeEventListener("keydown", onKey);
-    }
-  }, [open]);
+  const button = useRef<HTMLButtonElement>(null);
+  usePopupEscape(button, open, () => setOpen(false));
 
   const dropdownContent =
     open &&
@@ -128,6 +119,7 @@ export function ModelSelector({
           onClick={() => setOpen(false)}
         />
         <div
+          data-bpm-popup=""
           style={{ ...dropdownStyle }}
           onMouseDown={(e) => e.stopPropagation()}
         >
@@ -222,6 +214,8 @@ export function ModelSelector({
     >
       <button
         type="button"
+        ref={button}
+        aria-expanded={open}
         onClick={() => setOpen((o) => !o)}
         style={{
           display: "flex",
@@ -244,7 +238,7 @@ export function ModelSelector({
           {open ? "▲" : "▼"}
         </span>
       </button>
-      {typeof document !== "undefined" && dropdownContent && createPortal(dropdownContent, document.body)}
+      {portal.render(dropdownContent)}
     </div>
   );
 }

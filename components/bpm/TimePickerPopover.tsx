@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useRef, useEffect } from "react";
-import { createPortal } from "react-dom";
+import React, { useRef } from "react";
+import { useBpmLocale } from "./i18n";
+import { usePicker } from "./dialog-layer";
 
 /**
  * @component bpm.timePickerPopover
@@ -26,38 +27,11 @@ export interface TimePickerPopoverProps {
 
 export function TimePickerPopover({ anchorRef, value, onSelect, onClose }: TimePickerPopoverProps) {
   const popoverRef = useRef<HTMLDivElement>(null);
+  const bpmLocale = useBpmLocale();
   const hours = value ? value.getHours() : 0;
   const minutes = value ? value.getMinutes() : 0;
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
-    const onClickOutside = (e: MouseEvent) => {
-      const el = popoverRef.current;
-      const anchor = anchorRef.current;
-      if (el && anchor && !el.contains(e.target as Node) && !anchor.contains(e.target as Node)) onClose();
-    };
-    document.addEventListener("keydown", onKey);
-    document.addEventListener("mousedown", onClickOutside, true);
-    return () => {
-      document.removeEventListener("keydown", onKey);
-      document.removeEventListener("mousedown", onClickOutside, true);
-    };
-  }, [onClose, anchorRef]);
-
-  const updatePosition = () => {
-    const el = popoverRef.current;
-    const anchor = anchorRef.current;
-    if (!el || !anchor) return;
-    const r = anchor.getBoundingClientRect();
-    el.style.left = `${r.left}px`;
-    el.style.top = `${r.bottom + 6}px`;
-  };
-
-  useEffect(() => {
-    updatePosition();
-    const t = setTimeout(updatePosition, 0);
-    return () => clearTimeout(t);
-  }, []);
+  const renderPicker = usePicker(anchorRef, popoverRef, onClose);
 
   const listStyle = (selected: boolean): React.CSSProperties => ({
     padding: "6px 12px",
@@ -75,7 +49,8 @@ export function TimePickerPopover({ anchorRef, value, onSelect, onClose }: TimeP
     <div
       ref={popoverRef}
       role="dialog"
-      aria-modal="true"
+      aria-label={bpmLocale === "fr" ? "Heure" : "Time"}
+      data-bpm-popup=""
       className="bpm-time-picker-popover"
       style={{
         position: "fixed",
@@ -93,7 +68,7 @@ export function TimePickerPopover({ anchorRef, value, onSelect, onClose }: TimeP
     >
       <div style={{ flex: "1 1 0", minWidth: 48 }}>
         <div style={{ fontSize: 11, fontWeight: 600, color: "var(--bpm-text-muted)", padding: "4px 0", textAlign: "center" }}>
-          Heure
+          {bpmLocale === "fr" ? "Heure" : "Hour"}
         </div>
         <ul style={{ margin: 0, padding: 0, maxHeight: 220, overflowY: "auto" }}>
           {Array.from({ length: 24 }, (_, i) => (
@@ -130,6 +105,5 @@ export function TimePickerPopover({ anchorRef, value, onSelect, onClose }: TimeP
     </div>
   );
 
-  if (!anchorRef.current || typeof document === "undefined") return null;
-  return createPortal(content, document.body);
+  return renderPicker(content);
 }

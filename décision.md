@@ -1,0 +1,29 @@
+# .modular · Décisions de conception
+
+14 décembre 2026 · Candidat Core 0.4.0 · Base 0.3.18
+
+## Périmètre
+
+Le paquet React porte les règles communes. Un éditeur, un site, un logiciel métier ou une extension peuvent les utiliser séparément. Chaque produit conserve ses contenus, ses couleurs, son histoire, ses polices et son rythme. Une application existante reste à sa version tant que son équipe n’a pas choisi la mise à jour.
+
+| Décision | Motif et contrôle |
+| --- | --- |
+| Un contrat d’identité versionné | Les mêmes données pilotent les styles web, les dimensions Android et les deux palettes. Toute identité incomplète ou illisible échoue avant écriture. La commande refuse d’écraser un dossier. |
+| Trois rôles typographiques | Texte, titre et chiffres ont des familles indépendantes. Les noms ne confèrent aucun droit. Les fichiers restent à la charge de l’hôte. Vérifier le chargement, les accents et les chiffres alignés sur les supports visés. |
+| Deux ambiances par produit | Le clair et le sombre sont explicites, le système peut choisir. L’encre et l’accent doivent atteindre 4,5 sur la surface et le fond. Le détail reste décoratif. Des variables de repli assurent les états. |
+| Navigation selon la largeur disponible | La même vue tient dans un panneau ou une fenêtre. Navigation basse ou latérale, zones sûres, clavier, chargement, vide, erreur et hors connexion sont fournis. Le produit garde les routes et la persistance. |
+| Même bouton dans le site et le paquet | Une seule implémentation évite les divergences entre aperçu, rendu serveur et application. Les deux chemins d’import restent couverts. |
+| Clavier et validation | Le focus revient à l’élément d’origine. Un menu ouvert traite Échap avant la boîte qui le contient. La saisie accepte la virgule et le signe moins typographique. Une erreur reste liée à son champ. |
+| Conserver le sens des données | Une absence de valeur ne vaut pas zéro. Sommes compensées, comparaisons de coûts, écarts signés et grands groupes ont des cas de régression. Revoir les exports ou captures qui dépendaient des anciennes valeurs. |
+| Codes lisibles | EAN-13 avec clé calculée ou vérifiée et Code 128 jeu B pour ASCII imprimable. Une entrée non représentable affiche une erreur. Remplacer les anciens visuels avant impression et vérifier l’imprimante et le lecteur réels. |
+| Catalogue livré dans le paquet | Inventaire unique avec 172 entrées publiques. Six fiches internes restent en documentation. Les contrôles comparent la liste au module réellement chargé. Les exemples sont documentaires. |
+| Ne pas inventer de validation | 162 recommandations sont proposées, 10 conservent une question d’usage dans docs/automation/semantique-curation.md. Les assistants doivent montrer les alternatives quand le contexte est insuffisant. |
+| Distribution progressive | Le numéro 0.4.0 distingue les changements de comportement. Installer l’archive dans un consommateur pilote, examiner la branche, publier après revue puis migrer chaque consommateur séparément. Aucun changement de clé, de base de production, de version publiée ou de produit installé. |
+
+## Recette et retour arrière
+
+Dans packages/core, lancer le contrôle TypeScript, la construction et les tests gate. La construction exécute aussi bin/check-package.mjs sur les exports, le catalogue, les deux modes, le rendu serveur et la commande. Rejouer ce fichier depuis le paquet installé. La racine contient les contrôles de documentation et les tests de base de données. Le guide d’intégration se trouve dans packages/core/USAGE.md.
+
+Avant adoption, parcourir une tâche réelle en français et anglais avec deux niveaux de zoom, en clair et sombre, sur un écran étroit et un grand écran. Confirmer les polices réelles, la lecture des erreurs, la saisie et le retour du focus au clavier. Vérifier spécifiquement les permissions, le stockage et la reprise hors connexion du produit cible. Une recette navigateur ne qualifie ni une application Android native ni son lecteur d’écran.
+
+Pour revenir à la version précédente, restaurer le manifeste et le verrou de dépendances du consommateur puis reconstruire. Les nouveaux points d’entrée doivent aussi être retirés de ce consommateur. Conserver les identités versionnées et les fichiers de projet pour la réouverture.

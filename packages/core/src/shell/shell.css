@@ -1,0 +1,276 @@
+/* A product may occupy a viewport, a preview, a webview or a bounded pane. */
+.bpm-shell {
+  container: bpm-shell / inline-size;
+  position: relative;
+  box-sizing: border-box;
+  min-inline-size: 0;
+  block-size: var(--bpm-shell-height, 100vh);
+  block-size: var(--bpm-shell-height, 100dvh);
+  font-family: var(--bpm-font-family, system-ui, sans-serif);
+  font-size: var(--bpm-font-size-base, 1rem);
+  line-height: 1.5;
+  color: var(--bpm-text-primary, #10243b);
+  background: var(--bpm-bg-primary, #fff);
+  overflow-wrap: anywhere;
+}
+.bpm-shell-frame {
+  --_shell-layout: initial;
+  --_shell-columns: initial;
+  --_shell-rows: initial;
+  --_shell-direction: initial;
+  --_shell-edge: initial;
+  --_shell-top: initial;
+  --_shell-route-direction: initial;
+  --_shell-alignment: initial;
+  --_shell-route-flex: initial;
+  --_shell-min-width: initial;
+  --_shell-border: 1px solid var(--bpm-border, #dce2ed);
+  --_shell-space: var(--bpm-spacing, 1rem);
+  --_shell-hit: max(44px, var(--bpm-target-size, 44px));
+  display: grid;
+  block-size: 100%;
+  box-sizing: border-box;
+  grid-template-areas: var(--_shell-layout, "head" "content" "routes");
+  grid-template-columns: var(--_shell-columns, minmax(0, 1fr));
+  grid-template-rows: var(
+    --_shell-rows,
+    fit-content(30%) minmax(0, 1fr) fit-content(35%)
+  );
+  padding: env(safe-area-inset-top, 0) env(safe-area-inset-right, 0)
+    env(safe-area-inset-bottom, 0) env(safe-area-inset-left, 0);
+}
+.bpm-shell-head,
+.bpm-shell-nav,
+.bpm-shell-main {
+  min-inline-size: 0;
+  min-block-size: 0;
+  box-sizing: border-box;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scroll-padding: 0.5rem;
+}
+.bpm-shell-head,
+.bpm-shell-nav {
+  background: var(--bpm-surface, #f8fafc);
+  display: flex;
+  gap: 0.5rem;
+}
+.bpm-shell-head {
+  grid-area: head;
+  flex-wrap: wrap;
+  align-items: center;
+  border-block-end: var(--_shell-border);
+  padding: 0.5rem var(--_shell-space);
+}
+.bpm-shell-mark {
+  display: flex;
+  max-inline-size: 2.5rem;
+}
+.bpm-shell-mark > :is(img, svg) {
+  max-inline-size: 100%;
+  block-size: auto;
+}
+.bpm-shell-title,
+.bpm-settings-title,
+.bpm-settings-history {
+  font-family: var(--bpm-font-family-heading, inherit);
+  font-weight: 650;
+  line-height: 1.2;
+}
+.bpm-shell-title {
+  flex: 1 1 7rem;
+  font-size: 1.25em;
+}
+.bpm-shell-offline {
+  font-size: 0.95em;
+  font-weight: 600;
+}
+.bpm-shell-offline:empty {
+  display: none;
+}
+.bpm-shell-actions {
+  max-inline-size: 100%;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-inline-start: auto;
+}
+.bpm-shell-nav {
+  grid-area: routes;
+  padding: 0.5rem;
+  flex-direction: var(--_shell-direction, row);
+  border-inline-end: var(--_shell-edge, 0);
+  border-block-start: var(--_shell-top, var(--_shell-border));
+}
+.bpm-shell-route,
+.bpm-shell-retry,
+.bpm-shell-skip {
+  font: inherit;
+  font-weight: 550;
+  padding: 0.5rem 0.75rem;
+  border: 0;
+  box-sizing: border-box;
+  min-block-size: var(--_shell-hit);
+  min-inline-size: var(--_shell-hit);
+  border-radius: var(--bpm-radius, 0.5rem);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+.bpm-shell-route {
+  display: flex;
+  flex-direction: var(--_shell-route-direction, column);
+  flex: var(--_shell-route-flex, 1 0 var(--_shell-hit));
+  min-inline-size: var(--_shell-min-width, max(5em, var(--_shell-hit)));
+  align-items: center;
+  justify-content: var(--_shell-alignment, center);
+  padding-inline: 0.35em;
+  font-size: max(0.875rem, 0.925em);
+  gap: 0.25em;
+  color: inherit;
+  background: transparent;
+  white-space: normal;
+  line-height: 1.3;
+}
+.bpm-shell-route > span {
+  display: inline-flex;
+  flex: none;
+}
+.bpm-shell-route[aria-current="page"] {
+  font-weight: 700;
+  box-shadow: inset 0 -3px var(--bpm-accent, #2248ae);
+  background: color-mix(in srgb, var(--bpm-accent, #2248ae) 9%, transparent);
+}
+.bpm-shell-route:disabled {
+  opacity: 0.58;
+  cursor: default;
+}
+.bpm-shell-route:enabled:hover,
+.bpm-shell-retry:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.bpm-shell-main {
+  grid-area: content;
+  padding: var(--_shell-space);
+}
+.bpm-shell-page {
+  min-inline-size: 0;
+}
+.bpm-shell-state {
+  text-align: center;
+  padding: var(--_shell-space);
+}
+.bpm-shell-retry,
+.bpm-shell-skip {
+  background: var(--bpm-accent, #2248ae);
+  color: var(--bpm-accent-contrast, #fff);
+}
+.bpm-shell-skip {
+  position: absolute;
+  inset-inline-start: max(0.5rem, env(safe-area-inset-left, 0px));
+  inset-block-start: max(0.5rem, env(safe-area-inset-top, 0px));
+  z-index: 1;
+  clip-path: inset(50%);
+}
+.bpm-shell-skip:not(:focus) {
+  pointer-events: none;
+}
+.bpm-shell-skip:focus {
+  clip-path: none;
+}
+.bpm-shell-route:focus-visible,
+.bpm-shell-skip:focus-visible,
+.bpm-shell-retry:focus-visible,
+.bpm-settings-row > :focus-visible,
+.bpm-shell-main:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -3px;
+}
+.bpm-settings {
+  color: var(--bpm-text-primary, #10243b);
+  max-inline-size: 42rem;
+  margin-inline: auto;
+  overflow-wrap: anywhere;
+}
+.bpm-settings-title {
+  margin: 0 0 1em;
+  font-size: 1.75em;
+}
+.bpm-settings-row {
+  border-block-end: 1px solid var(--bpm-border, #dce2ed);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding-block: 0.75rem;
+  font-weight: 550;
+  cursor: pointer;
+}
+.bpm-settings-row > select,
+.bpm-settings-row > input {
+  font: inherit;
+  margin: 0;
+  accent-color: var(--bpm-accent, #2248ae);
+  cursor: pointer;
+  box-sizing: border-box;
+}
+.bpm-settings-row > input {
+  inline-size: 1.4em;
+  block-size: 1.4em;
+}
+.bpm-settings-row > select {
+  color: inherit;
+  min-block-size: max(44px, var(--bpm-target-size, 44px));
+  max-inline-size: 100%;
+  border: 1px solid currentColor;
+  padding: 0.5rem;
+  border-radius: var(--bpm-radius, 0.5rem);
+  background: var(--bpm-surface, #f8fafc);
+}
+.bpm-settings-history {
+  margin: 1.75em 0 0.5em;
+  font-size: 1.35em;
+}
+.bpm-settings-story {
+  margin: 0;
+  white-space: pre-line;
+}
+.bpm-settings-version {
+  color: var(--bpm-text-secondary, #4a586d);
+}
+/* Explicit and automatic sidebars share one set of overrides. */
+.bpm-shell-frame[data-placement="side"] {
+  --_shell-layout: "head head" "routes content";
+  --_shell-columns: min(38%, 15rem) minmax(0, 1fr);
+  --_shell-rows: fit-content(30%) minmax(0, 1fr);
+  --_shell-direction: column;
+  --_shell-edge: var(--_shell-border);
+  --_shell-top: 0;
+  --_shell-route-direction: row;
+  --_shell-alignment: flex-start;
+  --_shell-route-flex: 0 0 auto;
+  --_shell-min-width: 0;
+}
+@container bpm-shell (min-width: 48rem) {
+  .bpm-shell-frame[data-placement="auto"] {
+    --_shell-layout: "head head" "routes content";
+    --_shell-columns: min(38%, 15rem) minmax(0, 1fr);
+    --_shell-rows: fit-content(30%) minmax(0, 1fr);
+    --_shell-direction: column;
+    --_shell-edge: var(--_shell-border);
+    --_shell-top: 0;
+    --_shell-route-direction: row;
+    --_shell-alignment: flex-start;
+    --_shell-route-flex: 0 0 auto;
+    --_shell-min-width: 0;
+  }
+}
+@media (forced-colors: active) {
+  .bpm-shell-route[aria-current="page"] {
+    outline: 2px solid Highlight;
+    outline-offset: -2px;
+    text-decoration: underline;
+  }
+}

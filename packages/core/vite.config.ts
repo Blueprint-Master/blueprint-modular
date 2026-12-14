@@ -13,6 +13,16 @@ export default defineConfig({
   },
   plugins: [
     react(),
+    { name: 'portable-resources', generateBundle() {
+      const file = (name:string) => readFileSync(resolve(repoRoot,name),'utf8')
+      const registry = JSON.parse(file('lib/generated/mcp-registry.json'))
+      const components = registry.components.map(({_haystack,...info}:Record<string,unknown>)=>info)
+      if(!components.length || components.some((x:any)=>!x.semantics?.agentGuidance?.use))this.error('Incomplete component catalogue')
+      const version=JSON.parse(file('packages/core/package.json')).version
+      this.emitFile({ type:'asset', fileName:'catalogue.json', source:JSON.stringify({version,components}) })
+
+      this.emitFile({ type:'asset', fileName:'shell.css', source:readFileSync(resolve(__dirname,'src/shell/shell.css')) })
+    } },
     { name: "ship-object-assets", closeBundle() { rmSync(resolve(__dirname,"dist/assets/objects"),{recursive:true,force:true}); cpSync(resolve(repoRoot, "public/objects"), resolve(__dirname, "dist/assets/objects"), {recursive:true,filter(source){
       // Publish only runtime derivatives. Original maps/posters remain in the source repo.
       const name=relative(resolve(repoRoot,"public/objects"),source).replaceAll("\\","/");
@@ -136,6 +146,8 @@ export default defineConfig({
       entry: {
         index: resolve(__dirname, 'src/index.ts'),
         'i18n/index': resolve(__dirname, 'src/i18n/index.ts'),
+        'foundations/index': resolve(__dirname, 'src/foundations/index.ts'),
+        'shell/index': resolve(__dirname, 'src/shell/index.ts'),
         'themes/index': resolve(__dirname, 'src/themes/index.ts'),
         'maps/index': resolve(__dirname, 'src/maps/index.ts'),
         'artifact/index': resolve(__dirname, 'src/artifact/index.ts'),
@@ -157,7 +169,7 @@ export default defineConfig({
       external: [
         'react', 'react-dom', 'react/jsx-runtime', 'react/jsx-dev-runtime',
         'react-plotly.js', 'plotly.js', 'zod',
-        /^leaflet(\/|$)/,
+        'leaflet',
         'react-leaflet',
         'qrcode.react',
         'idb-keyval',
@@ -167,7 +179,7 @@ export default defineConfig({
         /^unified/,
         /^mdast/,
         /^hast/,
-        /^highlight\.js/,
+        /^highlight\.js(?!.*\.css$)/,
       ],
       output: {
         globals: {

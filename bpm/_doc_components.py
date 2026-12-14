@@ -34,7 +34,7 @@ COMPONENT_DOC: list[ComponentDoc] = [
     # Affichage de données
     {"slug": "metric", "name": "bpm.metric", "description": "Métrique avec valeur, label et delta.", "category": "Affichage de données"},
     {"slug": "table", "name": "bpm.table", "description": "Tableau triable avec lignes alternées.", "category": "Affichage de données"},
-    {"slug": "title", "name": "bpm.title", "description": "Titre niveaux 1 à 4.", "category": "Affichage de données"},
+    {"slug": "title", "name": "bpm.title", "description": "Titre principal de niveau 1 (children uniquement).", "category": "Affichage de données"},
     {"slug": "title1", "name": "bpm.title1", "description": "Titre niveau 1.", "category": "Affichage de données"},
     {"slug": "title2", "name": "bpm.title2", "description": "Titre niveau 2.", "category": "Affichage de données"},
     {"slug": "title3", "name": "bpm.title3", "description": "Titre niveau 3.", "category": "Affichage de données"},
@@ -133,7 +133,7 @@ COMPONENT_DOC: list[ComponentDoc] = [
     {"slug": "scrollcontainer", "name": "bpm.scrollContainer", "description": "Conteneur avec défilement interne (hauteur max, scrollbar optionnelle).", "category": "Mise en page"},
     {"slug": "labelvalue", "name": "bpm.labelValue", "description": "Paire label / valeur (orientation, taille, copyable).", "category": "Affichage de données"},
     {"slug": "spinnerdot", "name": "bpm.spinnerDot", "description": "Indicateur de chargement (points).", "category": "Feedback"},
-    {"slug": "titlebpm", "name": "bpm.titleBpm", "description": "Titre (alias bpm.title, niveaux 1 à 4).", "category": "Affichage de données"},
+    {"slug": "titlebpm", "name": "bpm.titleBpm", "description": "Titre configurable de niveau 1 à 4.", "category": "Affichage de données"},
     {"slug": "markdown", "name": "bpm.markdown", "description": "Rendu Markdown sécurisé.", "category": "Affichage de données"},
     {"slug": "codeeditor", "name": "bpm.codeEditor", "description": "Éditeur de code (textarea avec valeur, onChange, readOnly).", "category": "Utilitaires"},
     {"slug": "crud", "name": "bpm.crud", "description": "Page CRUD (liste, formulaire, colonnes, champs, endpoint).", "category": "Utilitaires"},

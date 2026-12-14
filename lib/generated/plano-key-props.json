@@ -192,6 +192,11 @@
     "endpoint",
     "columns"
   ],
+  "dataexplorer": [
+    "data",
+    "columns",
+    "title"
+  ],
   "dateinput": [
     "label",
     "value",
@@ -285,6 +290,9 @@
     "states",
     "transitions",
     "currentState"
+  ],
+  "free": [
+    "name"
   ],
   "funnelchart": [
     "stages",
@@ -710,24 +718,24 @@
     "maxItems"
   ],
   "title1": [
-    "level",
     "size",
-    "bold"
+    "bold",
+    "color"
   ],
   "title2": [
-    "level",
     "size",
-    "bold"
+    "bold",
+    "color"
   ],
   "title3": [
-    "level",
     "size",
-    "bold"
+    "bold",
+    "color"
   ],
   "title4": [
-    "level",
     "size",
-    "bold"
+    "bold",
+    "color"
   ],
   "titlebpm": [
     "level",

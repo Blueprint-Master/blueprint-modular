@@ -53,7 +53,7 @@ export function Input({
 }: InputProps) {
   const generatedId = useId();
   const id = idProp ?? generatedId;
-  const { style: propsStyle, ...restProps } = props;
+  const { style: propsStyle, "aria-describedby": describedBy, "aria-invalid": invalid, onFocus, onBlur, ...restProps } = props;
   const errorId = error ? `${id}-error` : undefined;
   const inputStyle: React.CSSProperties = {
     borderColor: error ? "var(--bpm-error, #dc2626)" : "var(--bpm-border)",
@@ -83,19 +83,23 @@ export function Input({
         onChange={(e) => onChange?.(e.target.value)}
         placeholder={placeholder}
         disabled={disabled}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={errorId}
+        aria-invalid={error ? true : invalid}
+        aria-describedby={[describedBy,errorId].filter(Boolean).join(" ") || undefined}
         onFocus={(e) => {
           e.target.style.outline = "none";
           e.target.style.borderColor = "var(--bpm-accent)";
           e.target.style.boxShadow = "var(--bpm-focus-ring)";
+          onFocus?.(e);
         }}
         onBlur={(e) => {
           /* Le blur RESTAURE l'état du champ, il ne le remet pas à neuf : sans
              cette branche, quitter un champ en erreur en effacerait le contour
              rouge alors que l'erreur, elle, reste affichée dessous. */
           e.target.style.borderColor = error ? "var(--bpm-error, #dc2626)" : "var(--bpm-border)";
-          e.target.style.boxShadow = "none";
+          e.target.style.boxShadow = propsStyle?.boxShadow || "none";
+          e.target.style.outline = String(propsStyle?.outline ?? "");
+          if(propsStyle?.borderColor) e.target.style.borderColor = String(propsStyle.borderColor);
+          onBlur?.(e);
         }}
         {...restProps}
       />

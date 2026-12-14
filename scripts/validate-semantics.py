@@ -8,11 +8,10 @@ Source de vérité :
                                          quels composants existent — PAS bpm/_doc_components.py.
   - lib/semantics/bpm-semantics.json   → couche sémantique curée (valeurs proposées par la boucle)
   - lib/semantics/types.ts             → schéma typé (les énums ci-dessous le reflètent)
-  - public/llms.txt                    → noms bpm.* valides pour pairWith/relations
   - lib/generated/mcp-registry.json    → câblage MCP (la couche doit y être présente)
 
-PRINCIPE (CAT-4) : on valide la FORME des sémantiques présentes sur les 154
-composants, et on LISTE le backlog de curation (composants sans sémantique) de
+PRINCIPE (CAT-4) : on valide la FORME des sémantiques présentes sur les
+composants publics, et on LISTE le backlog de curation (composants sans sémantique) de
 façon visible mais NON bloquante. On distingue donc deux choses :
   - « forme invalide » (status=malformed) → BLOQUANT : une sémantique existe mais
     viole le schéma (rôle/frame/indicator/guidance/relations/hints/status/câblage).
@@ -53,7 +52,6 @@ Usage :
 """
 import argparse
 import json
-import re
 import sys
 from pathlib import Path
 
@@ -61,7 +59,6 @@ REPO = Path(__file__).parent.parent
 CATALOGUE = REPO / "lib" / "generated" / "bpm-components.json"
 SEMANTICS = REPO / "lib" / "semantics" / "bpm-semantics.json"
 REGISTRY = REPO / "lib" / "generated" / "mcp-registry.json"
-LLMS = REPO / "public" / "llms.txt"
 LEDGER = REPO / "docs" / "automation" / "semantique.json"
 CURATION = REPO / "docs" / "automation" / "semantique-curation.md"
 
@@ -82,23 +79,13 @@ CHECK_KEYS = ["present", "role", "frame", "indicator", "guidance", "relations", 
 
 
 def load_catalogue() -> list[dict]:
-    """Liste canonique du catalogue (154) — dérivée du barrel en PR1. Source de
+    """Liste canonique du catalogue — dérivée du barrel en PR1. Source de
     vérité de « quels composants existent ». bpm/_doc_components.py n'intervient plus."""
     return json.loads(CATALOGUE.read_text(encoding="utf-8"))["components"]
 
 
-def known_bpm_names(catalogue: list[dict]) -> set:
-    """Noms bpm.* valides pour pairWith/relations : catalogue (154) + sections de
-    llms.txt (inclut les sous-composants internes documentés)."""
-    names = {c["name"].lower() for c in catalogue}
-    if LLMS.exists():
-        for m in re.finditer(r"^## (bpm\.\w+)\s*$", LLMS.read_text(encoding="utf-8", errors="ignore"), re.M):
-            names.add(m.group(1).lower())
-    return names
-
-
 def check_component(slug: str, name: str, sem: dict | None, known: set,
-                    indicator_names: set, registry_sem: set) -> dict:
+                    indicator_names: set, registry_sem: dict) -> dict:
     checks = {}
     notes = []
 
@@ -140,8 +127,8 @@ def check_component(slug: str, name: str, sem: dict | None, known: set,
 
     # 5. guidance
     g = sem.get("agentGuidance") or {}
-    pair = g.get("pairWith") or []
-    unknown_pairs = [p for p in pair if p.lower() not in known]
+    pair = g.get("pairWith")
+    unknown_pairs = [str(p) for p in pair if not isinstance(p, str) or p not in known] if isinstance(pair, list) else []
     checks["guidance"] = bool(str(g.get("use", "")).strip()) and bool(str(g.get("avoid", "")).strip()) \
         and isinstance(pair, list) and not unknown_pairs
     if unknown_pairs:
@@ -159,11 +146,11 @@ def check_component(slug: str, name: str, sem: dict | None, known: set,
         if r.get("type") not in RELATION_TYPES:
             rel_ok = False
             notes.append(f"type de relation invalide: {r.get('type')!r}")
-        target = str(r.get("target", "")).lower()
+        target = str(r.get("target", ""))
         if target not in known:
             rel_ok = False
             notes.append(f"cible de relation inconnue: {r.get('target')!r}")
-        elif target.removeprefix("bpm.") not in indicator_names and target not in indicator_names:
+        elif target not in indicator_names:
             rel_ok = False
             notes.append(f"cible de relation non-indicateur: {r.get('target')!r}")
     checks["relations"] = rel_ok
@@ -182,9 +169,9 @@ def check_component(slug: str, name: str, sem: dict | None, known: set,
         notes.append("status invalide ou curationQuestion incohérente")
 
     # 9. wired — couche présente dans le registre MCP régénéré
-    checks["wired"] = slug in registry_sem
+    checks["wired"] = registry_sem.get(slug) == sem
     if not checks["wired"]:
-        notes.append("couche absente de mcp-registry.json (régénérer: npm run generate:mcp-registry)")
+        notes.append("couche absente ou différente dans mcp-registry.json (régénérer: npm run generate:mcp-registry)")
 
     # Forme valide ? (tous les checks applicables passent)
     form_ok = all(v for v in checks.values() if v is not None)
@@ -206,11 +193,12 @@ def write_curation(results: list[dict], sem_map: dict):
     lines = [
         "# Couche sémantique — surface de curation",
         "",
-        "> **Décision de moat.** Les valeurs ci-dessous sont des PROPOSITIONS de la boucle",
-        "> (draftées depuis les descriptions existantes du registre). L'ontologie reste curée :",
-        "> valider ou corriger chaque ligne dans `lib/semantics/bpm-semantics.json`, passer",
-        "> `status` à `curated` (ou corriger les valeurs), puis régénérer et valider :",
-        "> `npm run generate:llms && npm run generate:mcp-registry && python3 scripts/validate-semantics.py --write-ledger`.",
+        "> Chaque fiche décrit un usage, ses limites et les associations proposées.",
+        "> Une fiche complète reste une proposition jusqu’à sa validation humaine.",
+        "> Après arbitrage, corriger la fiche dans `lib/semantics/bpm-semantics.json`,",
+        "> retirer la question résolue et passer le statut à `curated` si la fiche est validée.",
+        "> Régénérer avec `npm run generate:llms && npm run generate:components && npm run generate:mcp-registry && npm run generate:component-examples`",
+        "> puis exécuter `python3 scripts/validate-semantics.py --strict --write-ledger --write-curation`.",
         ">",
         "> Frames Ω = tranches de l'AppSpec (`packages/core/src/schema/app-spec.ts`),",
         "> câblage typé dans `lib/semantics/types.ts` (FRAME_SOURCE).",
@@ -282,14 +270,16 @@ def main():
 
     catalogue = load_catalogue()
     sem_map = json.loads(SEMANTICS.read_text(encoding="utf-8"))["components"]
-    known = known_bpm_names(catalogue)
-    indicator_names = {s for s, v in sem_map.items() if v.get("semanticRole") == "indicateur"}
-    registry_sem = set()
+    # Les six fiches techniques internes de llms.txt ne sont pas appelables.
+    known = {c["name"] for c in catalogue}
+    indicator_names = {c["name"] for c in catalogue
+                       if sem_map.get(c["slug"], {}).get("semanticRole") == "indicateur"}
+    registry_sem = {}
     if REGISTRY.exists():
         reg = json.loads(REGISTRY.read_text(encoding="utf-8"))
-        registry_sem = {c["slug"] for c in reg.get("components", []) if c.get("semantics")}
+        registry_sem = {c["slug"]: c.get("semantics") for c in reg.get("components", [])}
 
-    # Itération sur le catalogue CANONIQUE (154), pas sur _doc_components.py.
+    # Itération sur le catalogue CANONIQUE, pas sur _doc_components.py.
     results = [
         check_component(c["slug"], c["name"], sem_map.get(c["slug"]), known, indicator_names, registry_sem)
         for c in catalogue
