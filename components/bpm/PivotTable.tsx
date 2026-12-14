@@ -119,7 +119,7 @@ export function PivotTable({
     borderBottom: "2px solid var(--bpm-border-strong)",
     fontSize: 12,
     textAlign: "left",
-    color: "var(--bpm-text-secondary)",
+    color: "var(--bpm-text-primary)",
     background: "var(--bpm-bg-tertiary)",
     cursor: "pointer",
     userSelect: "none",

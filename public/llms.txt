@@ -1,5 +1,5 @@
 # Blueprint Modular — Agent Context File
-# Version React (@blueprint-modular/core, npm) : 0.4.0
+# Version React (@blueprint-modular/core, npm) : 0.4.1
 # Version Python (blueprint-modular, PyPI)      : 0.1.55
 # Date    : 2026-12-14
 # URL canonique : https://blueprint-modular.com/llms.txt
@@ -630,6 +630,19 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
   isLoading?: boolean
 ```
 
+## bpm.conflictResolver
+@component bpm.conflictResolver @description Présenter deux versions concurrentes et confirmer un choix explicite sans option présélectionnée. @example bpm.conflictResolver({revision:"a1",local:"12",remote:"14",onResolve:()=>{}}) @associated bpm.diffViewer
+@semantic role=composite frame=workflow status=proposed
+@guidance Présenter deux versions concurrentes et confirmer un choix explicite sans option présélectionnée. Associer : bpm.diffViewer. Éviter : Pour une simple comparaison en lecture seule, utiliser bpm.diffViewer.
+@hint Fournir les données du produit, les libellés traduits et relier les actions à son état réel.
+```
+  revision*: string
+  local*: string
+  remote*: string
+  onResolve*: (choice: "local" | "remote" | "both", revision: string) => void
+  pending?: boolean
+```
+
 ## bpm.container
 @component bpm.container @description Conteneur de mise en page pour centrer et limiter la largeur du contenu (pages, formulaires). @example bpm.container({ children: "..." }) @props - children (ReactNode) — Contenu. - className (string, optionnel) — Classes CSS. - style (object, optionnel) — Styles inline. @usage Wrapper de page, zone principale formulaire. @context PARENT: page directe | layout. ASSOCIATED: bpm.panel, bpm.grid, bpm.title. FORBIDDEN: aucun.
 @semantic role=conteneur frame=section status=proposed
@@ -651,6 +664,30 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
   trigger*: React.ReactNode
   triggerOn?: "contextmenu" | "click"
   className?: string
+```
+
+## bpm.copyField
+@component bpm.copyField @description Copier une valeur et confirmer uniquement après succès de l’adaptateur de presse-papiers. @example bpm.copyField({label:"Référence",value:"RC-01",copy:async()=>{}}) @associated bpm.labelValue
+@semantic role=action frame=entity status=proposed
+@guidance Copier une valeur et confirmer uniquement après succès de l’adaptateur de presse-papiers. Associer : bpm.labelValue. Éviter : Pour partager un document, choisir bpm.exportButton.
+@hint Fournir les données du produit, les libellés traduits et relier les actions à son état réel.
+```
+  label*: string
+  value*: string
+  copy*: (value: string) => Promise<void>
+  disabled?: boolean
+```
+
+## bpm.creationMenu
+@component bpm.creationMenu @description Ouvrir un choix de création depuis un bouton plus et rendre le focus à la fermeture. @example bpm.creationMenu({label:"Créer",actions:[{id:"hand",label:"À la main"},{id:"assist",label:"Avec assistance"}],onChoose:()=>{}}) @associated bpm.fab
+@semantic role=action frame=workflow status=proposed
+@guidance Ouvrir un choix de création depuis un bouton plus et rendre le focus à la fermeture. Associer : bpm.fab. Éviter : Pour une seule action directe, utiliser bpm.fab.
+@hint Fournir les données du produit, les libellés traduits et relier les actions à son état réel.
+```
+  label*: string
+  actions*: { id: string; label: string; disabled?: boolean }[]
+  onChoose*: (id: string) => void
+  disabled?: boolean
 ```
 
 ## bpm.crud
@@ -826,6 +863,16 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
   className?: string
 ```
 
+## bpm.errorSummary
+@component bpm.errorSummary @description Regrouper les erreurs de saisie et rejoindre le champ à corriger. @example bpm.errorSummary({issues:[{id:"mail",message:"Adresse requise"}],onFocusField:()=>{}}) @associated bpm.input
+@semantic role=feedback frame=workflow status=proposed
+@guidance Regrouper les erreurs de saisie et rejoindre le champ à corriger. Associer : bpm.input. Éviter : Pour une panne réseau, préférer bpm.message.
+@hint Fournir les données du produit, les libellés traduits et relier les actions à son état réel.
+```
+  issues*: { id: string; message: string }[]
+  onFocusField*: (id: string) => void
+```
+
 ## bpm.expander
 @component bpm.expander @description Bloc dépliable avec titre pour masquer/afficher du contenu (détails, annexes). Cycle de vie : le content replié est DÉMONTÉ (rendu uniquement quand ouvert), son état n'est pas préservé à la fermeture. @example bpm.expander({ title: "Détails techniques", defaultExpanded: false, children: "..." }) @props - title (ReactNode) — Titre du bloc (visible quand replié). - children (ReactNode) — Contenu dépliable. - defaultExpanded (boolean, optionnel) — Ouvert au montage. Default: false. - className (string, optionnel) — Classes CSS. @usage Détails commande, annexes contrat, section technique. @context PARENT: bpm.panel | bpm.card. ASSOCIATED: bpm.accordion, bpm.table. FORBIDDEN: aucun.
 @semantic role=conteneur frame=section status=proposed
@@ -987,6 +1034,17 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
   onTransition?: (from: string, to: string) => void
   direction?: "horizontal" | "vertical"
   className?: string
+```
+
+## bpm.fontSpecimen
+@component bpm.fontSpecimen @description Comparer une phrase dans les rôles titre, texte et chiffres de la charte active. @example bpm.fontSpecimen({sample:"Équinoxe",numbers:"17:42"}) @associated bpm.title
+@semantic role=affichage frame=meta status=proposed
+@guidance Comparer une phrase dans les rôles titre, texte et chiffres de la charte active. Associer : bpm.title. Éviter : Pour une édition de police, utiliser un éditeur spécialisé. Pour un titre seul, utiliser bpm.title.
+@hint Fournir les données du produit, les libellés traduits et relier les actions à son état réel.
+```
+  sample*: string
+  numbers?: string
+  size?: number
 ```
 
 ## bpm.free
@@ -1683,6 +1741,20 @@ INTERDIT : Carte cliquable : on n'ajoute JAMAIS le curseur seul. Une affordance 
   className?: string
 ```
 
+## bpm.passwordField
+@component bpm.passwordField @description Saisir un mot de passe avec affichage temporaire et masquage à la sortie du groupe. @example bpm.passwordField({label:"Mot de passe",name:"password"}) @associated bpm.input
+@semantic role=saisie frame=entity status=proposed
+@guidance Saisir un mot de passe avec affichage temporaire et masquage à la sortie du groupe. Associer : bpm.input. Éviter : Ce champ ne vérifie pas les identifiants. Pour un texte visible, employer bpm.input.
+@hint Fournir les données du produit, les libellés traduits et relier les actions à son état réel.
+```
+  label*: string
+  name*: string
+  newPassword?: boolean
+  disabled?: boolean
+  required?: boolean
+  onChange?: (text: string) => void
+```
+
 ## bpm.pdfViewer
 @component bpm.pdfViewer @description Visionneuse PDF embarquée en iframe avec dimensions personnalisables. @example bpm.pdfViewer({ src: "/documents/rapport.pdf", title: "Rapport annuel", height: 600 }) @param {object} props @param {string} props.src - URL du fichier PDF. Obligatoire. @param {string} [props.title="PDF"] - Titre pour l'accessibilité. Optionnel. @param {number|string} [props.width="100%"] - Largeur. Optionnel. @param {number|string} [props.height="600px"] - Hauteur. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.filePreview, bpm.fileUploader @parent bpm.card, bpm.modal, bpm.drawer @forbidden Image simple — utiliser bpm.image
 @semantic role=affichage frame=entity status=proposed
@@ -1842,6 +1914,21 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
   className?: string
 ```
 
+## bpm.quantityStepper
+@component bpm.quantityStepper @description Ajuster une quantité entière bornée par pas avec deux commandes. @example bpm.quantityStepper({label:"Lots",value:2,min:1,max:10,onChange:()=>{}}) @associated bpm.numberInput
+@semantic role=saisie frame=entity status=proposed
+@guidance Ajuster une quantité entière bornée par pas avec deux commandes. Associer : bpm.numberInput. Éviter : Pour un montant décimal libre, utiliser bpm.numberInput.
+@hint Fournir les données du produit, les libellés traduits et relier les actions à son état réel.
+```
+  label*: string
+  value*: number
+  min*: number
+  max*: number
+  step?: number
+  onChange*: (value: number) => void
+  disabled?: boolean
+```
+
 ## bpm.radarChart
 @component bpm.radarChart @description Graphique radar SVG pour comparer des valeurs sur plusieurs axes. @example bpm.radarChart({ axes: ["Vitesse", "Force", "Endurance"], values: [80, 60, 90], max: 100 }) @param {object} props @param {string[]} props.axes - Libellés des axes. Obligatoire. @param {number[]} props.values - Valeurs correspondantes aux axes. Obligatoire. @param {number} [props.max] - Valeur maximale de l'échelle. Optionnel, calculé auto. @param {number} [props.width=320] - Largeur du SVG. Optionnel. @param {number} [props.height=320] - Hauteur du SVG. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.plotlyChart, bpm.lineChart
 @semantic role=indicateur frame=kpi type=distribution direction=contextuel temporalite=instantane status=proposed
@@ -1993,6 +2080,19 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
   className?: string
 ```
 
+## bpm.searchField
+@component bpm.searchField @description Filtrer une liste avec une requête effaçable, sans perdre le focus. @example bpm.searchField({label:"Rechercher", value:"", onChange: () => {}}) @associated bpm.table
+@semantic role=saisie frame=entity status=proposed
+@guidance Filtrer une liste avec une requête effaçable, sans perdre le focus. Associer : bpm.table. Éviter : Pour compléter une entité distante, utiliser bpm.autocomplete.
+@hint Fournir les données du produit, les libellés traduits et relier les actions à son état réel.
+```
+  label*: string
+  value*: string
+  onChange*: (value: string) => void
+  disabled?: boolean
+  results?: number
+```
+
 ## bpm.seatMap
 @component bpm.seatMap @description Plan de cabine d'avion configurable : rangées libres, couloirs, classes, issues et sièges disponibles/occupés/bloqués, sélection simple ou multiple et rendu de siège personnalisable. @param {object} props - rows définit la géométrie ; null crée un couloir ; la sélection émet une intention sans réserver le siège. @example bpm.seatMap({ rows: [{ id: "1", label: "1", seats: [{ id: "1A", label: "1A" }, null, { id: "1C", label: "1C", status: "occupied" }] }] }) @associated bpm.airportBoard, bpm.flightMap, bpm.card
 @semantic role=saisie frame=entity status=proposed
@@ -2008,6 +2108,19 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
   renderSeat?: (seat: CabinSeat, selected: boolean) => React.ReactNode  — Custom seat content, inside the existing accessible button.
   children?: React.ReactNode
   className?: string
+```
+
+## bpm.segmentedControl
+@component bpm.segmentedControl @description Choisir une valeur exclusive parmi quelques options visibles. @example bpm.segmentedControl({label:"Durée", options:["Jour","Mois"], value:"Jour",onChange:()=>{}}) @associated bpm.radioGroup
+@semantic role=saisie frame=rule status=proposed
+@guidance Choisir une valeur exclusive parmi quelques options visibles. Associer : bpm.radioGroup. Éviter : Pour changer de panneau, utiliser bpm.tabs.
+@hint Fournir les données du produit, les libellés traduits et relier les actions à son état réel.
+```
+  label*: string
+  options*: string[]
+  value*: string
+  onChange*: (value: string) => void
+  disabled?: boolean
 ```
 
 ## bpm.selectbox
@@ -2253,6 +2366,16 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
   className?: string
 ```
 
+## bpm.syncStatus
+@component bpm.syncStatus @description Préciser si les données sont locales, en attente, en cours, synchronisées ou en erreur. @example bpm.syncStatus({state:"local"}) @associated bpm.offlineIndicator
+@semantic role=feedback frame=connector status=proposed
+@guidance Préciser si les données sont locales, en attente, en cours, synchronisées ou en erreur. Associer : bpm.offlineIndicator. Éviter : Ne déduire aucun succès de la connexion seule. Pour l’état du réseau, utiliser bpm.offlineIndicator.
+@hint Fournir les données du produit, les libellés traduits et relier les actions à son état réel.
+```
+  state*: "local" | "queued" | "syncing" | "synced" | "failed"
+  onRetry?: () => void
+```
+
 ## bpm.table
 @component bpm.table @description Tableau de données triable avec colonnes personnalisables, formatage numérique et scroll horizontal. @example bpm.table({ columns: [{ key: "nom", label: "Nom" }, { key: "montant", label: "Montant", align: "right" }], data: rows, striped: true, hover: true }) @param {object} props @param {TableColumn[]} props.columns - Définition des colonnes (key, label, align?, render?, decimals?). Obligatoire. @param {Record<string, unknown>[]} props.data - Tableau de données. Obligatoire. @param {boolean} [props.striped=true] - Lignes alternées. Optionnel. @param {boolean} [props.hover=true] - Surbrillance au survol. Optionnel. @param {function} [props.onRowClick] - Callback au clic sur une ligne. Optionnel. @param {string} [props.defaultSortColumn] - Colonne triée par défaut. Optionnel. @param {"asc"|"desc"} [props.defaultSortDirection="asc"] - Direction de tri par défaut. Optionnel. @param {string} [props.name] - Nom pour référence IA. Optionnel. @param {string} [props.keyColumn] - Colonne d'ID unique. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @param {string} [props.valueLocale="fr-FR"] - Locale pour formatage. Optionnel. @param {number} [props.valueDecimals=0] - Décimales par défaut. Optionnel. @param {boolean} [props.valueGrouping=true] - Séparateur de milliers. Optionnel. @param {number} [props.minWidth] - Largeur minimale en pixels. Optionnel. @param {boolean} [props.trackContext=false] - Expose au contexte IA. Optionnel. @param {string} [props.emptyMessage="Aucune donnée disponible"] - Message si vide. Optionnel. @props - columns (TableColumn[], obligatoire) — Colonnes (key, label, align?, render?, decimals?). - data (Record<string,unknown>[], obligatoire) — Lignes ; jamais de JSX dans data[] (utiliser render). - striped / hover (boolean, optionnel) — Lignes alternées / surbrillance au survol. - onRowClick (function, optionnel) — Callback (row) au clic sur une ligne. - defaultSortColumn / defaultSortDirection (optionnel) — Tri initial. - name / keyColumn (string, optionnel) — Identifiant IA du tableau / colonne-clé React. - valueLocale / valueDecimals / valueGrouping (optionnel) — Formatage numérique des cellules. - minWidth (number, optionnel) — Largeur minimale en px (déclenche le scroll horizontal). - trackContext (boolean, optionnel) — Expose le tableau au contexte IA. - emptyMessage (string, optionnel) — Message affiché quand data est vide. - className (string, optionnel) — Classes CSS additionnelles. @parent bpm.panel, bpm.container @associated bpm.pagination, bpm.input, bpm.badge, bpm.button @forbidden bpm.card (overflow caché)
 @semantic role=affichage frame=entity status=proposed
@@ -2294,6 +2417,18 @@ INTERDIT : Tableau de données — obligatoire. INTERDIT : JSX dans data[], util
   defaultTab?: number  — Index de l'onglet actif au montage. Default: 0.
   onChange?: (index: number) => void
   className?: string
+```
+
+## bpm.tagEditor
+@component bpm.tagEditor @description Ajouter et retirer des étiquettes libres en évitant les doublons. @example bpm.tagEditor({label:"Tags",value:["Paris"],onChange:()=>{}}) @associated bpm.chip
+@semantic role=saisie frame=entity status=proposed
+@guidance Ajouter et retirer des étiquettes libres en évitant les doublons. Associer : bpm.chip. Éviter : Pour une liste fermée, utiliser bpm.selectbox.
+@hint Fournir les données du produit, les libellés traduits et relier les actions à son état réel.
+```
+  label*: string
+  value*: string[]
+  onChange*: (tags: string[]) => void
+  disabled?: boolean
 ```
 
 ## bpm.text
@@ -2568,6 +2703,18 @@ INTERDIT : Tableau de données — obligatoire. INTERDIT : JSX dans data[], util
   onSelect?: (node: TreeviewNode) => void
   selectedId?: string | null
   className?: string
+```
+
+## bpm.undoNotice
+@component bpm.undoNotice @description Confirmer une modification réversible et proposer son annulation explicite. @example bpm.undoNotice({message:"Note archivée",onUndo:()=>{},onDismiss:()=>{}}) @associated bpm.toast
+@semantic role=feedback frame=event status=proposed
+@guidance Confirmer une modification réversible et proposer son annulation explicite. Associer : bpm.toast. Éviter : Pour une suppression définitive, demander une confirmation avec bpm.confirmModal.
+@hint Fournir les données du produit, les libellés traduits et relier les actions à son état réel.
+```
+  message*: string
+  onUndo*: () => void
+  onDismiss*: () => void
+  pending?: boolean
 ```
 
 ## bpm.video

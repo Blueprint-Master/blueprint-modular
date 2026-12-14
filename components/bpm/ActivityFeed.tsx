@@ -147,7 +147,7 @@ export function ActivityFeed({
           borderRadius: "var(--bpm-radius)",
         }}
       >
-        <span className="material-symbols-outlined" aria-hidden style={{ fontSize: 36, opacity: 0.5, display: "block", marginBottom: 8 }}>
+        <span className="material-symbols-outlined" aria-hidden style={{ fontSize: 36, display: "block", marginBottom: 8 }}>
           history
         </span>
         {effEmptyMessage}

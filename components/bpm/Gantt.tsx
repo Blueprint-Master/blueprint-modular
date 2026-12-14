@@ -201,7 +201,7 @@ export function Gantt({
         overflow: "hidden",
       }}
     >
-      <div style={{ overflowX: "auto", overflowY: "hidden" }}>
+      <div tabIndex={0} role="region" aria-label="Gantt" style={{ overflowX: "auto", overflowY: "hidden" }}>
         <div style={{ display: "flex", minWidth: labelColWidth + timelineWidth }}>
           <div
             style={{

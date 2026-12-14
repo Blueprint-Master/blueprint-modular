@@ -149,14 +149,19 @@ _Couverture complète._
 | bpm.chat | composite | ai | — | — | — | — | proposed |
 | bpm.commentThread | composite | event | — | — | — | — | proposed |
 | bpm.comparison | indicateur | kpi | distribution, scalaire-kpi | contextuel | instantane | contraste-avec → bpm.metric | proposed |
+| bpm.conflictResolver | composite | workflow | — | — | — | — | proposed |
 | bpm.contextMenu | action | section | — | — | — | — | proposed |
+| bpm.copyField | action | entity | — | — | — | — | proposed |
+| bpm.creationMenu | action | workflow | — | — | — | — | proposed |
 | bpm.decisionTree | composite | rule | — | — | — | — | proposed |
 | bpm.drillDown | navigation | section | — | — | — | — | proposed |
 | bpm.emailComposer | composite | connector | — | — | — | — | proposed |
+| bpm.errorSummary | feedback | workflow | — | — | — | — | proposed |
 | bpm.exportButton | action | entity | — | — | — | — | proposed |
 | bpm.flightInstruments | affichage | entity | — | — | — | — | proposed |
 | bpm.flightMap | composite | entity | — | — | — | — | proposed |
 | bpm.flightProfile | affichage | entity | — | — | — | — | proposed |
+| bpm.fontSpecimen | affichage | meta | — | — | — | — | proposed |
 | bpm.free | conteneur | section | — | — | — | — | proposed |
 | bpm.funnelChart | indicateur | kpi | taux, compte | hausse=bon | instantane | contraste-avec → bpm.statusTracker | proposed |
 | bpm.galaxyView | composite | entity | — | — | — | — | proposed |
@@ -177,18 +182,22 @@ _Couverture complète._
 | bpm.offlineIndicator | feedback | connector | — | — | — | — | proposed |
 | bpm.orbitalSystem | composite | entity | — | — | — | — | proposed |
 | bpm.page | conteneur | section | — | — | — | — | proposed |
+| bpm.passwordField | saisie | entity | — | — | — | — | proposed |
 | bpm.pivotTable | indicateur | kpi | distribution, compte | contextuel | instantane | contraste-avec → bpm.barChart | proposed |
 | bpm.plcConnector | saisie | connector | — | — | — | — | proposed |
 | bpm.predictiveChart | indicateur | ai | tendance | contextuel | serie | contraste-avec → bpm.lineChart | proposed |
 | bpm.printLayout | conteneur | section | — | — | — | — | proposed |
 | bpm.progressRing | indicateur | kpi | progression, ratio | borne-cible | instantane | contraste-avec → bpm.progress | proposed |
+| bpm.quantityStepper | saisie | entity | — | — | — | — | proposed |
 | bpm.radarChart | indicateur | kpi | distribution | contextuel | instantane | contraste-avec → bpm.barChart | proposed |
 | bpm.relationGraph | affichage | entity | — | — | — | — | proposed |
 | bpm.reportPage | composite | section | — | — | — | — | proposed |
 | bpm.richTextEditor | saisie | entity | — | — | — | — | proposed |
 | bpm.routePlanner | composite | entity | — | — | — | — | proposed |
 | bpm.scheduler | composite | event | — | — | — | — | proposed |
+| bpm.searchField | saisie | entity | — | — | — | — | proposed |
 | bpm.seatMap | saisie | entity | — | — | — | — | proposed |
+| bpm.segmentedControl | saisie | rule | — | — | — | — | proposed |
 | bpm.sensorGrid | indicateur | connector | statut, scalaire-kpi | contextuel | instantane | — | proposed |
 | bpm.signaturePad | saisie | entity | — | — | — | — | proposed |
 | bpm.skyMap | affichage | entity | — | — | — | — | proposed |
@@ -197,11 +206,14 @@ _Couverture complète._
 | bpm.splitView | conteneur | section | — | — | — | — | proposed |
 | bpm.stateMachine | composite | workflow | — | — | — | — | proposed |
 | bpm.suggestionCard | composite | ai | — | — | — | — | proposed |
+| bpm.syncStatus | feedback | connector | — | — | — | — | proposed |
+| bpm.tagEditor | saisie | entity | — | — | — | — | proposed |
 | bpm.title4 | affichage | section | — | — | — | — | proposed |
 | bpm.toggle | saisie | entity | — | — | — | — | proposed |
 | bpm.tour | navigation | section | — | — | — | — | proposed |
 | bpm.transition | conteneur | section | — | — | — | — | proposed |
 | bpm.treemap | indicateur | kpi | distribution | contextuel | contextuel | contraste-avec → bpm.barChart | proposed |
+| bpm.undoNotice | feedback | event | — | — | — | — | proposed |
 | bpm.waterfall | indicateur | kpi | monetaire, scalaire-kpi | contextuel | cumule | contraste-avec → bpm.barChart | proposed |
 
 ## Légende

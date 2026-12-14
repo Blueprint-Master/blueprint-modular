@@ -24,3 +24,6 @@ export { NavigationLinkProvider } from "../../../components/bpm/NavigationLink";
 export { SkeletonLayout, type SkeletonAssembly } from "../../../components/bpm/SkeletonLayout";
 
 export { useScreenWakeLock, type ScreenWakeDuration } from "../../../components/bpm/useScreenWakeLock";
+
+export { BpmI18nProvider } from "../../../components/bpm/i18n";
+import "./portable.css";

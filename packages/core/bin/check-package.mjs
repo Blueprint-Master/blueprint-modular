@@ -9,12 +9,16 @@ import { fileURLToPath } from "node:url";
 import { renderToStaticMarkup } from "react-dom/server";
 import { createElement } from "react";
 import { bpm } from "@blueprint-modular/core";
+import { bpm as portable } from "@blueprint-modular/core/portable";
 import { ProductShell } from "@blueprint-modular/core/shell";
 import {
   compileIdentity,
   identityExample,
 } from "@blueprint-modular/core/foundations";
 
+for(const [name,component] of Object.entries(portable)){
+  assert.equal(component({}).type, bpm[name]({}).type, name + " must use the same component");
+}
 const require = createRequire(import.meta.url);
 const {
   version,
@@ -27,7 +31,7 @@ assert.ok(names.length && names.every((k) => typeof bpm[k] === "function"));
 for (const x of components) {
   assert.ok(x.props && x.example && x.semantics.agentGuidance.use, x.name);
 }
-for (const path of ["shell.css", "style.css"]) {
+for (const path of ["shell.css", "style.css","portable.css"]) {
   assert.ok(
     readFileSync(require.resolve("@blueprint-modular/core/" + path)).length,
   );

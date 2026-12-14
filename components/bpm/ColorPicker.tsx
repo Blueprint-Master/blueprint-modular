@@ -38,6 +38,7 @@ export function ColorPicker({
   help = null,
   disabled = false,
 }: ColorPickerProps) {
+  const fieldId = React.useId();
   const [color, setColor] = useState(value);
   useEffect(() => {
     if (value != null && /^#[0-9A-Fa-f]{6}$/.test(String(value).trim())) setColor(String(value).trim());
@@ -52,13 +53,13 @@ export function ColorPicker({
   return (
     <div className={`bpm-color-picker-container ${disabled ? "opacity-60" : ""}`}>
       {label && (
-        <label className="block text-sm font-medium mb-1" style={{ color: "var(--bpm-text-primary)" }}>
+        <label htmlFor={fieldId + "-1"} className="block text-sm font-medium mb-1" style={{ color: "var(--bpm-text-primary)" }}>
           {label}
           {help && <span className="ml-1" title={help}>?</span>}
         </label>
       )}
       <div className="flex items-center gap-2">
-        <input
+        <input id={fieldId + "-1"}
           type="color"
           className="w-10 h-10 rounded border cursor-pointer"
           style={{ borderColor: "var(--bpm-border)" }}

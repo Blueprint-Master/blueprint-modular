@@ -709,9 +709,27 @@
       "category": "Affichage de données"
     },
     {
+      "slug": "conflictresolver",
+      "name": "bpm.conflictResolver",
+      "description": "Présenter deux versions concurrentes et confirmer un choix explicite sans option présélectionnée.",
+      "category": "Interaction"
+    },
+    {
       "slug": "contextmenu",
       "name": "bpm.contextMenu",
       "description": "Menu contextuel positionné dynamiquement, déclenché par clic droit ou clic simple.",
+      "category": "Interaction"
+    },
+    {
+      "slug": "copyfield",
+      "name": "bpm.copyField",
+      "description": "Copier une valeur et confirmer uniquement après succès de l’adaptateur de presse-papiers.",
+      "category": "Interaction"
+    },
+    {
+      "slug": "creationmenu",
+      "name": "bpm.creationMenu",
+      "description": "Ouvrir un choix de création depuis un bouton plus et rendre le focus à la fermeture.",
       "category": "Interaction"
     },
     {
@@ -731,6 +749,12 @@
       "name": "bpm.emailComposer",
       "description": "Formulaire de composition d'email avec éditeur riche, modèles prédéfinis et envoi.",
       "category": "Interaction"
+    },
+    {
+      "slug": "errorsummary",
+      "name": "bpm.errorSummary",
+      "description": "Regrouper les erreurs de saisie et rejoindre le champ à corriger.",
+      "category": "Feedback"
     },
     {
       "slug": "exportbutton",
@@ -755,6 +779,12 @@
       "name": "bpm.flightProfile",
       "description": "Profil de vol altitude/temps ou altitude/distance, points sélectionnables et altitude de référence.",
       "category": "Graphiques"
+    },
+    {
+      "slug": "fontspecimen",
+      "name": "bpm.fontSpecimen",
+      "description": "Comparer une phrase dans les rôles titre, texte et chiffres de la charte active.",
+      "category": "Affichage de données"
     },
     {
       "slug": "free",
@@ -877,6 +907,12 @@
       "category": "Mise en page"
     },
     {
+      "slug": "passwordfield",
+      "name": "bpm.passwordField",
+      "description": "Saisir un mot de passe avec affichage temporaire et masquage à la sortie du groupe.",
+      "category": "Interaction"
+    },
+    {
       "slug": "pivottable",
       "name": "bpm.pivotTable",
       "description": "Tableau croisé dynamique avec agrégation (sum, avg, count, min, max), tri et heatmap.",
@@ -905,6 +941,12 @@
       "name": "bpm.progressRing",
       "description": "Anneau de progression circulaire SVG avec animation de transition.",
       "category": "Feedback"
+    },
+    {
+      "slug": "quantitystepper",
+      "name": "bpm.quantityStepper",
+      "description": "Ajuster une quantité entière bornée par pas avec deux commandes.",
+      "category": "Interaction"
     },
     {
       "slug": "radarchart",
@@ -943,9 +985,21 @@
       "category": "Affichage de données"
     },
     {
+      "slug": "searchfield",
+      "name": "bpm.searchField",
+      "description": "Filtrer une liste avec une requête effaçable, sans perdre le focus.",
+      "category": "Interaction"
+    },
+    {
       "slug": "seatmap",
       "name": "bpm.seatMap",
       "description": "Plan de cabine d'avion configurable : rangées libres, couloirs, classes, issues et sièges disponibles/occupés/bloqués, sélection simple ou multiple et rendu de siège personnalisable.",
+      "category": "Interaction"
+    },
+    {
+      "slug": "segmentedcontrol",
+      "name": "bpm.segmentedControl",
+      "description": "Choisir une valeur exclusive parmi quelques options visibles.",
       "category": "Interaction"
     },
     {
@@ -997,6 +1051,18 @@
       "category": "IA & Spécialisés"
     },
     {
+      "slug": "syncstatus",
+      "name": "bpm.syncStatus",
+      "description": "Préciser si les données sont locales, en attente, en cours, synchronisées ou en erreur.",
+      "category": "Feedback"
+    },
+    {
+      "slug": "tageditor",
+      "name": "bpm.tagEditor",
+      "description": "Ajouter et retirer des étiquettes libres en évitant les doublons.",
+      "category": "Interaction"
+    },
+    {
       "slug": "title4",
       "name": "bpm.title4",
       "description": "Titre de niveau 4 implicite, ne pas passer level.",
@@ -1025,6 +1091,12 @@
       "name": "bpm.treemap",
       "description": "Visualisation treemap (carte de chaleur hiérarchique) en SVG avec algorithme squarify.",
       "category": "Graphiques"
+    },
+    {
+      "slug": "undonotice",
+      "name": "bpm.undoNotice",
+      "description": "Confirmer une modification réversible et proposer son annulation explicite.",
+      "category": "Feedback"
     },
     {
       "slug": "waterfall",

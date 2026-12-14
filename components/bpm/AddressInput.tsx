@@ -43,6 +43,7 @@ export function AddressInput({
   onChange,
   className = "",
 }: AddressInputProps) {
+  const fieldId = React.useId();
   const [line1, setLine1] = useState(value?.line1 ?? "");
   const [line2, setLine2] = useState(value?.line2 ?? "");
   const [city, setCity] = useState(value?.city ?? "");
@@ -66,6 +67,7 @@ export function AddressInput({
   }, [postal]);
 
   const inputStyle: React.CSSProperties = {
+    boxSizing: "border-box",
     width: "100%",
     padding: "8px 10px",
     borderRadius: "var(--bpm-radius-sm)",
@@ -78,8 +80,8 @@ export function AddressInput({
   if (mode === "single") {
     return (
       <div className={className} style={{ display: "flex", flexDirection: "column", gap: 6 }}>
-        <label style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Adresse</label>
-        <input
+        <label htmlFor={fieldId + "-1"} style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Adresse</label>
+        <input id={fieldId + "-1"}
           type="text"
           value={single}
           onChange={(e) => {
@@ -101,8 +103,8 @@ export function AddressInput({
   return (
     <div className={className} style={{ display: "grid", gap: 10 }}>
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-        <label style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Ligne 1</label>
-        <input
+        <label htmlFor={fieldId + "-2"} style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Ligne 1</label>
+        <input id={fieldId + "-2"}
           type="text"
           value={line1}
           onChange={(e) => {
@@ -113,8 +115,8 @@ export function AddressInput({
         />
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-        <label style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Ligne 2</label>
-        <input
+        <label htmlFor={fieldId + "-3"} style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Ligne 2</label>
+        <input id={fieldId + "-3"}
           type="text"
           value={line2}
           onChange={(e) => {
@@ -127,13 +129,13 @@ export function AddressInput({
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "120px 1fr",
+          gridTemplateColumns: "minmax(0, 120px) minmax(0, 1fr)",
           gap: 10,
         }}
       >
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <label style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Code postal</label>
-          <input
+          <label htmlFor={fieldId + "-4"} style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Code postal</label>
+          <input id={fieldId + "-4"}
             type="text"
             inputMode="numeric"
             maxLength={5}
@@ -154,8 +156,8 @@ export function AddressInput({
           )}
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <label style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Ville</label>
-          <input
+          <label htmlFor={fieldId + "-5"} style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Ville</label>
+          <input id={fieldId + "-5"}
             type="text"
             value={city}
             onChange={(e) => {

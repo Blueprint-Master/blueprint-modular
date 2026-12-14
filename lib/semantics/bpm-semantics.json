@@ -3,6 +3,186 @@
   "ontology": "packages/core/src/schema/app-spec.ts (Ω AppSpec) — frames câblés dans lib/semantics/types.ts (FRAME_SOURCE)",
   "note": "Valeurs PROPOSÉES par la boucle, jamais arrêtées en autonomie. status: proposed (à valider) | needs-curation (question posée au curateur) | curated (décision humaine). Curation : éditer ce fichier puis régénérer registre + llms.txt (npm run generate:llms && npm run generate:mcp-registry) et valider (python3 scripts/validate-semantics.py).",
   "components": {
+    "searchfield": {
+      "semanticRole": "saisie",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Filtrer une liste avec une requête effaçable, sans perdre le focus.",
+        "pairWith": [
+          "bpm.table"
+        ],
+        "avoid": "Pour compléter une entité distante, utiliser bpm.autocomplete."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "segmentedcontrol": {
+      "semanticRole": "saisie",
+      "frame": "rule",
+      "agentGuidance": {
+        "use": "Choisir une valeur exclusive parmi quelques options visibles.",
+        "pairWith": [
+          "bpm.radioGroup"
+        ],
+        "avoid": "Pour changer de panneau, utiliser bpm.tabs."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "tageditor": {
+      "semanticRole": "saisie",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Ajouter et retirer des étiquettes libres en évitant les doublons.",
+        "pairWith": [
+          "bpm.chip"
+        ],
+        "avoid": "Pour une liste fermée, utiliser bpm.selectbox."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "quantitystepper": {
+      "semanticRole": "saisie",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Ajuster une quantité entière bornée par pas avec deux commandes.",
+        "pairWith": [
+          "bpm.numberInput"
+        ],
+        "avoid": "Pour un montant décimal libre, utiliser bpm.numberInput."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "copyfield": {
+      "semanticRole": "action",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Copier une valeur et confirmer uniquement après succès de l’adaptateur de presse-papiers.",
+        "pairWith": [
+          "bpm.labelValue"
+        ],
+        "avoid": "Pour partager un document, choisir bpm.exportButton."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "passwordfield": {
+      "semanticRole": "saisie",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Saisir un mot de passe avec affichage temporaire et masquage à la sortie du groupe.",
+        "pairWith": [
+          "bpm.input"
+        ],
+        "avoid": "Ce champ ne vérifie pas les identifiants. Pour un texte visible, employer bpm.input."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "errorsummary": {
+      "semanticRole": "feedback",
+      "frame": "workflow",
+      "agentGuidance": {
+        "use": "Regrouper les erreurs de saisie et rejoindre le champ à corriger.",
+        "pairWith": [
+          "bpm.input"
+        ],
+        "avoid": "Pour une panne réseau, préférer bpm.message."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "undonotice": {
+      "semanticRole": "feedback",
+      "frame": "event",
+      "agentGuidance": {
+        "use": "Confirmer une modification réversible et proposer son annulation explicite.",
+        "pairWith": [
+          "bpm.toast"
+        ],
+        "avoid": "Pour une suppression définitive, demander une confirmation avec bpm.confirmModal."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "syncstatus": {
+      "semanticRole": "feedback",
+      "frame": "connector",
+      "agentGuidance": {
+        "use": "Préciser si les données sont locales, en attente, en cours, synchronisées ou en erreur.",
+        "pairWith": [
+          "bpm.offlineIndicator"
+        ],
+        "avoid": "Ne déduire aucun succès de la connexion seule. Pour l’état du réseau, utiliser bpm.offlineIndicator."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "conflictresolver": {
+      "semanticRole": "composite",
+      "frame": "workflow",
+      "agentGuidance": {
+        "use": "Présenter deux versions concurrentes et confirmer un choix explicite sans option présélectionnée.",
+        "pairWith": [
+          "bpm.diffViewer"
+        ],
+        "avoid": "Pour une simple comparaison en lecture seule, utiliser bpm.diffViewer."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "creationmenu": {
+      "semanticRole": "action",
+      "frame": "workflow",
+      "agentGuidance": {
+        "use": "Ouvrir un choix de création depuis un bouton plus et rendre le focus à la fermeture.",
+        "pairWith": [
+          "bpm.fab"
+        ],
+        "avoid": "Pour une seule action directe, utiliser bpm.fab."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "fontspecimen": {
+      "semanticRole": "affichage",
+      "frame": "meta",
+      "agentGuidance": {
+        "use": "Comparer une phrase dans les rôles titre, texte et chiffres de la charte active.",
+        "pairWith": [
+          "bpm.title"
+        ],
+        "avoid": "Pour une édition de police, utiliser un éditeur spécialisé. Pour un titre seul, utiliser bpm.title."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
     "metric": {
       "semanticRole": "indicateur",
       "frame": "kpi",

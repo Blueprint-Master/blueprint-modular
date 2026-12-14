@@ -194,7 +194,7 @@ export function NotificationCenter({
           background: "var(--bpm-surface)",
         }}
       >
-        <span className="material-symbols-outlined" aria-hidden style={{ fontSize: 40, opacity: 0.45, display: "block", marginBottom: 8 }}>
+        <span className="material-symbols-outlined" aria-hidden style={{ fontSize: 40, display: "block", marginBottom: 8 }}>
           notifications_off
         </span>
         {effEmptyMessage}

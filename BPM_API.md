@@ -301,7 +301,7 @@ Le connecteur accepte `suggest_composition(need, limit?, target="html")` et four
 
 ## Identité produit et structure adaptative · 0.4.0
 
-Pour un produit neuf, commencer par son identité et ses parcours. Les 172 entrées du registre restent accessibles par le même objet `bpm`. Les points d’entrée ci-dessous peuvent être chargés séparément.
+Pour un produit neuf, commencer par son identité et ses parcours. Les 184 entrées du registre restent accessibles par le même objet `bpm`. Les points d’entrée ci-dessous peuvent être chargés séparément.
 
 ```sh
 npx --no-install bpm-identity init > identite.json
@@ -336,3 +336,20 @@ export function App() {
 - `compileIdentity` produit le sélecteur, les variables, le CSS et les deux fichiers Android à placer dans `res/values` et `res/values-night`. Couleurs et dimensions en dp ou sp sont disponibles. La famille native, l’animation, les vues et la compilation Android restent du ressort de l’application.
 - `@blueprint-modular/core/catalogue.json` contient la version et les composants avec les propriétés, les exemples documentaires, les relations et le statut des conseils. Respecter les cas ambigus. Les exemples peuvent nécessiter des données et des rappels fournis par l’hôte.
 - [Navigation, états et préférences](https://github.com/Blueprint-Master/blueprint-modular/blob/master/docs/product-shell.md) décrit `ProductShell` et `ProductSettings` en français et anglais. Charger les styles historiques et Tailwind pour les composants métier qui les utilisent.
+
+## Composants partagés · 0.4.1
+
+```tsx
+import { bpm, BpmI18nProvider } from "@blueprint-modular/core/portable";
+import "@blueprint-modular/core/portable.css";
+
+export function Copies({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  return <BpmI18nProvider locale="fr">
+    {bpm.quantityStepper({ label: "Exemplaires", min: 1, max: 8, value, onChange })}
+  </BpmI18nProvider>;
+}
+```
+
+Le sous-ensemble réutilise les fonctions du paquet principal. Charger aussi le CSS de l’identité compilée et ses polices sur chaque hôte. Les douze entrées sont `searchField`, `segmentedControl`, `tagEditor`, `quantityStepper`, `copyField`, `passwordField`, `errorSummary`, `undoNotice`, `syncStatus`, `conflictResolver`, `creationMenu` et `fontSpecimen`. L’hôte fournit les données, la traduction des libellés, le presse-papiers et les actions métier. La bibliothèque n’effectue aucune synchronisation réseau par elle-même.
+
+Voir `examples/portable` dans le dépôt pour construire les quatre hôtes et vérifier leur identité.

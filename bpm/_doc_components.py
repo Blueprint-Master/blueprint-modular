@@ -156,6 +156,18 @@ COMPONENT_DOC: list[ComponentDoc] = [
 # gate pas la liste. Clé = slug (nom bpm.* en minuscules). Un slug absent ici
 # ET de COMPONENT_DOC reçoit la catégorie de repli "Utilitaires".
 EXTRA_CATEGORIES: dict[str, str] = {
+    "fontspecimen": "Affichage de données",
+    "creationmenu": "Interaction",
+    "conflictresolver": "Interaction",
+    "syncstatus": "Feedback",
+    "undonotice": "Feedback",
+    "errorsummary": "Feedback",
+    "passwordfield": "Interaction",
+    "copyfield": "Interaction",
+    "quantitystepper": "Interaction",
+    "tageditor": "Interaction",
+    "segmentedcontrol": "Interaction",
+    "searchfield": "Interaction",
     "cartographicmap":  "Média",
     "maplayercontrol":  "Interaction",
     "maplegend":        "Affichage de données",

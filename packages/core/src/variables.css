@@ -133,3 +133,13 @@
   --bpm-diff-add-bg: rgba(34, 197, 94, 0.15);
   --bpm-diff-remove-bg: rgba(239, 68, 68, 0.15);
 }
+
+/* Avoid mixing an inherited dark link colour with a translucent light tile. */
+.leaflet-container .leaflet-control-attribution.leaflet-control {
+  background: var(--bpm-surface, white);
+  color: var(--bpm-text-primary, #10243b);
+}
+.leaflet-container .leaflet-control-attribution.leaflet-control a {
+  text-decoration: underline;
+  color: var(--bpm-accent, #144d73);
+}

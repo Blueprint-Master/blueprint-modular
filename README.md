@@ -17,7 +17,7 @@
 <!-- ![Showcase Blueprint Modular](docs/showcase.png) -->
 
 Blueprint Modular n'est pas un énième UI kit. C'est une bibliothèque
-d'**instruments** : 172 composants publics appelables comme des fonctions,
+d'**instruments** : 184 composants publics appelables comme des fonctions,
 dont une classe porte la primitive de jugement partagée
 `interpret(value, context)` — écart au repère, tendance, anomalie, sévérité.
 La sémantique est unique, pure, et vérifiée par le convergence gate.

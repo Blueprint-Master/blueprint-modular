@@ -53,11 +53,13 @@ export function EmailComposer({
   onCancel,
   className = "",
 }: EmailComposerProps) {
+  const fieldId = React.useId();
   const [to, setTo] = useState(toInit);
   const [subject, setSubject] = useState(subInit);
   const [bodyHtml, setBodyHtml] = useState(bodyInit);
 
   const inputStyle: React.CSSProperties = {
+    boxSizing: "border-box",
     width: "100%",
     padding: "8px 10px",
     borderRadius: "var(--bpm-radius-sm)",
@@ -82,8 +84,8 @@ export function EmailComposer({
     >
       {templates.length > 0 && (
         <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-          <label style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Modèle</label>
-          <select
+          <label htmlFor={fieldId + "-1"} style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Modèle</label>
+          <select id={fieldId + "-1"}
             style={inputStyle}
             defaultValue=""
             onChange={(e) => {
@@ -104,12 +106,12 @@ export function EmailComposer({
         </div>
       )}
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-        <label style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>À</label>
-        <input type="email" value={to} onChange={(e) => setTo(e.target.value)} style={inputStyle} />
+        <label htmlFor={fieldId + "-2"} style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>À</label>
+        <input id={fieldId + "-2"} type="email" value={to} onChange={(e) => setTo(e.target.value)} style={inputStyle} />
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-        <label style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Objet</label>
-        <input
+        <label htmlFor={fieldId + "-3"} style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Objet</label>
+        <input id={fieldId + "-3"}
           type="text"
           value={subject}
           onChange={(e) => setSubject(e.target.value)}
@@ -117,7 +119,7 @@ export function EmailComposer({
         />
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
-        <label style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Message</label>
+        <label htmlFor={useRichText ? undefined : fieldId + "-4"} style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Message</label>
         {useRichText ? (
           <RichTextEditor
             value={bodyHtml}
@@ -126,7 +128,7 @@ export function EmailComposer({
             maxHeight={400}
           />
         ) : (
-          <textarea
+          <textarea id={fieldId + "-4"}
             value={bodyHtml}
             onChange={(e) => setBodyHtml(e.target.value)}
             rows={10}

@@ -1,5 +1,6 @@
 "use client";
 
+import { useBpmLocale } from "./i18n";
 import React from "react";
 import {
   interpret,
@@ -47,6 +48,7 @@ export function Progress({
   className = "",
   context,
 }: ProgressProps) {
+  const en = useBpmLocale() === "en";
   const current = Array.isArray(value)
     ? value.length > 0
       ? [...value].sort(
@@ -80,7 +82,7 @@ export function Progress({
         </div>
       )}
       <div
-        role="progressbar"
+        role="progressbar" aria-label={label || (en ? "Progress" : "Progression")}
         aria-valuenow={max > 0 ? current : undefined}
         aria-valuemin={0}
         aria-valuemax={max}

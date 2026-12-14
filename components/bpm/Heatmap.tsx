@@ -1,5 +1,6 @@
 "use client";
 
+import { useBpmLocale } from "./i18n";
 import React, { useCallback, useMemo, useState } from "react";
 import { interpret, judgmentColor, type InterpretContext } from "./interpret";
 
@@ -56,6 +57,7 @@ export function Heatmap({
   className = "",
   context,
 }: HeatmapProps) {
+  const en = useBpmLocale() === "en";
   const judgeCell = useCallback(
     (v: number) => {
       if (!context || !Number.isFinite(v)) return null;
@@ -130,6 +132,7 @@ export function Heatmap({
                   return (
                     <td key={j}>
                       <button
+                        aria-label={`${yLabels[i] ?? i+1} · ${xLabels[j] ?? j+1} · ${Number.isFinite(num) ? num : en ? "No data" : "Sans donnée"}`}
                         data-judgment={judgment ? judgment.level.status : undefined}
                         data-abnormal={judgment?.anomaly?.status === "abnormal" ? "true" : undefined}
                         type="button"

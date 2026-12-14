@@ -21,6 +21,7 @@ export default defineConfig({
       const version=JSON.parse(file('packages/core/package.json')).version
       this.emitFile({ type:'asset', fileName:'catalogue.json', source:JSON.stringify({version,components}) })
 
+      this.emitFile({ type:'asset', fileName:'portable.css', source:readFileSync(resolve(__dirname,'src/portable.css')) })
       this.emitFile({ type:'asset', fileName:'shell.css', source:readFileSync(resolve(__dirname,'src/shell/shell.css')) })
     } },
     { name: "ship-object-assets", closeBundle() { rmSync(resolve(__dirname,"dist/assets/objects"),{recursive:true,force:true}); cpSync(resolve(repoRoot, "public/objects"), resolve(__dirname, "dist/assets/objects"), {recursive:true,filter(source){
@@ -147,6 +148,7 @@ export default defineConfig({
         index: resolve(__dirname, 'src/index.ts'),
         'i18n/index': resolve(__dirname, 'src/i18n/index.ts'),
         'foundations/index': resolve(__dirname, 'src/foundations/index.ts'),
+        'portable/index': resolve(__dirname, 'src/portable/index.ts'),
         'shell/index': resolve(__dirname, 'src/shell/index.ts'),
         'themes/index': resolve(__dirname, 'src/themes/index.ts'),
         'maps/index': resolve(__dirname, 'src/maps/index.ts'),

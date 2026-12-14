@@ -182,10 +182,25 @@
     "title",
     "message"
   ],
+  "conflictresolver": [
+    "revision",
+    "local",
+    "remote"
+  ],
   "contextmenu": [
     "items",
     "trigger",
     "triggerOn"
+  ],
+  "copyfield": [
+    "label",
+    "value",
+    "copy"
+  ],
+  "creationmenu": [
+    "label",
+    "actions",
+    "disabled"
   ],
   "crud": [
     "title",
@@ -242,6 +257,9 @@
     "description",
     "icon"
   ],
+  "errorsummary": [
+    "issues"
+  ],
   "expander": [
     "title",
     "defaultExpanded"
@@ -290,6 +308,11 @@
     "states",
     "transitions",
     "currentState"
+  ],
+  "fontspecimen": [
+    "sample",
+    "numbers",
+    "size"
   ],
   "free": [
     "name"
@@ -499,6 +522,11 @@
     "title",
     "icon"
   ],
+  "passwordfield": [
+    "label",
+    "name",
+    "newPassword"
+  ],
   "pdfviewer": [
     "src",
     "title",
@@ -547,6 +575,11 @@
     "value",
     "size",
     "fgColor"
+  ],
+  "quantitystepper": [
+    "label",
+    "value",
+    "min"
   ],
   "radarchart": [
     "axes",
@@ -598,10 +631,20 @@
     "maxHeight",
     "direction"
   ],
+  "searchfield": [
+    "label",
+    "value",
+    "disabled"
+  ],
   "seatmap": [
     "rows",
     "selectedSeatIds",
     "defaultSelectedSeatIds"
+  ],
+  "segmentedcontrol": [
+    "label",
+    "options",
+    "value"
   ],
   "selectbox": [
     "label",
@@ -685,6 +728,9 @@
     "description",
     "actions"
   ],
+  "syncstatus": [
+    "state"
+  ],
   "table": [
     "columns",
     "data",
@@ -693,6 +739,11 @@
   "tabs": [
     "tabs",
     "defaultTab"
+  ],
+  "tageditor": [
+    "label",
+    "value",
+    "disabled"
   ],
   "text": [
     "mono"
@@ -779,6 +830,10 @@
   "treeview": [
     "nodes",
     "selectedId"
+  ],
+  "undonotice": [
+    "message",
+    "pending"
   ],
   "video": [
     "src",

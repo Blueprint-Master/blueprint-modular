@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-14T06:34:37.721Z",
+  "generatedAt": "2026-12-14T07:23:52.085Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
-  "total": 172,
+  "total": 184,
   "categories": [
     "Affichage de données",
     "Feedback",
@@ -4249,6 +4249,35 @@
       "_haystack": "bpm.comparison comparison Tableau de comparaison multi-critères avec mise en évidence optionnelle des meilleures valeurs. Affichage de données Tableau de comparaison multi-critères avec mise en évidence optionnelle des meilleures valeurs.   items*: Record<string, unknown>[]\n  dimensions*: string[]\n  labels?: Record<string, string>\n  highlightBest?: boolean\n  className?: string\n  contexts?: Record<string, InterpretContext>  — Contextes de jugement PAR DIMENSION { dim: { reference, direction } } : chaque cellule de la dimension est jugée par interpret — valeur colorée par le verdict, écart au repère en title, data-judgment par cellule. Additif : sans contexts, rendu inchangé. bpm.table bpm.metric indicateur kpi distribution scalaire-kpi contextuel instantane Comparer plusieurs options sur les mêmes critères chiffrés, avec un repère propre à chaque critère. bpm.metric bpm.table bpm.radarChart Une liste de faits sans classement relève de bpm.table. Écarter la surbrillance si aucun ordre de préférence n’est défini. Aligner dimensions et clés de chaque option. Vérifier unité et direction dans contexts pour chaque critère. Une valeur manquante ne doit pas compter comme un zéro. contraste-avec bpm.metric Chaque dimension est lue pour plusieurs options au lieu d’une valeur isolée."
     },
     {
+      "slug": "conflictresolver",
+      "name": "bpm.conflictResolver",
+      "description": "Présenter deux versions concurrentes et confirmer un choix explicite sans option présélectionnée.",
+      "category": "Interaction",
+      "status": "uncurated",
+      "fullDescription": "Présenter deux versions concurrentes et confirmer un choix explicite sans option présélectionnée.",
+      "props": "  revision*: string\n  local*: string\n  remote*: string\n  onResolve*: (choice: \"local\" | \"remote\" | \"both\", revision: string) => void\n  pending?: boolean",
+      "example": "bpm.conflictResolver({revision:\"a1\",local:\"12\",remote:\"14\",onResolve:()=>{}})",
+      "associated": [
+        "bpm.diffViewer"
+      ],
+      "semantics": {
+        "semanticRole": "composite",
+        "frame": "workflow",
+        "agentGuidance": {
+          "use": "Présenter deux versions concurrentes et confirmer un choix explicite sans option présélectionnée.",
+          "pairWith": [
+            "bpm.diffViewer"
+          ],
+          "avoid": "Pour une simple comparaison en lecture seule, utiliser bpm.diffViewer."
+        },
+        "contextHints": [
+          "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+        ],
+        "status": "proposed"
+      },
+      "_haystack": "bpm.conflictResolver conflictresolver Présenter deux versions concurrentes et confirmer un choix explicite sans option présélectionnée. Interaction Présenter deux versions concurrentes et confirmer un choix explicite sans option présélectionnée.   revision*: string\n  local*: string\n  remote*: string\n  onResolve*: (choice: \"local\" | \"remote\" | \"both\", revision: string) => void\n  pending?: boolean bpm.diffViewer composite workflow Présenter deux versions concurrentes et confirmer un choix explicite sans option présélectionnée. bpm.diffViewer Pour une simple comparaison en lecture seule, utiliser bpm.diffViewer. Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+    },
+    {
       "slug": "contextmenu",
       "name": "bpm.contextMenu",
       "description": "Menu contextuel positionné dynamiquement, déclenché par clic droit ou clic simple.",
@@ -4279,6 +4308,64 @@
         "status": "proposed"
       },
       "_haystack": "bpm.contextMenu contextmenu Menu contextuel positionné dynamiquement, déclenché par clic droit ou clic simple. Interaction Menu contextuel positionné dynamiquement, déclenché par clic droit ou clic simple.   items*: ContextMenuItem[]\n  trigger*: React.ReactNode\n  triggerOn?: \"contextmenu\" | \"click\"\n  className?: string bpm.dropdown bpm.popover action section Proposer des actions secondaires liées à la ligne ou à l’objet ciblé. bpm.table bpm.groupedList bpm.button Une action essentielle doit avoir une commande visible, par exemple bpm.button. Relier chaque entrée à l’objet courant. Rendre les actions disponibles par clic simple et au clavier sans exiger de clic droit."
+    },
+    {
+      "slug": "copyfield",
+      "name": "bpm.copyField",
+      "description": "Copier une valeur et confirmer uniquement après succès de l’adaptateur de presse-papiers.",
+      "category": "Interaction",
+      "status": "uncurated",
+      "fullDescription": "Copier une valeur et confirmer uniquement après succès de l’adaptateur de presse-papiers.",
+      "props": "  label*: string\n  value*: string\n  copy*: (value: string) => Promise<void>\n  disabled?: boolean",
+      "example": "bpm.copyField({label:\"Référence\",value:\"RC-01\",copy:async()=>{}})",
+      "associated": [
+        "bpm.labelValue"
+      ],
+      "semantics": {
+        "semanticRole": "action",
+        "frame": "entity",
+        "agentGuidance": {
+          "use": "Copier une valeur et confirmer uniquement après succès de l’adaptateur de presse-papiers.",
+          "pairWith": [
+            "bpm.labelValue"
+          ],
+          "avoid": "Pour partager un document, choisir bpm.exportButton."
+        },
+        "contextHints": [
+          "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+        ],
+        "status": "proposed"
+      },
+      "_haystack": "bpm.copyField copyfield Copier une valeur et confirmer uniquement après succès de l’adaptateur de presse-papiers. Interaction Copier une valeur et confirmer uniquement après succès de l’adaptateur de presse-papiers.   label*: string\n  value*: string\n  copy*: (value: string) => Promise<void>\n  disabled?: boolean bpm.labelValue action entity Copier une valeur et confirmer uniquement après succès de l’adaptateur de presse-papiers. bpm.labelValue Pour partager un document, choisir bpm.exportButton. Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+    },
+    {
+      "slug": "creationmenu",
+      "name": "bpm.creationMenu",
+      "description": "Ouvrir un choix de création depuis un bouton plus et rendre le focus à la fermeture.",
+      "category": "Interaction",
+      "status": "uncurated",
+      "fullDescription": "Ouvrir un choix de création depuis un bouton plus et rendre le focus à la fermeture.",
+      "props": "  label*: string\n  actions*: { id: string; label: string; disabled?: boolean }[]\n  onChoose*: (id: string) => void\n  disabled?: boolean",
+      "example": "bpm.creationMenu({label:\"Créer\",actions:[{id:\"hand\",label:\"À la main\"},{id:\"assist\",label:\"Avec assistance\"}],onChoose:()=>{}})",
+      "associated": [
+        "bpm.fab"
+      ],
+      "semantics": {
+        "semanticRole": "action",
+        "frame": "workflow",
+        "agentGuidance": {
+          "use": "Ouvrir un choix de création depuis un bouton plus et rendre le focus à la fermeture.",
+          "pairWith": [
+            "bpm.fab"
+          ],
+          "avoid": "Pour une seule action directe, utiliser bpm.fab."
+        },
+        "contextHints": [
+          "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+        ],
+        "status": "proposed"
+      },
+      "_haystack": "bpm.creationMenu creationmenu Ouvrir un choix de création depuis un bouton plus et rendre le focus à la fermeture. Interaction Ouvrir un choix de création depuis un bouton plus et rendre le focus à la fermeture.   label*: string\n  actions*: { id: string; label: string; disabled?: boolean }[]\n  onChoose*: (id: string) => void\n  disabled?: boolean bpm.fab action workflow Ouvrir un choix de création depuis un bouton plus et rendre le focus à la fermeture. bpm.fab Pour une seule action directe, utiliser bpm.fab. Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
     },
     {
       "slug": "decisiontree",
@@ -4373,6 +4460,35 @@
         "status": "proposed"
       },
       "_haystack": "bpm.emailComposer emailcomposer Formulaire de composition d'email avec éditeur riche, modèles prédéfinis et envoi. Interaction Formulaire de composition d'email avec éditeur riche, modèles prédéfinis et envoi.   to?: string\n  subject?: string\n  body?: string\n  templates?: EmailTemplate[]\n  useRichText?: boolean\n  onSend?: (payload: { to: string; subject: string; bodyHtml: string }) => void\n  onCancel?: () => void\n  className?: string bpm.richTextEditor bpm.form composite connector Préparer un courriel avec destinataire, objet, corps et modèle éventuel, puis transmettre le brouillon au service d’envoi. bpm.richTextEditor bpm.confirmModal Pour enregistrer uniquement du texte, employer bpm.textarea. Ouvrir le formulaire ne livre aucun message. Vérifier le destinataire et le contenu avant onSend. Ne confirmer l’envoi qu’après réponse du service."
+    },
+    {
+      "slug": "errorsummary",
+      "name": "bpm.errorSummary",
+      "description": "Regrouper les erreurs de saisie et rejoindre le champ à corriger.",
+      "category": "Feedback",
+      "status": "uncurated",
+      "fullDescription": "Regrouper les erreurs de saisie et rejoindre le champ à corriger.",
+      "props": "  issues*: { id: string; message: string }[]\n  onFocusField*: (id: string) => void",
+      "example": "bpm.errorSummary({issues:[{id:\"mail\",message:\"Adresse requise\"}],onFocusField:()=>{}})",
+      "associated": [
+        "bpm.input"
+      ],
+      "semantics": {
+        "semanticRole": "feedback",
+        "frame": "workflow",
+        "agentGuidance": {
+          "use": "Regrouper les erreurs de saisie et rejoindre le champ à corriger.",
+          "pairWith": [
+            "bpm.input"
+          ],
+          "avoid": "Pour une panne réseau, préférer bpm.message."
+        },
+        "contextHints": [
+          "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+        ],
+        "status": "proposed"
+      },
+      "_haystack": "bpm.errorSummary errorsummary Regrouper les erreurs de saisie et rejoindre le champ à corriger. Feedback Regrouper les erreurs de saisie et rejoindre le champ à corriger.   issues*: { id: string; message: string }[]\n  onFocusField*: (id: string) => void bpm.input feedback workflow Regrouper les erreurs de saisie et rejoindre le champ à corriger. bpm.input Pour une panne réseau, préférer bpm.message. Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
     },
     {
       "slug": "exportbutton",
@@ -4504,6 +4620,35 @@
         "status": "proposed"
       },
       "_haystack": "bpm.flightProfile flightprofile Profil de vol altitude/temps ou altitude/distance, points sélectionnables et altitude de référence. Graphiques Profil de vol altitude/temps ou altitude/distance, points sélectionnables et altitude de référence. Conserve les ruptures de télémétrie au lieu de les interpoler.   points?: FlightProfilePoint[]\n  title?: string\n  xLabel?: string\n  xUnit?: string\n  altitudeUnit?: string\n  color?: string\n  selectedId?: string | null\n  onPointSelect?: (point: FlightProfilePoint) => void\n  referenceAltitude?: number  — Optional horizontal reference in altitudeUnit.\n  className?: string bpm.flightMap bpm.flightInstruments bpm.timeline affichage entity Explorer l’altitude d’un avion au fil du temps ou de la distance avec une référence optionnelle. bpm.flightMap bpm.flightInstruments Les échantillons doivent être ordonnés en x ; les trous ne sont pas interpolés. Composant React SSR-safe ; API typée et exemples dans BPM_API.md. Données sérialisables et renderers React optionnels."
+    },
+    {
+      "slug": "fontspecimen",
+      "name": "bpm.fontSpecimen",
+      "description": "Comparer une phrase dans les rôles titre, texte et chiffres de la charte active.",
+      "category": "Affichage de données",
+      "status": "uncurated",
+      "fullDescription": "Comparer une phrase dans les rôles titre, texte et chiffres de la charte active.",
+      "props": "  sample*: string\n  numbers?: string\n  size?: number",
+      "example": "bpm.fontSpecimen({sample:\"Équinoxe\",numbers:\"17:42\"})",
+      "associated": [
+        "bpm.title"
+      ],
+      "semantics": {
+        "semanticRole": "affichage",
+        "frame": "meta",
+        "agentGuidance": {
+          "use": "Comparer une phrase dans les rôles titre, texte et chiffres de la charte active.",
+          "pairWith": [
+            "bpm.title"
+          ],
+          "avoid": "Pour une édition de police, utiliser un éditeur spécialisé. Pour un titre seul, utiliser bpm.title."
+        },
+        "contextHints": [
+          "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+        ],
+        "status": "proposed"
+      },
+      "_haystack": "bpm.fontSpecimen fontspecimen Comparer une phrase dans les rôles titre, texte et chiffres de la charte active. Affichage de données Comparer une phrase dans les rôles titre, texte et chiffres de la charte active.   sample*: string\n  numbers?: string\n  size?: number bpm.title affichage meta Comparer une phrase dans les rôles titre, texte et chiffres de la charte active. bpm.title Pour une édition de police, utiliser un éditeur spécialisé. Pour un titre seul, utiliser bpm.title. Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
     },
     {
       "slug": "free",
@@ -5188,6 +5333,35 @@
       "_haystack": "bpm.page page Conteneur page (core). Mise en page Conteneur page (core).   children*: React.ReactNode conteneur section Centrer une courte page de lecture dans une colonne à largeur limitée. bpm.title bpm.text Pour une application avec navigation et panneaux persistants, préférer bpm.pageLayout. Passer le contenu dans children. Vérifier l’espace disponible avant d’y loger un tableau large."
     },
     {
+      "slug": "passwordfield",
+      "name": "bpm.passwordField",
+      "description": "Saisir un mot de passe avec affichage temporaire et masquage à la sortie du groupe.",
+      "category": "Interaction",
+      "status": "uncurated",
+      "fullDescription": "Saisir un mot de passe avec affichage temporaire et masquage à la sortie du groupe.",
+      "props": "  label*: string\n  name*: string\n  newPassword?: boolean\n  disabled?: boolean\n  required?: boolean\n  onChange?: (text: string) => void",
+      "example": "bpm.passwordField({label:\"Mot de passe\",name:\"password\"})",
+      "associated": [
+        "bpm.input"
+      ],
+      "semantics": {
+        "semanticRole": "saisie",
+        "frame": "entity",
+        "agentGuidance": {
+          "use": "Saisir un mot de passe avec affichage temporaire et masquage à la sortie du groupe.",
+          "pairWith": [
+            "bpm.input"
+          ],
+          "avoid": "Ce champ ne vérifie pas les identifiants. Pour un texte visible, employer bpm.input."
+        },
+        "contextHints": [
+          "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+        ],
+        "status": "proposed"
+      },
+      "_haystack": "bpm.passwordField passwordfield Saisir un mot de passe avec affichage temporaire et masquage à la sortie du groupe. Interaction Saisir un mot de passe avec affichage temporaire et masquage à la sortie du groupe.   label*: string\n  name*: string\n  newPassword?: boolean\n  disabled?: boolean\n  required?: boolean\n  onChange?: (text: string) => void bpm.input saisie entity Saisir un mot de passe avec affichage temporaire et masquage à la sortie du groupe. bpm.input Ce champ ne vérifie pas les identifiants. Pour un texte visible, employer bpm.input. Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+    },
+    {
       "slug": "pivottable",
       "name": "bpm.pivotTable",
       "description": "Tableau croisé dynamique avec agrégation (sum, avg, count, min, max), tri et heatmap.",
@@ -5391,6 +5565,35 @@
         "status": "proposed"
       },
       "_haystack": "bpm.progressRing progressring Anneau de progression circulaire SVG avec animation de transition. Feedback Anneau de progression circulaire SVG avec animation de transition.   value*: number | TrajectoryPoint[]  — Valeur actuelle, ou trajectoire v(t) [{t, v}] (le dernier point remplit l'anneau, la tendance est révélée au centre si context est fourni).\n  max?: number\n  size?: number\n  strokeWidth?: number\n  className?: string\n  context?: InterpretContext  — Contexte de jugement { reference, direction, comparisonFrame? } : l'anneau prend la couleur du jugement (favorable/neutre/défavorable) au lieu de l'accent. Additif : sans context, rendu inchangé. bpm.progress bpm.liveGauge bpm.metric indicateur kpi progression ratio borne-cible instantane Résumer dans un anneau la part accomplie d’un objectif borné. bpm.labelValue bpm.metric Employer bpm.spinner lorsque l’effort restant est inconnu. Utiliser un maximum strictement positif et une valeur dans la même unité. Indiquer aussi le rapport sous forme textuelle. contraste-avec bpm.progress L’anneau isole une progression, les barres alignées facilitent la comparaison."
+    },
+    {
+      "slug": "quantitystepper",
+      "name": "bpm.quantityStepper",
+      "description": "Ajuster une quantité entière bornée par pas avec deux commandes.",
+      "category": "Interaction",
+      "status": "uncurated",
+      "fullDescription": "Ajuster une quantité entière bornée par pas avec deux commandes.",
+      "props": "  label*: string\n  value*: number\n  min*: number\n  max*: number\n  step?: number\n  onChange*: (value: number) => void\n  disabled?: boolean",
+      "example": "bpm.quantityStepper({label:\"Lots\",value:2,min:1,max:10,onChange:()=>{}})",
+      "associated": [
+        "bpm.numberInput"
+      ],
+      "semantics": {
+        "semanticRole": "saisie",
+        "frame": "entity",
+        "agentGuidance": {
+          "use": "Ajuster une quantité entière bornée par pas avec deux commandes.",
+          "pairWith": [
+            "bpm.numberInput"
+          ],
+          "avoid": "Pour un montant décimal libre, utiliser bpm.numberInput."
+        },
+        "contextHints": [
+          "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+        ],
+        "status": "proposed"
+      },
+      "_haystack": "bpm.quantityStepper quantitystepper Ajuster une quantité entière bornée par pas avec deux commandes. Interaction Ajuster une quantité entière bornée par pas avec deux commandes.   label*: string\n  value*: number\n  min*: number\n  max*: number\n  step?: number\n  onChange*: (value: number) => void\n  disabled?: boolean bpm.numberInput saisie entity Ajuster une quantité entière bornée par pas avec deux commandes. bpm.numberInput Pour un montant décimal libre, utiliser bpm.numberInput. Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
     },
     {
       "slug": "radarchart",
@@ -5599,6 +5802,35 @@
       "_haystack": "bpm.scheduler scheduler Calendrier/agenda avec vues jour, semaine et mois, gestion d'événements et de ressources. Affichage de données Calendrier/agenda avec vues jour, semaine et mois, gestion d'événements et de ressources.   view*: \"day\" | \"week\" | \"month\"\n  events*: SchedulerEvent[]\n  resources?: SchedulerResource[]\n  onEventClick*: (ev: SchedulerEvent) => void\n  onSlotClick*: (dayStart: Date, hour: number) => void\n  startHour?: number\n  endHour?: number\n  locale?: string  — Locale BCP-47 des dates ET des libellés de navigation. Absente = locale du moteur (comportement historique).\n  labels?: SchedulerNavLabels  — Surcharge des trois mots que `Intl` ne rend pas. Absente = dérivée de `locale`. bpm.calendar bpm.timeline composite event Agenda autoporteur d'événements positionnés dans le temps (jour/semaine/mois) : afficher, créer au clic sur un créneau, répartir par ressource. bpm.timeline bpm.badge bpm.drawer Planning de tâches à dépendances (bpm.gantt) ou historique chronologique en lecture seule (bpm.timeline). Événements datés (start/end, ressource optionnelle) projetés sur une grille calendaire ; le clic sur créneau ouvre la création."
     },
     {
+      "slug": "searchfield",
+      "name": "bpm.searchField",
+      "description": "Filtrer une liste avec une requête effaçable, sans perdre le focus.",
+      "category": "Interaction",
+      "status": "uncurated",
+      "fullDescription": "Filtrer une liste avec une requête effaçable, sans perdre le focus.",
+      "props": "  label*: string\n  value*: string\n  onChange*: (value: string) => void\n  disabled?: boolean\n  results?: number",
+      "example": "bpm.searchField({label:\"Rechercher\", value:\"\", onChange: () => {}})",
+      "associated": [
+        "bpm.table"
+      ],
+      "semantics": {
+        "semanticRole": "saisie",
+        "frame": "entity",
+        "agentGuidance": {
+          "use": "Filtrer une liste avec une requête effaçable, sans perdre le focus.",
+          "pairWith": [
+            "bpm.table"
+          ],
+          "avoid": "Pour compléter une entité distante, utiliser bpm.autocomplete."
+        },
+        "contextHints": [
+          "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+        ],
+        "status": "proposed"
+      },
+      "_haystack": "bpm.searchField searchfield Filtrer une liste avec une requête effaçable, sans perdre le focus. Interaction Filtrer une liste avec une requête effaçable, sans perdre le focus.   label*: string\n  value*: string\n  onChange*: (value: string) => void\n  disabled?: boolean\n  results?: number bpm.table saisie entity Filtrer une liste avec une requête effaçable, sans perdre le focus. bpm.table Pour compléter une entité distante, utiliser bpm.autocomplete. Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+    },
+    {
       "slug": "seatmap",
       "name": "bpm.seatMap",
       "description": "Plan de cabine d'avion configurable : rangées libres, couloirs, classes, issues et sièges disponibles/occupés/bloqués, sélection simple ou multiple et rendu de siège personnalisable.",
@@ -5629,6 +5861,35 @@
         "status": "proposed"
       },
       "_haystack": "bpm.seatMap seatmap Plan de cabine d'avion configurable : rangées libres, couloirs, classes, issues et sièges disponibles/occupés/bloqués, sélection simple ou multiple et rendu de siège personnalisable. Interaction Plan de cabine d'avion configurable : rangées libres, couloirs, classes, issues et sièges disponibles/occupés/bloqués, sélection simple ou multiple et rendu de siège personnalisable.   rows?: CabinRow[]\n  selectedSeatIds?: string[]\n  defaultSelectedSeatIds?: string[]\n  onSelectionChange?: (ids: string[], seat: CabinSeat) => void\n  multiple?: boolean\n  title?: string\n  renderSeat?: (seat: CabinSeat, selected: boolean) => React.ReactNode  — Custom seat content, inside the existing accessible button.\n  children?: React.ReactNode\n  className?: string bpm.airportBoard bpm.flightMap bpm.card saisie entity Sélectionner des sièges dans une cabine d’avion dont rangées, couloirs, classes et issues sont configurables. bpm.airportBoard bpm.card La sélection exprime une intention ; la réservation et la disponibilité autoritaire relèvent de l’application. Composant React SSR-safe ; API typée et exemples dans BPM_API.md. Données sérialisables et renderers React optionnels."
+    },
+    {
+      "slug": "segmentedcontrol",
+      "name": "bpm.segmentedControl",
+      "description": "Choisir une valeur exclusive parmi quelques options visibles.",
+      "category": "Interaction",
+      "status": "uncurated",
+      "fullDescription": "Choisir une valeur exclusive parmi quelques options visibles.",
+      "props": "  label*: string\n  options*: string[]\n  value*: string\n  onChange*: (value: string) => void\n  disabled?: boolean",
+      "example": "bpm.segmentedControl({label:\"Durée\", options:[\"Jour\",\"Mois\"], value:\"Jour\",onChange:()=>{}})",
+      "associated": [
+        "bpm.radioGroup"
+      ],
+      "semantics": {
+        "semanticRole": "saisie",
+        "frame": "rule",
+        "agentGuidance": {
+          "use": "Choisir une valeur exclusive parmi quelques options visibles.",
+          "pairWith": [
+            "bpm.radioGroup"
+          ],
+          "avoid": "Pour changer de panneau, utiliser bpm.tabs."
+        },
+        "contextHints": [
+          "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+        ],
+        "status": "proposed"
+      },
+      "_haystack": "bpm.segmentedControl segmentedcontrol Choisir une valeur exclusive parmi quelques options visibles. Interaction Choisir une valeur exclusive parmi quelques options visibles.   label*: string\n  options*: string[]\n  value*: string\n  onChange*: (value: string) => void\n  disabled?: boolean bpm.radioGroup saisie rule Choisir une valeur exclusive parmi quelques options visibles. bpm.radioGroup Pour changer de panneau, utiliser bpm.tabs. Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
     },
     {
       "slug": "sensorgrid",
@@ -5907,6 +6168,64 @@
       "_haystack": "bpm.suggestionCard suggestioncard Carte de suggestion IA avec titre, description, barre de confiance et boutons d'action. IA & Spécialisés Carte de suggestion IA avec titre, description, barre de confiance et boutons d'action.   title*: string\n  description*: string\n  confidence?: number\n  icon?: string\n  actions*: { label: string; onClick: () => void; variant?: \"primary\" | \"secondary\" }[]\n  dismissable?: boolean\n  onDismiss?: () => void\n  className?: string bpm.card bpm.message composite ai Présenter une proposition avec ses explications et laisser l’utilisateur choisir une action ou la rejeter. bpm.diffViewer bpm.confirmModal Pour un fait avéré sans décision à prendre, employer bpm.message. Renseigner la confiance uniquement si sa signification est connue. Distinguer la fermeture de la carte de l’exécution d’une action."
     },
     {
+      "slug": "syncstatus",
+      "name": "bpm.syncStatus",
+      "description": "Préciser si les données sont locales, en attente, en cours, synchronisées ou en erreur.",
+      "category": "Feedback",
+      "status": "uncurated",
+      "fullDescription": "Préciser si les données sont locales, en attente, en cours, synchronisées ou en erreur.",
+      "props": "  state*: \"local\" | \"queued\" | \"syncing\" | \"synced\" | \"failed\"\n  onRetry?: () => void",
+      "example": "bpm.syncStatus({state:\"local\"})",
+      "associated": [
+        "bpm.offlineIndicator"
+      ],
+      "semantics": {
+        "semanticRole": "feedback",
+        "frame": "connector",
+        "agentGuidance": {
+          "use": "Préciser si les données sont locales, en attente, en cours, synchronisées ou en erreur.",
+          "pairWith": [
+            "bpm.offlineIndicator"
+          ],
+          "avoid": "Ne déduire aucun succès de la connexion seule. Pour l’état du réseau, utiliser bpm.offlineIndicator."
+        },
+        "contextHints": [
+          "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+        ],
+        "status": "proposed"
+      },
+      "_haystack": "bpm.syncStatus syncstatus Préciser si les données sont locales, en attente, en cours, synchronisées ou en erreur. Feedback Préciser si les données sont locales, en attente, en cours, synchronisées ou en erreur.   state*: \"local\" | \"queued\" | \"syncing\" | \"synced\" | \"failed\"\n  onRetry?: () => void bpm.offlineIndicator feedback connector Préciser si les données sont locales, en attente, en cours, synchronisées ou en erreur. bpm.offlineIndicator Ne déduire aucun succès de la connexion seule. Pour l’état du réseau, utiliser bpm.offlineIndicator. Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+    },
+    {
+      "slug": "tageditor",
+      "name": "bpm.tagEditor",
+      "description": "Ajouter et retirer des étiquettes libres en évitant les doublons.",
+      "category": "Interaction",
+      "status": "uncurated",
+      "fullDescription": "Ajouter et retirer des étiquettes libres en évitant les doublons.",
+      "props": "  label*: string\n  value*: string[]\n  onChange*: (tags: string[]) => void\n  disabled?: boolean",
+      "example": "bpm.tagEditor({label:\"Tags\",value:[\"Paris\"],onChange:()=>{}})",
+      "associated": [
+        "bpm.chip"
+      ],
+      "semantics": {
+        "semanticRole": "saisie",
+        "frame": "entity",
+        "agentGuidance": {
+          "use": "Ajouter et retirer des étiquettes libres en évitant les doublons.",
+          "pairWith": [
+            "bpm.chip"
+          ],
+          "avoid": "Pour une liste fermée, utiliser bpm.selectbox."
+        },
+        "contextHints": [
+          "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+        ],
+        "status": "proposed"
+      },
+      "_haystack": "bpm.tagEditor tageditor Ajouter et retirer des étiquettes libres en évitant les doublons. Interaction Ajouter et retirer des étiquettes libres en évitant les doublons.   label*: string\n  value*: string[]\n  onChange*: (tags: string[]) => void\n  disabled?: boolean bpm.chip saisie entity Ajouter et retirer des étiquettes libres en évitant les doublons. bpm.chip Pour une liste fermée, utiliser bpm.selectbox. Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+    },
+    {
       "slug": "title4",
       "name": "bpm.title4",
       "description": "Titre de niveau 4 implicite, ne pas passer level.",
@@ -6065,6 +6384,35 @@
         "status": "proposed"
       },
       "_haystack": "bpm.treemap treemap Visualisation treemap (carte de chaleur hiérarchique) en SVG avec algorithme squarify. Graphiques Visualisation treemap (carte de chaleur hiérarchique) en SVG avec algorithme squarify.   data*: TreemapItem[]\n  width?: number\n  height?: number\n  className?: string\n  context?: InterpretContext  — Contexte de jugement { reference, direction } : chaque tuile est jugée individuellement par interpret vs le repère (contour coloré par le verdict hors zone neutre, data-judgment par tuile). Pas de verdict agrégé : un total de tuiles hétérogènes n'a pas de jugement unique. Additif : sans context, rendu inchangé. bpm.heatmap bpm.pieChart bpm.sunburst indicateur kpi distribution contextuel contextuel Repérer les principales contributions à un ensemble par des surfaces proportionnelles. bpm.table bpm.barChart Pour des contributions négatives ou une réconciliation entre deux soldes, utiliser bpm.waterfall. Fournir des valeurs non négatives dans une unité commune. Comparer les tuiles au même repère uniquement si leurs définitions sont homogènes. contraste-avec bpm.barChart Les aires indiquent les parts d’un ensemble, les longueurs alignées les écarts entre catégories."
+    },
+    {
+      "slug": "undonotice",
+      "name": "bpm.undoNotice",
+      "description": "Confirmer une modification réversible et proposer son annulation explicite.",
+      "category": "Feedback",
+      "status": "uncurated",
+      "fullDescription": "Confirmer une modification réversible et proposer son annulation explicite.",
+      "props": "  message*: string\n  onUndo*: () => void\n  onDismiss*: () => void\n  pending?: boolean",
+      "example": "bpm.undoNotice({message:\"Note archivée\",onUndo:()=>{},onDismiss:()=>{}})",
+      "associated": [
+        "bpm.toast"
+      ],
+      "semantics": {
+        "semanticRole": "feedback",
+        "frame": "event",
+        "agentGuidance": {
+          "use": "Confirmer une modification réversible et proposer son annulation explicite.",
+          "pairWith": [
+            "bpm.toast"
+          ],
+          "avoid": "Pour une suppression définitive, demander une confirmation avec bpm.confirmModal."
+        },
+        "contextHints": [
+          "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+        ],
+        "status": "proposed"
+      },
+      "_haystack": "bpm.undoNotice undonotice Confirmer une modification réversible et proposer son annulation explicite. Feedback Confirmer une modification réversible et proposer son annulation explicite.   message*: string\n  onUndo*: () => void\n  onDismiss*: () => void\n  pending?: boolean bpm.toast feedback event Confirmer une modification réversible et proposer son annulation explicite. bpm.toast Pour une suppression définitive, demander une confirmation avec bpm.confirmModal. Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
     },
     {
       "slug": "waterfall",

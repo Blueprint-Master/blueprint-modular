@@ -79,7 +79,7 @@ export function Changelog({ changes, groupByDate = false, maxItems, className = 
   }, [slice, groupByDate]);
 
   return (
-    <div className={`bpm-changelog ${className}`.trim()} role="feed" aria-label="Journal des modifications">
+    <div className={`bpm-changelog ${className}`.trim()} role={slice.length ? "feed" : "region"} aria-label="Journal des modifications">
       {groups.map((g, gi) => (
         <div key={gi}>
           {g.label && (

@@ -238,7 +238,7 @@ export function MasterDetail<T extends Record<string, unknown>>({
             padding: 24,
           }}
         >
-          <span className="material-symbols-outlined" aria-hidden style={{ fontSize: 40, opacity: 0.45, marginBottom: 8 }}>
+          <span className="material-symbols-outlined" aria-hidden style={{ fontSize: 40, marginBottom: 8 }}>
             touch_app
           </span>
           {effEmptyDetailMessage}

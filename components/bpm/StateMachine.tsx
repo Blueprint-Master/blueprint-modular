@@ -70,9 +70,9 @@ export function StateMachine({
   return (
     <div className={className} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <svg
-        width={width}
+        viewBox={`0 0 ${width} ${height}`} width={width}
         height={height}
-        style={{ background: "var(--bpm-bg-secondary)", borderRadius: "var(--bpm-radius)" }}
+        style={{ maxWidth: "100%", height: "auto", background: "var(--bpm-bg-secondary)", borderRadius: "var(--bpm-radius)" }}
         aria-label="Machine à états"
       >
         {transitions.map((t, i) => {

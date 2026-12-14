@@ -350,6 +350,13 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "variant",
     "isLoading",
   ],
+  "conflictResolver": [
+    "revision",
+    "local",
+    "remote",
+    "onResolve",
+    "pending",
+  ],
   "container": [
     "children",
     "className",
@@ -360,6 +367,18 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "trigger",
     "triggerOn",
     "className",
+  ],
+  "copyField": [
+    "label",
+    "value",
+    "copy",
+    "disabled",
+  ],
+  "creationMenu": [
+    "label",
+    "actions",
+    "onChoose",
+    "disabled",
   ],
   "crud": [
     "title",
@@ -442,6 +461,10 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "icon",
     "action",
     "className",
+  ],
+  "errorSummary": [
+    "issues",
+    "onFocusField",
   ],
   "expander": [
     "title",
@@ -537,6 +560,11 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "onTransition",
     "direction",
     "className",
+  ],
+  "fontSpecimen": [
+    "sample",
+    "numbers",
+    "size",
   ],
   "free": [],
   "funnelChart": [
@@ -927,6 +955,14 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "children",
     "className",
   ],
+  "passwordField": [
+    "label",
+    "name",
+    "newPassword",
+    "disabled",
+    "required",
+    "onChange",
+  ],
   "pdfViewer": [
     "src",
     "title",
@@ -1014,6 +1050,15 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "fgColor",
     "bgColor",
     "className",
+  ],
+  "quantityStepper": [
+    "label",
+    "value",
+    "min",
+    "max",
+    "step",
+    "onChange",
+    "disabled",
   ],
   "radarChart": [
     "axes",
@@ -1106,6 +1151,13 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "hideScrollbar",
     "className",
   ],
+  "searchField": [
+    "label",
+    "value",
+    "onChange",
+    "disabled",
+    "results",
+  ],
   "seatMap": [
     "rows",
     "selectedSeatIds",
@@ -1116,6 +1168,13 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "renderSeat",
     "children",
     "className",
+  ],
+  "segmentedControl": [
+    "label",
+    "options",
+    "value",
+    "onChange",
+    "disabled",
   ],
   "selectbox": [
     "label",
@@ -1258,6 +1317,10 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "onDismiss",
     "className",
   ],
+  "syncStatus": [
+    "state",
+    "onRetry",
+  ],
   "table": [
     "columns",
     "data",
@@ -1285,6 +1348,12 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "defaultTab",
     "onChange",
     "className",
+  ],
+  "tagEditor": [
+    "label",
+    "value",
+    "onChange",
+    "disabled",
   ],
   "text": [
     "children",
@@ -1440,6 +1509,12 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "onSelect",
     "selectedId",
     "className",
+  ],
+  "undoNotice": [
+    "message",
+    "onUndo",
+    "onDismiss",
+    "pending",
   ],
   "video": [
     "src",

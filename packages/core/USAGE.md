@@ -1,7 +1,7 @@
 # @blueprint-modular/core — Guide d'intégration
 ## Identité produit et structure adaptative · 0.4.0
 
-Pour un produit neuf, commencer par son identité et ses parcours. Les 172 entrées du registre restent accessibles par le même objet `bpm`. Les points d’entrée ci-dessous peuvent être chargés séparément.
+Pour un produit neuf, commencer par son identité et ses parcours. Les 184 entrées du registre restent accessibles par le même objet `bpm`. Les points d’entrée ci-dessous peuvent être chargés séparément.
 
 ```sh
 npx --no-install bpm-identity init > identite.json
@@ -150,3 +150,20 @@ Les exports nommés `Metric`, `Badge`, `LineChart`, `BarChart` et `MetricRow` de
 ### Maintenir l’écran allumé
 
 Dans un composant React côté client, importer `useScreenWakeLock` depuis `@blueprint-modular/core/keep-screen-on`. Une action utilisateur appelle `chooseDuration(5)`, `chooseDuration(15)`, `chooseDuration(30)`, `chooseDuration(60)` ou `chooseDuration(-1)` pour une séance sans limite de temps. `chooseDuration(0)` arrête la séance. Le hook expose `supported`, `active`, `duration`, `remainingSeconds` et `error`. L’écran est libéré quand le composant est démonté. Chaque ouverture commence en mode éteint.
+
+## Composants partagés · 0.4.1
+
+```tsx
+import { bpm, BpmI18nProvider } from "@blueprint-modular/core/portable";
+import "@blueprint-modular/core/portable.css";
+
+export function Copies({ value, onChange }: { value: number; onChange: (v: number) => void }) {
+  return <BpmI18nProvider locale="fr">
+    {bpm.quantityStepper({ label: "Exemplaires", min: 1, max: 8, value, onChange })}
+  </BpmI18nProvider>;
+}
+```
+
+Le sous-ensemble réutilise les fonctions du paquet principal. Charger aussi le CSS de l’identité compilée et ses polices sur chaque hôte. Les douze entrées sont `searchField`, `segmentedControl`, `tagEditor`, `quantityStepper`, `copyField`, `passwordField`, `errorSummary`, `undoNotice`, `syncStatus`, `conflictResolver`, `creationMenu` et `fontSpecimen`. L’hôte fournit les données, la traduction des libellés, le presse-papiers et les actions métier. La bibliothèque n’effectue aucune synchronisation réseau par elle-même.
+
+Voir `examples/portable` dans le dépôt pour construire les quatre hôtes et vérifier leur identité.

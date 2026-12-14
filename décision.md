@@ -31,3 +31,15 @@ Pour revenir à la version précédente, restaurer le manifeste et le verrou de 
 ## Vérification dans le module Rapports
 
 Le parcours installé attendait le nom exact « Choisir un modèle ». La première révision concaténait le libellé et la valeur. Le bouton reprend le nom visible et le libellé reste relié par sa description accessible. Un test couvre la sélection et la valeur choisie. Le scénario du produit installé reste inchangé.
+
+## 14 décembre 2026 · Core 0.4.1 · Proposition pour les quatre supports
+
+**Ce qui change.** Le registre passe de 172 à 184 entrées. Les douze ajouts couvrent les filtres et la saisie, le choix de création, la reprise après erreur, les conflits et la comparaison typographique. La recherche et les filtres du banc utilisent eux-mêmes deux de ces briques. La première livraison de Studio 2.1 demeure associée à Core 0.4.0. Un catalogue de composants et une palette de blocs composables ont des périmètres différents.
+
+**Identité.** Les importations du paquet principal et du sous-ensemble portable doivent désigner les mêmes fonctions. Un hôte choisit les données et les actions, le moteur choisit le rendu et les interactions. La version est figée pour chaque produit. La feuille d’identité, les fontes et les ressources sont contrôlées par empreinte. Les présélections imposées par l’identité permettent de garder des signatures différentes pour Mojinobi et les autres produits. Un correctif se fait dans le composant partagé. Il rejoint chaque produit après mise à jour et nouvel essai.
+
+**Périmètre des preuves.** Pour un même scénario, on peut comparer les pixels à largeur, moteur, densité et police identiques. Entre moteurs différents, vérifier la géométrie, les retours à la ligne, les gestes, le focus et la lisibilité. La sonde Android utilise WebView. Le logiciel local est une page autonome. Un contrôle Compose, SwiftUI ou Windows natif demanderait sa propre implémentation et des essais de conformité. Aucune parité native n’est présumée.
+
+**Audit du fonds.** Le premier passage sur les exemples minimaux à 360 pixels en clair a signalé 35 cas. Certains exemples omettaient leur contenu. D’autres ont révélé des défauts de composant. Les corrections portent entre autres sur les identifiants de champs multiples, les créneaux du calendrier, le nom des cellules, les graphiques redimensionnables, les messages transitoires, l’impression et les crédits des cartes. Les tests de non-régression s’ajoutent aux vérifications du registre, de la documentation et du paquet.
+
+**Décision de diffusion.** Le téléchargement privé est une version candidate. Les résultats détaillés, les réserves et les scripts sont fournis avec le kit. Une simulation de fenêtre Chrome ne vaut pas exécution dans une extension installée. Une vérification sur émulateur ne vaut pas recette sur Pixel. Aucun produit existant, compte, certificat ou site public n’est remplacé.

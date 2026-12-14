@@ -4,8 +4,8 @@
   "generated_by": "scripts/validate-semantics.py --write-ledger",
   "totals": {
     "components": {
-      "total": 172,
-      "proposed": 162,
+      "total": 184,
+      "proposed": 174,
       "needs-curation": 10
     }
   },
@@ -2069,8 +2069,59 @@
       "gap": ""
     },
     {
+      "slug": "conflictresolver",
+      "bpm": "bpm.conflictResolver",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
       "slug": "contextmenu",
       "bpm": "bpm.contextMenu",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "copyfield",
+      "bpm": "bpm.copyField",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "creationmenu",
+      "bpm": "bpm.creationMenu",
       "checks": {
         "present": true,
         "role": true,
@@ -2122,6 +2173,23 @@
     {
       "slug": "emailcomposer",
       "bpm": "bpm.emailComposer",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "errorsummary",
+      "bpm": "bpm.errorSummary",
       "checks": {
         "present": true,
         "role": true,
@@ -2190,6 +2258,23 @@
     {
       "slug": "flightprofile",
       "bpm": "bpm.flightProfile",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "fontspecimen",
+      "bpm": "bpm.fontSpecimen",
       "checks": {
         "present": true,
         "role": true,
@@ -2545,6 +2630,23 @@
       "gap": ""
     },
     {
+      "slug": "passwordfield",
+      "bpm": "bpm.passwordField",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
       "slug": "pivottable",
       "bpm": "bpm.pivotTable",
       "checks": {
@@ -2615,6 +2717,23 @@
     {
       "slug": "progressring",
       "bpm": "bpm.progressRing",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "quantitystepper",
+      "bpm": "bpm.quantityStepper",
       "checks": {
         "present": true,
         "role": true,
@@ -2732,8 +2851,42 @@
       "gap": ""
     },
     {
+      "slug": "searchfield",
+      "bpm": "bpm.searchField",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
       "slug": "seatmap",
       "bpm": "bpm.seatMap",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "segmentedcontrol",
+      "bpm": "bpm.segmentedControl",
       "checks": {
         "present": true,
         "role": true,
@@ -2885,6 +3038,40 @@
       "gap": ""
     },
     {
+      "slug": "syncstatus",
+      "bpm": "bpm.syncStatus",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "tageditor",
+      "bpm": "bpm.tagEditor",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
       "slug": "title4",
       "bpm": "bpm.title4",
       "checks": {
@@ -2955,6 +3142,23 @@
     {
       "slug": "treemap",
       "bpm": "bpm.treemap",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "undonotice",
+      "bpm": "bpm.undoNotice",
       "checks": {
         "present": true,
         "role": true,

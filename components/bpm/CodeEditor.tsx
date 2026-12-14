@@ -1,5 +1,6 @@
 "use client";
 
+import { useBpmLocale } from "./i18n";
 import React from "react";
 
 /**
@@ -43,10 +44,11 @@ export function CodeEditor({
   placeholder = "",
   className = "",
 }: CodeEditorProps) {
+  const en = useBpmLocale() === "en";
   const h = typeof height === "number" ? `${height}px` : height;
 
   return (
-    <textarea
+    <textarea aria-label={placeholder || (en ? "Source code" : "Code source")}
       value={value}
       onChange={(e) => onChange(e.target.value)}
       readOnly={readOnly}

@@ -42,7 +42,7 @@ MCP_REGISTRY = REPO_ROOT / "lib" / "generated" / "mcp-registry.json"
 
 # La couverture doit suivre les futurs ajouts. Le plancher détecte aussi
 # un retrait accidentel du barrel qui se propagerait à tous les fichiers.
-ANNOTATED_BASELINE = 172
+ANNOTATED_BASELINE = 184
 
 
 def load_generator():
