@@ -301,7 +301,7 @@ Le connecteur accepte `suggest_composition(need, limit?, target="html")` et four
 
 ## Identité produit et structure adaptative · 0.4.0
 
-Pour un produit neuf, commencer par son identité et ses parcours. Les 184 entrées du registre restent accessibles par le même objet `bpm`. Les points d’entrée ci-dessous peuvent être chargés séparément.
+Pour un produit neuf, commencer par son identité et ses parcours. Les 188 entrées du registre restent accessibles par le même objet `bpm`. Les points d’entrée ci-dessous peuvent être chargés séparément.
 
 ```sh
 npx --no-install bpm-identity init > identite.json

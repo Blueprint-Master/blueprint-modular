@@ -29,6 +29,7 @@
   "chat": "bpm.chat({ placeholder: \"Votre question\" })",
   "chatinterface": "bpm.chatInterface({ messages: [{ id: \"1\", role: \"user\", content: \"Bonjour\" }], onSend: (msg) => sendMessage(msg) })",
   "checkbox": "bpm.checkbox({ label: \"J'accepte les conditions\", checked: false, onChange: setAccepted })",
+  "checklist": "bpm.checklist({label:\"Départ\",items:[{id:\"a\",label:\"Passeport\"}],checked:[],onChange:()=>{}})",
   "chip": "bpm.chip({ label: \"React\", variant: \"primary\", onDelete: () => removeTag(\"React\") })",
   "codeblock": "bpm.codeBlock({ code: \"npm install",
   "codeeditor": "bpm.codeEditor({ value: code, onChange: setCode, language: \"json\", height: 400 })",
@@ -131,6 +132,7 @@
   "rating": "bpm.rating({ value: 3, max: 5, onChange: setRating, size: \"medium\" })",
   "relationgraph": "bpm.relationGraph({ nodes: [{ id: \"1\", label: \"A\" }], edges: [{ from: \"1\", to: \"2\" }], layout: \"force\" })",
   "reportpage": "bpm.reportPage({ title: \"Rapport mensuel\", sections: [{ type: \"heading\", text: \"Résumé\" }, { type: \"kpi\", label: \"CA\", value: \"150k€\" }] })",
+  "reviewcard": "bpm.reviewCard({question:\"Capitale du Japon ?\",answer:\"Tokyo\"})",
   "richtexteditor": "bpm.richTextEditor({ value: html, onChange: ({ html, markdown }) => save(html), placeholder: \"Rédigez ici...\" })",
   "routeplanner": "bpm.routePlanner({ stops: [{ id: \"1\", label: \"Paris\", position: [48.85, 2.35] }], onReorder: setStops, showDistance: true })",
   "scatterchart": "bpm.scatterChart({ data: [{ x: 1, y: 10 }, { x: 2, y: 25 }], color: \"#3b82f6\", radius: 5 })",
@@ -156,6 +158,7 @@
   "stepper": "bpm.stepper({ steps: [{ label: \"Panier\" }, { label: \"Livraison\" }, { label: \"Paiement\" }], currentStep: 1 })",
   "streamingtext": "bpm.streamingText({ content: partialText, isStreaming: true, renderMarkdown: true })",
   "suggestioncard": "bpm.suggestionCard({ title: \"Suggestion\", description: \"Détail...\", confidence: 85, actions: [{ label: \"Appliquer\", onClick: apply, variant: \"primary\" }] })",
+  "swatchpicker": "bpm.swatchPicker({label:\"Encre\",options:[{label:\"Nuit\",hex:\"#153758\"}],value:\"#153758\",onChange:()=>{}})",
   "syncstatus": "bpm.syncStatus({state:\"local\"})",
   "table": "bpm.table({ columns: [{ key: \"nom\", label: \"Nom\" }, { key: \"montant\", label: \"Montant\", align: \"right\" }], data: rows, striped: true, hover: true })",
   "tabs": "bpm.tabs({ tabs: [{ label: \"Aperçu\", content: <Overview /> }, { label: \"Détails\", content: <Details /> }], defaultTab: 0 })",
@@ -182,5 +185,6 @@
   "undonotice": "bpm.undoNotice({message:\"Note archivée\",onUndo:()=>{},onDismiss:()=>{}})",
   "video": "bpm.video({ src: \"/videos/demo.mp4\", controls: true, width: 640, height: 360 })",
   "waterfall": "bpm.waterfall({ data: [{ label: \"Début\", value: 100, type: \"start\" }, { label: \"+Ventes\", value: 50 }, { label: \"Total\", value: 150, type: \"total\" }] })",
-  "wizardform": "bpm.wizardForm({ steps: [{ title: \"Profil\", content: <>…</> }], onComplete: handleDone })"
+  "wizardform": "bpm.wizardForm({ steps: [{ title: \"Profil\", content: <>…</> }], onComplete: handleDone })",
+  "worldclock": "bpm.worldClock({instant:1735689600000,cities:[{name:\"Paris\",zone:\"Europe/Paris\"}]})"
 }

@@ -1,6 +1,6 @@
 {
   "name": "@blueprint-modular/core",
-  "version": "0.4.1",
+  "version": "0.4.2",
   "description": "Blueprint Modular — composants React pour apps de données",
   "repository": {
     "type": "git",
@@ -76,6 +76,7 @@
       "import": "./dist/themes/index.mjs",
       "require": "./dist/themes/index.js"
     },
+    "./selection": "./bin/selection.mjs",
     "./catalogue.json": "./dist/catalogue.json",
     "./portable": {
       "types": "./dist/packages/core/src/portable/index.d.ts",

@@ -9,11 +9,11 @@ with sync_playwright() as pw:
     p.on("console",lambda e: print(e.text[:140]) if e.type=='error' else None)
     for width in (320,1280):
         p.set_viewport_size(dict(width=width,height=850))
-        p.goto(Path("Modular-0.4.1.html").resolve().as_uri())
+        p.goto(Path("Modular-0.4.2.html").resolve().as_uri())
         p.click("#open")
-        assert p.locator('#catalogue details:visible').count()==184
+        assert p.locator('#catalogue details:visible').count()==188
         p.select_option('#scope','bench')
-        assert p.locator('#catalogue details:visible').count()==12
+        assert p.locator('#catalogue details:visible').count()==16
         p.fill('#find','creationmenu')
         assert p.locator('#catalogue details:visible').count()==1
         p.click('#catalogue details:visible summary')

@@ -12,6 +12,8 @@ function Bench() {
     [saved, save] = useState(false),
     [notice, show] = useState(true),
     [decision, pick] = useState(""),
+    [checked, mark] = useState([]),
+    [color, colour] = useState("#153758"),
     [created, create] = useState("");
   React.useEffect(() => {
     document.documentElement.lang = en ? "en" : "fr";
@@ -25,6 +27,58 @@ function Bench() {
     both: t("Les deux", "Both"),
   };
   const blocks = [
+    [
+      "reviewCard",
+      "input",
+      t("Révision", "Recall"),
+      bpm.reviewCard({
+        question: t(
+          "Quelle est la capitale du Japon ?",
+          "What is the capital of Japan?",
+        ),
+        answer: "Tokyo",
+      }),
+    ],
+    [
+      "swatchPicker",
+      "input",
+      t("Nuancier", "Swatches"),
+      bpm.swatchPicker({
+        label: t("Encre", "Ink"),
+        value: color,
+        onChange: colour,
+        options: [
+          { label: t("Nuit", "Night"), hex: "#153758" },
+          { label: t("Mousse", "Moss"), hex: "#32663d" },
+        ],
+      }),
+    ],
+    [
+      "checklist",
+      "feedback",
+      t("Préparatifs", "Checklist"),
+      bpm.checklist({
+        label: t("Voyage", "Travel"),
+        items: [
+          { id: "a", label: t("Billet", "Ticket") },
+          { id: "b", label: t("Passeport", "Passport") },
+        ],
+        checked,
+        onChange: mark,
+      }),
+    ],
+    [
+      "worldClock",
+      "feedback",
+      t("Heure mondiale", "World time"),
+      bpm.worldClock({
+        instant: Date.UTC(2026, 11, 14, 9, 30),
+        cities: [
+          { name: "Paris", zone: "Europe/Paris" },
+          { name: "Tokyo", zone: "Asia/Tokyo" },
+        ],
+      }),
+    ],
     [
       "quantityStepper",
       "input",
@@ -189,12 +243,12 @@ function Bench() {
           </div>
         </header>
         <article>
-          <small>CORE 0.4.1</small>
+          <small>CORE 0.4.2</small>
           <h1>{t("Épreuve de composants", "Component proofs")}</h1>
           <p>
             {t(
-              "Dix exemples et deux filtres à essayer. Les données de cette page sont fictives et disparaissent à la fermeture.",
-              "Try ten examples and two filters. Sample data is discarded when you close the page.",
+              "Quatorze exemples et deux filtres à essayer. Les données de cette page sont fictives et disparaissent à la fermeture.",
+              "Try fourteen examples and two filters. Sample data is discarded when you close the page.",
             )}
           </p>
           <div className="filters">

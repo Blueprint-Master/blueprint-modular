@@ -26,7 +26,19 @@ export type { CreationMenuProps } from "../../../../components/bpm/CreationMenu"
 import { FontSpecimen } from "../../../../components/bpm/FontSpecimen";
 export type { FontSpecimenProps } from "../../../../components/bpm/FontSpecimen";
 
+import { ReviewCard } from "../../../../components/bpm/ReviewCard";
+export type { ReviewCardProps } from "../../../../components/bpm/ReviewCard";
+import { SwatchPicker } from "../../../../components/bpm/SwatchPicker";
+export type { SwatchPickerProps } from "../../../../components/bpm/SwatchPicker";
+import { Checklist } from "../../../../components/bpm/Checklist";
+export type { ChecklistProps } from "../../../../components/bpm/Checklist";
+import { WorldClock } from "../../../../components/bpm/WorldClock";
+export type { WorldClockProps } from "../../../../components/bpm/WorldClock";
 export const bpm = {
+  worldClock: wrap(WorldClock),
+  checklist: wrap(Checklist),
+  swatchPicker: wrap(SwatchPicker),
+  reviewCard: wrap(ReviewCard),
   searchField: wrap(SearchField),
   segmentedControl: wrap(SegmentedControl),
   tagEditor: wrap(TagEditor),

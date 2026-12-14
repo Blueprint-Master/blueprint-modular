@@ -1,10 +1,10 @@
 # Une brique, quatre hôtes
 
-Ouvrir `Modular-0.4.1.html` dans le téléchargement pour parcourir le registre complet, puis essayer les douze commandes. Les exemples sont locaux. La synchronisation, les versions et l’annulation manipulent des données fictives. Ne jamais saisir de vrai mot de passe dans une démonstration.
+Ouvrir `Modular-0.4.2.html` dans le téléchargement pour parcourir le registre complet, puis essayer les seize commandes. Les exemples sont locaux. La synchronisation, les versions et l’annulation manipulent des données fictives. Ne jamais saisir de vrai mot de passe dans une démonstration.
 
 ## Construction
 
-Dans le dépôt, construire Core 0.4.1 puis préparer le consommateur autonome. Le paquet n’a pas à être publié sur npm.
+Dans le dépôt, construire Core 0.4.2 puis préparer le consommateur autonome. Le paquet n’a pas à être publié sur npm.
 
 ```sh
 cd packages/core
@@ -41,7 +41,7 @@ python report.py
 python test_report.py
 ```
 
-- `audit.py` isole les 184 exemples minimaux, bloque les requêtes HTTP externes, relève les erreurs JavaScript et le débordement horizontal du document, puis exécute axe-core sur le conteneur de chaque exemple. Les superpositions détachées du conteneur, les données distantes, les transitions longues et les écrans vides doivent être testés à part. Les éléments masqués au repos ne sont pas déclarés validés. Les règles incomplètes sont conservées pour examen.
+- `audit.py` isole les 188 exemples minimaux, bloque les requêtes HTTP externes, relève les erreurs JavaScript et le débordement horizontal du document, puis exécute axe-core sur le conteneur de chaque exemple. Les superpositions détachées du conteneur, les données distantes, les transitions longues et les écrans vides doivent être testés à part. Les éléments masqués au repos ne sont pas déclarés validés. Les règles incomplètes sont conservées pour examen.
 - `states.py` ouvre la palette de commandes, active le parcours guidé et simule le passage hors ligne puis le retour du réseau. Les trois contrôles masqués au repos sont ainsi testés une deuxième fois en situation.
 - `proof.py` vérifie les empreintes puis les actions et les captures intégrales à 320, 384, 768 et 1 280 pixels. Par défaut, il exige le contexte chrome-extension et lit le manifeste de l’extension chargée. La variable POPUP_FIXTURE=1 permet un contrôle séparé du fichier de popup sous sa politique de scripts. Cette exécution reste explicitement identifiée et ne vaut pas installation. Aucune capture entre deux hôtes ne constitue à elle seule une référence graphique validée.
 - Installer la sonde uniquement sur un émulateur de test indépendant. Le script Android construit un APK non signé pour instrumentation. Utiliser une signature de développement temporaire locale, jamais une signature de produit. Lancer `adb shell am start -n org.blueprint.modular.probe/.ProbeActivity --ez check true` et relever la ligne `MODULAR_QA PASS 24` dans `adb logcat -s ModularTest:I`. Le résultat Android est séparé du rapport Chrome.

@@ -147,6 +147,7 @@ _Couverture complète._
 | bpm.celestialScene | composite | entity | — | — | — | — | proposed |
 | bpm.changelog | affichage | event | — | — | — | — | proposed |
 | bpm.chat | composite | ai | — | — | — | — | proposed |
+| bpm.checklist | composite | workflow | — | — | — | — | proposed |
 | bpm.commentThread | composite | event | — | — | — | — | proposed |
 | bpm.comparison | indicateur | kpi | distribution, scalaire-kpi | contextuel | instantane | contraste-avec → bpm.metric | proposed |
 | bpm.conflictResolver | composite | workflow | — | — | — | — | proposed |
@@ -192,6 +193,7 @@ _Couverture complète._
 | bpm.radarChart | indicateur | kpi | distribution | contextuel | instantane | contraste-avec → bpm.barChart | proposed |
 | bpm.relationGraph | affichage | entity | — | — | — | — | proposed |
 | bpm.reportPage | composite | section | — | — | — | — | proposed |
+| bpm.reviewCard | composite | workflow | — | — | — | — | proposed |
 | bpm.richTextEditor | saisie | entity | — | — | — | — | proposed |
 | bpm.routePlanner | composite | entity | — | — | — | — | proposed |
 | bpm.scheduler | composite | event | — | — | — | — | proposed |
@@ -206,6 +208,7 @@ _Couverture complète._
 | bpm.splitView | conteneur | section | — | — | — | — | proposed |
 | bpm.stateMachine | composite | workflow | — | — | — | — | proposed |
 | bpm.suggestionCard | composite | ai | — | — | — | — | proposed |
+| bpm.swatchPicker | saisie | entity | — | — | — | — | proposed |
 | bpm.syncStatus | feedback | connector | — | — | — | — | proposed |
 | bpm.tagEditor | saisie | entity | — | — | — | — | proposed |
 | bpm.title4 | affichage | section | — | — | — | — | proposed |
@@ -215,6 +218,7 @@ _Couverture complète._
 | bpm.treemap | indicateur | kpi | distribution | contextuel | contextuel | contraste-avec → bpm.barChart | proposed |
 | bpm.undoNotice | feedback | event | — | — | — | — | proposed |
 | bpm.waterfall | indicateur | kpi | monetaire, scalaire-kpi | contextuel | cumule | contraste-avec → bpm.barChart | proposed |
+| bpm.worldClock | affichage | entity | — | — | — | — | proposed |
 
 ## Légende
 

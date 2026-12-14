@@ -15,8 +15,8 @@ if (location.search === "?check=1")
       check("font", document.fonts.check('16px "DM Sans"'));
       check(
         "mounted",
-        document.querySelectorAll("[data-proof]").length === 10 &&
-          document.querySelectorAll(".bpm-portable").length === 12,
+        document.querySelectorAll("[data-proof]").length === 14 &&
+          document.querySelectorAll(".bpm-portable").length === 16,
       );
       check("layout", document.documentElement.scrollWidth <= innerWidth + 1);
       check(
@@ -57,6 +57,17 @@ if (location.search === "?check=1")
       );
       const at = (key, selector) =>
         get('[data-proof="' + key + '"] ' + selector);
+      at("reviewCard", "button").click();
+      at("swatchPicker", "label:last-child input").click();
+      at("checklist", "input").click();
+      await until();
+      check(
+        "recall",
+        at("reviewCard", "button").getAttribute("aria-expanded") === "true",
+      );
+      check("swatch", at("swatchPicker", "label:last-child input").checked);
+      check("tasks", at("checklist", "output").textContent.startsWith("1 / 2"));
+      check("zones", at("worldClock", "time").textContent.includes("10:30"));
       at("tagEditor", "button[aria-label]").click();
       await until();
       check(
@@ -106,7 +117,7 @@ if (location.search === "?check=1")
       check(
         "clear",
         search.value === "" &&
-          document.querySelectorAll("[data-proof]").length === 10,
+          document.querySelectorAll("[data-proof]").length === 14,
       );
       search.blur();
       get("#theme").click();
@@ -126,7 +137,7 @@ if (location.search === "?check=1")
       );
       get(".filters .bpm-segment:last-child input").click();
       await until();
-      check("filter", document.querySelectorAll("[data-proof]").length === 4);
+      check("filter", document.querySelectorAll("[data-proof]").length === 6);
       check("overflow", document.documentElement.scrollWidth <= innerWidth + 1);
       document.title = "PASS " + log.length;
     } catch (e) {

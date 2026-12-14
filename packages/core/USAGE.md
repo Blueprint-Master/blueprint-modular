@@ -1,7 +1,7 @@
 # @blueprint-modular/core — Guide d'intégration
 ## Identité produit et structure adaptative · 0.4.0
 
-Pour un produit neuf, commencer par son identité et ses parcours. Les 184 entrées du registre restent accessibles par le même objet `bpm`. Les points d’entrée ci-dessous peuvent être chargés séparément.
+Pour un produit neuf, commencer par son identité et ses parcours. Les 188 entrées du registre restent accessibles par le même objet `bpm`. Les points d’entrée ci-dessous peuvent être chargés séparément.
 
 ```sh
 npx --no-install bpm-identity init > identite.json
@@ -167,3 +167,20 @@ export function Copies({ value, onChange }: { value: number; onChange: (v: numbe
 Le sous-ensemble réutilise les fonctions du paquet principal. Charger aussi le CSS de l’identité compilée et ses polices sur chaque hôte. Les douze entrées sont `searchField`, `segmentedControl`, `tagEditor`, `quantityStepper`, `copyField`, `passwordField`, `errorSummary`, `undoNotice`, `syncStatus`, `conflictResolver`, `creationMenu` et `fontSpecimen`. L’hôte fournit les données, la traduction des libellés, le presse-papiers et les actions métier. La bibliothèque n’effectue aucune synchronisation réseau par elle-même.
 
 Voir `examples/portable` dans le dépôt pour construire les quatre hôtes et vérifier leur identité.
+
+## Choisir une brique par son usage · 0.4.2
+
+Avec Node 22.12+ ou un bundler gérant les imports JSON, ce module ESM fonctionne localement. Un besoin par requête, en français ou en anglais. Les valeurs de target sont site, extension, desktop et app. L’identité de la brique reste la même. La note host indique ce qui dépend du support.
+
+```js
+import {select, describe} from "@blueprint-modular/core/selection"
+const result = select("Question avant la réponse",{target:"app",limit:3})
+if (["exact","suggested"].includes(result.status)) {
+  const component = describe(result.candidates[0].name)
+  console.log(component.name, component.required, component.example, component.avoid)
+}
+```
+
+exact signifie que le nom a été reconnu. suggested est une piste lexicale. ambiguous demande de lire les alternatives. unmatched appelle une abstention. Vérifier la fiche complète, ses dépendances et la validité des données avant insertion. Ne pas évaluer le code d’un exemple et ne pas inventer de fonction de rappel. La liste required est un aide-mémoire extrait du texte de props, pas un validateur TypeScript.
+
+Les quatre nouveaux exports portables sont reviewCard, swatchPicker, checklist et worldClock. Le premier ne planifie pas les révisions. Le second attend des couleurs #RRGGBB nommées. Le troisième délègue le stockage des identifiants cochés à l’hôte. Le dernier attend des millisecondes et des zones IANA. Utiliser le CSS et le fournisseur de langue de la section précédente.

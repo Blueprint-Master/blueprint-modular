@@ -13,7 +13,7 @@ with sync_playwright() as pw:
     pg.on("pageerror",lambda e: errors.append(str(e)[:140]))
     pg.goto(Path("audit/index.html").resolve().as_uri())
     keys=pg.evaluate("window.keys")
-    assert len(keys)==184
+    assert len(keys)==188
     results={}
     for width,theme in [(360,"light"),(1280,"light"),(360,"dark"),(1280,"dark")]:
         pg.locator("main").evaluate("(e,t)=>e.dataset.theme=t",theme)

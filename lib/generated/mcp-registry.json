@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-14T07:23:52.085Z",
+  "generatedAt": "2026-12-14T08:38:56.927Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
-  "total": 184,
+  "total": 188,
   "categories": [
     "Affichage de données",
     "Feedback",
@@ -4170,6 +4170,35 @@
       "_haystack": "bpm.chat chat Chat Ollama local (démo). IA & Spécialisés Chat Ollama local (démo).   model?: string\n  placeholder?: string composite ai Essayer une conversation avec un modèle Ollama installé sur le poste qui exécute le navigateur. bpm.modelSelector Pour une messagerie déployée ou un service distant, employer bpm.chatInterface. Vérifier le modèle installé et la disponibilité du service local sur le port 11434. Une URL localhost désigne le poste de l’utilisateur."
     },
     {
+      "slug": "checklist",
+      "name": "bpm.checklist",
+      "description": "Cocher plusieurs tâches indépendantes et suivre le nombre de tâches terminées.",
+      "category": "Interaction",
+      "status": "uncurated",
+      "fullDescription": "Cocher plusieurs tâches indépendantes et suivre le nombre de tâches terminées.",
+      "props": "  label*: string\n  items*: { id: string; label: string; disabled?: boolean }[]\n  checked*: string[]\n  onChange*: (ids: string[]) => void",
+      "example": "bpm.checklist({label:\"Départ\",items:[{id:\"a\",label:\"Passeport\"}],checked:[],onChange:()=>{}})",
+      "associated": [
+        "bpm.checkbox"
+      ],
+      "semantics": {
+        "semanticRole": "composite",
+        "frame": "workflow",
+        "agentGuidance": {
+          "use": "Cocher plusieurs tâches indépendantes et suivre le nombre de tâches terminées.",
+          "pairWith": [
+            "bpm.checkbox"
+          ],
+          "avoid": "Pour un choix unique, utiliser bpm.radioGroup."
+        },
+        "contextHints": [
+          "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+        ],
+        "status": "proposed"
+      },
+      "_haystack": "bpm.checklist checklist Cocher plusieurs tâches indépendantes et suivre le nombre de tâches terminées. Interaction Cocher plusieurs tâches indépendantes et suivre le nombre de tâches terminées.   label*: string\n  items*: { id: string; label: string; disabled?: boolean }[]\n  checked*: string[]\n  onChange*: (ids: string[]) => void bpm.checkbox composite workflow Cocher plusieurs tâches indépendantes et suivre le nombre de tâches terminées. bpm.checkbox Pour un choix unique, utiliser bpm.radioGroup. Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+    },
+    {
       "slug": "commentthread",
       "name": "bpm.commentThread",
       "description": "Fil de commentaires récursif avec réponses inline, dates relatives et profondeur configurable.",
@@ -5706,6 +5735,35 @@
       "_haystack": "bpm.reportPage reportpage Page de rapport structurée avec sections (titre, texte, tableau, graphique, KPI), impression PDF via window.print. Mise en page Page de rapport structurée avec sections (titre, texte, tableau, graphique, KPI), impression PDF via window.print.   title*: string\n  subtitle?: string\n  date?: string\n  logo?: React.ReactNode\n  sections*: ReportSection[]\n  exportable?: boolean\n  className?: string bpm.printLayout bpm.invoiceTemplate bpm.lineChart composite section Assembler un rapport daté en sections de texte, tableaux, indicateurs et graphiques imprimables. bpm.printLayout bpm.metric bpm.table Pour une analyse interactive de lignes brutes, préférer bpm.dataExplorer. Préciser la date d’arrêté, les unités et les sources. La sortie PDF dépend de la fonction d’impression du navigateur."
     },
     {
+      "slug": "reviewcard",
+      "name": "bpm.reviewCard",
+      "description": "Présenter la question avant la réponse et proposer un rappel actif.",
+      "category": "Interaction",
+      "status": "uncurated",
+      "fullDescription": "Présenter la question avant la réponse et proposer un rappel actif.",
+      "props": "  question*: string\n  answer*: string\n  onReview?: (recalled: boolean) => void",
+      "example": "bpm.reviewCard({question:\"Capitale du Japon ?\",answer:\"Tokyo\"})",
+      "associated": [
+        "bpm.progress"
+      ],
+      "semantics": {
+        "semanticRole": "composite",
+        "frame": "workflow",
+        "agentGuidance": {
+          "use": "Présenter la question avant la réponse et proposer un rappel actif.",
+          "pairWith": [
+            "bpm.progress"
+          ],
+          "avoid": "Pour une liste de réponses consultables, choisir bpm.accordion."
+        },
+        "contextHints": [
+          "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+        ],
+        "status": "proposed"
+      },
+      "_haystack": "bpm.reviewCard reviewcard Présenter la question avant la réponse et proposer un rappel actif. Interaction Présenter la question avant la réponse et proposer un rappel actif.   question*: string\n  answer*: string\n  onReview?: (recalled: boolean) => void bpm.progress composite workflow Présenter la question avant la réponse et proposer un rappel actif. bpm.progress Pour une liste de réponses consultables, choisir bpm.accordion. Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+    },
+    {
       "slug": "richtexteditor",
       "name": "bpm.richTextEditor",
       "description": "Éditeur WYSIWYG contentEditable avec barre d'outils (gras, italique, titres, listes, liens, images) et export HTML/Markdown.",
@@ -6168,6 +6226,35 @@
       "_haystack": "bpm.suggestionCard suggestioncard Carte de suggestion IA avec titre, description, barre de confiance et boutons d'action. IA & Spécialisés Carte de suggestion IA avec titre, description, barre de confiance et boutons d'action.   title*: string\n  description*: string\n  confidence?: number\n  icon?: string\n  actions*: { label: string; onClick: () => void; variant?: \"primary\" | \"secondary\" }[]\n  dismissable?: boolean\n  onDismiss?: () => void\n  className?: string bpm.card bpm.message composite ai Présenter une proposition avec ses explications et laisser l’utilisateur choisir une action ou la rejeter. bpm.diffViewer bpm.confirmModal Pour un fait avéré sans décision à prendre, employer bpm.message. Renseigner la confiance uniquement si sa signification est connue. Distinguer la fermeture de la carte de l’exécution d’une action."
     },
     {
+      "slug": "swatchpicker",
+      "name": "bpm.swatchPicker",
+      "description": "Sélectionner une teinte nommée dans un nuancier fermé, au clavier ou au toucher.",
+      "category": "Interaction",
+      "status": "uncurated",
+      "fullDescription": "Sélectionner une teinte nommée dans un nuancier fermé, au clavier ou au toucher.",
+      "props": "  label*: string\n  options*: { label: string; hex: string }[]\n  value*: string\n  onChange*: (hex: string) => void\n  disabled?: boolean",
+      "example": "bpm.swatchPicker({label:\"Encre\",options:[{label:\"Nuit\",hex:\"#153758\"}],value:\"#153758\",onChange:()=>{}})",
+      "associated": [
+        "bpm.colorPicker"
+      ],
+      "semantics": {
+        "semanticRole": "saisie",
+        "frame": "entity",
+        "agentGuidance": {
+          "use": "Sélectionner une teinte nommée dans un nuancier fermé, au clavier ou au toucher.",
+          "pairWith": [
+            "bpm.colorPicker"
+          ],
+          "avoid": "Pour créer une couleur libre, choisir bpm.colorPicker."
+        },
+        "contextHints": [
+          "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+        ],
+        "status": "proposed"
+      },
+      "_haystack": "bpm.swatchPicker swatchpicker Sélectionner une teinte nommée dans un nuancier fermé, au clavier ou au toucher. Interaction Sélectionner une teinte nommée dans un nuancier fermé, au clavier ou au toucher.   label*: string\n  options*: { label: string; hex: string }[]\n  value*: string\n  onChange*: (hex: string) => void\n  disabled?: boolean bpm.colorPicker saisie entity Sélectionner une teinte nommée dans un nuancier fermé, au clavier ou au toucher. bpm.colorPicker Pour créer une couleur libre, choisir bpm.colorPicker. Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+    },
+    {
       "slug": "syncstatus",
       "name": "bpm.syncStatus",
       "description": "Préciser si les données sont locales, en attente, en cours, synchronisées ou en erreur.",
@@ -6460,6 +6547,35 @@
         "status": "proposed"
       },
       "_haystack": "bpm.waterfall waterfall Graphique en cascade (waterfall chart) montrant l'évolution cumulative de valeurs positives/négatives. Graphiques Graphique en cascade (waterfall chart) montrant l'évolution cumulative de valeurs positives/négatives.   data*: WaterfallDatum[]\n  width?: number\n  height?: number\n  className?: string\n  context?: InterpretContext  — Contexte de jugement { reference, direction } : le cumul FINAL de la cascade est jugé par interpret — verdict écart au repère révélé sous le graphique (role=status), data-judgment. Additif : sans context, rendu inchangé. bpm.barChart bpm.stackedBarChart bpm.kpi indicateur kpi monetaire scalaire-kpi contextuel cumule Réconcilier deux soldes par leurs contributions positives et négatives dans un graphique en cascade. bpm.metric bpm.table Pour une série de niveaux successifs sans flux explicatifs, employer bpm.lineChart. Identifier le niveau initial, les variations signées et le total. Vérifier séparément que la somme des variations explique l’écart entre les soldes. contraste-avec bpm.barChart Une cascade montre comment chaque variation transforme le solde de départ."
+    },
+    {
+      "slug": "worldclock",
+      "name": "bpm.worldClock",
+      "description": "Afficher un instant dans plusieurs fuseaux horaires avec le jour local.",
+      "category": "Affichage de données",
+      "status": "uncurated",
+      "fullDescription": "Afficher un instant dans plusieurs fuseaux horaires avec le jour local.",
+      "props": "  instant*: number\n  cities*: { name: string; zone: string }[]",
+      "example": "bpm.worldClock({instant:1735689600000,cities:[{name:\"Paris\",zone:\"Europe/Paris\"}]})",
+      "associated": [
+        "bpm.timeInput"
+      ],
+      "semantics": {
+        "semanticRole": "affichage",
+        "frame": "entity",
+        "agentGuidance": {
+          "use": "Afficher un instant dans plusieurs fuseaux horaires avec le jour local.",
+          "pairWith": [
+            "bpm.timeInput"
+          ],
+          "avoid": "Pour choisir une heure de rendez-vous, utiliser bpm.timeInput."
+        },
+        "contextHints": [
+          "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+        ],
+        "status": "proposed"
+      },
+      "_haystack": "bpm.worldClock worldclock Afficher un instant dans plusieurs fuseaux horaires avec le jour local. Affichage de données Afficher un instant dans plusieurs fuseaux horaires avec le jour local.   instant*: number\n  cities*: { name: string; zone: string }[] bpm.timeInput affichage entity Afficher un instant dans plusieurs fuseaux horaires avec le jour local. bpm.timeInput Pour choisir une heure de rendez-vous, utiliser bpm.timeInput. Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
     }
   ]
 }

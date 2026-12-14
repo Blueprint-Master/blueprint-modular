@@ -1,0 +1,91 @@
+metric|Afficher un KPI de chiffre d’affaires avec son écart à l’objectif
+metricRow|Montrer plusieurs KPI côte à côte sur la même ligne
+comparison|Tableau comparatif de trois offres fournisseurs
+lineChart|Visualiser l’évolution mensuelle des ventes sous forme de courbe
+barChart|Comparer les volumes par atelier en barres verticales
+sparkline|Ajouter une mini courbe dans chaque cellule du tableau
+waterfall|Expliquer le pont d’EBITDA entre budget et réalisé
+gantt|Planning de tâches avec dépendances
+pivotTable|Croiser les lignes et les colonnes d’un tableau croisé dynamique
+table|Un tableau triable de mes commandes clients
+dateRangePicker|Limiter les ventes à une plage de dates
+dateInput|Choisir une seule date de naissance
+scheduler|Voir mon agenda de la semaine
+searchField|Filtrer une liste en tapant dans la barre de recherche
+locationField|Rechercher une ville par son nom
+mapView|Carte interactive avec des marqueurs de restaurants
+cartographicMap|Superposer plusieurs couches GeoJSON
+mapLegend|Légende de la carte des marées
+skyMap|Afficher les constellations sur la carte du ciel
+moonPhase|Montrer la phase de la lune ce soir
+worldClock|Heure à Paris et Tokyo en parallèle
+rating|Noter un livre avec des étoiles
+swatchPicker|Choisir parmi les couleurs prédéfinies de ma charte
+colorPicker|Donner le choix d’une couleur libre
+fontSpecimen|Une épreuve typographique pour voir le titre, le corps et les chiffres
+reviewCard|Poser une question avant de révéler la réponse
+checklist|Cocher les tâches d’une liste de préparation
+creationMenu|Bouton plus pour créer à la main ou avec IA
+fab|Un bouton flottant pour une seule action
+copyField|Copier une référence dans le presse-papiers
+tagEditor|Ajouter ou retirer des mots-clés
+segmentedControl|Trois boutons segmentés pour choisir une durée
+tabs|Organiser le contenu en onglets
+passwordField|Montrer ou masquer le mot de passe
+quantityStepper|Ajuster la quantité avec plus et moins
+numberInput|Saisir un montant décimal
+undoNotice|Annuler l’archivage d’une fiche
+confirmModal|Demander une confirmation avant de supprimer définitivement une note
+errorSummary|Lister les champs invalides du formulaire au même endroit
+conflictResolver|Conserver les deux versions en cas de conflit de synchronisation
+syncStatus|Réessayer après un échec de synchronisation
+offlineIndicator|Indiquer une perte de connexion
+diffViewer|Comparer deux fichiers et montrer les différences
+progressRing|Anneau de progression et non une barre de progression
+progress|Une barre de progression sans anneau
+qrCode|Générer un QR code pour une adresse
+barcode|Afficher un code-barres EAN13
+fileUploader|Joindre un fichier à une fiche
+pdfViewer|Lire un PDF dans la page
+signaturePad|Signer au doigt un bon de réception
+approvalFlow|Circuit de validation des demandes d’achats
+commandPalette|Rechercher des commandes au clavier avec Ctrl K
+wizardForm|Formulaire de saisie en plusieurs étapes
+inlineEdit|Modifier une cellule sur place
+autocomplete|Suggestions au fil de la frappe
+worldClock|Show two time zones in a world clock
+creationMenu|Offer a choice to create by hand or with AI
+swatchPicker|A row of preset colour swatches
+reviewCard|A flashcard for active recall
+checklist|Task list with independent checks
+undoNotice|Undo the last action
+syncStatus|Retry sync after a failure
+conflictResolver|Resolve a version conflict and keep both
+searchField|Filter a list using a search bar
+passwordField|A password input with a reveal button
+fontSpecimen|Font preview with sample text
+lineChart|Plot a time series
+dateRangePicker|Pick a start and end date
+segmentedControl|Segmented buttons for a single choice
+progressRing|Circular progress, not a loading bar
+quantityStepper|Increase quantity by one
+mapView|Add pins to an interactive map
+scatterChart|Plot the correlation between two variables
+copyField|Copy a reference to the clipboard
+errorSummary|Summarise form validation errors
+stage|carte
+stage|graphique
+stage|choix unique
+stage|champ
+stage|date
+stage|map
+none|bpm.passwordMagic
+none|bpm.paiement
+none|blorb xyzzy
+none|Préparer une soupe au potiron
+none|Transcrire une réunion en japonais
+none|Acheter un billet de train
+none|Dis-moi la météo de demain
+none|Déployer un serveur PostgreSQL
+none|book a flight to Berlin
+none|Reconnaissance faciale biométrique

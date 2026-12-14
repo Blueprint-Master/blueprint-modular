@@ -1,0 +1,26 @@
+worldClock|Je veux voir l’heure de Paris et Tokyo en même temps
+reviewCard|Sur Mémomaki on ne doit révéler la réponse qu’après avoir cherché
+swatchPicker|Ne proposer que les teintes nommées de la charte
+checklist|Avant mon voyage je veux cocher mes tâches
+quantityStepper|Changer le nombre d’exemplaires avec plus et moins
+copyField|Mettre le numéro de dossier dans le presse-papiers
+tagEditor|Je veux ajouter des mots-clés à ce carnet
+syncStatus|Signaler que la synchro a échoué et proposer de réessayer
+conflictResolver|Il y a un conflit de versions entre le téléphone et le serveur
+searchField|Filtrer une liste en saisissant quelques lettres
+fontSpecimen|Je veux un spécimen de police avant de choisir
+metricRow|Sur mon tableau de bord, plusieurs indicateurs sur une même ligne
+barChart|Comparer les ventes avec un diagramme en barres
+dateRangePicker|L’utilisateur choisit une plage de dates pour ses vacances
+passwordField|Saisir un mot de passe que l’on peut révéler
+segmentedControl|Use segmented buttons to switch the active period
+errorSummary|Display a summary of validation errors above the fields
+undoNotice|Allow me to undo a deletion
+reviewCard|Learn using a flashcard, reveal the answer when ready
+worldClock|Compare several time zones for a remote meeting
+stage|Carte interactive
+stage|Choix de couleur
+none|Faire une réservation de restaurant
+none|bpm.magicPicker
+none|Signer mon APK avec ma clé privée
+none|Je souhaite payer par carte bancaire

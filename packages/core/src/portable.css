@@ -133,3 +133,41 @@
   color: var(--bpm-text-muted, #445566);
   font-size: 0.875em;
 }
+.bpm-portable.bpm-review > :is(strong, div) {
+  flex-basis: 100%;
+}
+.bpm-portable .bpm-swatch {
+  inline-size: 1.55rem;
+  block-size: 1.55rem;
+  border: 1px solid var(--_bp-stroke);
+  border-radius: 50%;
+  flex: none;
+}
+.bpm-portable.bpm-worldclock,
+.bpm-portable.bpm-checklist {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+}
+.bpm-portable.bpm-checklist input[type="checkbox"] {
+  accent-color: var(--_bp-accent);
+  margin: 0;
+  min-block-size: 0;
+  min-inline-size: 0;
+  inline-size: 1.2rem;
+  block-size: 1.2rem;
+  flex: none;
+  padding: 0;
+}
+.bpm-portable.bpm-worldclock > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.45rem;
+}
+.bpm-portable.bpm-worldclock dd {
+  margin: 0;
+  font: inherit;
+  font-family: var(--bpm-font-family-numbers, inherit);
+  font-variant-numeric: tabular-nums;
+}

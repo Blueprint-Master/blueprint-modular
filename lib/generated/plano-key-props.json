@@ -139,6 +139,11 @@
     "checked",
     "disabled"
   ],
+  "checklist": [
+    "label",
+    "items",
+    "checked"
+  ],
   "chip": [
     "label",
     "variant",
@@ -606,6 +611,10 @@
     "sections",
     "subtitle"
   ],
+  "reviewcard": [
+    "question",
+    "answer"
+  ],
   "richtexteditor": [
     "defaultHtml",
     "value",
@@ -728,6 +737,11 @@
     "description",
     "actions"
   ],
+  "swatchpicker": [
+    "label",
+    "options",
+    "value"
+  ],
   "syncstatus": [
     "state"
   ],
@@ -849,5 +863,9 @@
     "steps",
     "submitLabel",
     "showSummary"
+  ],
+  "worldclock": [
+    "instant",
+    "cities"
   ]
 }

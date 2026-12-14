@@ -1,5 +1,5 @@
 # Blueprint Modular — Agent Context File
-# Version React (@blueprint-modular/core, npm) : 0.4.1
+# Version React (@blueprint-modular/core, npm) : 0.4.2
 # Version Python (blueprint-modular, PyPI)      : 0.1.55
 # Date    : 2026-12-14
 # URL canonique : https://blueprint-modular.com/llms.txt
@@ -504,6 +504,18 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
   onChange?: (checked: boolean) => void
   disabled?: boolean
   className?: string
+```
+
+## bpm.checklist
+@component bpm.checklist @description Cocher plusieurs tâches indépendantes et suivre le nombre de tâches terminées. @example bpm.checklist({label:"Départ",items:[{id:"a",label:"Passeport"}],checked:[],onChange:()=>{}}) @associated bpm.checkbox
+@semantic role=composite frame=workflow status=proposed
+@guidance Cocher plusieurs tâches indépendantes et suivre le nombre de tâches terminées. Associer : bpm.checkbox. Éviter : Pour un choix unique, utiliser bpm.radioGroup.
+@hint Fournir les données du produit, les libellés traduits et relier les actions à son état réel.
+```
+  label*: string
+  items*: { id: string; label: string; disabled?: boolean }[]
+  checked*: string[]
+  onChange*: (ids: string[]) => void
 ```
 
 ## bpm.chip
@@ -2004,6 +2016,17 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
   className?: string
 ```
 
+## bpm.reviewCard
+@component bpm.reviewCard @description Présenter la question avant la réponse et proposer un rappel actif. @example bpm.reviewCard({question:"Capitale du Japon ?",answer:"Tokyo"}) @associated bpm.progress
+@semantic role=composite frame=workflow status=proposed
+@guidance Présenter la question avant la réponse et proposer un rappel actif. Associer : bpm.progress. Éviter : Pour une liste de réponses consultables, choisir bpm.accordion.
+@hint Fournir les données du produit, les libellés traduits et relier les actions à son état réel.
+```
+  question*: string
+  answer*: string
+  onReview?: (recalled: boolean) => void
+```
+
 ## bpm.richTextEditor
 @component bpm.richTextEditor @description Éditeur WYSIWYG contentEditable avec barre d'outils (gras, italique, titres, listes, liens, images) et export HTML/Markdown. @example bpm.richTextEditor({ value: html, onChange: ({ html, markdown }) => save(html), placeholder: "Rédigez ici..." }) @param {object} props @param {string} [props.defaultHtml=""] - HTML initial. Optionnel. @param {string} [props.value] - HTML contrôlé. Optionnel. @param {function} [props.onChange] - Callback ({ html, markdown }). Optionnel. @param {"html"|"markdown"} [props.format="html"] - Affiche l'aperçu Markdown si "markdown". Optionnel. @param {number} [props.minHeight=160] - Hauteur minimale. Optionnel. @param {number} [props.maxHeight=360] - Hauteur maximale. Optionnel. @param {boolean} [props.readOnly=false] - Mode lecture seule. Optionnel. @param {string} [props.placeholder=""] - Placeholder. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.textarea, bpm.markdown, bpm.codeEditor
 @semantic role=saisie frame=entity status=proposed
@@ -2364,6 +2387,19 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
   dismissable?: boolean
   onDismiss?: () => void
   className?: string
+```
+
+## bpm.swatchPicker
+@component bpm.swatchPicker @description Sélectionner une teinte nommée dans un nuancier fermé, au clavier ou au toucher. @example bpm.swatchPicker({label:"Encre",options:[{label:"Nuit",hex:"#153758"}],value:"#153758",onChange:()=>{}}) @associated bpm.colorPicker
+@semantic role=saisie frame=entity status=proposed
+@guidance Sélectionner une teinte nommée dans un nuancier fermé, au clavier ou au toucher. Associer : bpm.colorPicker. Éviter : Pour créer une couleur libre, choisir bpm.colorPicker.
+@hint Fournir les données du produit, les libellés traduits et relier les actions à son état réel.
+```
+  label*: string
+  options*: { label: string; hex: string }[]
+  value*: string
+  onChange*: (hex: string) => void
+  disabled?: boolean
 ```
 
 ## bpm.syncStatus
@@ -2757,6 +2793,16 @@ INTERDIT : Tableau de données — obligatoire. INTERDIT : JSX dans data[], util
   submitLabel?: string
   showSummary?: boolean
   className?: string
+```
+
+## bpm.worldClock
+@component bpm.worldClock @description Afficher un instant dans plusieurs fuseaux horaires avec le jour local. @example bpm.worldClock({instant:1735689600000,cities:[{name:"Paris",zone:"Europe/Paris"}]}) @associated bpm.timeInput
+@semantic role=affichage frame=entity status=proposed
+@guidance Afficher un instant dans plusieurs fuseaux horaires avec le jour local. Associer : bpm.timeInput. Éviter : Pour choisir une heure de rendez-vous, utiliser bpm.timeInput.
+@hint Fournir les données du produit, les libellés traduits et relier les actions à son état réel.
+```
+  instant*: number
+  cities*: { name: string; zone: string }[]
 ```
 
 ## bpm.dataExplorerAnalytics

@@ -11,8 +11,8 @@ def script(s):return '<script>'+s+'</script>'
 data=json.loads(read('evidence/audit.json'))
 active=json.loads(read('evidence/active.json'))
 meta=json.loads(read('node_modules/@blueprint-modular/core/dist/catalogue.json'))['components']
-bench=set('searchField segmentedControl tagEditor quantityStepper copyField passwordField errorSummary undoNotice syncStatus conflictResolver creationMenu fontSpecimen'.split())
-assert {v['name'][4:] for v in meta}==set(data) and len(data)==184
+bench=set('searchField segmentedControl tagEditor quantityStepper copyField passwordField errorSummary undoNotice syncStatus conflictResolver creationMenu fontSpecimen reviewCard swatchPicker checklist worldClock'.split())
+assert {v['name'][4:] for v in meta}==set(data) and len(data)==188
 rows=[]
 for item in sorted(meta,key=lambda v:v['name'].lower()):
     name=item['name']
@@ -49,7 +49,7 @@ function update(){
  (!one('#scope').value||d.dataset[one('#scope').value]==='1');
  d.hidden=!show;if(show)count++;
  }
- one('#total').textContent=count+' / 184';
+ one('#total').textContent=count+' / 188';
 }
 for(const field of dlg.querySelectorAll('input,select'))field.oninput=update;
 """
@@ -73,11 +73,11 @@ css+="""
 options=''.join('<option>'+esc(x)+'</option>' for x in sorted(set(v['category'] for v in meta)))
 policy="default-src 'none'; script-src "+hash_script(js)+" "+hash_script(ui)+"; style-src 'unsafe-inline'; font-src data:; img-src data:"
 page=f"""<!doctype html><html lang="fr"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="{policy}"><meta name="viewport" content="width=device-width,initial-scale=1"><title>.modular · Catalogue et essais</title><style>{css}</style></head>
-<body><button id="open" aria-haspopup="dialog">Explorer les 184 composants</button>
+<body><button id="open" aria-haspopup="dialog">Explorer les 188 composants</button>
 <dialog id="catalogue" aria-labelledby="titre"><header><h2 id="titre">Catalogue .modular</h2><button id="close">Fermer</button></header>
-<p>Core 0.4.1 · Résultats sur des exemples minimaux, à 360 et 1 280 pixels, en clair et en sombre. Le contrôle automatique porte sur les erreurs de rendu, le débordement horizontal et une sélection de règles d’accessibilité. Il ne valide ni tous les états ni tous les appareils.</p>
+<p>Core 0.4.2 · Résultats sur des exemples minimaux, à 360 et 1 280 pixels, en clair et en sombre. Le contrôle automatique porte sur les erreurs de rendu, le débordement horizontal et une sélection de règles d’accessibilité. Il ne valide ni tous les états ni tous les appareils.</p>
 <nav aria-label="Filtres"><input id="find" type="search" aria-label="Recherche" placeholder="Nom ou description"><select id="group" aria-label="Catégorie"><option value="">Toutes les catégories</option>{options}</select>
-<select id="scope" aria-label="Sélection"><option value="">Tout le registre</option><option value="bench">Les douze nouveautés</option><option value="review">Points à vérifier</option></select><output id="total">184 / 184</output></nav>
+<select id="scope" aria-label="Sélection"><option value="">Tout le registre</option><option value="bench">Les seize composants portables</option><option value="review">Points à vérifier</option></select><output id="total">188 / 188</output></nav>
 {''.join(rows)}</dialog><div id="app"></div>{script(js)}{script(ui)}
 <details style="padding:18px;font:1rem sans-serif"><summary>Crédits et licences</summary><pre style="white-space:pre-wrap;overflow-wrap:anywhere">{esc(read('site/NOTICE.txt'))}</pre></details></body></html>"""
-Path('Modular-0.4.1.html').write_text(page)
+Path('Modular-0.4.2.html').write_text(page)

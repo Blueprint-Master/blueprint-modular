@@ -4,8 +4,8 @@
   "generated_by": "scripts/validate-semantics.py --write-ledger",
   "totals": {
     "components": {
-      "total": 184,
-      "proposed": 174,
+      "total": 188,
+      "proposed": 178,
       "needs-curation": 10
     }
   },
@@ -2035,6 +2035,23 @@
       "gap": ""
     },
     {
+      "slug": "checklist",
+      "bpm": "bpm.checklist",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
       "slug": "commentthread",
       "bpm": "bpm.commentThread",
       "checks": {
@@ -2800,6 +2817,23 @@
       "gap": ""
     },
     {
+      "slug": "reviewcard",
+      "bpm": "bpm.reviewCard",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
       "slug": "richtexteditor",
       "bpm": "bpm.richTextEditor",
       "checks": {
@@ -3038,6 +3072,23 @@
       "gap": ""
     },
     {
+      "slug": "swatchpicker",
+      "bpm": "bpm.swatchPicker",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
       "slug": "syncstatus",
       "bpm": "bpm.syncStatus",
       "checks": {
@@ -3176,6 +3227,23 @@
     {
       "slug": "waterfall",
       "bpm": "bpm.waterfall",
+      "checks": {
+        "present": true,
+        "role": true,
+        "frame": true,
+        "indicator": true,
+        "guidance": true,
+        "relations": true,
+        "hints": true,
+        "status": true,
+        "wired": true
+      },
+      "status": "proposed",
+      "gap": ""
+    },
+    {
+      "slug": "worldclock",
+      "bpm": "bpm.worldClock",
       "checks": {
         "present": true,
         "role": true,

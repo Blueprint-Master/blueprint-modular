@@ -697,6 +697,12 @@
       "category": "IA & Spécialisés"
     },
     {
+      "slug": "checklist",
+      "name": "bpm.checklist",
+      "description": "Cocher plusieurs tâches indépendantes et suivre le nombre de tâches terminées.",
+      "category": "Interaction"
+    },
+    {
       "slug": "commentthread",
       "name": "bpm.commentThread",
       "description": "Fil de commentaires récursif avec réponses inline, dates relatives et profondeur configurable.",
@@ -967,6 +973,12 @@
       "category": "Mise en page"
     },
     {
+      "slug": "reviewcard",
+      "name": "bpm.reviewCard",
+      "description": "Présenter la question avant la réponse et proposer un rappel actif.",
+      "category": "Interaction"
+    },
+    {
       "slug": "richtexteditor",
       "name": "bpm.richTextEditor",
       "description": "Éditeur WYSIWYG contentEditable avec barre d'outils (gras, italique, titres, listes, liens, images) et export HTML/Markdown.",
@@ -1051,6 +1063,12 @@
       "category": "IA & Spécialisés"
     },
     {
+      "slug": "swatchpicker",
+      "name": "bpm.swatchPicker",
+      "description": "Sélectionner une teinte nommée dans un nuancier fermé, au clavier ou au toucher.",
+      "category": "Interaction"
+    },
+    {
       "slug": "syncstatus",
       "name": "bpm.syncStatus",
       "description": "Préciser si les données sont locales, en attente, en cours, synchronisées ou en erreur.",
@@ -1103,6 +1121,12 @@
       "name": "bpm.waterfall",
       "description": "Graphique en cascade (waterfall chart) montrant l'évolution cumulative de valeurs positives/négatives.",
       "category": "Graphiques"
+    },
+    {
+      "slug": "worldclock",
+      "name": "bpm.worldClock",
+      "description": "Afficher un instant dans plusieurs fuseaux horaires avec le jour local.",
+      "category": "Affichage de données"
     }
   ]
 }

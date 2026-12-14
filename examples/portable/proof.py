@@ -67,7 +67,7 @@ with sync_playwright() as pw, tempfile.TemporaryDirectory() as profile:
             for _ in range(90):
                 if page.title().startswith(('PASS','FAIL')): break
                 page.wait_for_timeout(100)
-            assert page.title()=='PASS 24', (host,width,page.title())
+            assert page.title()=='PASS 28', (host,width,page.title())
             results.append([host,width,page.title()])
     ctx.close()
     (out/'results.json').write_text(json.dumps(results,indent=2))

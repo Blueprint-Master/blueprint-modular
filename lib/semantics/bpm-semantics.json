@@ -183,6 +183,66 @@
       ],
       "status": "proposed"
     },
+    "reviewcard": {
+      "semanticRole": "composite",
+      "frame": "workflow",
+      "agentGuidance": {
+        "use": "Présenter la question avant la réponse et proposer un rappel actif.",
+        "pairWith": [
+          "bpm.progress"
+        ],
+        "avoid": "Pour une liste de réponses consultables, choisir bpm.accordion."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "swatchpicker": {
+      "semanticRole": "saisie",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Sélectionner une teinte nommée dans un nuancier fermé, au clavier ou au toucher.",
+        "pairWith": [
+          "bpm.colorPicker"
+        ],
+        "avoid": "Pour créer une couleur libre, choisir bpm.colorPicker."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "checklist": {
+      "semanticRole": "composite",
+      "frame": "workflow",
+      "agentGuidance": {
+        "use": "Cocher plusieurs tâches indépendantes et suivre le nombre de tâches terminées.",
+        "pairWith": [
+          "bpm.checkbox"
+        ],
+        "avoid": "Pour un choix unique, utiliser bpm.radioGroup."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
+    "worldclock": {
+      "semanticRole": "affichage",
+      "frame": "entity",
+      "agentGuidance": {
+        "use": "Afficher un instant dans plusieurs fuseaux horaires avec le jour local.",
+        "pairWith": [
+          "bpm.timeInput"
+        ],
+        "avoid": "Pour choisir une heure de rendez-vous, utiliser bpm.timeInput."
+      },
+      "contextHints": [
+        "Fournir les données du produit, les libellés traduits et relier les actions à son état réel."
+      ],
+      "status": "proposed"
+    },
     "metric": {
       "semanticRole": "indicateur",
       "frame": "kpi",
