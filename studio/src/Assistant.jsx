@@ -1,3 +1,11 @@
+import {
+  Copy,
+  Download,
+  ClipboardPaste,
+  ChevronDown,
+  Check,
+  X,
+} from "lucide-react";
 import React, { useState, useRef } from "react";
 import { brief, readPlan, samplePlan } from "./assistant.js";
 import { prepare, check } from "./bridge.js";
@@ -89,26 +97,30 @@ export function Assistant({ target, activate, Frame }) {
     <div className="aiBrief">
       <section>
         <div className="between">
-          <h3>1. Choisir les fiches</h3>
-          <select
-            aria-label="Format du plan"
-            value={format}
-            onChange={(e) => {
-              setFormat(e.target.value);
-              change(raw);
-            }}
-          >
-            {Object.entries(targets).map(([v, n]) => (
-              <option key={v} value={v}>
-                {n}
-              </option>
-            ))}
-          </select>
+          <h3>
+            <span>1</span>Choisir les fiches
+          </h3>
+          <span className="select">
+            <select
+              aria-label="Format du plan"
+              value={format}
+              onChange={(e) => {
+                setFormat(e.target.value);
+                change(raw);
+              }}
+            >
+              {Object.entries(targets).map(([v, n]) => (
+                <option key={v} value={v}>
+                  {n}
+                </option>
+              ))}
+            </select>
+            <ChevronDown />
+          </span>
         </div>
         <p>
-          Un besoin par ligne. Laissez vide pour transmettre les{" "}
-          {full.controls.length} fiches. Le fichier exclut vos recherches et vos
-          projets.
+          Décrivez un besoin par ligne. Laissez le champ vide pour obtenir
+          toutes les fiches.
         </p>
         <textarea
           aria-label="Besoins à couvrir"
@@ -121,7 +133,7 @@ export function Assistant({ target, activate, Frame }) {
             change(raw);
           }}
         />
-        <div className="picks">
+        <div className="picks presets">
           {[
             [
               "Révision",
@@ -132,6 +144,7 @@ export function Assistant({ target, activate, Frame }) {
           ].map(([label, v]) => (
             <button
               key={label}
+              aria-pressed={need === v.split("; ").join("\n")}
               onClick={() => {
                 setNeed(v.split("; ").join("\n"));
                 change(raw);
@@ -147,6 +160,7 @@ export function Assistant({ target, activate, Frame }) {
                 change(raw);
               }}
             >
+              <X />
               Effacer
             </button>
           )}
@@ -214,12 +228,14 @@ export function Assistant({ target, activate, Frame }) {
                   Math.round((1 - bytes(job) / bytes(full)) * 100) +
                   " % de données en moins"}
             </p>
-            <div className="picks">
+            <div className="picks aiActions">
               <button className="border" onClick={copy}>
+                <Copy />
                 Copier les fiches
               </button>
               <button
                 className="border"
+                aria-label="Télécharger les fiches pour l’IA"
                 onClick={() =>
                   download(
                     "Modular-IA-" + format + ".json",
@@ -228,7 +244,8 @@ export function Assistant({ target, activate, Frame }) {
                   )
                 }
               >
-                Télécharger les fiches pour l’IA
+                <Download />
+                Télécharger
               </button>
             </div>
           </>
@@ -236,10 +253,30 @@ export function Assistant({ target, activate, Frame }) {
         {notice && <p role="status">{notice}</p>}
       </section>
       <section>
-        <h3>2. Vérifier la proposition</h3>
+        <div className="between">
+          <h3>
+            <span>2</span>Vérifier le plan
+          </h3>
+          <button
+            className="paste"
+            onClick={async () => {
+              try {
+                const text = await navigator.clipboard.readText();
+                if (!text.trim() || text.length > 500000) throw Error();
+                change(text);
+              } catch {
+                warn("Collez le plan dans le champ ci-dessus.");
+                box.current?.focus();
+              }
+            }}
+          >
+            <ClipboardPaste />
+            Coller
+          </button>
+        </div>
         <p>
-          Joignez les fiches à votre demande dans l’assistant de votre choix.
-          Collez le plan reçu ici.
+          Envoyez les fiches à votre assistant avec votre demande, puis collez
+          sa réponse ici.
         </p>
         <textarea
           aria-label="Plan JSON de l’assistant"
@@ -248,13 +285,14 @@ export function Assistant({ target, activate, Frame }) {
           maxLength={500000}
           value={raw}
           onChange={(e) => change(e.target.value)}
-          placeholder="Plan JSON"
+          placeholder="Plan JSON de l’assistant"
         />
-        <div className="picks">
-          <button onClick={example} disabled={blocked}>
+        <div className="picks aiActions">
+          <button className="border" onClick={example} disabled={blocked}>
             Essayer un exemple
           </button>
           <button className="primary" disabled={!raw.trim()} onClick={inspect}>
+            <Check />
             Vérifier le plan
           </button>
         </div>

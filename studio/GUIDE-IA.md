@@ -1,3 +1,18 @@
+# Studio 2.5 · Applications et données
+
+Dans Bibliothèque, choisir Exemples puis une application. Essayer l’écran dans l’aperçu. « Créer une copie » ajoute un projet modifiable sans remplacer les précédents. « Plan pour une IA » télécharge les trois composants et leur contenu. Les 35 plans sont des exemples d’interface avec des données fictives. Chaque fiche précise ce qui reste à intégrer.
+
+Pour rejouer un plan, choisir Avec une IA. Sélectionner le format indiqué dans target, laisser les besoins vides et coller le plan. Vérifier puis ouvrir le projet si le résultat convient. Les couleurs spécifiques à l’exemple sont appliquées lors de la création d’une copie depuis la bibliothèque. Elles ne font pas partie du contrat du plan.
+
+Pour éditer les chiffres, ouvrir Données ou choisir un graphique dans la structure puis Modifier dans Données. Dans Importer, coller deux colonnes depuis un tableur, sans en-tête pour les courbes et avec en-têtes pour les tableaux. Les valeurs sont conservées dans le projet après validation. Annuler dans Composer restaure le bloc précédent. L’atelier historique reste accessible depuis Importer.
+
+Avec Node 22.12 ou ultérieur, utiliser les commandes ci-dessous depuis le répertoire du kit.
+
+```sh
+node tools/modular.mjs check Applications/memomaki.json
+node tools/modular.mjs prepare app "Question avant la réponse" "Liste à cocher" bpm.textarea
+```
+
 # Utiliser .modular avec un assistant
 
 ## Un écran en trois fiches

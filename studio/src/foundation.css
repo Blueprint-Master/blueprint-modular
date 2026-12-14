@@ -1,0 +1,14 @@
+.atelier,
+.studioSite {
+  --navy: #0e1e32;
+  --ink: #17283c;
+  --sub: #55667a;
+  --line: #dde3ea;
+  --light: #eff3f8;
+  --orange: #ec582c;
+  --blue: #174e83;
+  --action: #f36c44;
+  --actionText: #101e31;
+  --studioFont: "DM Sans Variable", system-ui, sans-serif;
+  font-family: var(--studioFont);
+}

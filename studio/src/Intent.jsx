@@ -69,7 +69,7 @@ export function Intent({ q, set, target, add, insert }) {
           "Question avant la réponse",
           "Heure mondiale",
           "Nuancier",
-          "Liste à cocher ; copier une référence",
+          "Liste à cocher",
         ].map((s) => (
           <button key={s} onClick={() => set(s)}>
             {s}

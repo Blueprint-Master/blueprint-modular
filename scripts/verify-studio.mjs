@@ -33,6 +33,14 @@ assert.equal(
   digest(await http(app + "/atelier/catalogue.json")),
   release.catalogueSha256,
 );
+const cases = await http(site + "/atelier/examples.json");
+assert.equal(digest(cases), release.examplesSha256);
+assert.equal(digest(await http(app + "/atelier/examples.json")), release.examplesSha256);
+const { examples } = JSON.parse(cases);
+assert.equal(examples.length, release.examples);
+assert.equal(new Set(examples.map((e) => e.id)).size, 35);
+assert.match(await http(site + "/"), /msHero/);
+assert.match(await http(site + "/galerie"), /msCases/);
 const records = JSON.parse(catalog).components;
 assert.equal(records.length, release.total);
 assert.equal(records.filter((d) => d.insertable).length, release.insertable);

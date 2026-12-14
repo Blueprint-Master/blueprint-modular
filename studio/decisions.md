@@ -23,3 +23,23 @@ La branche proposée pour master regroupe le chantier de convergence. Une demand
 ## D15 · Maintenir la continuité Android
 
 L’archive distribuée porte le paquet com.blueprintmodular.app, version 1.0.4, code 5. Son certificat correspond au fichier Asset Links du dépôt. Son démarrage vise /dashboard. Le tableau de bord propose un accès à Studio et reconnaît le référent Android lorsqu’il est transmis. En son absence, le lien manuel reste visible. Aucun droit ne dépend du référent. Les réglages PWA pointent vers Studio. Le parcours doit être essayé sur appareil après déploiement. L’ancien workflow TWA ne fournit pas le reçu de signature BEAM pour une nouvelle version. Aucune clé remplacée, aucun numéro réservé et aucune nouvelle APK distribuée.
+
+## D16 · 14 décembre 2026 · Éprouver la distribution extraite
+
+Le premier contrôle sur GitHub a décelé un défaut absent du dépôt de travail. L’archive d’installation sélectionnait ses sources et omettait le constructeur de Studio. La liste inclut désormais les sources de Studio et les scripts de construction et de vérification. La compilation Webpack testée localement devient explicite pour les deux variantes de production. Les contrôles portent sur le ZIP extrait en plus du répertoire de travail. Conserver la distinction entre la vérification d’un paquet, une mise en ligne et un essai sur appareil.
+
+## D17 · 15 décembre 2026 · Studio 2.5 · Un projet, deux vues
+
+Données ouvre le projet déjà en mémoire. Les douze types de tableaux et graphiques pris en charge ont un aperçu qui utilise le moteur du produit. Modifier une série conserve l’identifiant du bloc. L’ajouter place le bloc avant la navigation basse. Le brouillon se valide explicitement et l’opération rejoint l’historique de Composer. La reprise des séries locales de l’ancien atelier est une copie. Son accès reste disponible dans Importer et par #analyse. L’ancienne adresse #donnees rejoint la nouvelle grille.
+
+La bibliothèque, la structure et les blocs enregistrés utilisent la même table de 108 pictogrammes Lucide. Un contrôle compare les clés avec le registre et détecte les doublons. Chaque écran commence par une icône d’accueil, de fonction ou de contenu selon son rôle. Le parcours IA aligne les deux champs sur ordinateur et place les étapes l’une sous l’autre sur téléphone. Le bouton Coller ne lit le presse-papiers qu’à la demande.
+
+## D18 · Une charte commune à la vitrine et à Studio
+
+Le 14 décembre après la fusion de la PR 317 dans master, le contrôle des trois domaines a confirmé Studio 2.4.0, Core 0.4.3, les six outils du connecteur et la concordance des associations Android. Cette mesure précède la nouvelle version. La vitrine 2.5 et le catalogue partagent avec Studio les couleurs, la marque et DM Sans. La navigation relie l’accueil, les composants, les applications, le MCP et la documentation. Les modèles Site web, Application, Logiciel et Extension utilisent le rendu de Studio. Ouvrir un modèle exige une création explicite de copie, afin de préserver le projet en cours. Les polices privées restent limitées à l’édition privée.
+
+## D19 · 35 cas d’usage réutilisables
+
+La collection de travail reprend les 34 applications du dossier Applications, Studio compris, et Beauparleur, logiciel Windows classé dans le projet de radio. Aucun dossier n’est déplacé. Chaque exemple est une adaptation pédagogique en français constituée de trois composants existants, avec des données fictives et une limite fonctionnelle affichée. Les 105 utilisations sont distinctes du nombre de composants du catalogue. Elles ne prouvent pas que les applications distribuées utilisent toutes la même version du cœur. Aucun accès aux carnets personnels, aux capteurs ni aux services des applications sources.
+
+La galerie et Studio partent du même fichier showcases.js. L’interface de la vitrine est en français et anglais. Le plan JSON contient la cible, le titre et les composants avec leurs champs. Il est vérifié par check_screen et peut être repris dans Studio. Le style et le titre éditorial sont appliqués à la copie Studio et restent indépendants du plan IA. La collection complète est prévue sous /atelier/examples.json. Le protocole MCP et les paquets Android restent inchangés.

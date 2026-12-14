@@ -227,14 +227,14 @@ function groupByCategory(components: ComponentEntry[]): { name: string; items: C
 const CATALOGUE_LABELS = {
   fr: {
     eyebrow: "Catalogue",
-    title: "La planothèque",
+    title: "Les composants",
     count: (n: number) => `${n} composants`,
     none: "Aucun composant ne correspond à cette recherche.",
     playground: "Régler les props en direct dans le playground",
   },
   en: {
     eyebrow: "Catalog",
-    title: "The plan library",
+    title: "Components",
     count: (n: number) => `${n} components`,
     none: "No component matches this search.",
     playground: "Tune props live in the playground",

@@ -1,3 +1,4 @@
+import { Gallery, specimen } from "./Gallery.jsx";
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -15,26 +16,18 @@ import {
   Undo2,
   Redo2,
   Play,
-  Box,
   Settings2,
   Layers3,
   GripVertical,
   ChevronUp,
   Eye,
   Menu,
-  FileText,
-  Clock3,
-  PanelTop,
-  PanelBottom,
   Type,
-  PictureInPicture2,
   SunMoon,
   SlidersHorizontal,
   Grid2X2,
   Image,
   BookOpen,
-  SquareMousePointer,
-  Globe2,
   Palette,
   Search,
   Scan,
@@ -64,7 +57,6 @@ import {
   preset,
   identity,
   blank,
-  fromDataset,
   kit,
   targets,
   groups,
@@ -93,19 +85,9 @@ import { contrast } from "./model.js";
 import { download } from "./export.js";
 import { archive, produce, json, designFiles } from "./pack.js";
 const key = "modular-ateliers-v2";
-const icons = {
-  mast: PanelTop,
-  hero: PictureInPicture2,
-  heading: Type,
-  text: FileText,
-  picture: Image,
-  clocks: Globe2,
-  dial: Clock3,
-  table: Grid2X2,
-  nav: PanelBottom,
-  action: SquareMousePointer,
-  metric: ChartNoAxesCombined,
-};
+import { blockIcons, screenIcon } from "./blockIcons.js";
+import { DataView } from "./DataView.jsx";
+import { draftOf, sources, supported, commitGrid } from "./dataGrid.js";
 const devices = {
   auto: [Monitor, "Largeur disponible", 0],
   tablet: [Tablet, "Tablette", 768],
@@ -114,7 +96,7 @@ const devices = {
 };
 const device = (p) =>
   ({ app: "phone", extension: "popup" })[p.target] || "auto";
-const Ic = ({ type, ...rest }) => React.createElement(icons[type] || Box, rest);
+const Ic = ({ type, ...rest }) => React.createElement(blockIcons[type], rest);
 function Tool({ icon: Icon, label, active, ...rest }) {
   return (
     <button
@@ -218,7 +200,9 @@ function Frame({ p, pageId, select, selected, go, mode, full }) {
 import { Intent } from "./Intent.jsx";
 function Library({ add, target, all, clone, insert, activate }) {
   const [q, set] = useState(""),
-    [group, filter] = useState(-1),
+    [group, filter] = useState(() =>
+      new URLSearchParams(location.search).get("examples") === "1" ? 9 : -1,
+    ),
     [api, load] = useState([]);
   useEffect(() => {
     if (group === 5) import("./reference.js").then((m) => load(m.default));
@@ -248,14 +232,14 @@ function Library({ add, target, all, clone, insert, activate }) {
           <input
             autoFocus
             maxLength={500}
-            placeholder="Décrire un besoin ou séparer plusieurs besoins par un point-virgule"
+            placeholder="Chercher un bloc ou décrire un besoin"
             aria-label="Rechercher un composant"
             value={q}
             onChange={(e) => set(e.target.value)}
           />
         </div>
       )}
-      <div className="filters">
+      <div className="filters libraryGroups">
         {[
           "Tous",
           ...groups,
@@ -263,10 +247,12 @@ function Library({ add, target, all, clone, insert, activate }) {
           "Mes blocs",
           "Assemblages",
           "Avec une IA",
+          "Exemples",
         ].map((l, i) => (
           <button
             key={l}
             className={group === i - 1 ? "active" : ""}
+            aria-pressed={group === i - 1}
             onClick={() => filter(i - 1)}
           >
             {l}
@@ -277,6 +263,7 @@ function Library({ add, target, all, clone, insert, activate }) {
       {group === -1 && q.trim() && hits.length > 0 && (
         <h3>Dans les blocs Studio</h3>
       )}
+      {group === 9 && <Gallery Frame={Frame} activate={activate} />}
       {group === 8 && <Assistant {...{ target, activate, Frame }} />}
       {group === 7 && <Recipes insert={insert} />}
       {group === 6 &&
@@ -337,7 +324,7 @@ function Library({ add, target, all, clone, insert, activate }) {
       ) : (
         <div className="catalog">
           {hits.map(([k, [name, g]]) => (
-            <button key={k} onClick={() => add(k)}>
+            <button key={k} title={"Ajouter · " + name} onClick={() => add(k)}>
               <Ic type={k} />
               <span>
                 {name}
@@ -385,16 +372,36 @@ const forms = {
   metric: "Un résultat supérieur au repère est ici favorable.",
   dial: "Fuseau IANA, par exemple Europe/Paris.",
 };
+export function Showcase({ name, en }) {
+  const [project] = useState(() => specimen(name, en));
+  return project ? (
+    <div className="atelier showcase">
+      <Frame p={project} mode="auto" full />
+    </div>
+  ) : (
+    <p>Modèle inconnu</p>
+  );
+}
 export default function Workshop() {
+  const [model] = useState(() => {
+    const params = new URLSearchParams(location.search);
+    const name = params.get("model");
+    return specimen(name, params.get("lang") === "en");
+  });
   const [all, setAll] = useState(restore),
     p = all[0];
   const [pageId, to] = useState(p.pages[0].id),
     [selected, pick] = useState(""),
     [tab, show] = useState("Style"),
     [modal, open] = useState(() =>
+      location.hash !== "#donnees" &&
       new URLSearchParams(location.search).get("assistant") === "1"
         ? "assistant"
-        : "",
+        : model && location.hash !== "#donnees"
+          ? "model"
+          : location.hash !== "#donnees" && new URLSearchParams(location.search).get("examples") === "1"
+            ? "library"
+            : "",
     ),
     [mode, deviceTo] = useState(device(p)),
     [full, zoom] = useState(false),
@@ -414,6 +421,65 @@ export default function Workshop() {
     x = page.blocks.find((b) => b.id === selected),
     idx = page.blocks.indexOf(x),
     errors = auditProduct(p);
+  function initialGrid() {
+    const available = sources(p);
+    const item =
+      available.find((o) => o.b === x) ||
+      available.find((o) => o.page === page);
+    return item ? draftOf(item.page, item.b) : draftOf(page);
+  }
+  const [grid, setGrid] = useState(() =>
+    location.hash === "#donnees" ? initialGrid() : null,
+  );
+  const [baseline, setBaseline] = useState(grid);
+  const dirty = !!grid && JSON.stringify(grid) !== JSON.stringify(baseline);
+  function data() {
+    if (grid) return;
+    drawer("");
+    setGrid(initialGrid());
+    setBaseline(initialGrid());
+  }
+  function leave(then) {
+    if (dirty && !confirm("Abandonner les modifications de cette série ?"))
+      return;
+    setGrid(null);
+    setBaseline(null);
+    if (location.hash === "#donnees")
+      window.history.replaceState(
+        null,
+        "",
+        location.pathname + location.search,
+      );
+    then?.();
+  }
+  function saveGrid(draft) {
+    try {
+      const result = commitGrid(p, draft, id());
+      if (!update(result.project)) return;
+      setGrid(null);
+      setBaseline(null);
+      if (location.hash === "#donnees")
+        window.history.replaceState(
+          null,
+          "",
+          location.pathname + location.search,
+        );
+      go(result.page);
+      pick(result.id);
+      show("Bloc");
+      info(draft.origin ? "Bloc mis à jour" : "Bloc ajouté");
+    } catch (e) {
+      info(e.message);
+    }
+  }
+  useEffect(() => {
+    const warn = (e) => {
+      e.preventDefault();
+      e.returnValue = true;
+    };
+    if (dirty) window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [dirty]);
   const info = (msg) => {
     say(msg);
     clearTimeout(timer.current);
@@ -436,6 +502,11 @@ export default function Workshop() {
   }, []);
   useEffect(() => {
     const fn = (e) => {
+      if (grid) {
+        if (e.key === "Escape" && !e.target.matches("input,textarea,select"))
+          leave();
+        return;
+      }
       if (e.key === "Escape") {
         zoom(false);
         drawer("");
@@ -463,6 +534,15 @@ export default function Workshop() {
     return () => window.removeEventListener("keydown", fn);
   });
   function close() {
+    if (modal === "model" || modal === "assistant") {
+      const url = new URL(location.href);
+      if (url.searchParams.has("model") || url.searchParams.has("assistant")) {
+        url.searchParams.delete("model");
+        url.searchParams.delete("assistant");
+        if (location.protocol !== "file:")
+          window.history.replaceState(null, "", url);
+      }
+    }
     open("");
   }
   function go(id) {
@@ -655,7 +735,7 @@ export default function Workshop() {
           if (coreFile[0] !== 31 || coreFile[1] !== 139)
             throw Error("Paquet Core illisible");
           download(
-            "Modular-Studio-2.4.zip",
+            "Modular-Studio-2.5.zip",
             archive({
               ...files,
               "vendor/core.tgz": coreFile,
@@ -979,30 +1059,10 @@ export default function Workshop() {
           )
         ),
       )}
-      {["table", "lineChart", "barChart"].includes(x.type) && (
-        <button
-          className="specimen"
-          onClick={() => {
-            try {
-              const spec = JSON.parse(
-                localStorage.getItem("blueprint-studio-v1"),
-              )?.spec;
-              const d = spec?.data?.find((a) => a.id === spec.activeData);
-              if (!d)
-                throw Error(
-                  "Ouvrez d’abord Données et sélectionnez une série.",
-                );
-              const input = fromDataset(d, x.type);
-              blocks(
-                page.blocks.map((b) => (b === x ? { ...b, ...input } : b)),
-              );
-              info("Copie de la série · " + d.title);
-            } catch (e) {
-              info(e.message);
-            }
-          }}
-        >
-          Copier la série de Données
+      {supported.includes(x.type) && (
+        <button className="border editData" onClick={data}>
+          <ChartNoAxesCombined />
+          Modifier dans Données
         </button>
       )}
       {["mast", "nav"].includes(x.type) && (
@@ -1046,14 +1106,19 @@ export default function Workshop() {
   return (
     <div className={"atelier " + (full ? "playing" : "")}>
       <header className="bar">
-        <button className="logo" onClick={() => open("projects")}>
+        <button className="logo" onClick={() => leave(() => open("projects"))}>
           <img src={logo} alt="" />
           .modular
         </button>
         <nav>
           <button
-            className="current"
+            className={grid ? "" : "current"}
+            aria-current={grid ? undefined : "page"}
             onClick={() => {
+              if (grid) {
+                leave();
+                return;
+              }
               drawer("");
               show("Style");
               pick("");
@@ -1062,39 +1127,63 @@ export default function Workshop() {
             <PanelsTopLeft />
             Composer
           </button>
-          <button onClick={() => open("library")}>
+          <button onClick={() => leave(() => open("library"))}>
             <Grid2X2 />
             Bibliothèque
           </button>
           <button
             title="Composer avec une IA · Ctrl ou Cmd + K"
-            onClick={() => open("assistant")}
+            onClick={() => leave(() => open("assistant"))}
           >
             <Braces />
             Avec une IA
           </button>
-          <a href="#donnees">
+          <button
+            className={grid ? "current" : ""}
+            aria-current={grid ? "page" : undefined}
+            onClick={data}
+          >
             <ChartNoAxesCombined />
             Données
-          </a>
+          </button>
         </nav>
-        <div className="actions">
-          <Tool
-            label="Paramètres"
-            icon={Settings}
-            onClick={() => open("settings")}
-          />
-          <button className="try" onClick={() => zoom(true)}>
-            <Play />
-            Aperçu
-          </button>
-          <button className="primary" onClick={() => open("export")}>
-            <Download />
-            Exporter
-          </button>
-        </div>
+        {grid ? (
+          <div className="dataBrand">{p.name}</div>
+        ) : (
+          <div className="actions">
+            <Tool
+              label="Paramètres"
+              icon={Settings}
+              onClick={() => open("settings")}
+            />
+            <button className="try" onClick={() => zoom(true)}>
+              <Play />
+              Aperçu
+            </button>
+            <button className="primary" onClick={() => open("export")}>
+              <Download />
+              Exporter
+            </button>
+          </div>
+        )}
       </header>
-      <main className="workspace">
+      {grid && (
+        <DataView
+          p={p}
+          page={page}
+          d={grid}
+          set={setGrid}
+          resetGrid={(v) => {
+            setGrid(v);
+            setBaseline(v);
+          }}
+          dirty={dirty}
+          exit={() => leave()}
+          save={saveGrid}
+          Frame={Frame}
+        />
+      )}
+      <main className="workspace" hidden={!!grid}>
         {left && (
           <button
             className="veil"
@@ -1125,7 +1214,7 @@ export default function Workshop() {
             {p.pages.map((q) => (
               <div key={q.id} className={"row " + (q === page ? "active" : "")}>
                 <button onClick={() => go(q.id)}>
-                  <PanelsTopLeft />
+                  {React.createElement(screenIcon(q, q === p.pages[0]))}
                   {q.name || "Sans titre"}
                 </button>
                 {q === page && (
@@ -1140,11 +1229,7 @@ export default function Workshop() {
             <hr />
             <div className="between">
               <h3>Structure</h3>
-              <Tool
-                icon={Plus}
-                label="Ajouter un bloc"
-                onClick={() => open("library")}
-              />
+              <small>{page.blocks.length}</small>
             </div>
             {page.blocks.map((b, i) => (
               <div
@@ -1166,7 +1251,7 @@ export default function Workshop() {
               >
                 <button onClick={() => choose(b.id)}>
                   <Ic type={b.type} />
-                  {kit[b.type][0]}
+                  <span>{kit[b.type][0]}</span>
                   <GripVertical />
                 </button>
               </div>
@@ -1218,6 +1303,7 @@ export default function Workshop() {
                   key={k}
                   label={label}
                   icon={Icon}
+                  aria-pressed={k === mode}
                   active={k === mode}
                   onClick={() => deviceTo(k)}
                 />
@@ -1227,11 +1313,13 @@ export default function Workshop() {
               <span className="pixels">
                 {Math.min(width, devices[mode][2] || width)} px
               </span>
-              <Tool
-                icon={full ? X : Maximize2}
-                label={full ? "Quitter" : "Plein écran"}
-                onClick={() => zoom(!full)}
-              />
+              {!full && (
+                <Tool
+                  icon={Maximize2}
+                  label="Plein écran"
+                  onClick={() => zoom(true)}
+                />
+              )}
             </div>
           </div>
           <div className="desk" ref={canvas}>
@@ -1267,10 +1355,10 @@ export default function Workshop() {
                 <SlidersHorizontal />
                 Réglages
               </button>
-              <a href="#donnees">
+              <button onClick={data}>
                 <ChartNoAxesCombined />
                 Données
-              </a>
+              </button>
             </div>
           )}
         </section>
@@ -1300,6 +1388,31 @@ export default function Workshop() {
           </div>
         </aside>
       </main>
+      {modal === "model" && model && (
+        <Dialog
+          title={model.name + " · " + targets[model.target]}
+          close={close}
+          wide
+        >
+          <div className="modelFrame">
+            <Frame
+              p={model}
+              pageId={model.pages[0].id}
+              mode={device(model)}
+              full
+            />
+          </div>
+          <div className="modelActions">
+            <button className="border" onClick={close}>
+              Annuler
+            </button>
+            <button className="primary" onClick={() => activate(model)}>
+              <Plus />
+              Créer une copie
+            </button>
+          </div>
+        </Dialog>
+      )}
       {modal === "assistant" && (
         <Dialog title="Composer avec une IA" close={close} wide>
           <Assistant target={p.target} activate={activate} Frame={Frame} />
@@ -1533,7 +1646,7 @@ export default function Workshop() {
             instrument. Le nom .modular reprend ce geste pour évoquer
             l’assemblage de briques qui partagent les mêmes règles.
           </p>
-          <p>Studio 2.4 · Core 0.4.3</p>
+          <p>Studio 2.5 · Core 0.4.3</p>
           <button className="border" onClick={() => output("log")}>
             Lire decisions.md
           </button>

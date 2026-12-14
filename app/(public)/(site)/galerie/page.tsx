@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getDict } from "@/lib/i18n/server";
 import { JsonLd } from "@/components/site/JsonLd";
 import { fetchCuratedApps } from "@/lib/gallery/curated";
+import { ApplicationExamples } from "@/components/site/ApplicationExamples";
 import { AppsCarousel } from "./AppsCarousel";
 
 // Données read-only consommées au rendu (même source que GET /api/gallery).
@@ -56,11 +57,13 @@ export default async function GaleriePage() {
     <>
       <JsonLd data={collection} />
 
+      <ApplicationExamples />
+      {apps.length>0&&<>
       {/* HERO — eyebrow + titre + accroche */}
       <section className="site-hero">
         <div className="site-container">
           <span className="site-eyebrow">{g.eyebrow}</span>
-          <h1>{g.title}</h1>
+          <h2>{g.title}</h2>
           {/* Sous-titre i18n découpé (préfixe + lien + suffixe) : « .Maker » pointe
               vers l'app Maker dans la locale courante de la vitrine, dérivée du
               cookie via getDict() — jamais figée à /fr ou /en. */}
@@ -98,6 +101,7 @@ export default async function GaleriePage() {
           )}
         </div>
       </section>
+    </>}
     </>
   );
 }

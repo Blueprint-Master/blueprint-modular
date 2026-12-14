@@ -74,6 +74,12 @@ try {
   npm(editor, "run", "build", "--", "--base=/atelier/");
   rmSync(output, { recursive: true, force: true });
   cpSync(editor + "/dist", output, { recursive: true });
+  // The host and the preview use the same local family and the same plans.
+  const font = editor+"/node_modules/@fontsource-variable/dm-sans";
+  cpSync(font+"/files/dm-sans-latin-wght-normal.woff2",output+"/dm-sans.woff2");
+  cpSync(font+"/LICENSE",output+"/dm-sans-license.txt");
+  const { showcases } = await import(pathToFileURL(editor+"/src/showcases.js"));
+  write(output+"/examples.json", JSON.stringify({ ...release, examples: showcases }));
   write(output + "/catalogue.json", JSON.stringify(manifest));
   write(
     output + "/release.json",
@@ -82,6 +88,8 @@ try {
         ...release,
         total: manifest.components.length,
         insertable: manifest.components.filter((d) => d.insertable).length,
+        examples: showcases.length,
+        examplesSha256: digest(output + "/examples.json"),
         catalogueSha256: digest(output + "/catalogue.json"),
         coreSha256: digest(core + "/dist/catalogue.json"),
         mcp: "/api/mcp",

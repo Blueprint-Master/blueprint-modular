@@ -12,7 +12,7 @@ export function SiteFooter() {
       <div className="site-container site-footer-inner">
         <div className="site-footer-brand">
           <div className="site-wordmark">
-            <span className="site-wordmark-strong">Blueprint</span> Modular
+            .modular
           </div>
           <p className="site-footer-tagline">{dict.common.tagline}</p>
           <p className="site-footer-note">{dict.footer.note}</p>
@@ -20,7 +20,10 @@ export function SiteFooter() {
 
         <nav className="site-footer-col" aria-label={dict.footer.product}>
           <h2>{dict.footer.product}</h2>
-          <Link href="/composants">{dict.footer.gallery}</Link>
+          <Link href="/galerie">Applications</Link>
+          <Link href="/presentation">{dict.nav.presentation}</Link>
+          <Link href="/manifeste">{dict.nav.manifeste}</Link>
+          <Link href="/dashboard">{locale==="en"?"Dashboard":"Tableau de bord"}</Link>
           <Link href="/modules">{dict.footer.modules}</Link>
           <Link href="/composants">{dict.footer.catalog}</Link>
           <Link href="/docs/changelog">{dict.footer.changelog}</Link>
@@ -41,6 +44,7 @@ export function SiteFooter() {
           <Link href="/resources">{dict.footer.resourcesHub}</Link>
           <Link href="/docs">{dict.footer.docs}</Link>
           <Link href="/docs/getting-started">{dict.footer.gettingStarted}</Link>
+          <Link href="/built-for-ai">{dict.nav.builtForAI}</Link>
           <Link href="/mcp">{dict.footer.mcp}</Link>
           <a href="/llms.txt">{dict.footer.llms}</a>
           <a href="/llms-core.txt">{dict.footer.llmsCore}</a>

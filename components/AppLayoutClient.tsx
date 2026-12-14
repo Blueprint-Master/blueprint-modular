@@ -1,5 +1,6 @@
 "use client";
 
+import { StudioShell } from "@/components/site/StudioShell";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
@@ -109,20 +110,18 @@ function AppLayoutInner({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (hasSecondarySidebar) {
       prevHasSecondary.current = true;
-      const raf = requestAnimationFrame(() => setSidebarOpen(true));
+      const raf = requestAnimationFrame(() => { setIsClosing(false); setSidebarOpen(true); });
       return () => cancelAnimationFrame(raf);
     }
     if (prevHasSecondary.current) {
       prevHasSecondary.current = false;
-      setIsClosing(true);
-      const raf = requestAnimationFrame(() => setSidebarOpen(false));
+      const raf = requestAnimationFrame(() => { setIsClosing(true); setSidebarOpen(false); });
       const t = setTimeout(() => setIsClosing(false), SECONDARY_SIDEBAR_TRANSITION_MS);
       return () => {
         cancelAnimationFrame(raf);
         clearTimeout(t);
       };
     }
-    setSidebarOpen(false);
   }, [hasSecondarySidebar]);
 
   const showSecondarySidebar = hasSecondarySidebar || isClosing;
@@ -211,11 +210,13 @@ function BpmLocaleBridge({ children }: { children: React.ReactNode }) {
 }
 
 export function AppLayoutClient({ children }: { children: React.ReactNode }) {
+  const page = usePathname();
+  const catalog=page==="/composants"||page?.startsWith("/composants/");
   return (
     <BpmLocaleBridge>
       <AIHeaderProvider>
         <SidebarProvider>
-          <AppLayoutInner>{children}</AppLayoutInner>
+          {catalog?<StudioShell>{children}</StudioShell>:<AppLayoutInner>{children}</AppLayoutInner>}
         </SidebarProvider>
       </AIHeaderProvider>
     </BpmLocaleBridge>
