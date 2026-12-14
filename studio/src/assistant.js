@@ -22,7 +22,7 @@ export function brief(target) {
       sampleOnly: d.studio.sampleOnly,
     }));
   return {
-    product: ".modular Studio 2.4",
+    product: ".modular Studio 2.5",
     core: version,
     target,
     task: "Compose une page de Studio selon la demande. Rends un objet JSON seul, sans Markdown, de la forme illustrée dans example. Remplace le contenu d’exemple. Si des services ou contrôles indispensables sont absents, explique ce qui manque avant de proposer un exemple réduit.",

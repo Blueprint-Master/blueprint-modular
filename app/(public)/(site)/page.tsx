@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { getDict } from "@/lib/i18n/server";
 import { JsonLd } from "@/components/site/JsonLd";
 import { PlanoHome } from "@/components/plano/PlanoHome";
+import { StudioHero } from "@/components/site/StudioHero";
 import { HomeFaq } from "./home-content";
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -34,7 +35,7 @@ export default async function HomePage() {
     "@type": "SoftwareApplication",
     name: dict.common.brand,
     applicationCategory: "DeveloperApplication",
-    operatingSystem: "Python 3.10+",
+    operatingSystem: "Web, Python 3.10+",
     description: dict.home.metaDescription,
     url: "https://blueprint-modular.com/",
     offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
@@ -54,7 +55,8 @@ export default async function HomePage() {
     <>
       <JsonLd data={softwareApplication} />
       <JsonLd data={faqPage} />
-      <PlanoHome />
+      <StudioHero />
+      <PlanoHome embedded />
       <HomeFaq />
     </>
   );

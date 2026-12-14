@@ -1,126 +1,38 @@
 "use client";
-
-import { useEffect, useState } from "react";
+import {useEffect,useRef,useState} from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { useI18n } from "@/lib/i18n/LocaleProvider";
-import { LOCALES } from "@/lib/i18n";
-
-// "Composants" et "Modules" sont volontairement absents : ces vues font partie
-// de l'app et restent accessibles via « Ouvrir l'app », les Ressources et le MCP
-// — les dupliquer dans la nav serait redondant. La nav publique présente le
-// produit (Présentation) puis ses points d'entrée documentaires.
-const LINKS = [
-  { href: "/presentation", key: "presentation" as const },
-  { href: "/manifeste", key: "manifeste" as const },
-  { href: "/galerie", key: "apps" as const },
-  { href: "/mcp", key: "mcp" as const },
-  { href: "/built-for-ai", key: "builtForAI" as const },
-  { href: "/resources", key: "resources" as const },
-  { href: "/docs", key: "docs" as const },
+import {usePathname} from "next/navigation";
+import {BookOpen,Braces,Grid2X2,PanelsTopLeft,LayoutTemplate,X,Menu} from "lucide-react";
+import {useI18n} from "@/lib/i18n/LocaleProvider";
+import logo from "@/studio/src/logo.js";
+export const STUDIO="https://app.blueprint-modular.com/studio";
+const links=[
+ {href:"/",fr:"Accueil",en:"Home",icon:PanelsTopLeft},
+ {href:"/composants",fr:"Composants",en:"Components",icon:Grid2X2},
+ {href:"/galerie",fr:"Applications",en:"Apps",icon:LayoutTemplate},
+ {href:"/mcp",fr:"Avec une IA",en:"With AI",icon:Braces},
+ {href:"/docs",fr:"Documentation",en:"Docs",icon:BookOpen},
 ];
-
-export function SiteNav() {
-  const { locale, dict, setLocale } = useI18n();
-  const pathname = usePathname();
-  const [menuPath, setMenuPath] = useState<string | null>(null);
-  const menuOpen = menuPath !== null && menuPath === pathname;
-
-  // Lien actif : exact pour l'accueil, préfixe pour les sections (ex. /docs/...).
-  const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname === href || (pathname?.startsWith(href + "/") ?? false);
-
-  // Empêche le scroll du body quand le menu plein écran est ouvert.
-  useEffect(() => {
-    if (typeof document === "undefined") return;
-    document.body.style.overflow = menuOpen ? "hidden" : "";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [menuOpen]);
-
-  return (
-    <header className="site-nav" data-menu-open={menuOpen ? "true" : undefined}>
-      <div className="site-container site-nav-inner">
-        <Link href="/" className="site-wordmark" aria-label={dict.nav.ariaHome}>
-          <span className="site-wordmark-text">
-            <span className="site-wordmark-strong">Blueprint</span> Modular
-          </span>
-        </Link>
-
-        <nav aria-label={dict.nav.ariaMain} className="site-nav-links">
-          {LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="site-nav-link"
-              aria-current={isActive(link.href) ? "page" : undefined}
-            >
-              {dict.nav[link.key]}
-            </Link>
-          ))}
-        </nav>
-
-        <div className="site-nav-actions">
-          <div className="site-locale-switch" role="group" aria-label={dict.nav.ariaLocale}>
-            {LOCALES.map((l) => (
-              <button
-                key={l}
-                type="button"
-                className="site-locale-btn"
-                aria-pressed={locale === l}
-                onClick={() => setLocale(l)}
-              >
-                {l.toUpperCase()}
-              </button>
-            ))}
-          </div>
-          <Link href="https://app.blueprint-modular.com/studio" className="site-cta-secondary site-nav-app">
-            {locale === "en" ? "Open Studio" : "Ouvrir Studio"}
-          </Link>
-          <button
-            type="button"
-            className="site-nav-burger"
-            aria-label={menuOpen ? dict.nav.closeMenu : dict.nav.openMenu}
-            aria-expanded={menuOpen}
-            aria-controls="site-mobile-menu"
-            onClick={() => setMenuPath(menuOpen ? null : pathname)}
-          >
-            <span className="site-nav-burger-bar" aria-hidden="true" />
-            <span className="site-nav-burger-bar" aria-hidden="true" />
-            <span className="site-nav-burger-bar" aria-hidden="true" />
-          </button>
-        </div>
-      </div>
-
-      {/* Panneau mobile : liens + CTA, plein écran sous la barre */}
-      <div
-        id="site-mobile-menu"
-        className="site-mobile-menu"
-        hidden={!menuOpen}
-        aria-label={dict.nav.ariaMain}
-      >
-        <nav className="site-mobile-links" aria-label={dict.nav.ariaMain}>
-          {LINKS.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="site-mobile-link"
-              aria-current={isActive(link.href) ? "page" : undefined}
-              onClick={() => setMenuPath(null)}
-            >
-              {dict.nav[link.key]}
-            </Link>
-          ))}
-        </nav>
-        <Link
-          href="https://app.blueprint-modular.com/studio"
-          className="site-cta-primary site-mobile-cta"
-          onClick={() => setMenuPath(null)}
-        >
-          {locale === "en" ? "Open Studio" : "Ouvrir Studio"}
-        </Link>
-      </div>
-    </header>
-  );
+export function SiteNav(){
+ const {locale,dict,setLocale}=useI18n();
+ const en=locale==="en",path=usePathname()||"/";
+ const [opened,open]=useState<string|null>(null),expanded=opened===path;
+ const trigger=useRef<HTMLButtonElement>(null);
+ useEffect(()=>{
+ if(!expanded)return;
+ const escape=(event:KeyboardEvent)=>{if(event.key==="Escape"){open(null);trigger.current?.focus()}};
+ document.addEventListener("keydown",escape);
+ return()=>document.removeEventListener("keydown",escape);
+ },[expanded]);
+ return <header className="msNav" onBlur={e=>{if(!e.currentTarget.contains(e.relatedTarget))open(null)}}>
+ <div className="msBar">
+ <Link href="/" className="msBrand" aria-label={dict.nav.ariaHome} onClick={()=>open(null)}>
+ <span aria-hidden style={{backgroundImage:'url('+logo+')'}}/>.modular</Link>
+ <button className="msMenu" aria-label={expanded?dict.nav.closeMenu:dict.nav.openMenu} ref={trigger} aria-expanded={expanded} aria-controls="msLinks" onClick={()=>open(expanded?null:path)}>{expanded?<X/>:<Menu/>}</button>
+ <nav id="msLinks" data-expanded={expanded} aria-label={dict.nav.ariaMain}>
+ {links.map(({href,fr,en:english,icon:Icon})=><Link key={href} href={href} aria-current={path===href||path.startsWith(href+"/")||(href==="/mcp"&&path==="/built-for-ai")?"page":undefined} onClick={()=>open(null)}><Icon aria-hidden/>{en?english:fr}</Link>)}
+ </nav>
+ <div className="msActions"><button aria-label={en?"Passer en français":"Switch to English"} lang={en?"fr":"en"} onClick={()=>setLocale(en?"fr":"en")}>{en?"FR":"EN"}</button>
+ <a href={STUDIO} className="msAction">{en?"Open Studio":"Ouvrir Studio"}</a></div>
+ </div></header>
 }

@@ -14,7 +14,7 @@ type CardKey = "gettingStarted" | "catalog" | "gallery" | "llms" | "changelog" |
 const CARD_HREF: Record<CardKey, { href: string; external: boolean }> = {
   gettingStarted: { href: "/docs/getting-started", external: false },
   catalog: { href: "/composants", external: false },
-  gallery: { href: "/composants", external: false },
+  gallery: { href: "/galerie", external: false },
   llms: { href: "/llms.txt", external: true },
   changelog: { href: "/docs/changelog", external: false },
   database: {
@@ -27,7 +27,7 @@ const CARD_HREF: Record<CardKey, { href: string; external: boolean }> = {
 const CARDS: CardKey[] = ["gettingStarted", "catalog", "gallery", "llms", "changelog", "database"];
 
 export default async function DocsPage() {
-  const { dict } = await getDict();
+  const { dict,locale } = await getDict();
   const hub = dict.docsHub;
   const count = registry.components.length;
 
@@ -44,6 +44,8 @@ export default async function DocsPage() {
           <span className="site-eyebrow">{hub.eyebrow}</span>
           <h1>{hub.title}</h1>
           <p className="site-lead">{hub.lead}</p>
+          <div className="msChoices"><Link href="/mcp" className="msOutline">{locale==="en"?"Connect an assistant":"Connecter une IA"}</Link>
+          <a className="msOutline" href="/atelier/examples.json" download="modular-examples.json">{locale==="en"?"Example plans":"Plans des exemples"} · JSON</a></div>
         </div>
       </section>
 

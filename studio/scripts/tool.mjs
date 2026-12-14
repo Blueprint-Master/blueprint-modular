@@ -180,7 +180,7 @@ if (cmd === "mcp") {
               ? r.params.protocolVersion
               : "2025-06-18",
             capabilities: { tools: {} },
-            serverInfo: { name: "modular", version: "2.4.0" },
+            serverInfo: { name: "modular", version: "2.5.0" },
           };
           break;
         case "ping":

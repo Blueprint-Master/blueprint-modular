@@ -5,7 +5,7 @@ import { brief, readPlan } from "./assistant.js";
 
 export const release = Object.freeze({
   core: version,
-  studio: "2.4.0",
+  studio: "2.5.0",
   schema: 1,
 });
 export function prepare(target, intents) {

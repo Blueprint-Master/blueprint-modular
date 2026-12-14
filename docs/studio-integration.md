@@ -1,4 +1,4 @@
-# Studio 2.4 dans Blueprint Modular
+# Studio 2.5 dans Blueprint Modular
 
 Cette intégration cible master. Le code de Studio figure dans le dossier studio. Les modifications communes doivent partir de cette source. La copie de travail privée peut inclure des polices supplémentaires. Ne pas copier ce fichier de polices dans la distribution publique.
 
@@ -7,6 +7,12 @@ Cette intégration cible master. Le code de Studio figure dans le dossier studio
 La vitrine conserve la galerie et la documentation. Le lien Ouvrir Studio cible https://app.blueprint-modular.com/studio. L’ancien tableau de bord reste accessible. Les projets sont conservés dans le navigateur, par origine. Avant une migration depuis une autre adresse, exporter le projet JSON et le réimporter. Vérifier les polices si le projet utilise une famille privée. Le service ne crée pas de compte et ne synchronise pas les projets entre appareils.
 
 Le chemin /studio?assistant=1 ouvre la composition assistée. Les données de /atelier/catalogue.json et les outils MCP prepare_screen et check_screen proviennent du même module studio/src/bridge.js. Les six outils HTTP sont en lecture seule. La compilation et le serveur MCP local restent disponibles dans l’export de Studio. Les avertissements sur les valeurs d’exemple et les services à raccorder doivent rester visibles même quand le plan passe les contrôles de structure.
+
+## Exemples et données
+
+La vitrine, le catalogue et les fiches publiques utilisent la charte de studio/src/foundation.css. La galerie /galerie partage les 35 plans de studio/src/showcases.js avec /studio?examples=1. Les fiches décrivent une interaction de chaque produit, avec des données de démonstration. La route /studio?showcase=memomaki ouvre le rendu isolé. La route /studio?model=memomaki propose une copie après confirmation. Chaque plan est également disponible dans /atelier/examples.json avec sa limite fonctionnelle. Le manifeste /atelier/release.json donne le nombre et l’empreinte SHA-256 de ces exemples.
+
+L’onglet Données utilise le projet courant et le même historique que Composer. Accès direct par /studio#donnees. L’ancien écran autonome reste accessible via #analyse.
 
 ## Compilation et vérification
 

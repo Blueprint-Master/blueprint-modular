@@ -78,7 +78,7 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-export function PlanoHome() {
+export function PlanoHome({ embedded = false }: {embedded?:boolean}={}) {
   const { locale } = useI18n();
   const t = STRINGS[locale === "en" ? "en" : "fr"];
   const total = registry.components.length;
@@ -103,10 +103,12 @@ export function PlanoHome() {
         setState({ kind: "error" });
         return;
       }
+      const suggestions = data.result.suggestions.filter((s) => s.verified);
+      if (prefersReducedMotion()) setDeveloped(suggestions.length);
       setState({
         kind: "done",
         need: value,
-        suggestions: data.result.suggestions.filter((s) => s.verified),
+        suggestions,
         fallback: data.source === "fallback",
       });
     } catch {
@@ -118,17 +120,14 @@ export function PlanoHome() {
   useEffect(() => {
     if (state.kind !== "done") return;
     const n = state.suggestions.length;
-    if (prefersReducedMotion()) {
-      setDeveloped(n);
-      return;
-    }
+    resultRef.current?.focus({ preventScroll: true });
+    if (prefersReducedMotion() || !n) return;
     let i = 0;
     const id = window.setInterval(() => {
       i += 1;
       setDeveloped(i);
       if (i >= n) window.clearInterval(id);
     }, 420);
-    resultRef.current?.focus({ preventScroll: true });
     return () => window.clearInterval(id);
   }, [state]);
 
@@ -148,7 +147,7 @@ export function PlanoHome() {
 
   return (
     <div className="plano-home">
-      <h1 className="plano-greeting">{t.title}</h1>
+      {embedded ? <h2 className="plano-greeting">{t.title}</h2> : <h1 className="plano-greeting">{t.title}</h1>}
 
       <form className="plano-composer" onSubmit={onSubmit}>
         <label htmlFor="plano-need" className="plano-sr">

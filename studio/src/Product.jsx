@@ -387,6 +387,8 @@ function Piece({ x, p, move, page, t, store, prefs, change }) {
         return <Portable key={JSON.stringify(x)} {...{ x, p, t }} />;
       return <More {...{ x, p, move, t, store }} />;
     case "mast":
+      if (p.pages.length === 1)
+        return <header><span className="word">{p.name}</span></header>;
       return (
         <header>
           <button className="word" onClick={() => move(p.pages[0].id)}>

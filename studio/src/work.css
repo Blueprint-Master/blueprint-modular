@@ -6,17 +6,8 @@ body:has(.atelier) {
   margin: 0;
 }
 .atelier {
-  --navy: #0e1e32;
-  --ink: #17283c;
-  --sub: #55667a;
-  --line: #dde3ea;
-  --light: #eff3f8;
-  --orange: #ec582c;
-  --blue: #174e83;
   --s: 1px solid var(--line);
-  font:
-    400 1rem/1.45 "DM Sans Variable",
-    sans-serif;
+  font: 400 1rem/1.45 var(--studioFont);
   color: var(--ink);
   height: 100dvh;
   display: flex;
@@ -145,8 +136,8 @@ body:has(.atelier) {
 }
 .atelier .primary,
 .atelier .bar .primary {
-  background: #f36c44;
-  color: #101e31;
+  background: var(--action);
+  color: var(--actionText);
   padding: 0 17px;
   border-radius: 8px;
   min-height: 39px;
@@ -1189,5 +1180,682 @@ body:has(.atelier) {
   }
   .atelier .bar .try {
     padding: 0 5px;
+  }
+}
+
+/* Studio 2.5 — alignements partagés */
+.atelier .workspace[hidden] {
+  display: none;
+}
+.atelier .bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  padding-inline: 16px 22px;
+}
+.atelier .bar .logo {
+  justify-self: start;
+}
+.atelier .bar .actions,
+.atelier .bar .dataBrand {
+  justify-self: end;
+}
+.atelier .bar .dataBrand {
+  max-width: 20vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 0.92rem;
+  color: #c5cfdf;
+}
+.atelier .logo img {
+  width: 39px;
+}
+.atelier .bar nav {
+  gap: 7px;
+}
+.atelier .bar nav > * {
+  padding-inline: 10px;
+}
+.atelier .sidebody {
+  scrollbar-gutter: stable;
+}
+.atelier .left .sidebody {
+  padding: 16px 10px 24px 16px;
+}
+.atelier .right .sidebody {
+  padding: 18px 12px 28px 18px;
+}
+.atelier .left .between small {
+  margin-right: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.atelier .left .between {
+  min-height: 34px;
+  margin-bottom: 4px;
+}
+.atelier .row > button:first-child {
+  padding-inline: 9px;
+  min-height: 39px;
+}
+.atelier .left h3 {
+  margin-left: 9px;
+}
+.atelier .layer span {
+  min-width: 0;
+}
+.atelier .layer button svg:last-child {
+  margin-left: auto;
+  width: 15px;
+}
+.atelier .left hr {
+  margin: 18px 8px 11px;
+}
+.atelier .tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.24fr;
+  padding-inline: 8px;
+  gap: 0;
+}
+.atelier .tabs button {
+  padding-inline: 2px;
+  gap: 4px;
+}
+.atelier .tabs button svg {
+  width: 15px;
+}
+.atelier .editData {
+  width: 100%;
+  margin-top: 14px;
+}
+.atelier .primary:disabled {
+  background: #e8edf2;
+  color: #596a7c;
+  opacity: 1;
+}
+.atelier .bar .primary,
+.atelier .bar .try {
+  min-height: 40px;
+}
+.atelier .bar .actions {
+  gap: 10px;
+}
+.atelier .wide {
+  width: 850px;
+}
+.atelier .catalog {
+  gap: 8px 12px;
+}
+.atelier .catalog button {
+  gap: 12px;
+  min-height: 68px;
+  padding: 11px 14px;
+  border: 1px solid #e0e6ed;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
+}
+.atelier .catalog button:hover:not(:disabled) {
+  background: #f4f8fc;
+  border-color: #acc4db;
+}
+.atelier .catalog button svg:first-child {
+  width: 21px;
+  height: 21px;
+}
+.atelier .catalog button svg:last-child:not(:first-child) {
+  color: #55718d;
+  width: 17px;
+}
+.atelier .catalog small {
+  font-size: 0.77rem;
+}
+.atelier .filters {
+  gap: 4px;
+}
+.atelier .filters button {
+  padding-inline: 9px;
+  font-size: 0.855rem;
+}
+.atelier dialog .try {
+  gap: 7px;
+  padding: 0;
+}
+.atelier dialog .try button,
+.atelier .aiBrief .presets button {
+  border: 0;
+  border-radius: 7px;
+  background: #edf3f9;
+  padding: 5px 10px;
+  min-height: 33px;
+  color: #214e77;
+  font-size: 0.84rem;
+}
+.atelier .aiBrief .presets button[aria-pressed="true"] {
+  background: #194e7e;
+  color: #fff;
+}
+.atelier dialog .try button:hover,
+.atelier .aiBrief .presets button:hover {
+  background: #dfebf7;
+}
+.atelier .aiBrief .presets button svg {
+  height: 14px;
+  width: 14px;
+}
+.atelier .aiBrief {
+  gap: 20px;
+  align-items: stretch;
+}
+.atelier .aiBrief > section:not(.proposed) {
+  border: 0;
+  display: grid;
+  grid-template-rows: auto auto auto auto;
+  align-content: start;
+  gap: 13px;
+  padding: 10px 0 0;
+}
+.atelier .aiBrief > section:not(.proposed) > .between:first-child {
+  min-height: 44px;
+}
+.atelier .aiBrief h3 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.atelier .aiBrief h3 > span {
+  display: inline-grid;
+  place-items: center;
+  min-width: 26px;
+  height: 26px;
+  background: #e4edf7;
+  color: #154674;
+  font-size: 0.85rem;
+  border-radius: 50%;
+}
+.atelier .aiBrief .select {
+  width: auto;
+}
+.atelier .aiBrief .select select {
+  margin: 0;
+  max-width: none;
+  width: auto;
+  font-size: 0.9rem;
+  min-height: 40px;
+}
+.atelier .aiBrief .paste {
+  font-size: 0.9rem;
+  color: var(--blue);
+  padding-inline: 10px;
+}
+.atelier .aiBrief p {
+  margin: 0;
+  line-height: 1.55;
+  font-size: 0.91rem;
+}
+.atelier .aiBrief section > textarea {
+  margin: 0;
+  min-height: 138px;
+  height: 138px;
+  padding: 12px;
+  resize: vertical;
+  font-size: 0.9rem;
+}
+.atelier .aiBrief textarea:first-of-type[rows="2"] {
+  font-family: inherit;
+}
+.atelier .aiBrief textarea::placeholder {
+  color: #697a8c;
+}
+.atelier .aiBrief .aiActions {
+  gap: 9px;
+}
+.atelier .aiBrief .aiActions button {
+  min-height: 42px;
+  padding: 7px 12px;
+  font-size: 0.89rem;
+}
+.atelier .aiBrief .weight {
+  font-size: 0.865rem;
+  color: var(--sub);
+}
+.atelier .aiBrief .picks svg {
+  width: 16px;
+  height: 16px;
+}
+.atelier .aiBrief .proposed {
+  align-self: start;
+}
+@media (min-width: 761px) {
+  .atelier .aiBrief {
+    row-gap: 12px;
+    column-gap: 34px;
+  }
+}
+.atelier .dataView {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.atelier .dataActions,
+.atelier .dataTools,
+.atelier .dataPicker,
+.atelier .dataFields,
+.atelier .resultHead {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.atelier .dataActions {
+  padding: 10px 24px;
+  border-bottom: var(--s);
+  gap: 12px;
+}
+.atelier .dataActions > span {
+  margin-right: auto;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--sub);
+  font-size: 0.91rem;
+}
+.atelier .dataActions > span span {
+  padding: 0 6px;
+  color: #8896a6;
+}
+.atelier .dataActions button {
+  flex-shrink: 0;
+}
+.atelier .dataActions .back {
+  padding: 0 10px;
+  color: var(--blue);
+}
+.atelier .dataColumns {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+}
+.atelier .dataEdit,
+.atelier .dataResult {
+  padding: clamp(18px, 2.4vw, 48px);
+  min-width: 0;
+  overflow: auto;
+}
+.atelier .dataResult {
+  background: #edf1f6;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.atelier .dataResult .plot {
+  height: min(440px, 54vh);
+  min-height: 315px;
+}
+.atelier .dataPicker,
+.atelier .dataFields {
+  align-items: flex-end;
+  margin-bottom: 20px;
+}
+.atelier .dataPicker label,
+.atelier .dataFields label,
+.atelier .resultHead label {
+  min-width: 0;
+  flex: 1;
+  margin: 0;
+}
+.atelier .dataPicker button,
+.atelier .resultHead button {
+  flex-shrink: 0;
+  min-height: 42px;
+}
+.atelier .dataFields label:nth-child(2) {
+  max-width: 28%;
+}
+.atelier .dataView .select {
+  position: relative;
+}
+.atelier .dataView select {
+  height: 43px;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.atelier .dataView .resultHead {
+  align-items: flex-end;
+}
+.atelier .resultHead > svg {
+  margin-bottom: 9px;
+  color: var(--blue);
+  width: 24px;
+  height: 24px;
+}
+.atelier .dataView .border {
+  background: white;
+}
+.atelier .dataView [role="alert"] {
+  color: #a03920;
+}
+.atelier .dataView .dataImport {
+  padding: 16px;
+  background: #eff4f9;
+  border-radius: 10px;
+  margin-bottom: 18px;
+}
+.atelier .dataImport label {
+  margin: 0;
+}
+.atelier .dataImport h3 {
+  margin: 16px 0 4px;
+}
+.atelier .dataImport .border {
+  margin-top: 10px;
+}
+.atelier .dataImport a,
+.atelier .dataSource {
+  color: var(--blue);
+  justify-content: flex-start;
+}
+.atelier .dataTable {
+  overflow: auto;
+  max-height: 49vh;
+  border: var(--s);
+  border-radius: 10px;
+}
+.atelier .dataTable table {
+  border-spacing: 0;
+  min-width: 100%;
+  table-layout: auto;
+  font-variant-numeric: tabular-nums;
+}
+.atelier .dataTable th {
+  font-size: 0.815rem;
+  padding: 10px;
+  color: var(--sub);
+  font-weight: 550;
+  text-align: left;
+}
+.atelier .dataTable thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--light);
+}
+.atelier .dataTable tr + tr > :is(td, th) {
+  border-top: 1px solid #e7ecf2;
+}
+.atelier .dataTable tr:focus-within {
+  background: #f3f8fc;
+}
+.atelier .dataTable tbody th,
+.atelier .dataTable td:last-child {
+  width: 38px;
+  text-align: center;
+}
+.atelier .dataTable td {
+  padding: 2px;
+}
+.atelier .dataTable td input:not([type="file"]) {
+  min-width: 92px;
+  margin: 0;
+  background: transparent;
+  border: 0;
+  padding: 7px 8px;
+  min-height: 37px;
+  font-size: 0.94rem;
+}
+.atelier .dataTable tr.headers td input {
+  font-weight: 700;
+}
+.atelier .dataTable td button:hover {
+  color: #af3223;
+}
+.atelier .dataTools {
+  margin-top: 8px;
+  flex-wrap: wrap;
+}
+.atelier .dataTools button {
+  padding: 4px 8px;
+  color: var(--blue);
+}
+@media (max-width: 1180px) {
+  .atelier .bar {
+    display: flex;
+    padding-inline: 12px;
+  }
+  .atelier .bar nav {
+    gap: 0;
+  }
+  .atelier .bar nav > * {
+    padding-inline: 7px;
+  }
+  .atelier .bar .actions {
+    gap: 4px;
+  }
+}
+@media (max-width: 960px) {
+  .atelier .bar .dataBrand {
+    max-width: 46vw;
+  }
+  .atelier .dataColumns {
+    display: block;
+    overflow: auto;
+  }
+  .atelier .dataEdit,
+  .atelier .dataResult {
+    overflow: visible;
+  }
+  .atelier .dataResult {
+    padding-bottom: calc(18px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 760px) {
+  .atelier .aiBrief {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .atelier .aiBrief > section:nth-child(2) {
+    border-top: var(--s);
+    padding-top: 16px;
+  }
+  .atelier .aiBrief .picks button {
+    min-height: 42px;
+    padding-inline: 9px;
+  }
+  .atelier .aiBrief section > textarea {
+    height: 108px;
+    min-height: 108px;
+    font-size: 1rem;
+  }
+  .atelier .aiBrief .aiActions button {
+    flex: 1;
+    gap: 5px;
+  }
+  .atelier .aiBrief .between {
+    flex-wrap: wrap;
+  }
+  .atelier .aiBrief h3 {
+    font-size: 1rem;
+    gap: 6px;
+  }
+  .atelier .dataActions {
+    padding: 8px;
+    gap: 4px;
+  }
+  .atelier .dataActions button {
+    min-height: 44px;
+  }
+  .atelier .dataActions .primary {
+    padding: 0 10px;
+    gap: 4px;
+  }
+  .atelier .dataEdit,
+  .atelier .dataResult {
+    padding: 16px;
+  }
+  .atelier .dataTable td input:not([type="file"]) {
+    min-width: 82px;
+    font-size: 1rem;
+  }
+  .atelier .dataTable .tool {
+    min-height: 42px;
+  }
+  .atelier .dataPicker,
+  .atelier .dataFields,
+  .atelier .resultHead {
+    gap: 10px;
+  }
+  .atelier .dataView .dataPicker button {
+    padding-inline: 9px;
+  }
+  .atelier .dataActions > span {
+    font-size: 0;
+  }
+  .atelier .dataActions .back {
+    padding-inline: 4px;
+  }
+  .atelier .dataView select {
+    font-size: 1rem;
+  }
+  .atelier .dataResult .plot {
+    min-height: 300px;
+    height: 360px;
+  }
+  .atelier .dataResult {
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+  .atelier .catalog button,
+  .atelier .filters button {
+    min-height: 44px;
+  }
+  .atelier .bar {
+    padding-inline: 7px;
+  }
+  .atelier .bar .actions {
+    gap: 2px;
+  }
+}
+@media (max-width: 360px) {
+  .atelier .bar {
+    padding-inline: 3px;
+  }
+  .atelier .bar .try {
+    padding-inline: 3px;
+  }
+  .atelier .bar .primary {
+    padding-inline: 6px;
+  }
+  .atelier .dataActions button {
+    font-size: 0.83rem;
+  }
+  .atelier .dataView .dataActions .primary svg {
+    display: none;
+  }
+}
+
+.atelier .modelFrame {
+  height: min(55dvh, 520px);
+  display: flex;
+  justify-content: center;
+  background: var(--light);
+  padding: 10px;
+  border-radius: 12px;
+}
+.atelier .modelActions {
+  display: flex;
+  gap: 12px;
+  justify-content: flex-end;
+  margin-top: 18px;
+}
+.atelier .dataView .select select {
+  padding-right: 36px;
+}
+.atelier .dataView .select svg {
+  top: calc(50% - 9px);
+}
+.atelier .dataView .dataPicker button {
+  height: 43px;
+}
+@media (min-width: 761px) {
+  .atelier .aiBrief {
+    grid-template-rows: auto auto auto auto;
+    align-items: start;
+  }
+  .atelier .aiBrief > section:not(.proposed) {
+    grid-row: auto;
+    grid-template-rows: 44px minmax(46px, auto) auto auto;
+  }
+  .atelier .aiBrief > section:nth-child(2) {
+    grid-column: auto;
+  }
+  .atelier .aiBrief > section:first-child > .between,
+  .atelier .aiBrief > section:nth-child(2) > .between {
+    height: 44px;
+  }
+}
+@media (min-width: 761px) and (max-width: 932px) {
+  .atelier .aiBrief > section:not(.proposed) {
+    grid-template-rows: 44px minmax(69px, auto) auto auto;
+  }
+}
+@media (max-width: 440px) {
+  .atelier .dataPicker .select {
+    max-width: 100%;
+  }
+  .atelier .dataView .dataPicker select {
+    font-size: 0.875rem;
+  }
+  .atelier .dataView .dataPicker button {
+    padding-inline: 10px;
+  }
+  .atelier .dataView .dataPicker button svg {
+    display: none;
+  }
+  .atelier .dataActions > span {
+    display: none;
+  }
+  .atelier .dataActions .back {
+    margin-right: auto;
+  }
+}
+.atelier.showcase .frame {
+  border-radius: 0;
+  box-shadow: none;
+}
+.atelier .examples {
+  display: grid;
+  grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+  gap: 22px;
+}
+.atelier .caseMenu label {
+  margin: 0;
+}
+.atelier .caseMenu code {
+  display: block;
+  color: var(--blue);
+  margin-top: 8px;
+}
+.atelier .caseMenu button {
+  width: 100%;
+  margin-top: 10px;
+}
+.atelier .casePreview {
+  height: min(53vh, 480px);
+  background: #edf1f6;
+  padding: 10px;
+  border-radius: 12px;
+}
+.atelier dialog:has(.libraryGroups) {
+  width: 1030px;
+}
+.atelier .filters.libraryGroups button {
+  font-size: 0.84rem;
+  padding-inline: 8px;
+}
+@media (max-width: 700px) {
+  .atelier .examples {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .atelier .casePreview {
+    height: 375px;
   }
 }
