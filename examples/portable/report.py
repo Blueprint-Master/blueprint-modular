@@ -9,6 +9,7 @@ def base(b):return b64encode(b).decode()
 def hash_script(s):return "'sha256-"+base(sha256(s.encode()).digest())+"'"
 def script(s):return '<script>'+s+'</script>'
 data=json.loads(read('evidence/audit.json'))
+active=json.loads(read('evidence/active.json'))
 meta=json.loads(read('node_modules/@blueprint-modular/core/dist/catalogue.json'))['components']
 bench=set('searchField segmentedControl tagEditor quantityStepper copyField passwordField errorSummary undoNotice syncStatus conflictResolver creationMenu fontSpecimen'.split())
 assert {v['name'][4:] for v in meta}==set(data) and len(data)==184
@@ -21,12 +22,16 @@ for item in sorted(meta,key=lambda v:v['name'].lower()):
     tests=list(trials.values())
     risk=any(t['issues'] or t['errors'] or t.get('overflow') for t in tests)
     empty=not any(t.get('nodes') for t in tests)
+    if empty:
+        assert set(active[key])==set(trials)
+        tests.extend(active[key].values())
+        risk=risk or any(t['issues'] or t['overflow'] for t in active[key].values())
     topics=sorted({r for t in tests for r in t.get('manual',[])})
-    status='Alerte à traiter' if risk else 'État masqué' if empty else 'Vérification manuelle' if topics else 'Aucune alerte détectée'
+    status='Alerte à traiter' if risk else 'État actif testé' if empty else 'Vérification manuelle' if topics else 'Aucune alerte détectée'
     desc=esc(item['description'])
     group=esc(item['category'])
-    rows.append(f"""<details data-bench="{int(key in bench)}" data-review="{int(risk or empty or bool(topics))}" data-group="{group}"><summary><b>{esc(name)}</b> <span>{group}</span><small>{status}</small></summary>
-    <p>{desc}</p><p>{'Présent dans le banc interactif.' if key in bench else 'Exemple minimal dans le banc de tests.'} {'Le composant ne présente aucun élément dans son conteneur au repos.' if empty else ''} {'Points à vérifier avec une personne · '+esc(', '.join(topics)) if topics else ''}</p>
+    rows.append(f"""<details data-bench="{int(key in bench)}" data-review="{int(risk or bool(topics))}" data-group="{group}"><summary><b>{esc(name)}</b> <span>{group}</span><small>{status}</small></summary>
+    <p>{desc}</p><p>{'Présent dans le banc interactif.' if key in bench else 'Exemple minimal dans le banc de tests.'} {'Le composant est masqué au repos. Son état actif a été testé séparément en clair et sombre, sur les deux largeurs.' if empty else ''} {'Points à vérifier avec une personne · '+esc(', '.join(topics)) if topics else ''}</p>
     <b>Paramètres</b><pre>{esc(str(item.get('props') or 'Voir la déclaration TypeScript'))}</pre>
     <b>Exemple</b><pre>{esc(str(item.get('example') or 'Voir les tests'))}</pre></details>""")
 js=read('site/screen.js')

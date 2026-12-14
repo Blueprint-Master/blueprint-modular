@@ -17,6 +17,12 @@ for key,states in audit.items():
     require(set(states)=={"360-light","360-dark","1280-light","1280-dark"},f"Missing state for {key}")
     require(all(not (s["errors"] or s["issues"] or s["overflow"]) for s in states.values()),f"Review {key}")
 print("Automated checks passed on 184 fixtures, 4 states")
+active=read("evidence/active.json")
+require(set(active)=={"tour","offlineIndicator","commandPalette"},"Missing active controls")
+for key,states in active.items():
+    require(set(states)==set(audit[key]),"Incomplete active checks")
+    require(all(not (s["issues"] or s["overflow"]) for s in states.values()),f"Review open state of {key}")
+print("Additional exercises passed for all three hidden controls")
 results=read("evidence/results.json")
 require(len(results)==12 and all(row[2]=="PASS 24" for row in results),"Incomplete browser tests")
 if len(sys.argv)==2 and sys.argv[1]=="--assets":
