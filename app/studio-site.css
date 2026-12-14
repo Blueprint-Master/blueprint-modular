@@ -133,3 +133,19 @@ html:has(.studioSite){scrollbar-gutter:auto;background:#fff}
 .studioSite .msBrand{font-size:1rem}
 .studioSite .msChoices a{font-size:.81rem;width:100%}
 }
+
+.msProduct{grid-column:2/-1;min-width:0}
+.msProductIntro,.msPractice{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(16px,3vw,42px);align-items:center}
+.msProductIntro .msSpecs:only-child{grid-column:1/-1;max-width:62ch}
+.studioSite .msProductIntro h2{font-size:clamp(2rem,3.8vw,3rem);overflow-wrap:anywhere;letter-spacing:-.05em}
+.studioSite .msProductIntro .msSpecs>p:not(.msKicker){font-size:1.08rem;line-height:1.55}
+.studioSite .msProductIntro .msSpecs a.msAction{width:auto}
+.msProductView{margin:0;padding:16px;background:var(--light);border-radius:16px;display:grid;justify-items:center;gap:12px}
+.msProductView img{max-width:100%;max-height:380px;object-fit:contain;border-radius:10px}
+.msProductView figcaption,.msRights{font-size:.84rem;line-height:1.5;color:var(--sub)}
+.msRights{margin:24px 0 18px}
+.msProduct details{border-block:1px solid var(--line);padding-block:4px}
+.msProduct summary{font-weight:620;cursor:pointer;padding:15px 0;color:var(--blue)}
+.msPractice{margin:6px 0 18px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media(max-width:1000px){.msProduct{grid-column:1/-1}}
+@media(max-width:760px){.msProductIntro,.msPractice{grid-template-columns:minmax(0,1fr)}.msProductView img{max-height:310px}}

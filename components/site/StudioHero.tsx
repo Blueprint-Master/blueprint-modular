@@ -22,7 +22,7 @@ export function StudioHero(){
  <p>{en?"Choose components, try them together and export your interface. Start in Studio or bring your AI assistant.":"Choisissez vos composants, essayez-les ensemble et exportez votre interface. Composez dans Studio ou avec votre assistant IA."}</p>
  <div className="msChoices">
  <Link className="msAction" href="/composants">{en?"Explore":"Explorer les"} {registry.components.length} {en?"components":"composants"}</Link>
- <Link className="msOutline" href="/galerie">{en?"View":"Voir les"} {showcases.length} {en?"examples":"exemples"}</Link>
+ <Link className="msOutline" href="/galerie">{en?"View":"Voir les"} {showcases.length} applications</Link>
  </div></div>
  <div className="msDemo">
  <div role="group" aria-label={en?"Preview format":"Format de l’aperçu"} className="msFormats">{modes.map(m=><button key={m.key} aria-pressed={mode===m} onClick={()=>pick(m)}><m.icon aria-hidden/>{en?m.en:m.fr}</button>)}</div>
