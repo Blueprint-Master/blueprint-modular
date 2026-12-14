@@ -635,10 +635,10 @@ export function Product({ p, screen, onGo, store, select, selected }) {
     const pop = () => go(location.hash.slice(1));
     window.addEventListener("hashchange", pop);
     return () => window.removeEventListener("hashchange", pop);
-  }, []);
+  }, [onGo]);
   const move = (to) => {
     if (onGo) return onGo(to);
-    location.hash = to;
+    window.location.assign("#" + to);
     go(to);
     window.scrollTo(0, 0);
   };

@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useRef } from "react";
+import React, { useEffect, useState } from "react";
 import { bpm, BpmI18nProvider } from "@blueprint-modular/core/portable";
 import { rows, number } from "./engine.js";
 function Time({ r }) {
@@ -17,7 +17,7 @@ export function Portable({ x, p, t }) {
     names = r.map(([s]) => s),
     label = x.title;
   const [v, set] = useState(null),
-    fields = useRef([]),
+    [fields] = useState(() => new Map()),
     items = names.map((label, i) => ({ label, id: String(i) }));
   const note = t(
     "Exemple local · aucun service connecté",
@@ -120,14 +120,17 @@ export function Portable({ x, p, t }) {
                   ? []
                   : [{ id: String(i), message: message || "" }],
               ),
-              onFocusField: (id) => fields.current[Number(id)]?.focus(),
+              onFocusField: (id) => fields.get(Number(id))?.focus(),
             })}
             {names.map((s, i) => (
               <label key={i}>
                 {s}
                 <input
                   required
-                  ref={(el) => (fields.current[i] = el)}
+                  ref={(el) => {
+                    if (el) fields.set(i, el);
+                    else fields.delete(i);
+                  }}
                   value={v?.[i] || ""}
                   onChange={(e) => set({ ...v, [i]: e.target.value })}
                 />

@@ -169,32 +169,18 @@ function Frame({ p, pageId, select, selected, go, mode, full }) {
       utilities +
       css +
       portableCss,
-    [
-      p.id,
-      p.font,
-      p.numbers,
-      p.body,
-      p.colors,
-      p.alternate,
-      p.mode,
-      p.reduce,
-      p.hit,
-      p.custom,
-      p.space,
-      p.size,
-      p.radius,
-    ],
+    [p],
   );
   useLayoutEffect(() => {
     if (!doc) return;
-    doc.documentElement.lang = p.lang;
-    doc.documentElement.dataset.bpmProduct = identity(p).id;
-    doc.documentElement.dataset.theme = colorMode(p);
+    doc.documentElement.setAttribute("lang", p.lang);
+    doc.documentElement.setAttribute("data-bpm-product", identity(p).id);
+    doc.documentElement.setAttribute("data-theme", colorMode(p));
     doc.head.replaceChildren();
     const style = doc.createElement("style");
     style.textContent = styling;
     doc.head.append(style);
-  }, [doc, styling, p.lang, p.mode, p.colors, p.id]);
+  }, [doc, styling, p]);
   useEffect(() => {
     doc?.defaultView?.scrollTo(0, 0);
   }, [pageId, doc]);

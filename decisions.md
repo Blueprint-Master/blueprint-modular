@@ -74,3 +74,7 @@ La branche proposée pour master regroupe le chantier de convergence. Une demand
 ## D15 · Maintenir la continuité Android
 
 L’archive distribuée porte le paquet com.blueprintmodular.app, version 1.0.4, code 5. Son certificat correspond au fichier Asset Links du dépôt. Son démarrage vise /dashboard. Le tableau de bord propose un accès à Studio et reconnaît le référent Android lorsqu’il est transmis. En son absence, le lien manuel reste visible. Aucun droit ne dépend du référent. Les réglages PWA pointent vers Studio. Le parcours doit être essayé sur appareil après déploiement. L’ancien workflow TWA ne fournit pas le reçu de signature BEAM pour une nouvelle version. Aucune clé remplacée, aucun numéro réservé et aucune nouvelle APK distribuée.
+
+## D16 · 14 décembre 2026 · Éprouver la distribution extraite
+
+Le premier contrôle sur GitHub a décelé un défaut absent du dépôt de travail. L’archive d’installation sélectionnait ses sources et omettait le constructeur de Studio. La liste inclut désormais les sources de Studio et les scripts de construction et de vérification. La compilation Webpack testée localement devient explicite pour les deux variantes de production. Les contrôles portent sur le ZIP extrait en plus du répertoire de travail. Conserver la distinction entre la vérification d’un paquet, une mise en ligne et un essai sur appareil.

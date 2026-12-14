@@ -24,6 +24,8 @@ SOURCES = [
     "scripts/generate-versions.mjs", "scripts/generate-changelog.mjs",
     "scripts/generate-component-examples.mjs", "scripts/build-python-runtime.sh",
     "scripts/build-artifact.mjs", "packages/core/bin",
+    "studio", "scripts/build-studio.mjs", "scripts/verify-studio.mjs",
+    "docs/studio-integration.md", "public/.well-known/assetlinks.json",
     "docs/DATABASE.md", "docs/modules-bundle.md",
 ]
 
