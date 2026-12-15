@@ -2416,7 +2416,7 @@
       "description": "Flux de validation multi-étapes (approuvé / en attente / rejeté).",
       "category": "Affichage de données",
       "status": "uncurated",
-      "fullDescription": "Circuit de validation multi-étapes avec approbateurs, statuts et possibilité d'approuver/rejeter avec commentaire.",
+      "fullDescription": "Circuit de validation successif avec approbateurs et commentaire. Une action locale cible uniquement la première étape en attente, après approbations ou dispenses explicites, hors rejet ou état incohérent. Le service métier contrôle les droits et la persistance.",
       "props": "  steps*: ApprovalStep[]\n  onApprove?: (stepId: string, comment?: string) => void\n  onReject?: (stepId: string, comment?: string) => void\n  direction?: \"horizontal\" | \"vertical\"\n  showCommentInput?: boolean\n  className?: string",
       "example": "bpm.approvalFlow({ steps: [{ id: \"1\", approver: \"Marie\", status: \"approved\" }, { id: \"2\", approver: \"Jean\", status: \"pending\" }] })",
       "associated": [
@@ -2442,7 +2442,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.approvalFlow approvalflow Flux de validation multi-étapes (approuvé / en attente / rejeté). Affichage de données Circuit de validation multi-étapes avec approbateurs, statuts et possibilité d'approuver/rejeter avec commentaire.   steps*: ApprovalStep[]\n  onApprove?: (stepId: string, comment?: string) => void\n  onReject?: (stepId: string, comment?: string) => void\n  direction?: \"horizontal\" | \"vertical\"\n  showCommentInput?: boolean\n  className?: string bpm.stepper bpm.timeline bpm.workflow composite workflow Présenter les approbateurs successifs et enregistrer leur décision avec un commentaire éventuel. bpm.statusTracker bpm.commentThread bpm.changelog Un parcours de saisie relève de bpm.wizardForm. Une validation visuelle ne confère aucun droit. Identifier chaque étape et son responsable. Relier onApprove et onReject au service qui vérifie les droits et persiste la décision."
+      "_haystack": "bpm.approvalFlow approvalflow Flux de validation multi-étapes (approuvé / en attente / rejeté). Affichage de données Circuit de validation successif avec approbateurs et commentaire. Une action locale cible uniquement la première étape en attente, après approbations ou dispenses explicites, hors rejet ou état incohérent. Le service métier contrôle les droits et la persistance.   steps*: ApprovalStep[]\n  onApprove?: (stepId: string, comment?: string) => void\n  onReject?: (stepId: string, comment?: string) => void\n  direction?: \"horizontal\" | \"vertical\"\n  showCommentInput?: boolean\n  className?: string bpm.stepper bpm.timeline bpm.workflow composite workflow Présenter les approbateurs successifs et enregistrer leur décision avec un commentaire éventuel. bpm.statusTracker bpm.commentThread bpm.changelog Un parcours de saisie relève de bpm.wizardForm. Une validation visuelle ne confère aucun droit. Identifier chaque étape et son responsable. Relier onApprove et onReject au service qui vérifie les droits et persiste la décision."
     },
     {
       "slug": "orgchart",

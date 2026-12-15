@@ -27,6 +27,7 @@ export function Assistant({ target, activate, Frame }) {
     [ready, setReady] = useState(null),
     [err, warn] = useState(""),
     [notice, tell] = useState("");
+  const feedbackId = React.useId();
   const result = useRef(),
     box = useRef();
   const full = React.useMemo(() => brief(format), [format]);
@@ -265,7 +266,9 @@ export function Assistant({ target, activate, Frame }) {
                 if (!text.trim() || text.length > 500000) throw Error();
                 change(text);
               } catch {
-                warn("Collez le plan dans le champ ci-dessus.");
+                warn(
+                  "Collez le plan dans le champ « Plan JSON de l’assistant ».",
+                );
                 box.current?.focus();
               }
             }}
@@ -280,6 +283,7 @@ export function Assistant({ target, activate, Frame }) {
         </p>
         <textarea
           aria-label="Plan JSON de l’assistant"
+          aria-describedby={err ? feedbackId : undefined}
           ref={box}
           rows={5}
           maxLength={500000}
@@ -296,7 +300,11 @@ export function Assistant({ target, activate, Frame }) {
             Vérifier le plan
           </button>
         </div>
-        {err && <p role="alert">{err}</p>}
+        {err && (
+          <p id={feedbackId} role="alert">
+            {err}
+          </p>
+        )}
       </section>
       {ready && (
         <section className="proposed">
