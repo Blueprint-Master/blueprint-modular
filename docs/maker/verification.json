@@ -1,0 +1,85 @@
+{
+  "platform": "Linux Chromium, emulated viewports, local builds",
+  "core": {
+    "version": "0.4.3",
+    "components": 188,
+    "fullFields": 3199,
+    "compactFields": 1231,
+    "insertable": 100,
+    "withFields": 99,
+    "sampleOnly": 11,
+    "noFields": [
+      "bpm.syncStatus"
+    ],
+    "contractSha256": "a4d931459890d4544993657769cde41eee6b1dd8c2906fcce9523f41c6e1eff6"
+  },
+  "demo": [
+    {
+      "width": 320,
+      "times": "Lisbonne\nmar. 15 déc., 12:00\nParis\nmar. 15 déc., 13:00",
+      "copy": "denied",
+      "components": 16
+    },
+    {
+      "width": 390,
+      "times": "Lisbonne\nmar. 15 déc., 12:00\nParis\nmar. 15 déc., 13:00",
+      "copy": "denied",
+      "components": 16
+    },
+    {
+      "width": 1024,
+      "times": "Lisbonne\nmar. 15 déc., 12:00\nParis\nmar. 15 déc., 13:00",
+      "copy": "denied",
+      "components": 16
+    },
+    {
+      "width": 1440,
+      "times": "Lisbonne\nmar. 15 déc., 12:00\nParis\nmar. 15 déc., 13:00",
+      "copy": "denied",
+      "components": 16
+    }
+  ],
+  "pythonExplorer": [
+    {
+      "width": 320,
+      "csv": 6,
+      "filtered": 1
+    },
+    {
+      "width": 390,
+      "csv": 6,
+      "filtered": 1
+    },
+    {
+      "width": 1024,
+      "csv": 6,
+      "filtered": 1
+    },
+    {
+      "width": 1440,
+      "csv": 6,
+      "filtered": 1
+    }
+  ],
+  "studio": {
+    "exports": 28,
+    "configuredExports": 4,
+    "renders": 112,
+    "configuredRenders": 16,
+    "blocks": 1600,
+    "offlinePWA": 14
+  },
+  "tests": {
+    "corePassed": 745,
+    "rootPassed": 418,
+    "rootSkipped": 31,
+    "pythonPassed": 43,
+    "pythonSkipped": 3,
+    "invalidCataloguesRejected": 11,
+    "invalidCallsRejected": 7
+  },
+  "localBuilds": {
+    "blueprint-modular-core-0.4.3.tgz": "85b6fe56e87ab9b38ef5fb3c97af9f1f2614e0e0a6971d3befb1001debe78647",
+    "blueprint_modular-0.1.55-py3-none-any.whl": "4915feb8d3fea11459511e738c842e5c050a61e4a11b97f5dbab984eba490fd3"
+  }
+}

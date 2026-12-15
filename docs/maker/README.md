@@ -1,0 +1,54 @@
+# Consommer Core depuis un générateur TypeScript
+
+Lot 04 · 15 décembre 2026 · [Choix techniques](decisions.md) · [Mesures locales](verification.json)
+
+Le script `scripts/maker-contract.mjs` examine le paquet installé dans le répertoire courant. Le premier argument permet d'y associer les champs du catalogue Studio de la wheel. La propriété `studio.configurable` signifie uniquement qu'au moins un champ est déclaré. Le test exige la présence de 188 fonctions et rejette onze altérations du catalogue. Le JSON complet décrit les attributs de la forme objet par défaut. Les variantes et les types nommés sont comptés séparément. Les descriptions peuvent être vides. Un défaut null indique une valeur non déduite.
+
+## Reproduction du côté consommateur
+
+Utiliser Node 24, Python 3.12 dans un environnement virtuel et Playwright avec Chromium. Depuis la racine du dépôt, après installation des dépendances de la racine et de packages/core avec leurs verrous, construire les deux paquets localement. Le client de la wheel doit être reconstruit avant empaquetage. Les versions restent inchangées.
+
+```bash
+set -eu
+repo="$PWD"
+work=$(mktemp -d)
+npm run build --prefix packages/core
+npm run gate:types --prefix packages/core
+npm run gate:test --prefix packages/core
+(cd packages/core && npm pack --pack-destination "$work")
+npm ci --prefix bpm/frontend --ignore-scripts
+npm run build --prefix bpm/frontend
+python scripts/package-python-wheel.py "$work"
+cd "$work"
+python -m pip install --no-deps --force-reinstall ./*.whl
+python -c 'import bpm,json; print(json.dumps(bpm.studio_catalogue()))' > catalogue.json
+npm init -y
+npm install --ignore-scripts --legacy-peer-deps ./*.tgz react@19.3.1 react-dom@19.3.1 \
+  @types/react@19.3.0 @types/react-dom@19.3.0 typescript@5.9.3 esbuild@0.25.12 \
+  @types/leaflet@1.9.21 leaflet@1.9.4 react-leaflet@5.0.0
+node "$repo/scripts/maker-contract.mjs" catalogue.json > contract.json
+node "$repo/scripts/verify-maker-contract.mjs" catalogue.json
+node "$repo/scripts/maker/prepare.mjs" catalogue.json
+node_modules/.bin/tsc
+node bundle.mjs
+python browser.py
+python "$repo/scripts/verify-explorer-wheel.py"
+```
+
+Le script prepare crée ses fichiers une seule fois dans un dossier vide de ces fichiers. Le test public utilise sa propre liste de symboles. Sept appels invalides doivent rester refusés par TypeScript. Le chemin de type Leaflet du banc est spécifique aux versions testées. La résolution sans ce réglage reste à corriger. Les essais navigateur utilisent le Chromium de Playwright ou celui indiqué par `MODULAR_TEST_CHROMIUM`. Pour garder les captures du second test, donner à `MODULAR_EXPLORER_PROOFS` le chemin d'un dossier existant.
+
+## Utilisation Python
+
+```python
+import bpm
+
+rows = [{"ville": "Lille", "volume": 0}, {"ville": "Nantes", "volume": 12.5}]
+cols = [{"key": "ville", "label": "Ville", "type": "string"},
+        {"key": "volume", "label": "Volume", "type": "number"}]
+bpm.data_explorer(rows, mode="analytics", columns=cols)
+bpm.data_explorer(rows, page_size=1, exportable=True)
+```
+
+En mode analytique, essayer `0`, `12,5` puis `0:13`. Les valeurs texte sont comparées à l'identique. Les colonnes de date attendent AAAA-MM-JJ et les énumérations une liste enumValues. Le mode classique accepte text, number, date et badge. Déclarer explicitement les colonnes pour limiter les champs transmis au navigateur. Les options de la méthode Python couvrent un sous-ensemble des capacités React.
+
+Les tests Chromium portent sur quatre largeurs de fenêtre. La démonstration Lisbonne utilise des valeurs fictives, simule un refus de copie et fonctionne hors ligne. Les tests de la wheel utilisent un serveur local. Aucun test matériel, service distant ou déploiement n'est inclus.

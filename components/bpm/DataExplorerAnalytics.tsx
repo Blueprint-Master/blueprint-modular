@@ -18,6 +18,16 @@ export interface DataExplorerAnalyticsProps {
   className?: string;
 }
 
+function matchesNumber(value: unknown, filter: string): boolean {
+  const pattern = /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/;
+  const parse = (s: string) => pattern.test(s.trim()) ? Number(s.trim().replace(",", ".")) : NaN;
+  const limits = filter.split(":").map(parse);
+  const number = typeof value === "number" ? value : parse(String(value ?? ""));
+  if (!Number.isFinite(number) || !limits.every(Number.isFinite)) return false;
+  return limits.length === 1 ? number === limits[0] :
+    limits.length === 2 && number >= limits[0] && number <= limits[1];
+}
+
 function num(v: unknown): number {
   const n = Number(v);
   return Number.isFinite(n) ? n : 0;
@@ -50,16 +60,11 @@ export function DataExplorerAnalytics({
   const filtered = useMemo(() => {
     return data.filter((row) =>
       columns.every((col) => {
-        const f = filters[col.key];
+        const f = Object.prototype.hasOwnProperty.call(filters, col.key) ? filters[col.key] : "";
         if (!f || f === "") return true;
         const val = row[col.key];
         if (col.type === "enum" || col.type === "string") return String(val ?? "") === f;
-        if (col.type === "number") {
-          const [a, b] = f.split(":").map((x) => parseFloat(x));
-          const n = num(val);
-          if (!Number.isNaN(a) && !Number.isNaN(b)) return n >= a && n <= b;
-          return String(val) === f;
-        }
+        if (col.type === "number") return matchesNumber(val, f);
         if (col.type === "date") return String(val ?? "").slice(0, 10) === f.slice(0, 10);
         return true;
       })
@@ -93,13 +98,14 @@ export function DataExplorerAnalytics({
     >
       <div style={{ display: "flex", flexWrap: "wrap", gap: 12, marginBottom: 16 }}>
         {columns.map((col) => (
-          <div key={col.key} style={{ minWidth: 140 }}>
+          <div key={col.key} style={{ minWidth: 0, width: 180, maxWidth: "100%" }}>
             <label style={{ fontSize: 11, color: "var(--bpm-text-secondary)", display: "block", marginBottom: 4 }}>
               {col.label}
             </label>
             {col.type === "enum" && col.enumValues ? (
               <select
-                value={filters[col.key] ?? ""}
+                aria-label={col.label}
+                value={Object.prototype.hasOwnProperty.call(filters, col.key) ? filters[col.key] : ""}
                 onChange={(e) => setFilters((p) => ({ ...p, [col.key]: e.target.value }))}
                 style={{
                   width: "100%",
@@ -120,8 +126,9 @@ export function DataExplorerAnalytics({
             ) : col.type === "number" ? (
               <input
                 type="text"
-                placeholder="min:max"
-                value={filters[col.key] ?? ""}
+                placeholder="12 / 10:20"
+                aria-label={col.label}
+                value={Object.prototype.hasOwnProperty.call(filters, col.key) ? filters[col.key] : ""}
                 onChange={(e) => setFilters((p) => ({ ...p, [col.key]: e.target.value }))}
                 style={{
                   width: "100%",
@@ -135,7 +142,8 @@ export function DataExplorerAnalytics({
             ) : col.type === "date" ? (
               <input
                 type="date"
-                value={filters[col.key] ?? ""}
+                aria-label={col.label}
+                value={Object.prototype.hasOwnProperty.call(filters, col.key) ? filters[col.key] : ""}
                 onChange={(e) => setFilters((p) => ({ ...p, [col.key]: e.target.value }))}
                 style={{
                   width: "100%",
@@ -147,7 +155,8 @@ export function DataExplorerAnalytics({
             ) : (
               <input
                 type="text"
-                value={filters[col.key] ?? ""}
+                aria-label={col.label}
+                value={Object.prototype.hasOwnProperty.call(filters, col.key) ? filters[col.key] : ""}
                 onChange={(e) => setFilters((p) => ({ ...p, [col.key]: e.target.value }))}
                 style={{
                   width: "100%",
@@ -227,7 +236,7 @@ export function DataExplorerAnalytics({
           )}
         </div>
       )}
-      <div style={{ overflowX: "auto" }}>
+      <div style={{ maxHeight: 480, overflow: "auto" }}>
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
           <thead>
             <tr>
@@ -239,7 +248,7 @@ export function DataExplorerAnalytics({
             </tr>
           </thead>
           <tbody>
-            {filtered.slice(0, 200).map((row, i) => (
+            {filtered.map((row, i) => (
               <tr key={i}>
                 {columns.map((c) => (
                   <td key={c.key} style={{ padding: 8, borderBottom: "1px solid var(--bpm-border)" }}>
