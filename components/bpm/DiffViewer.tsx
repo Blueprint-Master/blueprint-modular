@@ -103,7 +103,7 @@ export function DiffViewer({
   className = "",
 }: DiffViewerProps) {
   const fontFamily = "ui-monospace, monospace";
-  const lineHeight = 20;
+  const lineHeight = "20px";
   const lineNumWidth = 48;
 
   if (mode === "unified") {
@@ -132,11 +132,11 @@ export function DiffViewer({
               userSelect: "none",
             }}
           >
-            {lines.map((_, idx) => (
-              <div key={idx} style={{ height: lineHeight }} />
+            {lines.map((line, idx) => (
+              <div key={idx} style={{ height: lineHeight }}>{line.newNum ?? line.oldNum}</div>
             ))}
           </div>
-          <div style={{ flex: 1, overflow: "auto", minWidth: 0 }}>
+          <div style={{ flex: 1, overflow: "auto", minWidth: 0, paddingBlock: 8 }}>
             {lines.map((line, idx) => (
               <div
                 key={idx}
@@ -199,7 +199,7 @@ export function DiffViewer({
             </div>
           ))}
         </div>
-        <div style={{ flex: 1, overflow: "auto", minWidth: 0 }}>
+        <div style={{ flex: 1, overflow: "auto", minWidth: 0, paddingBlock: 8 }}>
           {lines.map((line, idx) => (
             <div
               key={idx}

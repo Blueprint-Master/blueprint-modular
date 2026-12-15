@@ -68,12 +68,12 @@ export function Autocomplete(props: AutocompleteProps) {
   const [open, setOpen] = useState(false);
   const [highlight, setHighlight] = useState(0);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const listId = fieldId + "-options";
   const q = value.trim().toLowerCase();
   const filtered = q
     ? options.filter((o) => o.label.toLowerCase().includes(q) || o.value.toLowerCase().includes(q)).slice(0, 20)
     : options.slice(0, 20);
 
-  useEffect(() => { setHighlight(0); }, [value, open]);
   useEffect(() => {
     function handleClickOutside(e: MouseEvent) {
       if (wrapperRef.current && !wrapperRef.current.contains(e.target as Node)) setOpen(false);
@@ -81,6 +81,12 @@ export function Autocomplete(props: AutocompleteProps) {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
+
+  const visible = open && filtered.length > 0;
+  const active = Math.max(0, Math.min(highlight, filtered.length - 1));
+  useEffect(() => {
+    if (visible) document.getElementById(listId + "-" + active)?.scrollIntoView?.({ block: "nearest" });
+  }, [visible, active, listId]);
 
   const select = (opt: AutocompleteOption) => {
     /* `onChange` reste appelé pour ne rien casser chez les consommateurs qui
@@ -96,9 +102,33 @@ export function Autocomplete(props: AutocompleteProps) {
       {label ? <label htmlFor={fieldId + "-1"} className="block text-sm font-medium mb-1" style={{ color: "var(--bpm-text-primary)" }}>{label}</label> : null}
       <input id={fieldId + "-1"}
         type="text"
+        role="combobox"
+        autoComplete="off"
+        aria-autocomplete="list"
+        aria-expanded={visible}
+        aria-controls={visible ? listId : undefined}
+        aria-activedescendant={visible ? listId + "-" + active : undefined}
+        onKeyDown={(event) => {
+          if (event.nativeEvent.isComposing) return;
+          const { key } = event;
+          if (visible && key === "Enter") {
+            event.preventDefault();
+            select(filtered[active]);
+          } else if (key === "Escape" && open) {
+            event.preventDefault();
+            event.stopPropagation();
+            setOpen(false);
+          } else if ((key === "ArrowDown" || key === "ArrowUp") && filtered.length) {
+            event.preventDefault();
+            const step = key === "ArrowDown" ? 1 : -1;
+            setOpen(true);
+            setHighlight(visible ? (active + step + filtered.length) % filtered.length : step > 0 ? 0 : filtered.length - 1);
+          }
+        }}
         value={value}
-        onChange={(e) => { if (onChange) onChange(e.target.value); setOpen(true); }}
+        onChange={(e) => { setHighlight(0); if (onChange) onChange(e.target.value); setOpen(true); }}
         onFocus={(e) => {
+          setHighlight(0);
           e.target.style.outline = "none";
           e.target.style.borderColor = "var(--bpm-accent)";
           e.target.style.boxShadow = "var(--bpm-focus-ring)";
@@ -107,6 +137,7 @@ export function Autocomplete(props: AutocompleteProps) {
         aria-invalid={error ? true : undefined}
         onBlur={(e) => {
           /* Le blur RESTAURE l'état du champ, il ne le remet pas à neuf. */
+          setOpen(false);
           e.target.style.borderColor = error ? "var(--bpm-error, #dc2626)" : "var(--bpm-border)";
           e.target.style.boxShadow = "none";
         }}
@@ -115,13 +146,17 @@ export function Autocomplete(props: AutocompleteProps) {
         style={{ background: "var(--bpm-bg-primary)", borderColor: error ? "var(--bpm-error, #dc2626)" : "var(--bpm-border)", color: "var(--bpm-text-primary)", minHeight: 40, boxSizing: "border-box" }}
       />
       {open && filtered.length > 0 ? (
-        <ul className="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto rounded-lg border shadow-lg list-none m-0 p-1" style={{ background: "var(--bpm-bg-primary)", borderColor: "var(--bpm-border)" }}>
+        <ul id={listId} role="listbox" aria-label={label || placeholder} className="absolute z-10 mt-1 w-full max-h-48 overflow-y-auto rounded-lg border shadow-lg list-none m-0 p-1" style={{ background: "var(--bpm-bg-primary)", borderColor: "var(--bpm-border)" }}>
           {filtered.map((opt, i) => (
             <li
               key={opt.value}
+              role="option"
+              id={listId + "-" + i}
+              aria-selected={i === active}
               className="px-3 py-2 rounded cursor-pointer text-sm"
               style={{ background: i === highlight ? "var(--bpm-accent)" : "transparent", color: i === highlight ? "var(--bpm-accent-contrast)" : "var(--bpm-text)" }}
-              onMouseDown={() => select(opt)}
+              onMouseDown={(e) => e.preventDefault()}
+              onClick={() => select(opt)}
               onMouseEnter={() => setHighlight(i)}
             >
               {opt.label}

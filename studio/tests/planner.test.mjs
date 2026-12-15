@@ -5,8 +5,8 @@ import { core, kit, auditProduct } from "../src/engine.js";
 import { names } from "@blueprint-modular/core/selection";
 test("exact links across targets", () => {
   assert.equal(names.length, 188);
-  assert.equal(names.filter((n) => info(n).studio.insertable).length, 69);
-  assert.equal(Object.keys(kit).length, 108);
+  assert.equal(names.filter((n) => info(n).studio.insertable).length, 90);
+  assert.equal(Object.keys(kit).length, 129);
   for (const target of ["site", "app", "desktop", "extension"]) {
     for (const part of [
       Object.values(core).slice(0, 40),
@@ -107,7 +107,7 @@ import { brief, readPlan } from "../src/assistant.js";
 test("Le fichier pour IA permet de composer sans client MCP", () => {
   for (const t of ["site", "desktop", "app", "extension"]) {
     const b = brief(t);
-    assert.equal(b.controls.length, 69);
+    assert.equal(b.controls.length, 90);
     const raw = JSON.stringify(b.example);
     assert.equal(readPlan(raw).project.target, t);
     assert.equal(readPlan("```json\n" + raw + "\n```").entries.length, 3);
@@ -123,4 +123,39 @@ test("Le fichier pour IA permet de composer sans client MCP", () => {
       ),
     );
   }
+});
+
+test("Saisie, navigation, texte et indicateurs • limites de chaque adaptateur", () => {
+  const page = (name, fields) =>
+    compose({
+      title: "Essai",
+      target: "app",
+      components: [{ name: "bpm." + name, fields }],
+    });
+  for (const [k, fields] of [
+    ["skeleton", { value: "9" }],
+    ["pagination", { value: "0" }],
+    ["pagination", { value: "1.2" }],
+    ["loadingBar", { value: "101" }],
+    ["titleBpm", { value: "5" }],
+    ["jsonViewer", { body: "[".repeat(13) + "]".repeat(13) }],
+    ["jsonViewer", { body: '{"x":' }],
+    ["diffViewer", { body: "x\n".repeat(101) }],
+    ["breadcrumb", { lines: "X" }],
+    ["breadcrumbs", { lines: "A | B\nC" }],
+    ["autocomplete", { lines: "Lille\nlille" }],
+  ])
+    assert.throws(() => page(k, fields), undefined, k);
+  for (const k of ["spinner", "spinnerDot", "skeleton", "loadingBar"]) {
+    assert.equal(info("bpm." + k).studio.sampleOnly, true);
+    assert.equal(plan(["bpm." + k], "app").components, null);
+  }
+  assert.deepEqual(
+    auditProduct(page("jsonViewer", { body: '{"mesures":[1,2]}' })),
+    [],
+  );
+  assert.deepEqual(
+    auditProduct(page("pagination", { value: "3", lines: "A\nB\nC\nD" })),
+    [],
+  );
 });

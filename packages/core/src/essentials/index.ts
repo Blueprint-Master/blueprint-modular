@@ -50,7 +50,46 @@ import { Barcode } from "../../../../components/bpm/Barcode";
 import { Divider } from "../../../../components/bpm/Divider";
 import { Caption } from "../../../../components/bpm/Caption";
 
+import { Title, Title1, Title2, Title3, Title4 } from "../../../../components/bpm/Title";
+import { Text } from "../../../../components/bpm/Text";
+import { JsonViewer } from "../../../../components/bpm/JsonViewer";
+import { HighlightBox } from "../../../../components/bpm/HighlightBox";
+import { Spinner } from "../../../../components/bpm/Spinner";
+import { SpinnerDot } from "../../../../components/bpm/SpinnerDot";
+import { LoadingBar } from "../../../../components/bpm/LoadingBar";
+import { Skeleton } from "../../../../components/bpm/Skeleton";
+import { Tooltip } from "../../../../components/bpm/Tooltip";
+import { Popover } from "../../../../components/bpm/Popover";
+import { Autocomplete } from "../../../../components/bpm/Autocomplete";
+import { Breadcrumb } from "../../../../components/bpm/Breadcrumb";
+import { Breadcrumbs } from "../../../../components/bpm/Breadcrumbs";
+import { Pagination } from "../../../../components/bpm/Pagination";
+import { InlineEdit } from "../../../../components/bpm/InlineEdit";
+import { SuggestionCard } from "../../../../components/bpm/SuggestionCard";
+import { DiffViewer } from "../../../../components/bpm/DiffViewer";
+
 export const bpm = {
+  title1: wrap(Title1),
+  title2: wrap(Title2),
+  title3: wrap(Title3),
+  title4: wrap(Title4),
+  titleBpm: wrap(Title),
+  text: wrap(Text),
+  jsonViewer: wrap(JsonViewer),
+  highlightBox: wrap(HighlightBox),
+  spinner: wrap(Spinner),
+  spinnerDot: wrap(SpinnerDot),
+  loadingBar: wrap(LoadingBar),
+  skeleton: wrap(Skeleton),
+  tooltip: wrap(Tooltip),
+  popover: wrap(Popover),
+  autocomplete: wrap(Autocomplete),
+  breadcrumb: wrap(Breadcrumb),
+  breadcrumbs: wrap(Breadcrumbs),
+  pagination: wrap(Pagination),
+  inlineEdit: wrap(InlineEdit),
+  suggestionCard: wrap(SuggestionCard),
+  diffViewer: wrap(DiffViewer),
   accordion: wrap(Accordion),
   tabs: wrap(Tabs),
   expander: wrap(Expander),
