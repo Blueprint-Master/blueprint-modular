@@ -17,6 +17,124 @@ const titleBody = {
   body: "La lumière évolue avec les saisons.",
 };
 const list = {
+  title1: ["Titre de niveau 1", 1, { title: "Carnet de voyage" }],
+  title2: ["Titre de niveau 2", 1, { title: "Les étapes" }],
+  title3: ["Titre de niveau 3", 1, { title: "Le premier jour" }],
+  title4: ["Titre de niveau 4", 1, { title: "À l’aube" }],
+  titleBpm: [
+    "Titre hiérarchisé",
+    1,
+    { title: "Observations", value: "2" },
+    "Niveau entier de 1 à 4.",
+    { value: "Niveau" },
+  ],
+  text: [
+    "Paragraphe",
+    1,
+    { body: "Le sentier longe la rivière avant de rejoindre le lac." },
+  ],
+  jsonViewer: [
+    "Inspecteur JSON",
+    4,
+    { title: "Mesures", body: '{"site":"Lyon","mesures":[12,15,13]}' },
+    "Objet ou tableau JSON, douze niveaux au maximum.",
+    { body: "Données JSON" },
+  ],
+  highlightBox: [
+    "Chiffre en vedette",
+    2,
+    { title: "Du verger à la table", value: "12", body: "étapes" },
+    "",
+    { body: "Libellé du chiffre" },
+  ],
+  spinner: [
+    "Chargement",
+    2,
+    { title: "Préparation du rapport" },
+    "Aperçu d’attente sans traitement en arrière-plan.",
+  ],
+  spinnerDot: [
+    "Patientez",
+    2,
+    { title: "Lecture du fichier" },
+    "Aperçu d’attente sans tâche active.",
+  ],
+  loadingBar: [
+    "Chargement mesuré",
+    2,
+    { title: "Import du catalogue", value: "65" },
+    "Pourcentage entre 0 et 100. Valeur de démonstration.",
+  ],
+  skeleton: [
+    "Contenu en attente",
+    2,
+    { title: "Chargement de la liste", value: "3" },
+    "Aperçu de 1 à 8 lignes.",
+    { value: "Nombre de lignes" },
+  ],
+  tooltip: [
+    "Infobulle",
+    3,
+    { title: "Écart", body: "Différence entre le résultat et le budget." },
+    "Aide courte au survol ou au clavier.",
+  ],
+  popover: [
+    "Précision au clic",
+    3,
+    { title: "Mode de calcul", body: "Moyenne des sept jours précédents." },
+    "Texte court, ouvert au clic.",
+  ],
+  autocomplete: [
+    "Saisie assistée",
+    3,
+    { title: "Ville", lines: "Lille\nLyon\nParis\nNantes" },
+    at,
+  ],
+  breadcrumb: [
+    "Fil d’Ariane",
+    0,
+    { lines: "Carnet\nVoyages\nDanemark" },
+    "Une étape par ligne. Repère de lecture sans liens.",
+  ],
+  breadcrumbs: [
+    "Chemin compact",
+    0,
+    { lines: "Atelier\nCollections\nMontres\nRéglages" },
+    "Une étape par ligne. Chemin de lecture sans liens.",
+  ],
+  pagination: [
+    "Liste paginée",
+    3,
+    {
+      title: "Étapes",
+      lines: "Lille\nBruxelles\nCologne\nHambourg\nCopenhague",
+      value: "2",
+    },
+    "Une entrée par ligne. Entre 1 et 20 entrées par page.",
+    { value: "Entrées par page" },
+  ],
+  inlineEdit: [
+    "Modification sur place",
+    3,
+    { title: "Nom du carnet", body: "Voyage d’hiver" },
+    x,
+  ],
+  suggestionCard: [
+    "Suggestion à retenir",
+    3,
+    {
+      title: "Préparer le départ",
+      body: "Enregistrer les horaires avant de partir.",
+    },
+    "Le choix reste local à la vue.",
+  ],
+  diffViewer: [
+    "Comparer deux textes",
+    4,
+    { title: "Départ le jeudi", body: "Départ le vendredi" },
+    "Avant et après, au maximum 100 lignes chacun.",
+    { title: "Avant", body: "Après" },
+  ],
   accordion: ["Accordéon", 3, { lines: prep }, pair],
   tabs: ["Onglets", 0, { lines: prep }, pair],
   expander: ["Détails repliables", 3, titleBody],
@@ -325,6 +443,37 @@ export function problem(x, r, num) {
     ("reference" in d.fields && !numeric(x.reference))
   )
     return "Nombre attendu";
+  if (k === "jsonViewer") {
+    try {
+      const data = JSON.parse(x.body);
+      const deep = (node, level) =>
+        node &&
+        typeof node === "object" &&
+        (level > 12 ||
+          Object.values(node).some((child) => deep(child, level + 1)));
+      if (!data || typeof data !== "object" || deep(data, 1)) return invalid();
+    } catch {
+      return invalid();
+    }
+  }
+  if (
+    k === "diffViewer" &&
+    [x.title, x.body].some((s) => s.split("\n").length > 100)
+  )
+    return invalid();
+  if (k === "loadingBar" && (v < 0 || v > 100)) return invalid();
+  const max = { titleBpm: 4, skeleton: 8, pagination: 20 }[k];
+  if (max && (!Number.isInteger(v) || v < 1 || v > max)) return invalid();
+  if (
+    ["autocomplete", "breadcrumb", "breadcrumbs", "pagination"].includes(k) &&
+    (r.some((row) => row.length !== 1) || (k !== "pagination" && n < 2))
+  )
+    return invalid();
+  if (
+    k === "autocomplete" &&
+    new Set(r.map(([a]) => a.toLowerCase())).size !== n
+  )
+    return invalid();
   if (["checkbox", "toggle"].includes(k) && ![0, 1].includes(v))
     return invalid();
   if (

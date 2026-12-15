@@ -45,6 +45,98 @@ export function Essential({ x, p, t }) {
   );
   function view() {
     switch (k) {
+      case "title1":
+      case "title2":
+      case "title3":
+      case "title4":
+        return bpm[k]({ children: label });
+      case "titleBpm":
+        return bpm.titleBpm({ children: label, level: v });
+      case "text":
+        return bpm.text({ children: body });
+      case "jsonViewer":
+        return wrap(bpm.jsonViewer({ data: JSON.parse(body), maxHeight: 320 }));
+      case "highlightBox":
+        return bpm.highlightBox({ title: label, value: v, label: body });
+      case "spinner":
+        return bpm.spinner({ text: label });
+      case "spinnerDot":
+        return (
+          <div role="status">
+            {bpm.spinnerDot({ size: "small" })} {label}
+          </div>
+        );
+      case "loadingBar":
+        return wrap(
+          bpm.loadingBar({ variant: "iso", value: v, "aria-label": label }),
+        );
+      case "skeleton":
+        return (
+          <div role="status">
+            {label}
+            {bpm.skeleton({ variant: "text", lines: v })}
+          </div>
+        );
+      case "tooltip":
+        return bpm.tooltip({
+          children: (
+            <button type="button" aria-label={label + " · " + body}>
+              {label}
+            </button>
+          ),
+          text: body,
+        });
+      case "popover":
+        return bpm.popover({
+          trigger: <button type="button">{label}</button>,
+          children: body,
+        });
+      case "autocomplete":
+        return bpm.autocomplete({
+          ...control,
+          value: state ?? "",
+          options: options.map((value) => ({ value, label: value })),
+        });
+      case "breadcrumb":
+      case "breadcrumbs":
+        return bpm[k]({ items: options.map((label) => ({ label })) });
+      case "pagination": {
+        const totalPages = Math.ceil(options.length / v);
+        const page = Math.min(state ?? 1, totalPages);
+        const start = (page - 1) * v;
+        return wrap(
+          <>
+            <ol start={start + 1} aria-live="polite">
+              {options.slice(start, start + v).map((text, i) => (
+                <li key={start + i}>{text}</li>
+              ))}
+            </ol>
+            {bpm.pagination({ page, totalPages, onPageChange: set })}
+          </>,
+        );
+      }
+      case "inlineEdit":
+        return wrap(bpm.inlineEdit({ value: state ?? body, onSave: set }));
+      case "suggestionCard":
+        return bpm.suggestionCard({
+          title: label,
+          description: body,
+          actions: [
+            {
+              label: state
+                ? t("Retirer de la sélection", "Deselect")
+                : t("Retenir", "Select"),
+              onClick: () => set(!state),
+              variant: state ? "secondary" : "primary",
+            },
+          ],
+        });
+      case "diffViewer":
+        return bpm.diffViewer({
+          original: label,
+          modified: body,
+          mode: "unified",
+        });
       case "accordion":
         return bpm.accordion({
           sections: r.map(([title, content]) => ({ title, content })),

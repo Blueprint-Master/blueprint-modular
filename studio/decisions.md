@@ -43,3 +43,27 @@ Le 14 décembre après la fusion de la PR 317 dans master, le contrôle des troi
 La collection de travail reprend les 34 applications du dossier Applications, Studio compris, et Beauparleur, logiciel Windows classé dans le projet de radio. Aucun dossier n’est déplacé. Chaque exemple est une adaptation pédagogique en français constituée de trois composants existants, avec des données fictives et une limite fonctionnelle affichée. Les 105 utilisations sont distinctes du nombre de composants du catalogue. Elles ne prouvent pas que les applications distribuées utilisent toutes la même version du cœur. Aucun accès aux carnets personnels, aux capteurs ni aux services des applications sources.
 
 La galerie et Studio partent du même fichier showcases.js. L’interface de la vitrine est en français et anglais. Le plan JSON contient la cible, le titre et les composants avec leurs champs. Il est vérifié par check_screen et peut être repris dans Studio. Le style et le titre éditorial sont appliqués à la copie Studio et restent indépendants du plan IA. La collection complète est prévue sous /atelier/examples.json. Le protocole MCP et les paquets Android restent inchangés.
+
+## D21 · 15 décembre 2026 · Couverture de la composition
+
+Raccorder les composants de texte, de comparaison, de saisie, de navigation et d’attente au rendu React original du cœur. Le catalogue garde 188 noms. Le nombre de liaisons passe de 69 à 90 et la bibliothèque de 108 à 129 blocs. Les autres 98 références restent consultables. La progression, les attentes et leurs limites sont explicites. Le choix et la saisie restent locaux. Aucun appel de service simulé ne doit être présenté comme un traitement terminé.
+
+Limiter la profondeur des données JSON, la taille des comparaisons, les niveaux de titre et la taille des pages. Refuser les options ambiguës. Vérifier les quatre supports, le rendu des exports et les pictogrammes. Le retour arrière consiste à retirer le lot ensemble et à exporter les projets au préalable. Un éditeur antérieur ne connaît pas les nouveaux types.
+
+## D22 · 15 décembre 2026 · Validation dans le navigateur
+
+L’essai au clavier a reproduit une saisie assistée où Entrée laissait le préfixe tapé. Le composant gère désormais les flèches, Entrée, Échap et la composition de texte, avec une liste accessible. La comparaison de deux lignes occupait 640 px car un nombre sans unité multipliait la taille de police. La ligne et son numéro prennent tous deux 20 px. Le soulignement de la navigation du produit débordait du fil d’Ariane. Le limiter aux boutons concernés.
+
+## D23 · 15 décembre 2026 · Mesurer le rendu après export
+
+Refaire les exports dans le répertoire temporaire qui installe le paquet Core construit depuis les sources. Un test limité au HTML autonome ne couvrirait ni les fichiers séparés ni le manifeste des autres formats. Les 90 références sont réparties en six groupes de quinze par support. L’option MODULAR_VERIFY_EXPORTS permet de rejouer le test avec Chromium sans imposer son installation pour compiler Studio. Les 96 rendus sur quatre largeurs vérifient la présence de 1 440 blocs, le débordement horizontal et les erreurs visibles. Les interactions métier et l’installation restent des contrôles distincts.
+
+## D24 · 15 décembre 2026 · Rétablir les contrôles de Core
+
+Le premier passage de la CI a signalé trois échecs. Le point d’entrée essentials expose 69 composants après les 21 ajouts. Les 21 autres liaisons Studio empruntent un autre chemin. Garder la comparaison avec le rendu racine dans les deux langues pour chaque référence. Pour la saisie assistée, viser le rôle combobox et reproduire le clic complet. La pression seule conserve la sélection en attente, puis le clic délivre une seule fois la valeur et l’option entière. Contrôler aussi les relations d’accessibilité et la fermeture. Les 725 essais de Core passent localement.
+
+## D25 · 15 décembre 2026 · Relance hors ligne et préférences
+
+L’export promettait un test sur localhost alors que le script exigeait une URL HTTPS. Le navigateur a reproduit une erreur de déconnexion sur la première page relancée. Accepter le contexte sécurisé du navigateur en HTTP local et HTTPS. Une inscription du service worker refusée déclenche un message explicite. Le test ouvre les douze exports PWA sur la boucle locale, décode leurs deux icônes, contrôle le périmètre du service worker et vérifie que les deux adresses de départ sont servies par ce dernier sans réseau.
+
+Les préférences contournaient la gestion des échecs de stockage. Leur appliquer le même traitement que pour les saisies. Vérifier la réouverture avec le zoom conservé et le changement de contraste avec quota épuisé. Le réglage reste utilisable et une alerte signale la perte de persistance.

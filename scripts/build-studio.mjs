@@ -71,6 +71,12 @@ try {
       .sort(),
   );
   npm(editor, "test");
+  if (process.env.MODULAR_VERIFY_EXPORTS === "1") {
+    run(process.env.PYTHON || "python3", ["scripts/check-exports.py"], {
+      cwd: editor,
+      stdio: "inherit",
+    });
+  }
   npm(editor, "run", "build", "--", "--base=/atelier/");
   rmSync(output, { recursive: true, force: true });
   cpSync(editor + "/dist", output, { recursive: true });

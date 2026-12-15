@@ -628,7 +628,6 @@ function Piece({ x, p, move, page, t, store, prefs, change }) {
 }
 export function Product({ p, screen, onGo, store, select, selected }) {
   const [local, go] = useState(() => globalThis.location?.hash.slice(1) || ""),
-    [prefs, change] = useStore(store, "prefs", {}),
     [lost, warn] = useState(false);
   const page = p.pages.find((q) => q.id === (screen || local)) || p.pages[0],
     t = (a, b) => (p.lang === "en" ? b : a);
@@ -654,6 +653,7 @@ export function Product({ p, screen, onGo, store, select, selected }) {
       }
     },
   };
+  const [prefs, change] = useStore(safe, "prefs", {});
   return (
     <main
       className={

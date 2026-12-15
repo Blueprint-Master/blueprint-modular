@@ -1,6 +1,6 @@
-# .modular Studio 2.4
+# .modular Studio 2.5
 
-[Guide de recherche et de composition pour les assistants](GUIDE-IA.md) · 188 fiches, 108 blocs Studio et 69 liaisons directes. Voir [decisions.md](decisions.md).
+[Guide de recherche et de composition pour les assistants](GUIDE-IA.md) · 188 fiches, 129 blocs Studio et 90 liaisons directes. Voir [decisions.md](decisions.md).
 
 ## Un écran en trois fiches
 
@@ -28,7 +28,7 @@ Utiliser des données fictives. Pour transmettre les fiches, copier ou télécha
 
 Le bouton Essayer un exemple permet de tester tout ce parcours sans assistant. Pour insérer un groupe dans le projet courant, ouvrir Bibliothèque puis Assemblages. Les six ensembles sont également accessibles par la commande `node modular.mjs recipes` et l’outil MCP `list_recipes`.
 
-Le fichier catalogue-ia.json couvre les 188 références. Seules les 69 fiches dont insertable est vrai peuvent servir à composer directement un plan Studio. Les autres sont destinées au développement avec le paquet React.
+Le fichier catalogue-ia.json couvre les 188 références. Seules les 90 fiches dont insertable est vrai peuvent servir à composer directement un plan Studio. Les autres sont destinées au développement avec le paquet React.
 
 Ouvrir le menu de projet en haut à gauche. Choisir un modèle, importer un JSON v2 ou partir d’une page vide. Le format principal se règle dans Paramètres. Le premier écran est l’accueil.
 
@@ -67,3 +67,9 @@ Régler la police des chiffres, la cible tactile des contrôles BPM et la réduc
 La référence lit directement les 188 noms du paquet embarqué. Une fiche décrit un composant React, seuls les blocs dont l’adaptateur est disponible proposent l’ajout au canevas. Le serveur local MCP fournit product_identity pour produire les mêmes variables et ressources à partir d’un projet. Pour reconstruire Studio, conserver vendor/core.tgz avec son verrou. Exécuter npm ci, npm test puis npm run build.
 
 L’archive de Studio contient tous les modules du paquet 0.4.3. Elle exclut les médias optionnels de dist/assets/objects, inutilisés ici. Pour un produit qui utilise ces objets, installer le paquet complet du dossier Core à la place de l’archive embarquée dans Studio.
+
+### Vérifier les exports dans Chromium
+
+Installer Playwright pour Python puis définir `MODULAR_TEST_CHROMIUM` avec le chemin du navigateur, ou installer son Chromium avec `python -m playwright install chromium`. À la racine du dépôt avec les dépendances installées et Core reconstruit, exécuter `MODULAR_VERIFY_EXPORTS=1 node scripts/build-studio.mjs`. Le test facultatif génère les vrais fichiers des quatre formats dans un dossier temporaire, ouvre leur index hors ligne aux largeurs 320, 390, 1024 et 1440 px, repère les blocs absents, les débordements de page, les erreurs JavaScript et les tentatives réseau. Il vérifie le rendu initial. L’installation et les interactions exigent des essais séparés.
+
+Ce même contrôle démarre un serveur temporaire sur 127.0.0.1 pour les PWA mobile et ordinateur. Il vérifie les icônes, la relance sans réseau, la portée du service worker, les préférences conservées au rechargement et deux refus simulés (inscription et stockage). Un navigateur capable de gérer les service workers est nécessaire. Le test ne demande aucune installation système du produit exporté.
