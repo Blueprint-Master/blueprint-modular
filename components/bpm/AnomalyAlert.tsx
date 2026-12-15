@@ -103,7 +103,7 @@ export function AnomalyAlert({
         : null;
   const judged =
     context && (history?.length || numericActual != null)
-      ? interpret(history && history.length > 0 ? history : (numericActual as number), context)
+      ? interpret(history ?? (numericActual as number), context)
       : null;
   const sev: AnomalySeverity = severity ?? (context ? "info" : "warning");
   return (

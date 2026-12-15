@@ -77,15 +77,16 @@ export function NodeRenderer({ node, onAction }: Props) {
         const Metric = componentFor('metric')!
         return <>{Metric(props)}</>
       }
-      const delta = props.delta as number | undefined
-      const isPos = delta !== undefined && delta >= 0
+      const delta = props.delta
+      const numeric = typeof delta === 'number' && Number.isFinite(delta)
+      const tone = numeric && delta !== 0 ? (delta > 0 ? 'positive' : 'negative') : ''
       return (
         <div className="bpm-metric-card">
           <div className="bpm-metric-label">{String(props.label)}</div>
           <div className="bpm-metric-value">{String(props.value)}</div>
-          {delta !== undefined && (
-            <div className={`bpm-metric-delta ${isPos ? 'positive' : 'negative'}`}>
-              {isPos ? '▲' : '▼'} {Math.abs(delta).toLocaleString()}
+          {(numeric || typeof delta === 'string') && (
+            <div className={`bpm-metric-delta ${tone}`}>
+              {numeric ? (delta === 0 ? '0' : (delta > 0 ? '▲ ' : '▼ ') + Math.abs(delta).toLocaleString()) : delta}
             </div>
           )}
         </div>

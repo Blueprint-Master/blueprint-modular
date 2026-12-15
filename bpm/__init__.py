@@ -127,6 +127,19 @@ def line_chart(data: list[dict], *, context: Optional[dict] = None) -> None:
     _node("lineChart", data=points, **_comparison(context))
 
 
+class _MetricRef:
+    """Reference to one emitted metric, scoped to this render."""
+
+    __slots__ = ("node",)
+
+    def __init__(self, node: dict[str, Any]) -> None:
+        self.node = node
+
+    def __bool__(self) -> bool:
+        # A metric is never a click or an event.
+        return False
+
+
 def metric(
     label: str,
     value: Any,
@@ -134,7 +147,7 @@ def metric(
     *,
     name: Optional[str] = None,
     context: Optional[dict] = None,
-) -> None:
+) -> _MetricRef:
     """Affiche une métrique (valeur, label, delta optionnel). Si name est fourni, la métrique peut être référencée dans le chat IA via $metric:name ou @name."""
     props: dict[str, Any] = {"label": str(label), "value": value, "delta": delta}
     if name is not None:
@@ -145,6 +158,28 @@ def metric(
             raise ValueError("Use the comparison context alone to avoid conflicting deltas")
         props.update(_comparison(context))
     _node("metric", **props)
+    return _MetricRef(_current_nodes[-1])
+
+
+def metric_row(metrics: list[_MetricRef]) -> None:
+    """Group just-emitted metrics in order, preserving each existing node once.
+
+    bpm.metric_row([bpm.metric("A", 1), bpm.metric("B", 2)])
+    """
+    if not isinstance(metrics, list) or not metrics:
+        raise ValueError("Expected a non-empty list of metrics")
+    start = len(_current_nodes) - len(metrics)
+    if start < 0 or any(
+        not isinstance(ref, _MetricRef) or ref.node is not _current_nodes[start + i]
+        or ref.node["type"] != "metric"
+        for i, ref in enumerate(metrics)
+    ):
+        raise ValueError("Use the latest consecutive metrics in their original order")
+    _current_nodes[start:] = [{"type": "metrics_row", "props": {"metrics": _current_nodes[start:]}}]
+
+
+# Existing bilingual module examples use the JavaScript spelling.
+metricRow = metric_row
 
 
 # --- Composants métier (registrent le type de nœud canonique du core React) ---
@@ -656,6 +691,8 @@ __all__ = [
     "markdown",
     "button",
     "metric",
+    "metric_row",
+    "metricRow",
     "line_chart",
     "table",
     "data_explorer",

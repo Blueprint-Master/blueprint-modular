@@ -62,7 +62,7 @@ export function Rating(props: RatingProps) {
   const v = Math.max(0, Math.min(max, Math.round(value)));
   const stars = Array.from({ length: max }, (_, i) => i + 1);
   const judgment = context
-    ? interpret(history && history.length > 0 ? history : value, context)
+    ? interpret(history ?? value, context)
     : null;
   const filledColor = judgment ? judgmentColor(judgment) : "var(--bpm-accent)";
 

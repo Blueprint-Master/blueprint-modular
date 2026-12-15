@@ -1,5 +1,6 @@
 "use client";
 
+import { useBpmLocale } from "./i18n";
 import React, { useMemo } from "react";
 import {
   interpret,
@@ -50,19 +51,17 @@ export function ProgressRing({
 }: ProgressRingProps) {
   const r = useMemo(() => (size - strokeWidth) / 2, [size, strokeWidth]);
   const c = 2 * Math.PI * r;
+  const en = useBpmLocale() === "en";
+  const judgment = context ? interpret(value, context) : null;
   const current = Array.isArray(value)
-    ? value.length > 0
-      ? [...value].sort(
-          (a, b) =>
-            (a.t instanceof Date ? a.t.getTime() : a.t) -
-            (b.t instanceof Date ? b.t.getTime() : b.t)
-        )[value.length - 1].v
-      : 0
+    ? (judgment ?? interpret(value, {reference: 0, direction:"higher_is_better"})).current
     : value;
-  const judgment =
-    context && Number.isFinite(current)
-      ? interpret(Array.isArray(value) ? value : current, context)
-      : null;
+  if (current == null || !Number.isFinite(current) || !Number.isFinite(max) ||
+      current < 0 || current > max || max <= 0) {
+    return <span role="status" data-judgment="abstain">
+      {en ? "Measurement unavailable" : "Mesure indisponible"}
+    </span>;
+  }
   const stroke = judgment ? judgmentColor(judgment) : "var(--bpm-accent)";
   const pct = Math.min(1, Math.max(0, max <= 0 ? 0 : current / max));
   const dash = c * (1 - pct);
