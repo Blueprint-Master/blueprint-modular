@@ -105,7 +105,7 @@ export function LiveChart({
     const ts = filtered.map((x) => x.timestamp);
     const vs = filtered.map((x) => x.value);
     const thr = thresholds.map((t) => t.value);
-    if (judgment && !judgment.reason && context) thr.push(context.reference);
+    if (judgment && judgment.level.status !== "abstain" && context) thr.push(context.reference);
     const minT = Math.min(...ts);
     const maxT = Math.max(...ts);
     const minV = Math.min(...vs, ...(thr.length ? thr : [0]));
@@ -165,7 +165,7 @@ export function LiveChart({
             opacity={0.9}
           />
         ))}
-        {judgment && !judgment.reason && context && geom && (
+        {judgment && judgment.level.status !== "abstain" && context && geom && (
           <line
             x1={geom.pad}
             x2={geom.pad + geom.wInner}

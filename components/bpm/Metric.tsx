@@ -134,7 +134,7 @@ export function Metric({
   const judgment: Judgment | null = context
     ? interpret(typeof value === "number" || Array.isArray(value) ? value : NaN, context)
     : null;
-  const sortedTraj = trajectory && !judgment?.reason && Array.from(trajectory).every(p => p && Number.isFinite(p.v))
+  const sortedTraj = trajectory && judgment?.level.status !== "abstain" && Array.from(trajectory).every(p => p && Number.isFinite(p.v))
     ? [...trajectory].sort((a,b) => Number(a.t) - Number(b.t)) : null;
   const numericValue = sortedTraj?.length ? sortedTraj[sortedTraj.length - 1].v : NaN;
   const trendToSparkline: Record<string, SparklineTrend> = {

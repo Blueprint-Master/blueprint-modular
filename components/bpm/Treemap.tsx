@@ -154,7 +154,7 @@ export function Treemap({
   );
 
   const assessments = context ? cells.map(c => interpret(c.value, context)) : [];
-  const unavailable = assessments.find(j => j.reason);
+  const unavailable = assessments.find(j => j.level.status === "abstain");
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`} width={width}
@@ -166,10 +166,10 @@ export function Treemap({
     >
       {cells.map((c, i) => {
         const j = assessments[i];
-        const judged = j && !j.reason && j.level.status !== "neutral";
+        const judged = j && j.level.status !== "abstain" && j.level.status !== "neutral";
         return (
         <g key={i} data-judgment={j ? j.level.status : undefined}>
-          {j?.reason && <title>{`${c.name} — ${judgmentLabel(j)}`}</title>}
+          {j?.level.status === "abstain" && <title>{`${c.name} — ${judgmentLabel(j)}`}</title>}
           <rect
             x={c.x + 1}
             y={c.y + 1}

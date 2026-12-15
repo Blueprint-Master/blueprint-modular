@@ -77,7 +77,7 @@ export function SensorGrid({ sensors, columns = 3, className = "" }: SensorGridP
               : NaN;
         const result = s.context ? interpret(s.history ?? numeric, s.context) : null;
         // Never attach a verdict for another sample to the displayed reading.
-        const judgment = s.context && result && !result.reason && result.current !== numeric
+        const judgment = s.context && result && result.level.status !== "abstain" && result.current !== numeric
           ? interpret(NaN, s.context)
           : result;
         return (

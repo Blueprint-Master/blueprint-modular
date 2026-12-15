@@ -49,7 +49,7 @@ export function Comparison({
     if (!highlightBest) return m;
     for (const d of dimensions) {
       const ctx = contexts?.[d];
-      if (ctx && interpret(ctx.reference, ctx).reason) continue;
+      if (ctx && interpret(ctx.reference, ctx).level.status === "abstain") continue;
       const lower = contexts?.[d]?.direction === "lower_is_better";
       let bestValue = lower ? Infinity : -Infinity;
       let bestIndex = -1;
@@ -127,7 +127,7 @@ export function Comparison({
                     key={d}
                     data-judgment={judgment ? judgment.level.status : undefined}
                     title={
-                      ctx && judgment && !judgment.reason && n != null
+                      ctx && judgment && judgment.level.status !== "abstain" && n != null
                         ? measureTitle(judgment.level.difference, ctx.reference, locale)
                         : undefined
                     }
@@ -145,7 +145,7 @@ export function Comparison({
                     }}
                   >
                     {n != null ? String(raw) : String(raw ?? "—")}
-                    {judgment?.reason && <small> · {judgmentLabel(judgment, {locale})}</small>}
+                    {judgment?.level.status === "abstain" && <small> · {judgmentLabel(judgment, {locale})}</small>}
                   </td>
                 );
               })}

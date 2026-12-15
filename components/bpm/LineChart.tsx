@@ -85,7 +85,7 @@ export function LineChart(p: LineChartProps) {
       minY = Math.min(minY, ys[i]);
       maxY = Math.max(maxY, ys[i]);
     }
-    if (judgment && !judgment.reason && context) {
+    if (judgment && judgment.level.status !== "abstain" && context) {
       minY = Math.min(minY, context.reference);
       maxY = Math.max(maxY, context.reference);
     }
@@ -96,7 +96,7 @@ export function LineChart(p: LineChartProps) {
     const yScale = (v: number) => height - pad - unitPosition(v, minY, maxY) * h;
     return {
       path: "M" + data.map((_, i) => xScale(xs[i]) + "," + yScale(ys[i])).join("L"),
-      refY: judgment && !judgment.reason && context ? yScale(context.reference) : null,
+      refY: judgment && judgment.level.status !== "abstain" && context ? yScale(context.reference) : null,
     };
   }, [data, width, height, judgment, context, xs, invalid]);
   if (invalid || (context && !data.length)) return <div role="status" data-judgment="abstain">{locale === "en" ? "Series unavailable" : "Série indisponible"}</div>;

@@ -62,7 +62,7 @@ export function Sparkline({
   const en = useBpmLocale() === "en";
   const series = useMemo(() => {
     if (trajPoints) {
-      if (interpret(trajPoints, {reference:0, direction:"higher_is_better"}).reason) return [];
+      if (interpret(trajPoints, {reference:0, direction:"higher_is_better"}).level.status === "abstain") return [];
       return [...trajPoints]
         .sort(
           (a, b) =>
@@ -86,7 +86,7 @@ export function Sparkline({
     if (!series.length) return { line: "", refY: null as number | null };
     let min = Math.min(...series);
     let max = Math.max(...series);
-    if (judgment && !judgment.reason && context) {
+    if (judgment && judgment.level.status !== "abstain" && context) {
       min = Math.min(min, context.reference);
       max = Math.max(max, context.reference);
     }
@@ -102,7 +102,7 @@ export function Sparkline({
       })
       .join(" ");
     const refY =
-      judgment && !judgment.reason && context ? pad + h - ((context.reference - min) / r) * h : null;
+      judgment && judgment.level.status !== "abstain" && context ? pad + h - ((context.reference - min) / r) * h : null;
     return { line, refY };
   }, [series, width, height, judgment, context]);
 
@@ -113,7 +113,7 @@ export function Sparkline({
         ? "down"
         : "flat"
     : null;
-  const stroke = trendColor[judgment?.reason ? "flat" : judgedTrend ?? trend];
+  const stroke = trendColor[judgment?.level.status === "abstain" ? "flat" : judgedTrend ?? trend];
 
   if ((context && !series.length) || !series.every(Number.isFinite)) {
     return <span role="status" data-judgment="abstain">{en ? "Measurement unavailable" : "Mesure indisponible"}</span>;

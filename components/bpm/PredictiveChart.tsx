@@ -76,7 +76,7 @@ export function PredictiveChart({
     const all = [...historical, ...predicted, ...(confidenceUpper ?? []), ...(confidenceLower ?? [])];
     const xs = all.map((p) => p?.x);
     const ys = all.map((p) => p?.y);
-    if (judgment && !judgment.reason && context) ys.push(context.reference);
+    if (judgment && judgment.level.status !== "abstain" && context) ys.push(context.reference);
     const minX = Math.min(...xs, 0);
     const maxX = Math.max(...xs, 1);
     const minY = Math.min(...ys, 0);
@@ -139,7 +139,7 @@ export function PredictiveChart({
           strokeWidth={2.5}
         />
       ) : null}
-      {judgment && !judgment.reason && context ? (
+      {judgment && judgment.level.status !== "abstain" && context ? (
         <line
           x1={pad.l}
           y1={sy(context.reference)}

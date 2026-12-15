@@ -63,7 +63,7 @@ export function AreaChart(p: AreaChartProps) {
     const maxX = Math.max(...xs);
     let minY = Math.min(...ys);
     let maxY = Math.max(...ys);
-    if (judgment && !judgment.reason && context) {
+    if (judgment && judgment.level.status !== "abstain" && context) {
       minY = Math.min(minY, context.reference);
       maxY = Math.max(maxY, context.reference);
     }
@@ -81,7 +81,7 @@ export function AreaChart(p: AreaChartProps) {
     const bottom = height - pad;
     return {
       path: line + "L" + lastX + "," + bottom + "L" + firstX + "," + bottom + "Z",
-      refY: judgment && !judgment.reason && context ? yScale(context.reference) : null,
+      refY: judgment && judgment.level.status !== "abstain" && context ? yScale(context.reference) : null,
     };
   }, [data, width, height, judgment, context]);
   if (!data.length) return <div className={"bpm-area-chart w-full max-w-full " + className} style={{ aspectRatio: `${width}/${height}`, maxWidth: width, background: "var(--bpm-bg-secondary)", borderRadius: "var(--bpm-radius)" }} />;

@@ -14,7 +14,7 @@ export function describeArtifact(spec: ArtifactSpec) {
         block: index, component: componentsForBlock[block.kind],
         label, value, unit: block.unit, ...block.context,
         differenceUnit: block.unit === "%" ? "pt" : block.unit,
-        difference: result.reason ? null : Number(result.level.difference.toPrecision(14)),
+        difference: result.level.status === "abstain" ? null : Number(result.level.difference.toPrecision(14)),
         assessment: result.level.status,
         ...(result.reason && { reason: result.reason }),
       };

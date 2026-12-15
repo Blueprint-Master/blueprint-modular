@@ -62,7 +62,7 @@ export function ScatterChart({ data, width = 400, height = 200, color = "var(--b
     const maxX = Math.max(...xs);
     let minY = Math.min(...ys);
     let maxY = Math.max(...ys);
-    if (judgment && !judgment.reason && context) {
+    if (judgment && judgment.level.status !== "abstain" && context) {
       minY = Math.min(minY, context.reference);
       maxY = Math.max(maxY, context.reference);
     }
@@ -81,7 +81,7 @@ export function ScatterChart({ data, width = 400, height = 200, color = "var(--b
           abnormal: j?.anomaly?.status === "abnormal",
         };
       }),
-      refY: judgment && !judgment.reason && context ? height - pad - ((context.reference - minY) / rangeY) * h : null,
+      refY: judgment && judgment.level.status !== "abstain" && context ? height - pad - ((context.reference - minY) / rangeY) * h : null,
     };
   }, [data, width, height, judgment, context, color]);
 

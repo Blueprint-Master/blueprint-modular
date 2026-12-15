@@ -3,7 +3,7 @@ import { vi } from "vitest";
 import React from "react";
 import { expect, it } from "vitest";
 import { renderToStaticMarkup as render } from "react-dom/server";
-import { LiveGauge, ProgressRing, SensorGrid, Sparkline, RadarChart, PredictiveChart, LiveChart } from "../../../components/bpm";
+import { LiveGauge, ProgressRing, SensorGrid, Sparkline, RadarChart, PredictiveChart, LiveChart, Heatmap, Treemap, LabelValue } from "../../../components/bpm";
 
 const context = {reference:2, direction:"higher_is_better" as const};
 const data = [{x:1,y:3}, {x:2,y:3}];
@@ -60,5 +60,30 @@ it("advances the live window on new readings even without an interval", () => {
   } finally {
     view.unmount();
     clock.mockRestore();
+  }
+});
+
+
+it("distinguishes abstention, neutrality and directional judgments in cells and labels", () => {
+  for (const direction of ["higher_is_better", "lower_is_better"] as const) {
+    for (const [value, reference, status] of [
+      [2, NaN, "abstain"], [2, 2, "neutral"],
+      [3, 2, direction === "higher_is_better" ? "favorable" : "unfavorable"],
+      [1, 2, direction === "higher_is_better" ? "unfavorable" : "favorable"],
+    ] as const) {
+      const ctx = {reference, direction};
+      const judged = status === "favorable" || status === "unfavorable";
+      const heat = render(<Heatmap data={[[value]]} xLabels={["A"]} yLabels={["B"]}
+        colorScale={{min:"#fff", max:"#f00"}} context={ctx}/>);
+      expect(heat).toContain(`data-judgment="${status}"`);
+      expect(heat.includes("border:2px solid")).toBe(judged);
+      const tree = render(<Treemap data={[{name:"A",value}]} context={ctx}/>);
+      expect(tree).toContain(`data-judgment="${status}"`);
+      expect(tree.includes('stroke-width="2"')).toBe(judged);
+      const label = render(<LabelValue label="A" value={value} context={ctx}/>);
+      expect(label).toContain(`data-judgment="${status}"`);
+      expect(label).toContain(status === "abstain" ? "Comparaison indisponible" :
+        status === "neutral" ? "•" : status === "favorable" ? "▲" : "▼");
+    }
   }
 });
