@@ -1,15 +1,5 @@
-/**
- * interpret(value, context) — primitive partagée de jugement.
- *
- * Un composant-instrument ne doit pas seulement AFFICHER une valeur mais
- * PORTER UN JUGEMENT : écart au repère (niveau), mouvement (tendance),
- * position dans un cadre de comparaison (anomalie), sévérité combinée.
- *
- * Cette primitive est construite UNE fois ici et réutilisée par tous les
- * composants bpm.* de classe INSTRUMENT via une prop optionnelle `context`
- * (additive : sans `context`, le rendu existant est inchangé).
- *
- * Pure, sans dépendance React — SSR-safe par construction.
+/** Compare a finite measure with a directional scalar target, or abstain.
+ * Anomaly limits and severity scales belong to the caller's domain.
  */
 
 /** Point d'une trajectoire v(t). `t` accepte timestamp numérique ou Date. */
@@ -30,8 +20,17 @@ export interface InterpretContext {
   reference: number;
   /** Orientation : higher_is_better (CA, uptime) ou lower_is_better (coût, latence). */
   direction: InterpretDirection;
-  /** Cadre de comparaison (pairs, historique) pour la détection d'anomalie. */
+  /** Échantillon facultatif vérifié, sans inférence de seuil. */
   comparisonFrame?: number[];
+  /** Inclusive limits supplied by the caller. A sample alone defines no anomaly policy. */
+  normalRange?: readonly [number, number];
+  /** Adverse distance in the original unit corresponding to maximum severity. */
+  severeGap?: number;
+  /** Supply both measures together. No automatic unit or period conversion. */
+  measures?: {
+    observed: MeasureBasis;
+    target: MeasureBasis;
+  };
   /**
    * Tolérance relative de la zone neutre autour du repère (défaut 0.02 = ±2 %).
    * En dessous de cet écart relatif, le niveau est jugé "neutral".
@@ -39,22 +38,52 @@ export interface InterpretContext {
   neutralBand?: number;
 }
 
+export interface MeasureBasis {
+  unit: string;
+  period: string;
+  source: string;
+  quality: "verified" | "unverified";
+}
+
+type Reason = "value" | "trajectory" | "timestamp" | "reference" | "direction" |
+  "interval" | "band" | "unit" | "period" | "source" | "quality" | "frame" | "policy" | "overflow";
+
 export type LevelStatus = "favorable" | "neutral" | "unfavorable";
 export type TrendStatus = "improving" | "flat" | "worsening";
 export type AnomalyStatus = "normal" | "abnormal";
 
 /** Jugement porté sur la valeur. */
-export interface Judgment {
-  /** gap is oriented toward improvement. difference is the arithmetic value minus reference. */
-  level: { gap: number; difference?: number; status: LevelStatus };
-  /** Tendance (si trajectoire) : signe(dv/dt) orienté par direction. */
+export type Judgment = {
+  reason?: never;
+  level: { gap: number; difference: number; status: LevelStatus };
   trend?: { slope: number; status: TrendStatus };
-  /** Position dans comparisonFrame (si fourni) : > 2 écarts-types = abnormal. */
   anomaly?: { status: AnomalyStatus };
-  /** Sévérité combinée normalisée [0, 1] (0 = rien à signaler). */
-  severity: number;
-  /** Valeur courante effectivement jugée (scalaire, ou dernier point de la trajectoire). */
+  severity: number | null;
   current: number;
+} | {
+  reason: Reason;
+  level: { gap: null; difference: null; status: "abstain" };
+  current: null;
+  severity: null;
+  trend?: never;
+  anomaly?: never;
+};
+
+function abstain(reason: Reason): Judgment {
+  return { reason, level: { status: "abstain", gap: null, difference: null }, current: null, severity: null };
+}
+
+function checkBasis(pair: InterpretContext["measures"]): Reason | undefined {
+  if (pair === undefined) return;
+  const a = pair?.observed, b = pair?.target;
+  for (const key of ["unit", "period", "source"] as const) {
+    for (const m of [a, b]) {
+      if (typeof m?.[key] !== "string" || !m[key].trim()) return key;
+    }
+  }
+  if (a.quality !== "verified" || b.quality !== "verified") return "quality";
+  if (a.unit !== b.unit) return "unit";
+  if (a.period !== b.period) return "period";
 }
 
 const clamp01 = (x: number) => Math.min(1, Math.max(0, x));
@@ -84,30 +113,41 @@ function leastSquaresSlope(points: TrajectoryPoint[]): number {
   return (n * sxy - sx * sy) / denom;
 }
 
-/**
- * Porte un jugement sur `value` relativement à `context`.
- *
- * - level : gap orienté (higher_is_better → v − reference ; lower_is_better → reference − v).
- *   |gap| ≤ neutralBand × |reference| → neutral. At zero, use one absolute unit.
- * - trend : si trajectoire (≥ 2 points), pente orientée par direction.
- * - anomaly : si comparisonFrame (≥ 3 valeurs), |v − μ| > 2σ → abnormal.
- * - severity : 0.5 × écart-défavorable-normalisé + 0.25 × worsening + 0.25 × abnormal.
- */
+/** No imputation, coercion or dropping observations. Numeric t values are milliseconds. */
 export function interpret(value: InterpretValue, context: InterpretContext): Judgment {
-  const { reference, direction, comparisonFrame } = context;
-  const neutralBand = context.neutralBand ?? 0.02;
+  if (!context) return abstain("reference");
+  const { reference, direction, comparisonFrame, normalRange, severeGap } = context;
+  if (Array.isArray(reference)) return abstain("interval");
+  if (!Number.isFinite(reference)) return abstain("reference");
+  if (direction !== "higher_is_better" && direction !== "lower_is_better") return abstain("direction");
+  const reason = checkBasis(context.measures);
+  if (reason) return abstain(reason);
+  if (comparisonFrame !== undefined && (!Array.isArray(comparisonFrame) ||
+      !Array.from(comparisonFrame).every(Number.isFinite))) return abstain("frame");
+  if (normalRange !== undefined && (!Array.isArray(normalRange) || normalRange.length !== 2 ||
+      !Number.isFinite(normalRange[0]) || !Number.isFinite(normalRange[1]) ||
+      normalRange[0] > normalRange[1])) return abstain("policy");
+  if (severeGap !== undefined && (!Number.isFinite(severeGap) || severeGap <= 0)) return abstain("policy");
+  const neutralBand = context.neutralBand === undefined ? 0.02 : context.neutralBand;
+  if (!Number.isFinite(neutralBand) || neutralBand < 0) return abstain("band");
   const sign = direction === "higher_is_better" ? 1 : -1;
-
-  const trajectory = Array.isArray(value)
-    ? value.filter((p) => p && Number.isFinite(p.v)).slice()
-    : null;
-  if (trajectory) trajectory.sort((a, b) => toMs(a.t) - toMs(b.t));
-
-  const current = trajectory
-    ? trajectory.length > 0
-      ? trajectory[trajectory.length - 1].v
-      : NaN
-    : (value as number);
+  let trajectory: TrajectoryPoint[] | undefined;
+  let current: number;
+  if (Array.isArray(value)) {
+    if (!value.length) return abstain("trajectory");
+    const seen = new Set<number>();
+    for (const point of value) {
+      if (!point || !Number.isFinite(point.v)) return abstain("value");
+      const time = toMs(point.t);
+      if (!Number.isFinite(time) || Math.abs(time) > 8.64e15 || seen.has(time)) return abstain("timestamp");
+      seen.add(time);
+    }
+    trajectory = value.slice().sort((a,b) => toMs(a.t) - toMs(b.t));
+    current = trajectory[trajectory.length - 1].v;
+  } else {
+    if (!Number.isFinite(value)) return abstain("value");
+    current = value;
+  }
 
   // ── Niveau : écart au repère, orienté ────────────────────────────────────
   // Only zero lacks a relative scale. Keep the previous one-unit basis there.
@@ -117,20 +157,22 @@ export function interpret(value: InterpretValue, context: InterpretContext): Jud
   // rounding error. Keep zero and bands below the reference resolution strict.
   const resolution = Math.abs(reference) * Number.EPSILON;
   const limit = tolerance < resolution ? tolerance : tolerance + resolution;
-  const difference = Number.isFinite(current) ? current - reference : 0;
+  const difference = current - reference;
+  if (!Number.isFinite(limit) || !Number.isFinite(difference)) return abstain("overflow");
   const gap = sign * difference;
   const levelStatus: LevelStatus =
     Math.abs(difference) <= limit ? "neutral" : gap > 0 ? "favorable" : "unfavorable";
 
   const judgment: Judgment = {
     level: { gap, difference, status: levelStatus },
-    severity: 0,
+    severity: severeGap === undefined ? null : levelStatus === "unfavorable" ? clamp01(-gap / severeGap) : 0,
     current,
   };
 
   // ── Tendance : pente orientée (si trajectoire) ───────────────────────────
   if (trajectory && trajectory.length >= 2) {
     const slope = leastSquaresSlope(trajectory);
+    if (!Number.isFinite(slope)) return abstain("overflow");
     const orientedSlope = sign * slope;
     // Zone plate : pente relative au repère sous la bande neutre.
     const trendStatus: TrendStatus =
@@ -138,22 +180,10 @@ export function interpret(value: InterpretValue, context: InterpretContext): Jud
     judgment.trend = { slope, status: trendStatus };
   }
 
-  // ── Anomalie : position dans le cadre de comparaison ─────────────────────
-  if (comparisonFrame && comparisonFrame.length >= 3 && Number.isFinite(current)) {
-    const n = comparisonFrame.length;
-    const mean = comparisonFrame.reduce((a, b) => a + b, 0) / n;
-    const variance = comparisonFrame.reduce((a, b) => a + (b - mean) ** 2, 0) / n;
-    const std = Math.sqrt(variance);
-    const abnormal = std === 0 ? current !== mean : Math.abs(current - mean) > 2 * std;
-    judgment.anomaly = { status: abnormal ? "abnormal" : "normal" };
+  if (normalRange) {
+    const [min, max] = normalRange;
+    judgment.anomaly = { status: current < min || current > max ? "abnormal" : "normal" };
   }
-
-  // ── Sévérité combinée [0, 1] ──────────────────────────────────────────────
-  const levelSev = levelStatus === "unfavorable" ? clamp01(Math.abs(gap) / scale) : 0;
-  const trendSev = judgment.trend?.status === "worsening" ? 1 : 0;
-  const anomalySev = judgment.anomaly?.status === "abnormal" ? 1 : 0;
-  judgment.severity = clamp01(0.5 * levelSev + 0.25 * trendSev + 0.25 * anomalySev);
-
   return judgment;
 }
 
@@ -192,6 +222,7 @@ export function trendArrow(j: Judgment): string {
 
 /** Libellé court du jugement, ex. "▲ +12 vs repère · tendance ↘ · anomalie". */
 export function judgmentLabel(j: Judgment, opts: { locale?: string; unit?: string } = {}): string {
+  if (j.level.status === "abstain") return opts.locale?.startsWith("en") ? "Comparison unavailable" : "Comparaison indisponible";
   const arrow = j.level.status === "favorable" ? "▲" : j.level.status === "unfavorable" ? "▼" : "•";
   const gapAbs = Math.abs(j.level.gap);
   // Même écriture que la valeur affichée : séparateurs et virgule de la locale, deux
@@ -205,7 +236,7 @@ export function judgmentLabel(j: Judgment, opts: { locale?: string; unit?: strin
   const gapStr = gapAbs.toLocaleString(opts.locale ?? "fr-FR", format);
 
   const unit = opts.unit ? `\u00a0${opts.unit}` : "";
-  const difference = j.level.difference ?? j.level.gap;
+  const difference = j.level.difference;
   const parts = [`${arrow} ${difference >= 0 ? "+" : "−"}${gapStr}${unit} vs repère`];
   if (j.trend) parts.push(`tendance ${trendArrow(j)}`);
   if (j.anomaly?.status === "abnormal") parts.push("anomalie");

@@ -62,7 +62,7 @@ export function Rating(props: RatingProps) {
   const v = Math.max(0, Math.min(max, Math.round(value)));
   const stars = Array.from({ length: max }, (_, i) => i + 1);
   const judgment = context
-    ? interpret(history && history.length > 0 ? history : value, context)
+    ? interpret(history ?? value, context)
     : null;
   const filledColor = judgment ? judgmentColor(judgment) : "var(--bpm-accent)";
 
@@ -108,9 +108,9 @@ export function Rating(props: RatingProps) {
           className="text-xs ml-1"
           style={{ color: filledColor }}
         >
-          {judgment.level.gap >= 0 ? "▲" : "▼"}{" "}
+          {judgment.level.status === "abstain" ? judgmentLabel(judgment) : <>{judgment.level.gap >= 0 ? "▲" : "▼"}{" "}
           {Math.abs(judgment.level.gap).toFixed(1)} vs cible
-          {judgment.trend ? ` ${trendArrow(judgment)}` : ""}
+          {judgment.trend ? ` ${trendArrow(judgment)}` : ""}</>}
         </span>
       )}
     </div>

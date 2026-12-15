@@ -1,5 +1,6 @@
 "use client";
 
+import { useBpmLocale } from "./i18n";
 import React, { useMemo } from "react";
 import {
   interpret,
@@ -58,23 +59,24 @@ export function PredictiveChart({
   className = "",
   context,
 }: PredictiveChartProps) {
+  const en = useBpmLocale() === "en";
   const pad = { l: 36, r: 16, t: 12, b: 28 };
   const innerW = width - pad.l - pad.r;
   const innerH = height - pad.t - pad.b;
 
   const judgment = useMemo(() => {
-    if (!context || predicted.length === 0) return null;
+    if (!context) return null;
     return interpret(
-      predicted.map((p) => ({ t: p.x, v: p.y })),
+      predicted.map((p) => ({ t: p?.x, v: p?.y })),
       context
     );
   }, [predicted, context]);
 
   const { sx, sy } = useMemo(() => {
     const all = [...historical, ...predicted, ...(confidenceUpper ?? []), ...(confidenceLower ?? [])];
-    const xs = all.map((p) => p.x);
-    const ys = all.map((p) => p.y);
-    if (judgment && context) ys.push(context.reference);
+    const xs = all.map((p) => p?.x);
+    const ys = all.map((p) => p?.y);
+    if (judgment && judgment.level.status !== "abstain" && context) ys.push(context.reference);
     const minX = Math.min(...xs, 0);
     const maxX = Math.max(...xs, 1);
     const minY = Math.min(...ys, 0);
@@ -86,6 +88,11 @@ export function PredictiveChart({
     return { sx, sy };
   }, [historical, predicted, confidenceUpper, confidenceLower, innerW, innerH, pad.l, pad.t, judgment, context]);
 
+  if ([historical, predicted, confidenceUpper, confidenceLower].some(
+    points => points?.some(p => !Number.isFinite(p?.x) || !Number.isFinite(p?.y))
+  )) {
+    return <span role="status" data-judgment="abstain">{en ? "Measurement unavailable" : "Mesure indisponible"}</span>;
+  }
   const histPath = pathLine(historical, sx, sy);
   const predPath = pathLine(predicted, sx, sy);
 
@@ -132,7 +139,7 @@ export function PredictiveChart({
           strokeWidth={2.5}
         />
       ) : null}
-      {judgment && context ? (
+      {judgment && judgment.level.status !== "abstain" && context ? (
         <line
           x1={pad.l}
           y1={sy(context.reference)}

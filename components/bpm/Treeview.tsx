@@ -56,7 +56,6 @@ function TreeNode(props: {
           background: isSelected ? "var(--bpm-bg-secondary)" : "transparent",
           color: "var(--bpm-text-primary)",
         }}
-        onClick={() => onSelect && onSelect(node)}
       >
         {hasChildren ? (
           <button
@@ -64,6 +63,7 @@ function TreeNode(props: {
             className="w-5 h-5 flex items-center justify-center border-0 bg-transparent cursor-pointer text-xs"
             onClick={(e) => { e.stopPropagation(); setOpen((o) => !o); }}
             style={{ color: "var(--bpm-text-secondary)" }}
+            aria-label={typeof node.label === "string" ? node.label : node.id}
             aria-expanded={open}
           >
             {open ? "-" : ">"}
@@ -71,10 +71,14 @@ function TreeNode(props: {
         ) : (
           <span className="w-5 inline-block" />
         )}
-        <span className="text-sm">{node.label}</span>
+        {onSelect ? (
+          <button type="button" className="text-sm" aria-pressed={isSelected}
+            style={{ textAlign: "start", background: "transparent", color: "inherit", flex: 1, border: 0 }}
+            onClick={() => onSelect(node)}>{node.label}</button>
+        ) : <span className="text-sm">{node.label}</span>}
       </div>
       {hasChildren ? (
-        <div className={`bpm-treeview-children ${open ? "bpm-treeview-children--expanded" : ""}`.trim()}>
+        <div hidden={!open} className={`bpm-treeview-children ${open ? "bpm-treeview-children--expanded" : ""}`.trim()}>
           {node.children!.map((child) => (
             <TreeNode key={child.id} node={child} level={level + 1} onSelect={onSelect} selectedId={selectedId} />
           ))}

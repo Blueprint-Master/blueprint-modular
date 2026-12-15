@@ -1,5 +1,6 @@
 "use client";
 
+import { useBpmLocale } from "./i18n";
 import React, { useEffect, useMemo, useState } from "react";
 import {
   interpret,
@@ -74,7 +75,10 @@ export function LiveChart({
   className = "",
   context,
 }: LiveChartProps) {
-  const [now, setNow] = useState(() => Date.now());
+  const en = useBpmLocale() === "en";
+  const [tick, setNow] = useState(() => Date.now());
+  // Parent-driven updates also advance the window without a refresh timer.
+  const now = useMemo(() => Math.max(tick, Date.now()), [tick, data]);
 
   useEffect(() => {
     if (refreshInterval == null || refreshInterval <= 0) return;
@@ -84,12 +88,12 @@ export function LiveChart({
 
   const windowMs = bufferDuration * 1000;
   const filtered = useMemo(
-    () => data.filter((d) => d.timestamp >= now - windowMs).sort((a, b) => a.timestamp - b.timestamp),
-    [data, now, windowMs]
+    () => data.filter((d) => d?.timestamp >= now - windowMs && (!context || d.timestamp <= now)).sort((a, b) => a.timestamp - b.timestamp),
+    [data, now, windowMs, context]
   );
 
   const judgment = useMemo(() => {
-    if (!context || !filtered.length) return null;
+    if (!context) return null;
     return interpret(
       filtered.map((d) => ({ t: d.timestamp, v: d.value })),
       context
@@ -101,7 +105,7 @@ export function LiveChart({
     const ts = filtered.map((x) => x.timestamp);
     const vs = filtered.map((x) => x.value);
     const thr = thresholds.map((t) => t.value);
-    if (judgment && context) thr.push(context.reference);
+    if (judgment && judgment.level.status !== "abstain" && context) thr.push(context.reference);
     const minT = Math.min(...ts);
     const maxT = Math.max(...ts);
     const minV = Math.min(...vs, ...(thr.length ? thr : [0]));
@@ -127,6 +131,11 @@ export function LiveChart({
     }));
   }, [geom, thresholds]);
 
+  if (data.some(d => !Number.isFinite(d?.timestamp)) ||
+      filtered.some(d => !Number.isFinite(d.value)) ||
+      thresholds.some(t => !Number.isFinite(t.value))) {
+    return <span role="status" data-judgment="abstain">{en ? "Measurement unavailable" : "Mesure indisponible"}</span>;
+  }
   return (
     <div className={className} style={{ width: "100%", maxWidth: width }}>
       <svg
@@ -156,7 +165,7 @@ export function LiveChart({
             opacity={0.9}
           />
         ))}
-        {judgment && context && geom && (
+        {judgment && judgment.level.status !== "abstain" && context && geom && (
           <line
             x1={geom.pad}
             x2={geom.pad + geom.wInner}

@@ -1,0 +1,25 @@
+*{box-sizing:border-box}
+:root{--bpm-accent:#155849;--bpm-surface:#fffefa;--bpm-text:#193c36;--bpm-text-primary:var(--bpm-text);--bpm-text-secondary:#475e59;--bpm-border:#d1dcd5;--bpm-bg-secondary:#dfe9df;--bpm-control-border:#738b81;--bpm-success:#16634e;--bpm-error:#923b20;background:#f2f4ee;color:var(--bpm-text);font:16px/1.48 system-ui,sans-serif}
+body{margin:0}main{width:min(980px,92%);margin:0 auto;padding:24px 0}
+header,.scale,.bpm-progress-wrap>div:first-child{display:flex;align-items:center;justify-content:space-between}
+header{border-bottom:1px solid var(--bpm-border);padding-bottom:12px}
+header b{font-size:24px;letter-spacing:-.05em}
+small,header span{font-size:11px;letter-spacing:.13em;font-weight:700;color:#49635b}
+h1{font:normal clamp(38px,6vw,68px)/1.04 Georgia,serif;letter-spacing:-.04em;margin:28px 0 8px}
+p{max-width:62ch;margin:.5em 0;color:var(--bpm-text-secondary)}
+nav,.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+nav{grid-template-columns:repeat(4,1fr);gap:8px;margin:26px 0 16px}
+nav button{min-height:48px;color:inherit;background:transparent;border:1px solid #72887b;font:inherit;border-radius:12px;cursor:pointer}
+nav [aria-pressed=true]{color:white;background:#155849;border-color:#155849}
+article{min-width:0;background:var(--bpm-surface);border:1px solid var(--bpm-border);border-radius:18px;padding:clamp(16px,3vw,26px)}
+small{display:block;margin-bottom:16px}
+article p,footer,.scale{font-size:14px}
+.scale{padding:0 2%}.scale b{display:block}
+.bpm-metric{padding:14px;background:#edf2eb!important;border:0!important;border-radius:12px;font-size:20px}
+.bpm-metric .font-bold{font-size:42px!important}
+.bpm-progress-track{background:#e2ebe5!important;margin:10px 0 24px;height:7px;border-radius:9px;overflow:hidden}
+.bpm-progress-fill{height:100%}
+.bpm-portable button{padding:8px 14px}
+output{display:block;margin-top:8px}
+footer{padding:20px 0}
+@media(max-width:680px){nav{grid-template-columns:repeat(2,1fr);font-size:14px}.grid{grid-template-columns:1fr}main{padding-top:12px}.scale{font-size:12px}}

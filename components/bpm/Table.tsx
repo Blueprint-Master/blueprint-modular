@@ -5,7 +5,7 @@ import "./Table.css";
 import { useIsMobile } from "@/hooks/useIsMobile";
 import { useBPMContext } from "@/lib/ai/context";
 import type { MetricValueLocale } from "./Metric";
-import { interpret, judgmentColor, type InterpretContext } from "./interpret";
+import { interpret, judgmentColor, judgmentLabel, type InterpretContext } from "./interpret";
 import { readMeasure, measureTitle, Measures } from "./data-values";
 import { useBpmLocale } from "./i18n";
 
@@ -207,13 +207,14 @@ export function Table({
         return (
           <span
             data-judgment={j.level.status}
-            title={measureTitle(j.level.difference ?? num - col.context.reference, col.context.reference, bpmLocale)}
+            title={j.level.status === "abstain" ? undefined : measureTitle(j.level.difference, col.context.reference, bpmLocale)}
             style={{
               color: judgmentColor(j),
               fontWeight: j.level.status === "unfavorable" ? 600 : undefined,
             }}
           >
             {formatted}
+            {j.level.status === "abstain" && <small> · {judgmentLabel(j, {locale:bpmLocale})}</small>}
           </span>
         );
       }

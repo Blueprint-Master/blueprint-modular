@@ -6,7 +6,13 @@ import { bpm, BpmI18nProvider } from "../src/essentials";
 import { FIXTURES } from "./fixtures";
 describe("Studio and Core share renderers", () => {
   const keys = Object.keys(bpm) as (keyof typeof bpm)[];
-  it("has exactly 69 verified mappings in the essentials entry point", () => expect(keys.length).toBe(69));
+  it("has exactly 83 verified mappings in the essentials entry point", () => {
+    expect(keys).toHaveLength(83);
+    for (const key of ["jsonEditor", "codeEditor", "masterDetail", "filterPanel"] as const) {
+      expect(keys).toContain(key);
+      expect(FIXTURES).toHaveProperty(key);
+    }
+  });
   it.each(keys)("%s uses the root component in both locales", (key) => {
     const props = FIXTURES[key] as never;
     expect(bpm[key](props).type).toBe(full[key](props).type);

@@ -3,7 +3,14 @@ import react from '@vitejs/plugin-react'
 import { resolve } from 'path'
 
 export default defineConfig({
-  plugins: [react()],
+  plugins: [react(), {
+    name: 'local-core-fonts',
+    enforce: 'pre',
+    transform(css, id) {
+      if (id.endsWith('/dist/style.css'))
+        return css.replace(/^@import"[^"]*fonts[.]googleapis[.]com[^"]*";/, '')
+    },
+  }],
   build: {
     outDir: '../static',
     emptyOutDir: true,

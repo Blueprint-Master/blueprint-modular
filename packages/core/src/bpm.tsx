@@ -6,6 +6,7 @@
 import React from "react";
 import { wrap } from "./wrap";
 
+import { Title } from "./StudioTitle";
 import { Button } from "./components/Button";
 import {
   SearchField,
@@ -263,14 +264,6 @@ function Page({ children }: PageProps) {
     >
       {children}
     </div>
-  );
-}
-
-function Title({ children }: TitleProps) {
-  return (
-    <h1 style={{ fontSize: "1.75rem", fontWeight: 700, marginBottom: "1.5rem" }}>
-      {children}
-    </h1>
   );
 }
 

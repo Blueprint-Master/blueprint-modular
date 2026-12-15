@@ -76,18 +76,110 @@ def button(label: str, key: Optional[str] = None) -> bool:
     return session_state.get(f"_clicked_{key or f'btn_{len(_current_nodes)-1}'}") is True
 
 
+def _instrument_number(value):
+    import math
+    if ((type(value) is int and abs(value) <= 2**53 - 1) or
+            (type(value) is float and math.isfinite(value))):
+        return value
+    raise ValueError("Expected a finite number representable in JavaScript")
+
+
+def _comparison(context):
+    """Transport only the supported Core fields. React evaluates the comparison once."""
+    if context is None:
+        return {}
+    if not isinstance(context, dict) or set(context) - {
+        "reference", "direction", "neutralBand", "measures", "normalRange", "severeGap"
+    }:
+        raise ValueError("Unsupported comparison context")
+    out = {}
+    for key in ("reference", "neutralBand", "severeGap"):
+        if key in context:
+            out[key] = _instrument_number(context[key])
+    if "direction" in context:
+        if not isinstance(context["direction"], str):
+            raise ValueError("Expected a direction string")
+        out["direction"] = context["direction"]
+    if "normalRange" in context:
+        bounds = context["normalRange"]
+        if not isinstance(bounds, (list, tuple)) or len(bounds) != 2:
+            raise ValueError("Expected two bounds")
+        out["normalRange"] = [_instrument_number(n) for n in bounds]
+    if "measures" in context:
+        pair = context["measures"]
+        if not isinstance(pair, dict) or set(pair) != {"observed", "target"}:
+            raise ValueError("Declare observed and target together")
+        out["measures"] = {}
+        for role, basis in pair.items():
+            if (not isinstance(basis, dict) or set(basis) != {"unit", "period", "source", "quality"}
+                    or not all(isinstance(v, str) for v in basis.values())):
+                raise ValueError("Expected unit, period, public source label and quality")
+            out["measures"][role] = dict(basis)
+    return {"context": out}
+
+
+def line_chart(data: list[dict], *, context: Optional[dict] = None) -> None:
+    """Plot numeric x/y observations. The browser receives no other columns."""
+    if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
+        raise ValueError("Expected a list of points")
+    points = [dict(x=_instrument_number(row.get("x")), y=_instrument_number(row.get("y")))
+              for row in data]
+    _node("lineChart", data=points, **_comparison(context))
+
+
+class _MetricRef:
+    """Reference to one emitted metric, scoped to this render."""
+
+    __slots__ = ("node",)
+
+    def __init__(self, node: dict[str, Any]) -> None:
+        self.node = node
+
+    def __bool__(self) -> bool:
+        # A metric is never a click or an event.
+        return False
+
+
 def metric(
     label: str,
     value: Any,
     delta: Optional[Any] = None,
     *,
     name: Optional[str] = None,
-) -> None:
+    context: Optional[dict] = None,
+) -> _MetricRef:
     """Affiche une métrique (valeur, label, delta optionnel). Si name est fourni, la métrique peut être référencée dans le chat IA via $metric:name ou @name."""
     props: dict[str, Any] = {"label": str(label), "value": value, "delta": delta}
     if name is not None:
         props["name"] = name
+    if context is not None:
+        _instrument_number(value)
+        if delta is not None:
+            raise ValueError("Use the comparison context alone to avoid conflicting deltas")
+        props.update(_comparison(context))
     _node("metric", **props)
+    return _MetricRef(_current_nodes[-1])
+
+
+def metric_row(metrics: list[_MetricRef]) -> None:
+    """Group just-emitted metrics in order, preserving each existing node once.
+
+    bpm.metric_row([bpm.metric("A", 1), bpm.metric("B", 2)])
+    """
+    if not isinstance(metrics, list) or not metrics:
+        raise ValueError("Expected a non-empty list of metrics")
+    start = len(_current_nodes) - len(metrics)
+    if start < 0 or any(
+        not isinstance(ref, _MetricRef) or ref.node is not _current_nodes[start + i]
+        or ref.node["type"] != "metric"
+        for i, ref in enumerate(metrics)
+    ):
+        raise ValueError("Use the latest consecutive metrics in their original order")
+    _current_nodes[start:] = [{"type": "metrics_row", "props": {"metrics": _current_nodes[start:]}}]
+
+
+# Existing bilingual module examples use the JavaScript spelling.
+metricRow = metric_row
 
 
 # --- Composants métier (registrent le type de nœud canonique du core React) ---
@@ -105,9 +197,11 @@ def progress(
     *,
     label: Optional[str] = None,
     show_value: bool = False,
+    context: Optional[dict] = None,
 ) -> None:
     """Barre de progression (value sur une échelle 0..max). show_value affiche la valeur."""
-    _node("progress", value=value, max=max, label=label, showValue=show_value)
+    _node("progress", value=_instrument_number(value), max=_instrument_number(max),
+          label=label, showValue=show_value, **_comparison(context))
 
 
 def live_gauge(
@@ -222,6 +316,82 @@ def table(data: Any) -> None:
     else:
         rows = list(data) if data else []
     _node("table", rows=rows)
+
+
+def data_explorer(data: list[dict], *, columns: Optional[list[dict]] = None,
+                  mode: str = "classic", page_size: Optional[int] = None,
+                  exportable: bool = False) -> None:
+    """Explore flat rows locally. Explicit columns limit which values reach the browser."""
+    import math
+    from datetime import date
+
+    if mode not in ("classic", "analytics") or not isinstance(exportable, bool):
+        raise ValueError("Invalid explorer mode or export option")
+    if mode == "analytics" and (page_size is not None or exportable or not columns):
+        raise ValueError("Analytics requires typed columns and has no CSV or page size option")
+    if page_size is not None and (type(page_size) is not int or not 1 <= page_size <= 2**53 - 1):
+        raise ValueError("Expected a positive safe integer page size")
+    if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
+        raise ValueError("Expected a list of records")
+
+    def valid_key(key):
+        return isinstance(key, str) and bool(key.strip()) and key not in ("__proto__", "constructor", "prototype")
+
+    if columns is None:
+        keys = list(dict.fromkeys(key for row in data for key in row))
+        if not all(valid_key(key) for key in keys):
+            raise ValueError("Expected non-empty field names")
+        columns = [dict(key=key, label=key, sortable=True) for key in keys]
+    elif not isinstance(columns, list) or not columns:
+        raise ValueError("Expected non-empty columns")
+    analytics = mode == "analytics"
+    types = ("string", "number", "date", "enum") if analytics else ("text", "number", "date", "badge")
+    result = []
+    seen = set()
+    for col in columns:
+        if not isinstance(col, dict) or not valid_key(col.get("key")) or col["key"] in seen:
+            raise ValueError("Expected unique column keys")
+        key = col["key"]
+        seen.add(key)
+        kind = col.get("type", None if analytics else "text")
+        if kind not in types or not isinstance(col.get("label"), str) or not col["label"].strip():
+            raise ValueError("Missing or invalid column type or label")
+        allowed = {"key", "label", "type"}
+        if not analytics:
+            allowed.add("sortable")
+            if type(col.get("sortable", False)) is not bool:
+                raise ValueError("Expected boolean sortable")
+        if kind == "enum":
+            allowed.add("enumValues")
+            choices = col.get("enumValues")
+            if (not isinstance(choices, list) or not choices or
+                    not all(isinstance(c, str) and c.strip() for c in choices) or
+                    len(choices) != len(set(choices))):
+                raise ValueError("Expected unique enum values")
+        if set(col) - allowed:
+            raise ValueError("Unsupported column setting")
+        result.append(dict(col))
+
+    rows = []
+    for row in data:
+        visible = {}
+        for col in result:
+            key, kind = col["key"], col.get("type")
+            value = row.get(key)
+            if value is not None:
+                numeric = (type(value) is int and abs(value) <= 2**53 - 1 or
+                           type(value) is float and math.isfinite(value))
+                if (kind == "number" and not numeric or
+                        not numeric and not isinstance(value, (str, bool))):
+                    raise ValueError("Expected a scalar value compatible with the column")
+                if kind == "enum" and value not in col["enumValues"]:
+                    raise ValueError("Unknown enum value")
+                if kind == "date" and (not isinstance(value, str) or date.fromisoformat(value).isoformat() != value):
+                    raise ValueError("Expected YYYY-MM-DD")
+            visible[key] = value
+        rows.append(visible)
+    options = {} if analytics else dict(searchable=True, exportable=exportable, pageSize=page_size or 20)
+    _node("dataExplorer", mode=mode, data=rows, columns=result, **options)
 
 
 def header(text: str) -> None:
@@ -495,7 +665,13 @@ def cache_data(fn: F) -> F:
     return fn
 
 
+from .studio import studio_screen, studio_check, studio_export, studio_catalogue
+
 __all__ = [
+    "studio_screen",
+    "studio_check",
+    "studio_export",
+    "studio_catalogue",
     "set_page_config",
     "ai_block",
     "register",
@@ -515,7 +691,11 @@ __all__ = [
     "markdown",
     "button",
     "metric",
+    "metric_row",
+    "metricRow",
+    "line_chart",
     "table",
+    "data_explorer",
     "header",
     "subheader",
     "caption",

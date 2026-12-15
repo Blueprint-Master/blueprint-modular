@@ -8,13 +8,17 @@ export function describeArtifact(spec: ArtifactSpec) {
     const { reference, direction } = block.context;
     if (reference === undefined || direction === undefined) return [];
     const baseline = { reference, direction, neutralBand: block.context.neutralBand };
-    const observation = (label: string, value: number) => ({
-      block: index, component: componentsForBlock[block.kind],
-      label, value, unit: block.unit, ...block.context,
-      differenceUnit: block.unit === "%" ? "pt" : block.unit,
-      difference: Number((value - reference).toPrecision(14)),
-      assessment: interpret(value, baseline).level.status,
-    });
+    const observation = (label: string, value: number) => {
+      const result = interpret(value, baseline);
+      return {
+        block: index, component: componentsForBlock[block.kind],
+        label, value, unit: block.unit, ...block.context,
+        differenceUnit: block.unit === "%" ? "pt" : block.unit,
+        difference: result.level.status === "abstain" ? null : Number(result.level.difference.toPrecision(14)),
+        assessment: result.level.status,
+        ...(result.reason && { reason: result.reason }),
+      };
+    };
     if (block.kind === "indicator") return [observation(block.label, block.value)];
     return block.data.map(({ x, y }) => observation(x, y));
   });

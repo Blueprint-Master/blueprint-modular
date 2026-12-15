@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import { readMeasure, measureTitle } from "./data-values";
 import { useBpmLocale } from "./i18n";
-import { interpret, judgmentColor, type InterpretContext } from "./interpret";
+import { interpret, judgmentColor, judgmentLabel, type InterpretContext } from "./interpret";
 
 /**
  * @component bpm.comparison
@@ -48,6 +48,8 @@ export function Comparison({
     const m = new Map<string, number>();
     if (!highlightBest) return m;
     for (const d of dimensions) {
+      const ctx = contexts?.[d];
+      if (ctx && interpret(ctx.reference, ctx).level.status === "abstain") continue;
       const lower = contexts?.[d]?.direction === "lower_is_better";
       let bestValue = lower ? Infinity : -Infinity;
       let bestIndex = -1;
@@ -125,8 +127,8 @@ export function Comparison({
                     key={d}
                     data-judgment={judgment ? judgment.level.status : undefined}
                     title={
-                      ctx && judgment && n != null
-                        ? measureTitle(judgment.level.difference ?? n - ctx.reference, ctx.reference, locale)
+                      ctx && judgment && judgment.level.status !== "abstain" && n != null
+                        ? measureTitle(judgment.level.difference, ctx.reference, locale)
                         : undefined
                     }
                     style={{
@@ -143,6 +145,7 @@ export function Comparison({
                     }}
                   >
                     {n != null ? String(raw) : String(raw ?? "—")}
+                    {judgment?.level.status === "abstain" && <small> · {judgmentLabel(judgment, {locale})}</small>}
                   </td>
                 );
               })}

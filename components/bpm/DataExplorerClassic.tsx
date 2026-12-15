@@ -26,6 +26,7 @@ export interface ColumnDef {
 }
 
 export interface DataExplorerClassicProps {
+  mode?: "classic";
   data: Record<string, unknown>[];
   columns?: ColumnDef[];
   title?: string;
@@ -128,19 +129,19 @@ export function DataExplorerClassic({
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const paginated = useMemo(() => {
-    const start = (page - 1) * pageSize;
+    const start = (Math.min(page,totalPages) - 1) * pageSize;
     return filtered.slice(start, start + pageSize);
-  }, [filtered, page, pageSize]);
+  }, [filtered, page, pageSize, totalPages]);
 
   const handleExportCsv = () => {
-    const headers = columns.map((c) => c.label).join(";");
-    const rows = paginated.map((row) =>
-      columns.map((c) => {
-        const v = row[c.key];
-        const s = v == null ? "" : String(v);
-        return s.includes(";") ? `"${s.replace(/"/g, '""')}"` : s;
-      }).join(";")
-    );
+    // Export the entire filtered selection, including rows on other pages.
+    const cell = (value: unknown) => {
+      let text = value == null ? "" : String(value);
+      if (typeof value === "string" && /^\s*[=+@-]/.test(text)) text = "'" + text;
+      return /[;"\r\n]/.test(text) ? '"' + text.replace(/"/g, '""') + '"' : text;
+    };
+    const headers = columns.map(c => cell(c.label)).join(";");
+    const rows = filtered.map(row => columns.map(c => cell(row[c.key])).join(";"));
     const blob = new Blob(["\uFEFF" + [headers, ...rows].join("\r\n")], {
       type: "text/csv;charset=utf-8",
     });
@@ -181,7 +182,7 @@ export function DataExplorerClassic({
             </h3>
           )}
           {searchable && (
-            <Input value={search} onChange={setSearch} placeholder={t.searchPlaceholder} type="search" />
+            <Input value={search} onChange={value => { setSearch(value); setPage(1); }} placeholder={t.searchPlaceholder} type="search" />
           )}
           {exportable && (
             <Button type="button" variant="outline" size="small" onClick={handleExportCsv}>
@@ -252,7 +253,7 @@ export function DataExplorerClassic({
       {totalPages > 1 && (
         <div style={{ padding: 12, borderTop: "1px solid var(--bpm-border)" }}>
           <Pagination
-            page={page}
+            page={Math.min(page,totalPages)}
             totalPages={totalPages}
             onPageChange={setPage}
             pageSize={pageSize}

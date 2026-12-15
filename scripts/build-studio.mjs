@@ -77,42 +77,53 @@ try {
       .components.map((c) => c.name)
       .sort(),
   );
-  npm(editor, "test");
-  if (process.env.MODULAR_VERIFY_EXPORTS === "1") {
-    run(process.env.PYTHON || "python3", ["scripts/check-exports.py"], {
+  if (process.argv.includes("--python")) {
+    run(process.execPath, ["scripts/python.mjs", resolve("bpm/static/assets")], {
       cwd: editor,
       stdio: "inherit",
     });
+    for (const family of ["dm-sans", "material-symbols-outlined"]) {
+      cpSync(resolve("bpm/frontend/node_modules/@fontsource-variable", family, "LICENSE"),
+        resolve("bpm/static/assets", family + "-LICENSE.txt"));
+    }
+  } else {
+    npm(editor, "test");
+    if (process.env.MODULAR_VERIFY_EXPORTS === "1") {
+      run(process.env.PYTHON || "python3", ["scripts/check-exports.py"], {
+        cwd: editor,
+        stdio: "inherit",
+      });
+    }
+    npm(editor, "run", "build", "--", "--base=/atelier/");
+    rmSync(output, { recursive: true, force: true });
+    cpSync(editor + "/dist", output, { recursive: true });
+    // The host and the preview use the same local family and the same plans.
+    const font = editor+"/node_modules/@fontsource-variable/dm-sans";
+    cpSync(font+"/files/dm-sans-latin-wght-normal.woff2",output+"/dm-sans.woff2");
+    cpSync(font+"/LICENSE",output+"/dm-sans-license.txt");
+    const { showcases, exercise } = await import(pathToFileURL(editor+"/src/showcases.js"));
+    write(output+"/examples.json", JSON.stringify({ ...release, examples: showcases.map(exercise) }));
+    write(output + "/catalogue.json", JSON.stringify(manifest));
+    write(
+      output + "/release.json",
+      JSON.stringify(
+        {
+          ...release,
+          total: manifest.components.length,
+          insertable: manifest.components.filter((d) => d.insertable).length,
+          examples: showcases.length,
+          examplesSha256: digest(output + "/examples.json"),
+          catalogueSha256: digest(output + "/catalogue.json"),
+          coreSha256: digest(core + "/dist/catalogue.json"),
+          mcp: "/api/mcp",
+          editor: "/studio",
+          assistant: "/studio?assistant=1",
+        },
+        null,
+        2,
+      ),
+    );
   }
-  npm(editor, "run", "build", "--", "--base=/atelier/");
-  rmSync(output, { recursive: true, force: true });
-  cpSync(editor + "/dist", output, { recursive: true });
-  // The host and the preview use the same local family and the same plans.
-  const font = editor+"/node_modules/@fontsource-variable/dm-sans";
-  cpSync(font+"/files/dm-sans-latin-wght-normal.woff2",output+"/dm-sans.woff2");
-  cpSync(font+"/LICENSE",output+"/dm-sans-license.txt");
-  const { showcases, exercise } = await import(pathToFileURL(editor+"/src/showcases.js"));
-  write(output+"/examples.json", JSON.stringify({ ...release, examples: showcases.map(exercise) }));
-  write(output + "/catalogue.json", JSON.stringify(manifest));
-  write(
-    output + "/release.json",
-    JSON.stringify(
-      {
-        ...release,
-        total: manifest.components.length,
-        insertable: manifest.components.filter((d) => d.insertable).length,
-        examples: showcases.length,
-        examplesSha256: digest(output + "/examples.json"),
-        catalogueSha256: digest(output + "/catalogue.json"),
-        coreSha256: digest(core + "/dist/catalogue.json"),
-        mcp: "/api/mcp",
-        editor: "/studio",
-        assistant: "/studio?assistant=1",
-      },
-      null,
-      2,
-    ),
-  );
 } finally {
   rmSync(wd, { recursive: true, force: true });
 }

@@ -34,7 +34,7 @@ def _run_script(script_path: str) -> list:
 
 def _nodes_to_html(nodes: list) -> str:
     """Génère une page HTML qui affiche les nœuds (rendu minimal côté client)."""
-    nodes_js = json.dumps(nodes, default=str, ensure_ascii=False)
+    nodes_js = json.dumps(nodes, default=str, ensure_ascii=False).replace("<", "\\u003c")
     return f"""<!DOCTYPE html>
 <html lang="fr">
 <head>
@@ -63,6 +63,25 @@ def _nodes_to_html(nodes: list) -> str:
   <script>
     const nodes = {nodes_js};
     const root = document.getElementById('root');
+    function renderMetric(props) {{
+      const m = document.createElement('div');
+      m.className = 'bpm-metric';
+      if (props.name) m.setAttribute('data-metric-name', props.name);
+      for (const key of ['value', 'label', 'delta']) {{
+        if (props[key] == null) continue;
+        const line = document.createElement('div');
+        line.className = key;
+        line.textContent = props[key];
+        m.appendChild(line);
+      }}
+      if (props.context != null) {{
+        const note = document.createElement('small');
+        note.textContent = 'Comparaison indisponible';
+        note.dataset.judgment = 'abstain';
+        m.appendChild(note);
+      }}
+      return m;
+    }}
     function render(nodes) {{
       root.innerHTML = '';
       nodes.forEach(n => {{
@@ -83,12 +102,11 @@ def _nodes_to_html(nodes: list) -> str:
           btn.onclick = () => {{ window.location.href = '/?clicked=' + encodeURIComponent(n.props.key || n.props.label); }};
           root.appendChild(btn);
         }} else if (n.type === 'metric') {{
-          const m = document.createElement('div');
-          m.className = 'bpm-metric';
-          if (n.props.name) m.setAttribute('data-metric-name', n.props.name);
-          m.innerHTML = '<div class="value">' + n.props.value + '</div><div>' + n.props.label + '</div>' +
-            (n.props.delta != null ? '<div class="delta">' + n.props.delta + '</div>' : '');
-          root.appendChild(m);
+          root.appendChild(renderMetric(n.props));
+        }} else if (n.type === 'metrics_row') {{
+          div.style.cssText = 'display:flex;flex-wrap:wrap;overflow-wrap:anywhere';
+          n.props.metrics.forEach(item => div.appendChild(renderMetric(item.props)));
+          root.appendChild(div);
         }} else if (n.type === 'table') {{
           const t = document.createElement('table');
           const rows = n.props.rows || [];
@@ -356,7 +374,7 @@ def _nodes_to_html(nodes: list) -> str:
         }} else if (n.type === 'breadcrumb') {{
           const nav = document.createElement('nav');
           nav.className = 'bpm-breadcrumb';
-          nav.setAttribute('aria-label', 'Fil d\'Ariane');
+          nav.setAttribute('aria-label', 'Fil d’Ariane');
           const ol = document.createElement('ol');
           ol.style.display = 'flex';
           ol.style.flexWrap = 'wrap';

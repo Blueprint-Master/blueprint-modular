@@ -1,5 +1,7 @@
 import "./variables.css";
 export { bpm } from "./bpm";
+export { interpret, judgmentLabel, judgmentColor, trendArrow } from "../../../components/bpm/interpret";
+export type { InterpretContext, InterpretValue, MeasureBasis, Judgment } from "../../../components/bpm/interpret";
 export type { TableColumn } from "./bpm";
 // Public data contracts and deterministic scene builders, alongside the bpm namespace.
 export { projectSpatial, orbitalPosition, seededRandom, greatCircle, geoPath, projectGeo,

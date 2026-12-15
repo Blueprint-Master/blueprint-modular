@@ -1,3 +1,4 @@
+import { StudioScreen } from './StudioScreen'
 import React from 'react'
 import { bpm, SkeletonLayout, type SkeletonAssembly } from '@blueprint-modular/core'
 
@@ -7,7 +8,11 @@ import { bpm, SkeletonLayout, type SkeletonAssembly } from '@blueprint-modular/c
  * paquet @blueprint-modular/core. Permet au runtime `bpm run` d'afficher l'intégralité
  * du catalogue sans recoder chaque composant ici.
  */
-const coreComponents = bpm as Record<string, (props: Record<string, unknown>) => React.ReactNode>
+function componentFor(type: string) {
+  if (!Object.prototype.hasOwnProperty.call(bpm, type)) return null
+  const candidate = Reflect.get(bpm, type)
+  return typeof candidate === 'function' ? candidate : null
+}
 
 interface Node {
   type: string
@@ -23,6 +28,9 @@ export function NodeRenderer({ node, onAction }: Props) {
   const { type, props } = node
 
   switch (type) {
+    case 'studio_screen':
+      return <StudioScreen raw={String(props.plan)} />
+
     case 'skeleton_dashboard':
     case 'skeleton_list':
     case 'skeleton_article':
@@ -39,8 +47,10 @@ export function NodeRenderer({ node, onAction }: Props) {
       )
 
     case 'write':
+      return <div style={{ whiteSpace: 'pre-wrap' }}>{String(props.text)}</div>
+
     case 'markdown':
-      return <div className="bpm-markdown" dangerouslySetInnerHTML={{ __html: String(props.text) }} />
+      return bpm.markdown({ text: String(props.text) })
 
     case 'header':
       return <h2 className="bpm-title-level-2">{String(props.text)}</h2>
@@ -63,15 +73,20 @@ export function NodeRenderer({ node, onAction }: Props) {
     }
 
     case 'metric': {
-      const delta = props.delta as number | undefined
-      const isPos = delta !== undefined && delta >= 0
+      if (props.context != null) {
+        const Metric = componentFor('metric')!
+        return <>{Metric(props)}</>
+      }
+      const delta = props.delta
+      const numeric = typeof delta === 'number' && Number.isFinite(delta)
+      const tone = numeric && delta !== 0 ? (delta > 0 ? 'positive' : 'negative') : ''
       return (
         <div className="bpm-metric-card">
           <div className="bpm-metric-label">{String(props.label)}</div>
           <div className="bpm-metric-value">{String(props.value)}</div>
-          {delta !== undefined && (
-            <div className={`bpm-metric-delta ${isPos ? 'positive' : 'negative'}`}>
-              {isPos ? '▲' : '▼'} {Math.abs(delta).toLocaleString()}
+          {(numeric || typeof delta === 'string') && (
+            <div className={`bpm-metric-delta ${tone}`}>
+              {numeric ? (delta === 0 ? '0' : (delta > 0 ? '▲ ' : '▼ ') + Math.abs(delta).toLocaleString()) : delta}
             </div>
           )}
         </div>
@@ -118,7 +133,7 @@ export function NodeRenderer({ node, onAction }: Props) {
       return (
         <div className={`bpm-panel bpm-panel-${props.variant || 'info'}`}>
           <div className="font-semibold">{String(props.title)}</div>
-          {props.body && <div>{String(props.body)}</div>}
+          {Boolean(props.body) && <div>{String(props.body)}</div>}
         </div>
       )
 
@@ -126,7 +141,7 @@ export function NodeRenderer({ node, onAction }: Props) {
       return (
         <div className="bpm-divider-wrap">
           <span className="bpm-divider-line" />
-          {props.label && <span className="bpm-divider-label">{String(props.label)}</span>}
+          {Boolean(props.label) && <span className="bpm-divider-label">{String(props.label)}</span>}
           <span className="bpm-divider-line" />
         </div>
       )
@@ -134,7 +149,7 @@ export function NodeRenderer({ node, onAction }: Props) {
     case 'input':
       return (
         <div className="bpm-input-wrap">
-          {props.label && <label className="bpm-input-label">{String(props.label)}</label>}
+          {Boolean(props.label) && <label className="bpm-input-label">{String(props.label)}</label>}
           <input
             className="bpm-input"
             type={String(props.type || 'text')}
@@ -170,7 +185,7 @@ export function NodeRenderer({ node, onAction }: Props) {
       // (liveGauge, statusTracker, progress, badge, approvalFlow, activityFeed,
       // anomalyAlert, charts…) avec les props du nœud. C'est ce qui rend la promesse
       // « le code Python que vous lisez est le code qui tourne » vraie jusque dans bpm run.
-      const Component = coreComponents[type]
+      const Component = componentFor(type)
       if (Component) {
         return <>{Component(props)}</>
       }

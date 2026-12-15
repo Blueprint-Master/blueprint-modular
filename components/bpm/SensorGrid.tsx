@@ -72,13 +72,14 @@ export function SensorGrid({ sensors, columns = 3, className = "" }: SensorGridP
         const numeric =
           typeof s.value === "number"
             ? s.value
-            : Number.isFinite(parseFloat(s.value))
-              ? parseFloat(s.value)
-              : null;
-        const judgment =
-          s.context && (s.history?.length || numeric != null)
-            ? interpret(s.history && s.history.length > 0 ? s.history : (numeric as number), s.context)
-            : null;
+            : typeof s.value === "string" && /^[+-]?(?:\d+\.?\d*|\.\d+)(?:e[+-]?\d+)?$/i.test(s.value.trim())
+              ? Number(s.value)
+              : NaN;
+        const result = s.context ? interpret(s.history ?? numeric, s.context) : null;
+        // Never attach a verdict for another sample to the displayed reading.
+        const judgment = s.context && result && result.level.status !== "abstain" && result.current !== numeric
+          ? interpret(NaN, s.context)
+          : result;
         return (
           <div
             key={s.id}

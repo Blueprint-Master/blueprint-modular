@@ -48,11 +48,16 @@ jobs:
       - name: Exercise equivalent units with default tolerance
         env:
           VARIANT: ${{ matrix.revision }}
+          BASELINE_REVISION: ${{ github.event.pull_request.base.sha }}
         run: |
           python -m venv "$RUNNER_TEMP/qa"
           "$RUNNER_TEMP/qa/bin/pip" install --quiet 'playwright==1.56.0'
           args=()
-          if [[ "$VARIANT" == baseline ]]; then args+=(--baseline); fi
+          # --baseline requires the known historic defect, not merely an older revision.
+          # The current master must satisfy the same invariant as the candidate.
+          if [[ "$VARIANT" == baseline && "$BASELINE_REVISION" == bbf646f9fe85b2945708e910fdeec47c83fcb2fc ]]; then
+            args+=(--baseline)
+          fi
           "$RUNNER_TEMP/qa/bin/python" scripts/verify-artifact-relative-scale.py "$RUNNER_TEMP/unpacked/application" --chrome "$(command -v google-chrome)" "${args[@]}"
       - name: Preserve arithmetic signs and the declared neutral band
         run: |

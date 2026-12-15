@@ -17,6 +17,10 @@ export interface CopyFieldProps {
 }
 
 export function CopyField(p: CopyFieldProps) {
+  return <CopyFieldSession key={JSON.stringify([p.label,p.value,p.disabled])} {...p} />;
+}
+
+function CopyFieldSession(p: CopyFieldProps) {
   const en = useBpmLocale() === "en";
 
   const [state, set] = React.useState({ text: "", status: "" });
@@ -26,7 +30,9 @@ export function CopyField(p: CopyFieldProps) {
     const text = p.value;
     set({ text, status: "busy" });
     try {
-      await p.copy(text);
+      const result = p.copy(text);
+      if (typeof result?.then !== "function") throw Error("Copy adapter did not acknowledge the request");
+      await result;
       set({ text, status: "ok" });
     } catch {
       set({ text, status: "error" });

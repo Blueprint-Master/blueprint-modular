@@ -214,8 +214,8 @@
   ],
   "dataexplorer": [
     "data",
-    "columns",
-    "title"
+    "mode",
+    "columns"
   ],
   "dateinput": [
     "label",

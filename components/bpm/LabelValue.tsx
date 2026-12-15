@@ -66,7 +66,7 @@ export function LabelValue({
   const { labelSize, valueSize } = sizeMap[size];
 
   const numeric =
-    trajectory && trajectory.length > 0
+    trajectory !== undefined
       ? trajectory
       : typeof value === "number"
         ? value
@@ -111,7 +111,7 @@ export function LabelValue({
           aria-label={judgmentLabel(judgment)}
           style={{ marginLeft: 6, fontSize: Math.max(10, valueSize - 3), fontWeight: 400 }}
         >
-          {judgment.level.status === "favorable" ? "▲" : judgment.level.status === "unfavorable" ? "▼" : "•"}
+          {judgment.level.status === "abstain" ? judgmentLabel(judgment) : judgment.level.status === "favorable" ? "▲" : judgment.level.status === "unfavorable" ? "▼" : "•"}
           {judgment.trend ? ` ${trendArrow(judgment)}` : ""}
           {judgment.anomaly?.status === "abnormal" ? " ⚠" : ""}
         </span>

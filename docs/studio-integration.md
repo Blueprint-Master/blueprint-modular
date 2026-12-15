@@ -37,3 +37,78 @@ ANDROID_BUILD_TOOLS=/chemin/vers/build-tools/36.1.0 node scripts/check-studio-an
 ```
 
 Le contrôle lit le certificat, le paquet, les versions et le lien de lancement. Il ne signe rien. Le fichier du dépôt doit correspondre à l’APK inspectée. Ne pas lancer le workflow historique pour produire une livraison BEAM. Une nouvelle livraison requiert la qualification du circuit de signature, la vérification du code disponible et le reçu indépendant sur builds.
+
+## Python et Studio
+
+Construire la wheel depuis la racine du dépôt sous Linux, avec Node 22.12 ou plus récent et Python 3.12 dans un environnement virtuel vide. Le frontend utilise la configuration PostCSS de la racine. Le script reconstruit Core, le client React et les ressources du moteur de plans. Ne pas empaqueter directement la copie historique de bpm/static présente dans Git.
+
+```bash
+bash scripts/build-python-runtime.sh
+out="$(mktemp -d)"
+python scripts/package-python-wheel.py "$out"
+python -m pip install --no-deps "$out"/*.whl
+python -m pip install playwright
+export MODULAR_TEST_CHROMIUM=/chemin/vers/chromium
+python scripts/verify-studio-wheel.py
+python scripts/verify-skeleton-wheel.py
+```
+
+Placer cet exemple dans un fichier app.py hors du dépôt, puis exécuter `bpm run app.py` dans le même environnement virtuel. Utiliser le serveur local par défaut avec BPM_SERVER_URL non défini. L’aperçu fonctionne sans Node sur le poste de lecture. Le serveur transfère un plan JSON au navigateur. Les interactions de l’écran restent locales et ne modifient pas l’état Python. Un changement du plan réinitialise son aperçu.
+
+```python
+import bpm
+
+plan = {
+    "target": "app",
+    "title": "Mon trajet",
+    "components": [
+        {"name": "bpm.autocomplete", "fields": {
+            "title": "Gare de départ", "lines": "Paris\nLille\nLyon"
+        }},
+        {"name": "bpm.text", "fields": {"body": "Choisissez une gare."}},
+    ],
+}
+bpm.studio_screen(plan)
+```
+
+La commande suivante est un script Python distinct à exécuter une seule fois dans le dossier du fichier app.py. Les deux écritures utilisent des noms de sortie libres. Ne pas ajouter de compilation à chaque interrogation du serveur.
+
+```python
+from app import plan
+import bpm
+from pathlib import Path
+
+report = bpm.studio_check(plan)
+print(report["items"])
+for fmt in ("html", "zip"):
+    with Path("trajet." + fmt).open("xb") as output:
+        output.write(bpm.studio_export(plan, format=fmt))
+```
+
+- `studio_catalogue()` renvoie une copie du registre local. Vérifier `insertable` avant tout assemblage. Les exemples implicites sont listés dans `defaults` et les simulations portent `sampleOnly`.
+- `studio_check` et `studio_export` demandent Node 22.12 ou ultérieur dans le PATH. Ils utilisent le moteur local de la wheel. Aucun serveur, paquet npm additionnel ou modèle distant requis. Une erreur de plan lève ValueError. Une ressource manquante ou un moteur indisponible lève RuntimeError.
+- Les plans transportent uniquement target, title et components. Le HTML est autonome. L’archive ZIP correspond au support site, app, desktop ou extension. Le projet JSON de Studio avec ses couleurs et ses pages est un autre format.
+- `bpm.write` conserve le texte littéral. Utiliser `bpm.markdown` pour la mise en forme. Les balises HTML brutes ne constituent plus un mécanisme de présentation dans ces deux composants du client React.
+
+## Vérifier l’insertion et les actions
+
+Depuis la racine du dépôt, après avoir construit Core et installé Playwright avec Chromium, générer l’éditeur puis contrôler la bibliothèque. La seconde commande sert le produit sur le seul hôte de bouclage et ouvre les formats de fenêtre mobile et ordinateur.
+
+```bash
+MODULAR_VERIFY_EXPORTS=1 node scripts/build-studio.mjs
+python scripts/verify-studio-insertions.py > insertions.json
+```
+
+Depuis un répertoire extérieur au dépôt avec la wheel reconstruite et installée, lancer les deux vérifications suivantes en adaptant les chemins. Les répertoires de sortie sont à réserver à ces essais. Si Chromium se trouve ailleurs, définir MODULAR_TEST_CHROMIUM avec son chemin.
+
+```bash
+mkdir -p proofs actions
+MODULAR_PROOFS=proofs python /chemin/depot/scripts/verify-studio-wheel.py
+MODULAR_ACTION_PROOFS=actions python /chemin/depot/scripts/verify-studio-actions.py
+```
+
+Le second essai vérifie les dix composants de titre, de structure et d’action. Ouvrir actions/app/plan.json pour réutiliser l’exemple avec Studio. La confirmation ne déclenche aucun service. Le bouton affiche et masque un texte. Les plans prévoient un contenu textuel pour les colonnes et la grille. Une liste défilante accepte une entrée par ligne. Le champ numérique de chaque bloc est documenté dans Studio.
+
+### Éditeurs et exploration locale
+
+Les adaptateurs `bpm.jsonEditor`, `bpm.codeEditor`, `bpm.masterDetail` et `bpm.filterPanel` utilisent les composants Core réels. JSON initial valide ; le code reste du texte, jamais exécuté. Les vues liste/détail et catalogue filtrable acceptent 1 à 100 lignes `Nom | Description` / `Nom | Catégorie` sans doublon de nom ; chaque cellule est limitée à 200 caractères, les catégories à douze. Les modifications, recherches et filtres sont des états de la vue ; ils ne changent ni les données de projet ni un service distant. Les contrôles utilisent les mêmes adaptateurs lors de l'insertion et de l'export. Le total attendu passe à 104/188 liaisons et 143 blocs du kit ; la recette complète de distribution reste un critère de validation.

@@ -1,0 +1,54 @@
+{
+  "previous": [
+    {
+      "width": 320,
+      "staleCopy": true,
+      "staleAnswer": true,
+      "missingAdapterConfirmed": true
+    },
+    {
+      "width": 390,
+      "staleCopy": true,
+      "staleAnswer": true,
+      "missingAdapterConfirmed": true
+    },
+    {
+      "width": 1024,
+      "staleCopy": true,
+      "staleAnswer": true,
+      "missingAdapterConfirmed": true
+    },
+    {
+      "width": 1440,
+      "staleCopy": true,
+      "staleAnswer": true,
+      "missingAdapterConfirmed": true
+    }
+  ],
+  "candidate": [
+    {
+      "width": 320,
+      "staleCopy": false,
+      "staleAnswer": false,
+      "missingAdapterConfirmed": false
+    },
+    {
+      "width": 390,
+      "staleCopy": false,
+      "staleAnswer": false,
+      "missingAdapterConfirmed": false
+    },
+    {
+      "width": 1024,
+      "staleCopy": false,
+      "staleAnswer": false,
+      "missingAdapterConfirmed": false
+    },
+    {
+      "width": 1440,
+      "staleCopy": false,
+      "staleAnswer": false,
+      "missingAdapterConfirmed": false
+    }
+  ]
+}

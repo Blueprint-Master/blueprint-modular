@@ -67,3 +67,39 @@ Le premier passage de la CI a signalé trois échecs. Le point d’entrée essen
 L’export promettait un test sur localhost alors que le script exigeait une URL HTTPS. Le navigateur a reproduit une erreur de déconnexion sur la première page relancée. Accepter le contexte sécurisé du navigateur en HTTP local et HTTPS. Une inscription du service worker refusée déclenche un message explicite. Le test ouvre les douze exports PWA sur la boucle locale, décode leurs deux icônes, contrôle le périmètre du service worker et vérifie que les deux adresses de départ sont servies par ce dernier sans réseau.
 
 Les préférences contournaient la gestion des échecs de stockage. Leur appliquer le même traitement que pour les saisies. Vérifier la réouverture avec le zoom conservé et le changement de contraste avec quota épuisé. Le réglage reste utilisable et une alerte signale la perte de persistance.
+
+## D30 · 15 décembre 2026 · Un plan Studio consommable depuis Python
+
+La réécriture de 90 contrats en Python introduirait deux jeux de règles. Construire depuis les sources de Studio un module JavaScript autonome pour la wheel. Le catalogue, la validation et la génération HTML ou ZIP réutilisent les mêmes fonctions que Studio. Le navigateur charge ce module local seulement lorsqu’un écran est demandé. La compilation sans navigateur utilise Node local et transmet les valeurs par l’entrée standard. Les 98 références sans liaison restent refusées. Les 90 références passent par le contrat des plans, sans promesse de méthode Python individuelle ni de service métier.
+
+## D31 · 15 décembre 2026 · Préserver les gestes et signaler les erreurs
+
+Le serveur relit le script toutes les demi-secondes. Conserver l’écran isolé tant que son plan reste identique pour éviter de perdre la saisie et la page courante. Une erreur de validation est affichée au niveau de l’écran concerné. Les valeurs d’exemple et les simulations sont signalées dans l’aperçu. Sur une page unique, masquer le deuxième affichage du même titre quand la marque et le titre sont identiques. Conserver le bloc éditable et les en-têtes différents.
+
+## D32 · 15 décembre 2026 · Texte et ressources locales
+
+Le client Python interprétait le texte et le Markdown comme du HTML. Afficher le texte littéral et déléguer le Markdown au composant Core. Les scripts qui utilisaient des balises brutes doivent adapter leur contenu. Un essai en navigateur a révélé un appel à Google Fonts depuis la page de démarrage malgré le retrait de l’import CSS. Embarquer DM Sans et Material Symbols avec leurs licences. Le verrou du client décrit maintenant Core 0.4.3 et ses deux exécutables. Ne pas modifier les versions diffusées de Maker ou des paquets.
+
+## D33 · 15 décembre 2026 · Produire une wheel propre
+
+Deux compilations successives de la wheel ont embarqué six anciens fichiers dans le cache build/lib de setuptools. Préparer la distribution dans un dossier temporaire vierge, embarquer le verrou frontal, contrôler les noms et le contenu de tous les actifs face au build Vite, puis enregistrer le paquet sans écraser un fichier existant. Les essais de consommation doivent utiliser un dossier d’installation neuf.
+
+## D35 · 15 décembre 2026 · Dix composants dans Studio et les plans Python
+
+Les dix nouvelles liaisons partagent le rendu React du cœur. Le titre principal conserve le composant historique et son contrat `children` pour rester distinct des niveaux de titre. Une première extraction du type a fait échouer le contrôle de surface. Le type reste dans le module public et le rendu est partagé. Conserver le test d’identité React et l’instantané des propriétés inchangé. Le catalogue du candidat passe de 90 à 100 références insérables sur 188. Le filtre de la bibliothèque conserve un pictogramme distinct pour chacun des 139 blocs.
+
+## D36 · 15 décembre 2026 · Des gestes dont la portée est explicite
+
+Le bouton révèle un texte local. Le panneau et les deux fenêtres ont chacun un titre et un contenu modifiables. Classer la confirmation comme exemple local dans les plans pour éviter de promettre une écriture distante. Le retour du focus, Échap, la traversée clavier et les deux issues de confirmation sont exercés sur le ZIP extrait. Une capture a révélé un bouton de fermeture décalé dans la fenêtre. Aligner son centre sur celui du titre et mesurer cet écart à chaque essai.
+
+## D37 · 15 décembre 2026 · Préserver la lecture dans les cadres étroits
+
+Définir les colonnes selon la largeur réelle du bloc pour couvrir les aperçus imbriqués. Sous 520 pixels, réorganiser la grille et les textes en une colonne. Borner les marges, les hauteurs de défilement et le nombre de colonnes. Refuser les chemins d’arborescence dupliqués et les libellés de grille ambigus. Séparer le dépliage de la sélection au clavier et retirer les enfants repliés du parcours. Les lignes composées portent du texte. Elles ne représentent pas des sous-projets imbriqués.
+
+## D38 · 15 décembre 2026 · Contrôler chaque point d’entrée
+
+Le simple chargement d’une page ne prouve ni l’insertion depuis la bibliothèque ni le fonctionnement des commandes. Vérifier les clics dans l’éditeur, les champs personnalisés des dix liaisons, le nom du composant monté, les exports par groupes et les gestes hors ligne. Séparer ces résultats d’une installation sur appareil ou dans un gestionnaire d’extensions. Conserver le lot sur la branche issue de la proposition 321 pour que la vérification porte sur la même wheel et les mêmes plans.
+
+## D39 · 15 décembre 2026 · Refuser une géométrie invalide pendant les essais
+
+Le montage sans exception laissait passer deux attributs SVG invalides dans la donnée d’essai de l’histogramme. Utiliser les champs x et y attendus par Core. Vérifier les attributs des formes SVG à chaque montage du registre et refuser les valeurs non finies. Le contenu de decisions.md est inclus dans l’éditeur. Relancer la construction et les essais après mise à jour de ce texte.
