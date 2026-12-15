@@ -1,9 +1,10 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { Badge, Button, Card, ConfirmModal, Input, Metric, MetricRow, Modal, Selectbox, useToast } from "@/components/bpm";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { STR, type LocalizedText } from "./strings";
+import styles from "./planning.module.css";
 
 interface Ressource {
   id: string;
@@ -102,6 +103,9 @@ export default function ReservationCreneauxSimulateur() {
   const [reservations, setReservations] = useState<Reservation[]>(INITIAL_RESERVATIONS);
   const [ressourceId, setRessourceId] = useState<string>("hugo");
 
+  const [day, setDay] = useState(0);
+  const sequence = useRef(0);
+
   // Modal de réservation (case libre cliquée)
   const [slotCible, setSlotCible] = useState<{ jour: number; heure: number } | null>(null);
   const [titre, setTitre] = useState("");
@@ -156,18 +160,11 @@ export default function ReservationCreneauxSimulateur() {
     const taux = Math.round((heuresOccupees / CRENEAUX_PAR_SALLE) * 100);
     const compte = new Map<string, number>();
     for (const r of reservations) compte.set(r.ressourceId, (compte.get(r.ressourceId) ?? 0) + 1);
-    let topId = RESSOURCES[0].id;
-    let topCount = -1;
-    for (const res of RESSOURCES) {
-      const c = compte.get(res.id) ?? 0;
-      if (c > topCount) {
-        topCount = c;
-        topId = res.id;
-      }
-    }
-    const topNom = RESSOURCES.find((r) => r.id === topId)?.nom[locale] ?? "—";
-    return { totalSemaine, taux, topNom, topCount: Math.max(topCount, 0) };
-  }, [reservations, ressourceId, locale]);
+    const max = Math.max(...compte.values(), 0);
+    const leaders = RESSOURCES.filter((room) => compte.get(room.id) === max);
+    const topNom = leaders.length === 1 ? leaders[0].nom[locale] : max ? s.tie : "—";
+    return { totalSemaine, taux, topNom };
+  }, [reservations, ressourceId, locale, s.tie]);
 
   const mesReservations = useMemo(
     () =>
@@ -213,7 +210,7 @@ export default function ReservationCreneauxSimulateur() {
     // « Vous » / "You" (ou champ vide) = l'utilisateur courant → chaîne vide, résolue à l'affichage.
     const estVous = orgSaisi === "" || orgSaisi === STR.fr.you || orgSaisi === STR.en.you;
     const nouvelle: Reservation = {
-      id: `rsv-${Date.now()}`,
+      id: `local-${++sequence.current}`,
       ressourceId: ressource.id,
       jour: slotCible.jour,
       heure: slotCible.heure,
@@ -236,7 +233,7 @@ export default function ReservationCreneauxSimulateur() {
   };
 
   const confirmerAnnulation = () => {
-    if (!aAnnuler) return;
+    if (!aAnnuler?.mienne) return;
     const salle = RESSOURCES.find((r) => r.id === aAnnuler.ressourceId)?.nom[locale] ?? s.roomFallback;
     setReservations((prev) => prev.filter((r) => r.id !== aAnnuler.id));
     showToast(
@@ -251,24 +248,28 @@ export default function ReservationCreneauxSimulateur() {
   };
 
   return (
-    <div className="space-y-6">
-      <MetricRow>
-        <Metric label={s.metricWeekBookings} value={String(stats.totalSemaine)} />
-        <Metric label={s.metricOccupancy(ressource.nom[locale])} value={s.percent(stats.taux)} />
-        <Metric label={s.metricTopRoom} value={stats.topNom} />
+    <div className="min-w-0 space-y-6">
+      <MetricRow className={styles.metrics}>
+        <Metric compact label={s.metricWeekBookings} value={String(stats.totalSemaine)} />
+        <Metric compact label={s.metricOccupancy(ressource.nom[locale])} value={s.percent(stats.taux)} />
+        <Metric compact label={s.metricTopRoom} value={stats.topNom} />
       </MetricRow>
 
       <Card variant="outlined" title={s.planningTitle}>
         <div className="mb-4 flex flex-wrap items-end gap-4">
-          <div className="min-w-[220px]">
-            <Selectbox
-              label={s.resourceLabel}
-              options={RESSOURCES.map((r) => ({ value: r.id, label: r.nom[locale] }))}
+          <label className="grid gap-1 text-sm w-full max-w-[240px]">
+            {s.resourceLabel}
+            <select
+              className={styles.picker}
+              aria-label={s.resourceLabel}
               value={ressourceId}
-              onChange={(v) => setRessourceId(v)}
-              placeholder={s.resourcePlaceholder}
-            />
-          </div>
+              onChange={(event) => setRessourceId(event.target.value)}
+            >
+              {RESSOURCES.map((room) => (
+                <option key={room.id} value={room.id}>{room.nom[locale]}</option>
+              ))}
+            </select>
+          </label>
           <div className="flex flex-wrap items-center gap-2 pb-1">
             <Badge variant="default">{s.seats(ressource.capacite)}</Badge>
             {ressource.equipements.map((eq) => (
@@ -277,12 +278,21 @@ export default function ReservationCreneauxSimulateur() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className={styles.schedule}>
+          <label className={styles.dayPicker}>
+            {s.dayLabel}
+            <select
+              className={styles.picker}
+              aria-label={s.dayLabel}
+              value={day}
+              onChange={(event) => setDay(Number(event.target.value))}
+            >
+              {JOURS.map((label, index) => <option key={label} value={index}>{label}</option>)}
+            </select>
+          </label>
           <div
-            className="grid text-sm"
+            className={`text-sm ${styles.week}`}
             style={{
-              gridTemplateColumns: "92px repeat(5, minmax(96px, 1fr))",
-              minWidth: 600,
               border: "1px solid var(--bpm-border)",
               borderRadius: "var(--bpm-radius)",
               overflow: "hidden",
@@ -298,6 +308,7 @@ export default function ReservationCreneauxSimulateur() {
             {JOURS.map((j, i) => (
               <div
                 key={j}
+                data-other-day={i !== day || undefined}
                 className={`px-2 py-2 text-center text-xs font-semibold border-b ${i < JOURS.length - 1 ? "border-r" : ""}`}
                 style={{ borderColor: "var(--bpm-border)", background: "var(--bpm-bg-secondary)", color: "var(--bpm-text-primary)" }}
               >
@@ -323,6 +334,7 @@ export default function ReservationCreneauxSimulateur() {
                     return (
                       <button
                         key={`c-${jour}-${h}`}
+                        data-other-day={jour !== day || undefined}
                         type="button"
                         onClick={() => ouvrirReservation(jour, h)}
                         className={`group relative text-left px-1.5 py-1 transition-colors cursor-pointer ${borders} hover:bg-[rgba(0,163,226,0.12)]`}
@@ -331,7 +343,7 @@ export default function ReservationCreneauxSimulateur() {
                         aria-label={s.bookSlotAria(jour, plageLabel(h, 1))}
                       >
                         <span
-                          className="hidden group-hover:inline text-xs font-medium"
+                          className={`hidden group-hover:inline text-xs font-medium ${styles.book}`}
                           style={{ color: "var(--bpm-accent-cyan)" }}
                         >
                           {s.bookCta}
@@ -344,6 +356,7 @@ export default function ReservationCreneauxSimulateur() {
                   return (
                     <button
                       key={`c-${jour}-${h}`}
+                      data-other-day={jour !== day || undefined}
                       type="button"
                       onClick={() => setDetail(rsv)}
                       className={`text-left px-1.5 py-1 transition-opacity cursor-pointer hover:opacity-80 ${borders}`}
@@ -354,7 +367,7 @@ export default function ReservationCreneauxSimulateur() {
                         minHeight: 44,
                       }}
                       title={s.occupiedTooltip(rsv.titre[locale], organisateurLabel(rsv), rsv.participants)}
-                      aria-label={s.detailAria(rsv.titre[locale])}
+                      aria-label={`${s.detailAria(rsv.titre[locale])} · ${JOURS[jour]} · ${plageLabel(h, 1)}`}
                     >
                       {estDebut ? (
                         <>
@@ -412,7 +425,7 @@ export default function ReservationCreneauxSimulateur() {
                   style={{ borderColor: "var(--bpm-border)", background: "var(--bpm-bg-secondary)" }}
                 >
                   <div className="min-w-0">
-                    <div className="text-sm font-medium truncate" style={{ color: "var(--bpm-text-primary)" }}>
+                    <div className="text-sm font-medium break-words" style={{ color: "var(--bpm-text-primary)" }}>
                       {r.titre[locale]}
                     </div>
                     <div className="text-xs" style={{ color: "var(--bpm-text-secondary)" }}>
@@ -454,7 +467,10 @@ export default function ReservationCreneauxSimulateur() {
             <Input
               label={s.meetingTitleLabel}
               value={titre}
-              onChange={setTitre}
+              onChange={(value) => {
+                setTitre(value);
+                if (modalError?.type === "titleRequired") setModalError(null);
+              }}
               placeholder={s.meetingTitlePlaceholder}
               required
             />
@@ -481,6 +497,7 @@ export default function ReservationCreneauxSimulateur() {
             )}
             {modalError && (
               <p
+                role="alert"
                 className="m-0 rounded-lg border px-3 py-2 text-sm"
                 style={{
                   color: "var(--bpm-error, #dc2626)",
@@ -491,7 +508,7 @@ export default function ReservationCreneauxSimulateur() {
                 {modalErrorLabel(modalError)}
               </p>
             )}
-            <div className="flex gap-2 pt-1">
+            <div className="flex flex-wrap gap-2 pt-1">
               <Button variant="primary" onClick={confirmerReservation}>
                 {s.confirmBooking}
               </Button>
@@ -532,7 +549,7 @@ export default function ReservationCreneauxSimulateur() {
                 {s.readOnlyNote}
               </p>
             )}
-            <div className="flex gap-2 pt-2">
+            <div className="flex flex-wrap gap-2 pt-2">
               {detail.mienne && (
                 <Button
                   size="small"

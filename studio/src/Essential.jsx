@@ -45,6 +45,33 @@ export function Essential({ x, p, t }) {
   );
   function view() {
     switch (k) {
+      case "machineStatus":
+        return bpm.machineStatus({
+          title: label, state: body,
+          detail: t("État déclaré · sans connexion machine", "Declared state · no machine connection"),
+        });
+      case "sensorGrid":
+        return wrap(<>
+          <small>{t("Relevés saisis · états déclarés", "Manual readings · declared states")}</small>
+          {bpm.sensorGrid({
+            columns: 1,
+            sensors: r.map(([name, value, unit, status]) => ({
+              id: name, label: name, value, unit, status,
+            })),
+          })}
+        </>);
+      case "mapLegend":
+        return bpm.mapLegend({
+          title: label,
+          items: r.map(([name, color, shape]) => ({ id: name, label: name, color, shape })),
+        });
+      case "treemap":
+        return wrap(<>
+          {bpm.treemap({
+            data: r.map(([, value], i) => ({ name: String(i + 1), value: number(value) })),
+          })}
+          <ol>{r.map(([name, value]) => <li key={name}>{name} · {value}</li>)}</ol>
+        </>);
       case "jsonEditor":
         return wrap(bpm.jsonEditor({ value: state ?? body, onChange: (value) => set(value), height: 224 }));
       case "codeEditor":

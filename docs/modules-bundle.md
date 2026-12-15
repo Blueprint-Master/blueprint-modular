@@ -43,6 +43,10 @@ python3 -m bpm.webhooks --db /var/lib/modular/events.sqlite tick
 python3 -m bpm.scheduled_exports --db /var/lib/modular/exports.sqlite tick --reports /srv/rapports
 ```
 
+Les exports utilisent le fuseau IANA de chaque planification. `daily` reste actif sept jours sur sept. `weekdays` couvre le lundi au vendredi, jours fériés compris. `weekly` vise le lundi et `monthly` le premier jour du mois, même le week-end. Lors de la création ou de la reprise, une échéance encore à venir aujourd’hui est retenue. À l’heure exacte, la prochaine occurrence est choisie. Le simulateur utilise le fuseau du navigateur et ne déclenche aucun envoi.
+
+Pour utiliser `weekdays`, vérifier d’abord que le worker, la console et l’API sont de la même révision. Un ancien worker ne reconnaît pas cette valeur. Les planifications `daily` existantes restent inchangées.
+
 Les intégrations Webhooks sont définies avec la commande `subscribe` et alimentées par le producteur métier. L’onglet montre les abonnements et les 100 dernières tentatives, leur réponse HTTP et la prochaine reprise. Pour les exports, publier les rapports indiqués dans `/srv/rapports` ou utiliser le fournisseur Python documenté. L’onglet permet de programmer, suspendre, reprendre ou demander un envoi immédiat. **Actualiser** relit les 100 derniers reçus individuels. « Accepté par le relais SMTP » confirme la soumission au relais. Un envoi incertain se rapproche avec le journal du relais avant toute nouvelle soumission.
 
 ## Vérifier la version servie

@@ -8,6 +8,9 @@ from playwright.sync_api import expect, sync_playwright
 
 
 def check_interactions(page, base):
+    from booking_workflow_browser import check_journeys
+    check_journeys(page.context, base)
+
     def visit(name, suffix='/simulateur'):
         page.goto(base + '/modules/' + name + suffix, wait_until='networkidle')
 
@@ -152,5 +155,80 @@ def verify(origin):
             page = context.new_page()
             page.set_default_timeout(10000)
             check_interactions(page, origin)
+            for width in (390, 1440):
+                tab = context.new_page()
+                tab.set_viewport_size({"width": width, "height": 900})
+                tab.set_default_timeout(10000)
+                check_scheduled_exports(tab, origin + "/modules/export-planifie/simulateur")
+                tab.close()
         finally:
             browser.close()
+
+
+def check_scheduled_exports(page, url, english=False, capture=None):
+    """Simulation only. Fix the device clock in the Europe/Paris browser context."""
+    from datetime import datetime
+
+    def clock(value):
+        page.clock.set_fixed_time(datetime.fromisoformat(value + "+02:00"))
+
+    def t(fr, en):
+        return en if english else fr
+
+    def action(label, scope=page):
+        scope.get_by_role("button", name=label, exact=True).click()
+
+    def schedule(address):
+        return page.locator("tbody tr, ul[aria-label] > li").filter(has_text=address)
+
+    def due(row, value):
+        expect(row.locator("time")).to_have_attribute("datetime", value + "Z")
+
+    clock("2026-06-01T07:30:00")
+    page.goto(url, wait_until="networkidle")
+    due(schedule("dir.commerciale@acme.fr"), "2026-06-01T06:00:00.000")
+    due(schedule("daf@acme.fr"), "2026-06-02T04:30:00.000")
+    expect(schedule("rh@acme.fr").locator("time")).to_have_count(0)
+    action(t("Choisir un rapport", "Choose a report"))
+    page.get_by_role("option", name=t("Qualité — non-conformités", "Quality — non-conformities")).click()
+    field = page.get_by_placeholder("daf@acme.fr, direction@acme.fr")
+    field.fill("invalid")
+    create = t("Planifier l'export", "Schedule export")
+    action(create)
+    expect(page.get_by_role("alert").filter(has_text="invalid")).to_be_visible()
+    expect(schedule("invalid")).to_have_count(0)
+    field.fill("qa@example.test")
+    action(create)
+    row = schedule("qa@example.test")
+    due(row, "2026-06-01T06:00:00.000")
+    if capture:
+        capture("created", row)
+    pause, resume = t("Suspendre", "Pause"), t("Reprendre", "Resume")
+    clock("2026-06-01T07:31:00")
+    action(pause, row)
+    expect(row.locator("time")).to_have_count(0)
+    clock("2026-06-05T19:00:00")
+    action(resume, row)
+    due(row, "2026-06-08T06:00:00.000")
+    due(schedule("daf@acme.fr"), "2026-06-08T04:30:00.000")
+    clock("2026-06-05T19:01:00")
+    action(t("Envoyer", "Send"), row)
+    expect(row).to_contain_text(t("à l'instant", "just now"))
+    due(row, "2026-06-08T06:00:00.000")
+    delete = t("Supprimer", "Delete")
+    action(delete, row)
+    dialog = page.get_by_role("dialog")
+    action(t("Annuler", "Cancel"), dialog)
+    expect(dialog).to_have_count(0)
+    due(row, "2026-06-08T06:00:00.000")
+    clock("2026-06-05T19:02:00")
+    action(delete, row)
+    action(delete, dialog)
+    expect(row).to_have_count(0)
+    clock("2026-06-05T19:03:00")
+    hr = schedule("rh@acme.fr")
+    action(resume, hr)
+    due(hr, "2026-07-01T06:00:00.000")
+    if capture:
+        capture("resumed", hr)
+    print("Scheduled export simulation passed", page.viewport_size, "en" if english else "fr", flush=True)
