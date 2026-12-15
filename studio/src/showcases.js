@@ -27,7 +27,7 @@ const entry = (id, name, fr, en, theme, items, limit, target = "app") => ({
   en,
   theme,
   limit,
-  plan: { target, title: name, components: items },
+  plan: { target, title: fr, components: items },
 });
 export const showcases = [
   entry(
@@ -327,7 +327,7 @@ export const showcases = [
     "Practise a phrase",
     "Obsidienne",
     [
-      choose("Séance", "Improviser/Solos/Riffs"),
+      choose("Séance", "Improviser/Solos/Motifs"),
       count("Répétitions", 4, 16),
       note("À retravailler", "Mesure et doigté"),
     ],
@@ -533,3 +533,15 @@ export const showcases = [
     "desktop",
   ),
 ];
+
+// Keep the public model URL stable if the presentation order changes.
+const keys = ["kizanami","memomaki","mojinobi","shimobana","shiotoki","hoshilo","nidovino","hadanami","utsuriga","mizarelie","tokikoto","kazuseki","laptiko","togemichi","zazigo","mecamemo","beauparleur","afitune","ticadence","larsen","riff","sosta","painted-hands","calque","ouf","family-mode","toilet-mode","loustic","recettes","amiens","batisseurs","linatlas","maker","mind","modular"];
+export function exerciseId(s) {
+  const index = keys.indexOf(s.id);
+  if (index < 0) throw Error("Exercice sans identifiant");
+  return "exercise-" + String(index + 1).padStart(2, "0");
+}
+export function exercise(s) {
+  const { fr, en, limit, theme, plan: { target, components } } = s;
+  return { id: exerciseId(s), name: fr, fr, en, limit, theme, plan: { target, title: fr, components } };
+}

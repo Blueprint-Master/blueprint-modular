@@ -39,6 +39,12 @@ assert.equal(digest(await http(app + "/atelier/examples.json")), release.example
 const { examples } = JSON.parse(cases);
 assert.equal(examples.length, release.examples);
 assert.equal(new Set(examples.map((e) => e.id)).size, 35);
+for (const item of examples) {
+  assert.match(item.id, /^exercise-\d{2}$/);
+  assert.equal(item.name, item.fr);
+  assert.equal(item.plan.title, item.fr);
+  assert.deepEqual(Object.keys(item.plan).sort(), ["components", "target", "title"]);
+}
 assert.match(await http(site + "/"), /msHero/);
 assert.match(await http(site + "/galerie"), /msCases/);
 const records = JSON.parse(catalog).components;

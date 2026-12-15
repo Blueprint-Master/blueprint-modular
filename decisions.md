@@ -94,3 +94,14 @@ Le 14 décembre après la fusion de la PR 317 dans master, le contrôle des troi
 La collection de travail reprend les 34 applications du dossier Applications, Studio compris, et Beauparleur, logiciel Windows classé dans le projet de radio. Aucun dossier n’est déplacé. Chaque exemple est une adaptation pédagogique en français constituée de trois composants existants, avec des données fictives et une limite fonctionnelle affichée. Les 105 utilisations sont distinctes du nombre de composants du catalogue. Elles ne prouvent pas que les applications distribuées utilisent toutes la même version du cœur. Aucun accès aux carnets personnels, aux capteurs ni aux services des applications sources.
 
 La galerie et Studio partent du même fichier showcases.js. L’interface de la vitrine est en français et anglais. Le plan JSON contient la cible, le titre et les composants avec leurs champs. Il est vérifié par check_screen et peut être repris dans Studio. Le style et le titre éditorial sont appliqués à la copie Studio et restent indépendants du plan IA. La collection complète est prévue sous /atelier/examples.json. Le protocole MCP et les paquets Android restent inchangés.
+
+## Galerie des applications · 15 décembre 2026
+
+La version précédente ouvrait directement un exercice sous le nom du produit. La fiche de l’application présente désormais son usage, son site lorsqu’il est identifié et, si disponible, une vignette autorisée. Une erreur de chargement laisse la fiche utilisable. Le clic sur un lien sortant est volontaire. Le dépôt ne contient aucun nouveau fichier d’installation, visuel source, lien de livraison privé ou donnée de compte.
+
+Les exercices restent disponibles dans une section distincte. Les signets historiques fonctionnent. Dans les nouveaux exports, exercise-01 à exercise-35 remplacent les noms de produits comme identifiants. Le titre du plan et du projet décrit l’action. Le JSON global est projeté sur une liste explicite de champs sans contenu des fiches. Les anciens fichiers déjà téléchargés restent inchangés.
+
+La licence du code de Modular demeure en vigueur. Aucune licence sur les applications externes, leurs logos ou leurs noms n’est accordée par la galerie. La présentation d’une application ne vaut ni dépôt de marque ni constat juridique de titularité. Les pièces de propriété, d’antériorité et de distribution restent hors du dépôt public.
+
+
+La publication autorisée se limite à 29 icônes de 88 pixels et 12 captures réduites à 640 × 480 pixels au maximum. Les WebP sans métadonnées sont isolés dans public/product-previews avec une notice dédiée. Les fiches sans visuel vérifié gardent leur libellé. Les exercices et les fichiers exportés n'intègrent aucune de ces vignettes.

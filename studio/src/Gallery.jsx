@@ -1,13 +1,16 @@
 import React, { useState } from "react";
 import { download } from "./export.js";
-import { showcases } from "./showcases.js";
+import { showcases, exerciseId } from "./showcases.js";
+import { applications, rights } from "./applications.js";
 import { compose } from "./planner.js";
 import { palettes, sample, targets } from "./engine.js";
 import { Download, Plus, ChevronDown } from "lucide-react";
+
 export function specimen(name, en = false) {
   if (!name) return null;
   if (Object.hasOwn(targets, name)) return sample(name, en);
-  const entry = showcases.find((s) => s.id === name);
+  // Old bookmarks still open the anonymous exercise.
+  const entry = showcases.find((s) => s.id === name || exerciseId(s) === name);
   if (!entry) return null;
   const p = compose(entry.plan);
   p.colors = [...palettes[entry.theme]];
@@ -16,59 +19,63 @@ export function specimen(name, en = false) {
   p.pages[0].blocks[1].over = "";
   return p;
 }
-export function Gallery({ Frame, activate }) {
-  const [[id, p], pick] = useState(() => [
-    showcases[0].id,
-    specimen(showcases[0].id),
-  ]);
-  const s = showcases.find((t) => t.id === id);
 
+export function Gallery({ Frame, activate }) {
+  const [id, pick] = useState(showcases[0].id);
+  const [failed, fail] = useState("");
+  const [preview, show] = useState(null);
+  const s = showcases.find((t) => t.id === id);
+  const product = applications[id];
+  const page = "https://blueprint-modular.com/galerie#" + id;
   return (
     <div className="examples">
       <div className="caseMenu">
         <label>
-          Exemple d’application
+          Application
           <span className="select">
-            <select
-              value={id}
-              onChange={(e) => pick([e.target.value, specimen(e.target.value)])}
-            >
+            <select value={id} onChange={(e) => {
+              pick(e.target.value);
+              show(null);
+            }}>
               {showcases.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name}
-                </option>
+                <option key={item.id} value={item.id}>{item.name}</option>
               ))}
             </select>
             <ChevronDown />
           </span>
         </label>
-        <h3>{s.fr}</h3>
-        <div>
-          {s.plan.components.map((b, i) => (
-            <code key={i}>{b.name}</code>
-          ))}
-        </div>
-        <p>Exemple adapté avec des données fictives. {s.limit}</p>
-        <button className="primary" onClick={() => activate(p)}>
-          <Plus />
-          Créer une copie
-        </button>
-        <button
-          className="border"
-          onClick={() =>
-            download(
-              s.id + "-plan.json",
-              JSON.stringify(s.plan, null, 2),
-              "application/json",
-            )
-          }
-        >
-          <Download />
-          Plan pour une IA
-        </button>
+        {product.icon && <img key={id} alt="" width="56" height="56" style={{borderRadius: 13}}
+          src={"https://blueprint-modular.com" + product.icon} referrerPolicy="no-referrer"
+          onError={e => {e.currentTarget.hidden = true;}} />}
+        <h3>{s.name}</h3>
+        <p>{product.summary}</p>
+        <a href={product.url || page} target="_blank" rel="noopener noreferrer">
+          {product.url ? "Ouvrir le site du produit" : "Voir la fiche publique"}
+        </a>
+        {product.image && failed !== id && (
+          <img alt={"Aperçu de " + s.name} referrerPolicy="no-referrer"
+            src={"https://blueprint-modular.com" + product.image} style={{display: "block", maxWidth: "100%", maxHeight: 240, margin: "16px auto"}}
+            onError={() => fail(id)} />
+        )}
+        <p><small>{rights.fr}</small></p>
       </div>
-      <div className="casePreview">
-        <Frame key={id} p={p} mode="auto" full />
+      <div className="caseMenu" key={id}>
+        <h3>Exercice · {s.fr}</h3>
+        <p>Données fictives. {s.limit}</p>
+        {s.plan.components.map((b, i) => <code key={i}>{b.name}</code>)}
+        {preview && <div className="casePreview"><Frame p={preview} mode="auto" full /></div>}
+        <button className="border" aria-expanded={!!preview}
+          onClick={() => show(preview ? null : specimen(id))}>
+          {preview ? "Fermer l’aperçu" : "Essayer l’exercice"}
+        </button>
+        <button className="primary" onClick={() => activate(specimen(id))}>
+          <Plus /> Créer un projet à partir de l’exercice
+        </button>
+        <button className="border" onClick={() =>
+          download(exerciseId(s) + ".json", JSON.stringify(s.plan, null, 2), "application/json")
+        }>
+          <Download /> Plan de l’exercice pour une IA
+        </button>
       </div>
     </div>
   );

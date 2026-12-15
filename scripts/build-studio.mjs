@@ -78,8 +78,8 @@ try {
   const font = editor+"/node_modules/@fontsource-variable/dm-sans";
   cpSync(font+"/files/dm-sans-latin-wght-normal.woff2",output+"/dm-sans.woff2");
   cpSync(font+"/LICENSE",output+"/dm-sans-license.txt");
-  const { showcases } = await import(pathToFileURL(editor+"/src/showcases.js"));
-  write(output+"/examples.json", JSON.stringify({ ...release, examples: showcases }));
+  const { showcases, exercise } = await import(pathToFileURL(editor+"/src/showcases.js"));
+  write(output+"/examples.json", JSON.stringify({ ...release, examples: showcases.map(exercise) }));
   write(output + "/catalogue.json", JSON.stringify(manifest));
   write(
     output + "/release.json",
