@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { applications } from "../src/applications.js";
+import { applications, previewLabel } from "../src/applications.js";
 import { showcases, exercise, exerciseId } from "../src/showcases.js";
 
 test("Each public product has its own description and neutral exercise", () => {
@@ -22,6 +22,11 @@ test("Each public product has its own description and neutral exercise", () => {
       }
     }
     if (p.image && p.icon) assert.equal(p.imageVersion, p.iconVersion);
+    assert.equal(Boolean(p.imageKind), Boolean(p.image));
+    assert.equal(Boolean(p.iconKind), Boolean(p.icon));
+    assert.ok([null, "delivered", "embedded-html", "local-server"].includes(p.imageKind));
+    assert.ok([null, "delivered", "launcher", "signature"].includes(p.iconKind));
+    if (p.newerBuildKnown) assert.equal(p.imageKind, "embedded-html");
     assert.equal(s.plan.title, s.fr);
     assert.deepEqual(exercise(s).plan, s.plan);
     assert.match(exerciseId(s), /^exercise-\d{2}$/);
@@ -29,8 +34,8 @@ test("Each public product has its own description and neutral exercise", () => {
     assert.notEqual(s.name, s.plan.title);
     for (const { name } of showcases) assert.ok(!JSON.stringify(s.plan).includes(name), name);
   }
-  assert.equal(Object.values(applications).filter(p => p.image).length, 6);
-  assert.equal(Object.values(applications).filter(p => p.icon).length, 33);
+  assert.equal(Object.values(applications).filter(p => p.image).length, 26);
+  assert.equal(Object.values(applications).filter(p => p.icon).length, 34);
   assert.doesNotMatch(JSON.stringify(applications), /drive\.google|github\.com|chatgpt\.com|\.(apk|zip|aab)\b/i);
   assert.doesNotMatch(JSON.stringify(showcases.map(exercise)), /https?:|product-previews|data:image|\.apk\b|\.zip\b/i);
 });
@@ -54,4 +59,15 @@ test("Public assets match the gallery; obsolete unreferenced images are absent",
     assert.equal(bytes.toString("ascii", 8, 12), "WEBP");
   }
   assert.ok(existsSync(new URL("RIGHTS.md", folder)));
+});
+
+
+test("Preview labels distinguish delivered, embedded and local-server captures in both languages", () => {
+  assert.match(previewLabel(applications.kizanami), /HTML embarqué.*1\.9\.2.*plus récente/);
+  assert.match(previewLabel(applications.kizanami, true), /Embedded HTML.*1\.9\.2.*Newer build/);
+  assert.match(previewLabel(applications.hadanami), /Capture de livraison/);
+  assert.match(previewLabel(applications.beauparleur, true), /Local server screenshot 0\.2\.0/);
+  assert.equal(applications.beauparleur.iconKind, "signature");
+  assert.equal(applications.amiens.image, null);
+  assert.equal(applications.amiens.icon, null);
 });

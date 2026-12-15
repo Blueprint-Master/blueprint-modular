@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Search, Download } from "lucide-react";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { showcases, exerciseId } from "@/studio/src/showcases.js";
-import { applications, rights } from "@/studio/src/applications.js";
+import { applications, rights, previewLabel } from "@/studio/src/applications.js";
 import registry from "@/lib/generated/bpm-components.json";
 import { STUDIO } from "./SiteNav";
 
@@ -88,9 +88,9 @@ export function ApplicationExamples() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={product.image} referrerPolicy="no-referrer" alt={(en ? "Preview of " : "Aperçu de ") + active.name}
               onError={() => setFailed(active.id)} />
-            <figcaption>{active.name} · {en ? "Delivered screenshot" : "Capture de livraison"} {product.imageVersion} · {en ? "All rights reserved" : "Tous droits réservés"}</figcaption>
+            <figcaption>{active.name} · {previewLabel(product, en)} · {en ? "All rights reserved" : "Tous droits réservés"}</figcaption>
           </figure>}
-          {!product.image && <p className="msKicker">{en ? "Verified screenshot not yet available." : "Capture de livraison vérifiée non disponible."}</p>}
+          {!product.image && <p className="msKicker">{en ? "Verified screenshot not yet available." : "Aperçu de version vérifié non disponible."}</p>}
         </section>
         <p className="msRights">{en ? rights.en : rights.fr}</p>
         <details onToggle={e => setPractice(e.currentTarget.open ? active.id : "")}>
