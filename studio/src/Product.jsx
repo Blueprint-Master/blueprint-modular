@@ -654,6 +654,10 @@ export function Product({ p, screen, onGo, store, select, selected }) {
     },
   };
   const [prefs, change] = useStore(safe, "prefs", {});
+  // Keep the editable mast in the project even when the visible title suffices.
+  const repeatedTitle = !select && p.pages.length === 1 &&
+    page.blocks[0]?.type === "mast" && page.blocks[1]?.type === "heading" &&
+    page.blocks[1].title === p.name;
   return (
     <main
       className={
@@ -667,8 +671,9 @@ export function Product({ p, screen, onGo, store, select, selected }) {
           {t("Stockage local indisponible", "Local storage unavailable")}
         </p>
       )}
-      {page.blocks.map((x) => (
+      {page.blocks.map((x, index) => (
         <section
+          hidden={repeatedTitle && index === 0}
           key={page.id + "-" + x.id + "-" + (x.type === "tasks" ? x.lines : "")}
           className={x.type + (selected === x.id ? " selected" : "")}
           onClick={(e) => {

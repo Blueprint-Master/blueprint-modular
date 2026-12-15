@@ -67,3 +67,19 @@ Le premier passage de la CI a signalé trois échecs. Le point d’entrée essen
 L’export promettait un test sur localhost alors que le script exigeait une URL HTTPS. Le navigateur a reproduit une erreur de déconnexion sur la première page relancée. Accepter le contexte sécurisé du navigateur en HTTP local et HTTPS. Une inscription du service worker refusée déclenche un message explicite. Le test ouvre les douze exports PWA sur la boucle locale, décode leurs deux icônes, contrôle le périmètre du service worker et vérifie que les deux adresses de départ sont servies par ce dernier sans réseau.
 
 Les préférences contournaient la gestion des échecs de stockage. Leur appliquer le même traitement que pour les saisies. Vérifier la réouverture avec le zoom conservé et le changement de contraste avec quota épuisé. Le réglage reste utilisable et une alerte signale la perte de persistance.
+
+## D30 · 15 décembre 2026 · Un plan Studio consommable depuis Python
+
+La réécriture de 90 contrats en Python introduirait deux jeux de règles. Construire depuis les sources de Studio un module JavaScript autonome pour la wheel. Le catalogue, la validation et la génération HTML ou ZIP réutilisent les mêmes fonctions que Studio. Le navigateur charge ce module local seulement lorsqu’un écran est demandé. La compilation sans navigateur utilise Node local et transmet les valeurs par l’entrée standard. Les 98 références sans liaison restent refusées. Les 90 références passent par le contrat des plans, sans promesse de méthode Python individuelle ni de service métier.
+
+## D31 · 15 décembre 2026 · Préserver les gestes et signaler les erreurs
+
+Le serveur relit le script toutes les demi-secondes. Conserver l’écran isolé tant que son plan reste identique pour éviter de perdre la saisie et la page courante. Une erreur de validation est affichée au niveau de l’écran concerné. Les valeurs d’exemple et les simulations sont signalées dans l’aperçu. Sur une page unique, masquer le deuxième affichage du même titre quand la marque et le titre sont identiques. Conserver le bloc éditable et les en-têtes différents.
+
+## D32 · 15 décembre 2026 · Texte et ressources locales
+
+Le client Python interprétait le texte et le Markdown comme du HTML. Afficher le texte littéral et déléguer le Markdown au composant Core. Les scripts qui utilisaient des balises brutes doivent adapter leur contenu. Un essai en navigateur a révélé un appel à Google Fonts depuis la page de démarrage malgré le retrait de l’import CSS. Embarquer DM Sans et Material Symbols avec leurs licences. Le verrou du client décrit maintenant Core 0.4.3 et ses deux exécutables. Ne pas modifier les versions diffusées de Maker ou des paquets.
+
+## D33 · 15 décembre 2026 · Produire une wheel propre
+
+Deux compilations successives de la wheel ont embarqué six anciens fichiers dans le cache build/lib de setuptools. Préparer la distribution dans un dossier temporaire vierge, embarquer le verrou frontal, contrôler les noms et le contenu de tous les actifs face au build Vite, puis enregistrer le paquet sans écraser un fichier existant. Les essais de consommation doivent utiliser un dossier d’installation neuf.

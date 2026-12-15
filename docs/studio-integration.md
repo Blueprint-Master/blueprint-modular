@@ -37,3 +37,55 @@ ANDROID_BUILD_TOOLS=/chemin/vers/build-tools/36.1.0 node scripts/check-studio-an
 ```
 
 Le contrôle lit le certificat, le paquet, les versions et le lien de lancement. Il ne signe rien. Le fichier du dépôt doit correspondre à l’APK inspectée. Ne pas lancer le workflow historique pour produire une livraison BEAM. Une nouvelle livraison requiert la qualification du circuit de signature, la vérification du code disponible et le reçu indépendant sur builds.
+
+## Python et Studio
+
+Construire la wheel depuis la racine du dépôt sous Linux, avec Node 22.12 ou plus récent et Python 3.12 dans un environnement virtuel vide. Le frontend utilise la configuration PostCSS de la racine. Le script reconstruit Core, le client React et les ressources du moteur de plans. Ne pas empaqueter directement la copie historique de bpm/static présente dans Git.
+
+```bash
+bash scripts/build-python-runtime.sh
+out="$(mktemp -d)"
+python scripts/package-python-wheel.py "$out"
+python -m pip install --no-deps "$out"/*.whl
+python -m pip install playwright
+export MODULAR_TEST_CHROMIUM=/chemin/vers/chromium
+python scripts/verify-studio-wheel.py
+python scripts/verify-skeleton-wheel.py
+```
+
+Placer cet exemple dans un fichier app.py hors du dépôt, puis exécuter `bpm run app.py` dans le même environnement virtuel. Utiliser le serveur local par défaut avec BPM_SERVER_URL non défini. L’aperçu fonctionne sans Node sur le poste de lecture. Le serveur transfère un plan JSON au navigateur. Les interactions de l’écran restent locales et ne modifient pas l’état Python. Un changement du plan réinitialise son aperçu.
+
+```python
+import bpm
+
+plan = {
+    "target": "app",
+    "title": "Mon trajet",
+    "components": [
+        {"name": "bpm.autocomplete", "fields": {
+            "title": "Gare de départ", "lines": "Paris\nLille\nLyon"
+        }},
+        {"name": "bpm.text", "fields": {"body": "Choisissez une gare."}},
+    ],
+}
+bpm.studio_screen(plan)
+```
+
+La commande suivante est un script Python distinct à exécuter une seule fois dans le dossier du fichier app.py. Les deux écritures utilisent des noms de sortie libres. Ne pas ajouter de compilation à chaque interrogation du serveur.
+
+```python
+from app import plan
+import bpm
+from pathlib import Path
+
+report = bpm.studio_check(plan)
+print(report["items"])
+for fmt in ("html", "zip"):
+    with Path("trajet." + fmt).open("xb") as output:
+        output.write(bpm.studio_export(plan, format=fmt))
+```
+
+- `studio_catalogue()` renvoie une copie du registre local. Vérifier `insertable` avant tout assemblage. Les exemples implicites sont listés dans `defaults` et les simulations portent `sampleOnly`.
+- `studio_check` et `studio_export` demandent Node 22.12 ou ultérieur dans le PATH. Ils utilisent le moteur local de la wheel. Aucun serveur, paquet npm additionnel ou modèle distant requis. Une erreur de plan lève ValueError. Une ressource manquante ou un moteur indisponible lève RuntimeError.
+- Les plans transportent uniquement target, title et components. Le HTML est autonome. L’archive ZIP correspond au support site, app, desktop ou extension. Le projet JSON de Studio avec ses couleurs et ses pages est un autre format.
+- `bpm.write` conserve le texte littéral. Utiliser `bpm.markdown` pour la mise en forme. Les balises HTML brutes ne constituent plus un mécanisme de présentation dans ces deux composants du client React.
