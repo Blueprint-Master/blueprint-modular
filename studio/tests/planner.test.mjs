@@ -5,8 +5,8 @@ import { core, kit, auditProduct } from "../src/engine.js";
 import { names } from "@blueprint-modular/core/selection";
 test("exact links across targets", () => {
   assert.equal(names.length, 188);
-  assert.equal(names.filter((n) => info(n).studio.insertable).length, 104);
-  assert.equal(Object.keys(kit).length, 143);
+  assert.equal(names.filter((n) => info(n).studio.insertable).length, 108);
+  assert.equal(Object.keys(kit).length, 147);
   for (const target of ["site", "app", "desktop", "extension"]) {
     for (const part of [
       Object.values(core).slice(0, 50),
@@ -115,7 +115,7 @@ import { brief, readPlan } from "../src/assistant.js";
 test("Le fichier pour IA permet de composer sans client MCP", () => {
   for (const t of ["site", "desktop", "app", "extension"]) {
     const b = brief(t);
-    assert.equal(b.controls.length, 104);
+    assert.equal(b.controls.length, 108);
     const raw = JSON.stringify(b.example);
     assert.equal(readPlan(raw).project.target, t);
     assert.equal(readPlan("```json\n" + raw + "\n```").entries.length, 3);
@@ -184,3 +184,16 @@ test("Editeurs et exploration : contrat des données locales sur quatre supports
     ["filterPanel", { lines: Array.from({length: 13}, (_, i) => `Nom ${i} | Cat ${i}`).join("\n") }],
   ]) assert.throws(() => compose({title:"Essai", target:"app", components:[{name:"bpm." + name, fields}]}), undefined, name);
 });
+
+import readings from "./readings.json" with { type: "json" };
+for (const target of ["app", "site", "desktop", "extension"]) {
+  test("Local readings and data boundaries · " + target, () => {
+    for (const [key, field, value, valid] of readings) {
+      const name = "bpm." + key;
+      const run = () => compose({target, title:"Essai", components:[{name, fields:{[field]:value}}]});
+      assert.equal(info(name).studio.sampleOnly, ["machineStatus","sensorGrid"].includes(key));
+      if (valid) assert.equal(run().pages[0].blocks[2][field], value);
+      else assert.throws(run, undefined, name + " " + value);
+    }
+  });
+}

@@ -112,3 +112,16 @@ Le second essai vérifie les dix composants de titre, de structure et d’action
 ### Éditeurs et exploration locale
 
 Les adaptateurs `bpm.jsonEditor`, `bpm.codeEditor`, `bpm.masterDetail` et `bpm.filterPanel` utilisent les composants Core réels. JSON initial valide ; le code reste du texte, jamais exécuté. Les vues liste/détail et catalogue filtrable acceptent 1 à 100 lignes `Nom | Description` / `Nom | Catégorie` sans doublon de nom ; chaque cellule est limitée à 200 caractères, les catégories à douze. Les modifications, recherches et filtres sont des états de la vue ; ils ne changent ni les données de projet ni un service distant. Les contrôles utilisent les mêmes adaptateurs lors de l'insertion et de l'export. Le total attendu passe à 104/188 liaisons et 143 blocs du kit ; la recette complète de distribution reste un critère de validation.
+
+### Relevés déclarés et légendes
+
+Ce lot porte le catalogue à 108 liaisons pour 147 blocs. Chaque entrée propose un titre et un champ textuel. Le contrôle de plan précède le rendu sur les quatre supports. Une mesure déclarée ne prouve ni son origine ni sa fraîcheur.
+
+- `bpm.machineStatus` utilise `body` parmi running, idle, fault et unknown. Un état inconnu reste explicite.
+- `bpm.sensorGrid` accepte de 1 à 12 lignes `Nom | Valeur | Unité | État`. Les états ok, warning et error exigent une décimale signée ou non, 12 chiffres entiers et 8 décimales au maximum, point ou virgule. Pour offline, écrire — comme valeur. L’unité est limitée à 24 caractères. Les valeurs sont conservées sous forme de texte. Les deux états déclaratifs sont marqués sampleOnly. Aucun seuil, diagnostic, automate ou flux réseau.
+- `bpm.mapLegend` accepte de 1 à 20 lignes `Nom | #RRGGBB | Forme` avec point, line ou area. Légende libre, sans synchronisation avec une carte.
+- `bpm.treemap` accepte de 2 à 10 lignes `Nom | Quantité`. Utiliser des entiers de 1 à 1 000 000, chaque part valant au moins 5 % du total. Ce sous-ensemble vise les répartitions simples. Les numéros relient les rectangles à une liste complète. Les valeurs exactes restent lisibles même si le moteur ne dessine pas un numéro dans une cellule étroite.
+
+Dans les trois listes, les noms doivent être uniques sans distinction de casse et limités à 64 caractères. Les essais gelés dans studio/tests/readings.json sont des régressions ciblées. Sur la wheel antérieure, les 24 plans valides sur 88 étaient refusés faute de liaison. Un contrôle de simple présence laissait passer les 64 invalides. Ces répétitions par cible ne constituent pas une mesure de la qualité d’une IA.
+
+Depuis un environnement Python utilisant la wheel installée, avec Playwright, Chromium et Node, lancer `python scripts/verify-studio-readings.py /tmp/recette`. Ajouter `--historical` pour relever les refus sur le témoin. Le navigateur travaille hors ligne sur les quatre ZIP.

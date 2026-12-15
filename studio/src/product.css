@@ -949,3 +949,32 @@ fieldset button {
 .essential .bpm-treeview [aria-expanded] {
   font-size: 1rem;
 }
+.ui_machineStatus .essential,
+.ui_sensorGrid .essential {
+  --bpm-radius: var(--radius, 12px);
+  --bpm-success: color-mix(in srgb, #168353 70%, var(--text));
+  --bpm-warning: color-mix(in srgb, #ad640a 70%, var(--text));
+  --bpm-error: color-mix(in srgb, #c23833 70%, var(--text));
+}
+.ui_sensorGrid .reading-cards > div > div:last-child {
+  color: var(--text) !important;
+  font-size: 0.8rem !important;
+}
+.ui_treemap .essential {
+  --bpm-accent-soft: color-mix(in srgb, var(--accent) 18%, var(--paper));
+}
+.ui_treemap .essential ol {
+  margin: 0;
+  padding-inline-start: 1.5em;
+}
+.ui_mapLegend .essential span[aria-hidden] {
+  flex-shrink: 0;
+  outline: 1px solid var(--bpm-border);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui_machineStatus .essential span[aria-hidden] {
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
