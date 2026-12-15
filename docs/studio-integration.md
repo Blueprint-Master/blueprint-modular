@@ -108,3 +108,7 @@ MODULAR_ACTION_PROOFS=actions python /chemin/depot/scripts/verify-studio-actions
 ```
 
 Le second essai vérifie les dix composants de titre, de structure et d’action. Ouvrir actions/app/plan.json pour réutiliser l’exemple avec Studio. La confirmation ne déclenche aucun service. Le bouton affiche et masque un texte. Les plans prévoient un contenu textuel pour les colonnes et la grille. Une liste défilante accepte une entrée par ligne. Le champ numérique de chaque bloc est documenté dans Studio.
+
+### Éditeurs et exploration locale
+
+Les adaptateurs `bpm.jsonEditor`, `bpm.codeEditor`, `bpm.masterDetail` et `bpm.filterPanel` utilisent les composants Core réels. JSON initial valide ; le code reste du texte, jamais exécuté. Les vues liste/détail et catalogue filtrable acceptent 1 à 100 lignes `Nom | Description` / `Nom | Catégorie` sans doublon de nom ; chaque cellule est limitée à 200 caractères, les catégories à douze. Les modifications, recherches et filtres sont des états de la vue ; ils ne changent ni les données de projet ni un service distant. Les contrôles utilisent les mêmes adaptateurs lors de l'insertion et de l'export. Le total attendu passe à 104/188 liaisons et 143 blocs du kit ; la recette complète de distribution reste un critère de validation.

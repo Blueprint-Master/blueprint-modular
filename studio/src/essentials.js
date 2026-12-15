@@ -17,6 +17,32 @@ const titleBody = {
   body: "La lumière évolue avec les saisons.",
 };
 const list = {
+  jsonEditor: [
+    "Éditeur JSON",
+    3,
+    { title: "Données de la séance", body: '{"site":"Lyon","mesures":[12,15,13]}' },
+    "JSON initial valide. La saisie et la validation restent locales à la vue.",
+    { body: "JSON initial" },
+  ],
+  codeEditor: [
+    "Éditeur de texte source",
+    3,
+    { title: "Extrait", body: 'const heure = "18:42";' },
+    "Texte modifiable localement, jamais exécuté.",
+    { body: "Texte initial" },
+  ],
+  masterDetail: [
+    "Liste et détail",
+    4,
+    { title: "Carnets", lines: "Kioto | Jardins et temples\nParis | Expositions et musées\nLille | Architecture" },
+    "Une ligne par Nom | Description, sans doublon de nom. Recherche et sélection locales.",
+  ],
+  filterPanel: [
+    "Catalogue filtrable",
+    4,
+    { title: "Carnets", lines: "Kioto | Voyage\nParis | Voyage\nLes constellations | Sciences\nLe cadran | Horlogerie" },
+    "Une ligne par Nom | Catégorie, noms uniques, 12 catégories au maximum. Filtre la liste de cet exemple, pas une source distante.",
+  ],
   title: ["Titre principal Core", 1, { title: "Carnet des cimes" }],
   button: [
     "Bouton de lecture",
@@ -544,6 +570,16 @@ export function problem(x, r, num) {
         .toLowerCase(),
     );
     if (k !== "column" && new Set(keys).size !== n) return invalid();
+  }
+  if (["masterDetail", "filterPanel"].includes(k)) {
+    if (n > 100 || r.some((row) => row.length !== 2 || row.some((s) => s.length > 200)) ||
+      new Set(r.map(([name]) => name.normalize("NFC").toLowerCase())).size !== n)
+      return invalid();
+    if (k === "filterPanel" && new Set(r.map(([, category]) => category)).size > 12)
+      return invalid();
+  }
+  if (k === "jsonEditor") {
+    try { JSON.parse(x.body); } catch { return invalid(); }
   }
   if (k === "jsonViewer") {
     try {
