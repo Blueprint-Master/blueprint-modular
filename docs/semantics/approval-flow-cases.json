@@ -1,0 +1,487 @@
+[
+  {
+    "scenario": "Facture à soumettre",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "pending"
+      }
+    ],
+    "wanted": [
+      "s1"
+    ]
+  },
+  {
+    "scenario": "Capex · premier valideur en attente",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "pending"
+      },
+      {
+        "id": "s2",
+        "approver": "Responsable 2",
+        "status": "pending"
+      },
+      {
+        "id": "s3",
+        "approver": "Responsable 3",
+        "status": "pending"
+      }
+    ],
+    "wanted": [
+      "s1"
+    ]
+  },
+  {
+    "scenario": "Contrôle qualité terminé puis validation",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "approved"
+      },
+      {
+        "id": "s2",
+        "approver": "Responsable 2",
+        "status": "pending"
+      },
+      {
+        "id": "s3",
+        "approver": "Responsable 3",
+        "status": "pending"
+      }
+    ],
+    "wanted": [
+      "s2"
+    ]
+  },
+  {
+    "scenario": "Revue documentaire · dispense explicite",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "skipped"
+      },
+      {
+        "id": "s2",
+        "approver": "Responsable 2",
+        "status": "pending"
+      }
+    ],
+    "wanted": [
+      "s2"
+    ]
+  },
+  {
+    "scenario": "Achat · deux validations et dispense",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "approved"
+      },
+      {
+        "id": "s2",
+        "approver": "Responsable 2",
+        "status": "skipped"
+      },
+      {
+        "id": "s3",
+        "approver": "Responsable 3",
+        "status": "approved"
+      },
+      {
+        "id": "s4",
+        "approver": "Responsable 4",
+        "status": "pending"
+      }
+    ],
+    "wanted": [
+      "s4"
+    ]
+  },
+  {
+    "scenario": "Révision · dispense déclarée après attente",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "pending"
+      },
+      {
+        "id": "s2",
+        "approver": "Responsable 2",
+        "status": "skipped"
+      },
+      {
+        "id": "s3",
+        "approver": "Responsable 3",
+        "status": "pending"
+      }
+    ],
+    "wanted": [
+      "s1"
+    ]
+  },
+  {
+    "scenario": "Préfixe approuvé · dernière en attente",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "approved"
+      },
+      {
+        "id": "s2",
+        "approver": "Responsable 2",
+        "status": "approved"
+      },
+      {
+        "id": "s3",
+        "approver": "Responsable 3",
+        "status": "pending"
+      }
+    ],
+    "wanted": [
+      "s3"
+    ]
+  },
+  {
+    "scenario": "Responsable nommé · id non numérique",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "approved"
+      },
+      {
+        "id": "REV-B",
+        "approver": "Vérificateur",
+        "status": "pending"
+      }
+    ],
+    "wanted": [
+      "REV-B"
+    ]
+  },
+  {
+    "scenario": "Dossier clôturé",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "approved"
+      },
+      {
+        "id": "s2",
+        "approver": "Responsable 2",
+        "status": "skipped"
+      }
+    ],
+    "wanted": []
+  },
+  {
+    "scenario": "Circuit vide",
+    "steps": [],
+    "wanted": []
+  },
+  {
+    "scenario": "Facture rejetée en amont",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "rejected"
+      },
+      {
+        "id": "s2",
+        "approver": "Responsable 2",
+        "status": "pending"
+      }
+    ],
+    "wanted": []
+  },
+  {
+    "scenario": "Refus après une approbation",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "approved"
+      },
+      {
+        "id": "s2",
+        "approver": "Responsable 2",
+        "status": "rejected"
+      },
+      {
+        "id": "s3",
+        "approver": "Responsable 3",
+        "status": "pending"
+      }
+    ],
+    "wanted": []
+  },
+  {
+    "scenario": "Refus avant une dispense",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "rejected"
+      },
+      {
+        "id": "s2",
+        "approver": "Responsable 2",
+        "status": "skipped"
+      },
+      {
+        "id": "s3",
+        "approver": "Responsable 3",
+        "status": "pending"
+      }
+    ],
+    "wanted": []
+  },
+  {
+    "scenario": "Rejet aval alors qu'une étape reste en attente",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "pending"
+      },
+      {
+        "id": "s2",
+        "approver": "Responsable 2",
+        "status": "rejected"
+      }
+    ],
+    "wanted": []
+  },
+  {
+    "scenario": "Ordre incohérent · approbation aval",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "pending"
+      },
+      {
+        "id": "s2",
+        "approver": "Responsable 2",
+        "status": "approved"
+      }
+    ],
+    "wanted": []
+  },
+  {
+    "scenario": "Ordre incohérent · attente intermédiaire",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "approved"
+      },
+      {
+        "id": "s2",
+        "approver": "Responsable 2",
+        "status": "pending"
+      },
+      {
+        "id": "s3",
+        "approver": "Responsable 3",
+        "status": "skipped"
+      },
+      {
+        "id": "s4",
+        "approver": "Responsable 4",
+        "status": "approved"
+      }
+    ],
+    "wanted": []
+  },
+  {
+    "scenario": "Identifiant en double avec étape approuvée",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "approved"
+      },
+      {
+        "id": "s1",
+        "approver": "Responsable 2",
+        "status": "pending"
+      }
+    ],
+    "wanted": []
+  },
+  {
+    "scenario": "Identifiant en double entre deux attentes",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "pending"
+      },
+      {
+        "id": "s1",
+        "approver": "Responsable 2",
+        "status": "pending"
+      }
+    ],
+    "wanted": []
+  },
+  {
+    "scenario": "Doublon hors nouvelle étape",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "skipped"
+      },
+      {
+        "id": "s1",
+        "approver": "Responsable 2",
+        "status": "approved"
+      },
+      {
+        "id": "s3",
+        "approver": "Responsable 3",
+        "status": "pending"
+      }
+    ],
+    "wanted": []
+  },
+  {
+    "scenario": "Identifiant vide",
+    "steps": [
+      {
+        "id": "",
+        "approver": "Responsable 1",
+        "status": "pending"
+      }
+    ],
+    "wanted": []
+  },
+  {
+    "scenario": "Identifiant composé d'espaces",
+    "steps": [
+      {
+        "id": " ",
+        "approver": "Responsable 1",
+        "status": "pending"
+      }
+    ],
+    "wanted": []
+  },
+  {
+    "scenario": "Identifiant absent",
+    "steps": [
+      {
+        "approver": "Responsable 1",
+        "status": "pending"
+      }
+    ],
+    "wanted": []
+  },
+  {
+    "scenario": "Identifiant numérique",
+    "steps": [
+      {
+        "id": 12,
+        "approver": "Responsable 1",
+        "status": "pending"
+      }
+    ],
+    "wanted": []
+  },
+  {
+    "scenario": "Statut inconnu",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "draft"
+      },
+      {
+        "id": "s2",
+        "approver": "Responsable 2",
+        "status": "pending"
+      }
+    ],
+    "wanted": []
+  },
+  {
+    "scenario": "Responsable non identifié",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": " ",
+        "status": "pending"
+      }
+    ],
+    "wanted": []
+  },
+  {
+    "scenario": "Responsable incompatible",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": 2,
+        "status": "approved"
+      },
+      {
+        "id": "s2",
+        "approver": "Responsable 2",
+        "status": "pending"
+      }
+    ],
+    "wanted": []
+  },
+  {
+    "scenario": "Structure nulle",
+    "steps": null,
+    "wanted": []
+  },
+  {
+    "scenario": "Élément nul",
+    "steps": [
+      null,
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "pending"
+      }
+    ],
+    "wanted": []
+  },
+  {
+    "scenario": "Liste non tableau",
+    "steps": {
+      "status": "pending"
+    },
+    "wanted": []
+  },
+  {
+    "scenario": "Contre-exemple politique collect-all : rejet puis approbation parallèle (hors du circuit séquentiel)",
+    "steps": [
+      {
+        "id": "s1",
+        "approver": "Responsable 1",
+        "status": "rejected"
+      },
+      {
+        "id": "s2",
+        "approver": "Responsable 2",
+        "status": "pending"
+      }
+    ],
+    "wanted": []
+  }
+]
