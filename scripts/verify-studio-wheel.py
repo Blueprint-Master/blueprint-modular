@@ -30,7 +30,7 @@ def verify(work):
     catalog = bpm.studio_catalogue()
     controls = [c["name"] for c in catalog["components"] if c["insertable"]]
     missing = next(c["name"] for c in catalog["components"] if not c["insertable"])
-    assert len(controls) >= 90
+    assert len(controls) >= 100
     plan = dict(target="app", title="Les étapes", components=[
         dict(name="bpm.autocomplete", fields=dict(lines="Lille\nParis\nLyon", title="Départ")),
         dict(name="bpm.pagination"), dict(name="bpm.spinner"),

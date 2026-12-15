@@ -116,7 +116,7 @@ export const FIXTURES: Record<string, Record<string, unknown>> = {
   areaChart: { data: [] },
   audio: { src: "test.mp3" },
   autocomplete: { label:"Ville", options: [] },
-  barChart: { data: [{ label: "A", value: 1 }] },
+  barChart: { data: [{ x: "A", y: 1 }] },
   barcode: { value: "123456" },
   breadcrumbs: { items: [] },
   changelog: { changes: [] },

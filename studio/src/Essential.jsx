@@ -45,6 +45,136 @@ export function Essential({ x, p, t }) {
   );
   function view() {
     switch (k) {
+      case "title":
+        return bpm.title({ children: label });
+      case "container":
+        return bpm.container({
+          style: { padding: v },
+          children: (
+            <>
+              <h2>{label}</h2>
+              <p>{body}</p>
+            </>
+          ),
+        });
+      case "scrollContainer":
+        return wrap(
+          bpm.scrollContainer({
+            maxHeight: v,
+            children: (
+              <ol>
+                {options.map((item, i) => (
+                  <li key={i}>{item}</li>
+                ))}
+              </ol>
+            ),
+          }),
+        );
+      case "column":
+        return wrap(
+          bpm.column({
+            columns: v,
+            children: r.map(([title, text], i) => (
+              <div key={i}>
+                <h3>{title}</h3>
+                <p>{text}</p>
+              </div>
+            )),
+          }),
+        );
+      case "grid":
+        return wrap(
+          bpm.grid({
+            cols: v,
+            children: r.map(([key, text]) => (
+              <dl key={key}>
+                <dt>{key}</dt>
+                <dd>{text}</dd>
+              </dl>
+            )),
+          }),
+        );
+      case "treeview": {
+        const groups = new Map();
+        for (const [group, item] of r) {
+          if (!groups.has(group)) groups.set(group, []);
+          groups
+            .get(group)
+            .push({ id: JSON.stringify([group, item]), label: item });
+        }
+        const nodes = Array.from(groups, ([name, children]) => ({
+          id: JSON.stringify([name]),
+          label: name,
+          children,
+          defaultOpen: true,
+        }));
+        return wrap(
+          <>
+            {bpm.treeview({
+              nodes,
+              selectedId: state,
+              onSelect: (node) => set(node.id),
+            })}
+            <output>{state && JSON.parse(state).join(" / ")}</output>
+          </>,
+        );
+      }
+      case "button":
+        return (
+          <>
+            {bpm.button({
+              children: label,
+              size: "large",
+              onClick: () => set(!state),
+            })}
+            <output>{state && body}</output>
+          </>
+        );
+      case "drawer":
+      case "modal":
+      case "confirmModal": {
+        const open = state === "open";
+        const onClose = () => set(null);
+        return (
+          <>
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => set("open")}
+            >
+              {label}
+            </button>
+            {k === "drawer" &&
+              bpm.drawer({ open, onClose, title: label, children: body })}
+            {k === "modal" &&
+              bpm.modal({
+                isOpen: open,
+                onClose,
+                title: label,
+                children: body,
+              })}
+            {k === "confirmModal" && (
+              <>
+                {bpm.confirmModal({
+                  isOpen: open,
+                  title: label,
+                  message: body,
+                  variant: "info",
+                  onCancel: () => set("cancel"),
+                  onConfirm: () => set("confirm"),
+                })}
+                <output>
+                  {state === "confirm"
+                    ? t("Confirmé localement", "Confirmed locally")
+                    : state === "cancel"
+                      ? t("Annulé", "Cancelled")
+                      : ""}
+                </output>
+              </>
+            )}
+          </>
+        );
+      }
       case "title1":
       case "title2":
       case "title3":

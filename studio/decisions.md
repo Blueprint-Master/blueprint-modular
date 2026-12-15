@@ -83,3 +83,23 @@ Le client Python interprétait le texte et le Markdown comme du HTML. Afficher l
 ## D33 · 15 décembre 2026 · Produire une wheel propre
 
 Deux compilations successives de la wheel ont embarqué six anciens fichiers dans le cache build/lib de setuptools. Préparer la distribution dans un dossier temporaire vierge, embarquer le verrou frontal, contrôler les noms et le contenu de tous les actifs face au build Vite, puis enregistrer le paquet sans écraser un fichier existant. Les essais de consommation doivent utiliser un dossier d’installation neuf.
+
+## D35 · 15 décembre 2026 · Dix composants dans Studio et les plans Python
+
+Les dix nouvelles liaisons partagent le rendu React du cœur. Le titre principal conserve le composant historique et son contrat `children` pour rester distinct des niveaux de titre. Une première extraction du type a fait échouer le contrôle de surface. Le type reste dans le module public et le rendu est partagé. Conserver le test d’identité React et l’instantané des propriétés inchangé. Le catalogue du candidat passe de 90 à 100 références insérables sur 188. Le filtre de la bibliothèque conserve un pictogramme distinct pour chacun des 139 blocs.
+
+## D36 · 15 décembre 2026 · Des gestes dont la portée est explicite
+
+Le bouton révèle un texte local. Le panneau et les deux fenêtres ont chacun un titre et un contenu modifiables. Classer la confirmation comme exemple local dans les plans pour éviter de promettre une écriture distante. Le retour du focus, Échap, la traversée clavier et les deux issues de confirmation sont exercés sur le ZIP extrait. Une capture a révélé un bouton de fermeture décalé dans la fenêtre. Aligner son centre sur celui du titre et mesurer cet écart à chaque essai.
+
+## D37 · 15 décembre 2026 · Préserver la lecture dans les cadres étroits
+
+Définir les colonnes selon la largeur réelle du bloc pour couvrir les aperçus imbriqués. Sous 520 pixels, réorganiser la grille et les textes en une colonne. Borner les marges, les hauteurs de défilement et le nombre de colonnes. Refuser les chemins d’arborescence dupliqués et les libellés de grille ambigus. Séparer le dépliage de la sélection au clavier et retirer les enfants repliés du parcours. Les lignes composées portent du texte. Elles ne représentent pas des sous-projets imbriqués.
+
+## D38 · 15 décembre 2026 · Contrôler chaque point d’entrée
+
+Le simple chargement d’une page ne prouve ni l’insertion depuis la bibliothèque ni le fonctionnement des commandes. Vérifier les clics dans l’éditeur, les champs personnalisés des dix liaisons, le nom du composant monté, les exports par groupes et les gestes hors ligne. Séparer ces résultats d’une installation sur appareil ou dans un gestionnaire d’extensions. Conserver le lot sur la branche issue de la proposition 321 pour que la vérification porte sur la même wheel et les mêmes plans.
+
+## D39 · 15 décembre 2026 · Refuser une géométrie invalide pendant les essais
+
+Le montage sans exception laissait passer deux attributs SVG invalides dans la donnée d’essai de l’histogramme. Utiliser les champs x et y attendus par Core. Vérifier les attributs des formes SVG à chaque montage du registre et refuser les valeurs non finies. Le contenu de decisions.md est inclus dans l’éditeur. Relancer la construction et les essais après mise à jour de ce texte.
