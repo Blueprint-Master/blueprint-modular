@@ -109,19 +109,44 @@ function Tool({ icon: Icon, label, active, ...rest }) {
     </button>
   );
 }
-function Dialog({ title, close, children, wide = false }) {
+function Dialog({ title, close, children, wide = false, library = false }) {
   const ref = useRef();
-  useEffect(() => {
+  useLayoutEffect(() => {
     const d = ref.current;
+    const opener = d.ownerDocument.activeElement;
     d.showModal();
-    return () => d.close();
-  }, []);
+    // Search is the main desktop action; on touch layouts do not summon the keyboard.
+    if (library && window.matchMedia("(min-width: 701px)").matches)
+      d.querySelector("[data-dialog-search]")?.focus({ preventScroll: true });
+    // Close before React removes the native dialog, so focus can return to its trigger.
+    return () => {
+      if (d.open) d.close();
+      if (
+        opener?.isConnected &&
+        opener !== d.ownerDocument.body &&
+        !d.contains(opener) &&
+        opener.getClientRects().length &&
+        !opener.matches(":disabled")
+      ) {
+        opener.focus({ preventScroll: true });
+      } else if (d.ownerDocument.activeElement === d.ownerDocument.body) {
+        d.ownerDocument
+          .querySelector(".atelier .bar .logo")
+          ?.focus({ preventScroll: true });
+      }
+    };
+  }, [library]);
   return (
     <dialog
-      className={wide ? "wide" : ""}
+      className={[wide && "wide", library && "library-dialog"]
+        .filter(Boolean)
+        .join(" ")}
       ref={ref}
       aria-label={title}
-      onCancel={close}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
       onClick={(e) => {
         if (e.target === ref.current) close();
       }}
@@ -204,6 +229,10 @@ function Library({ add, target, all, clone, insert, activate }) {
       new URLSearchParams(location.search).get("examples") === "1" ? 9 : -1,
     ),
     [api, load] = useState([]);
+  const results = useRef();
+  useLayoutEffect(() => {
+    if (results.current) results.current.scrollTop = 0;
+  }, [q, group]);
   useEffect(() => {
     if (group === 5) import("./reference.js").then((m) => load(m.default));
   }, [group]);
@@ -226,119 +255,128 @@ function Library({ add, target, all, clone, insert, activate }) {
   const refs = api.filter((item) => matches(item.join(" ")));
   return (
     <>
-      {group < 7 && (
-        <div className="search">
-          <Search />
-          <input
-            autoFocus
-            maxLength={500}
-            placeholder="Chercher un bloc ou décrire un besoin"
-            aria-label="Rechercher un composant"
-            value={q}
-            onChange={(e) => set(e.target.value)}
-          />
-        </div>
-      )}
-      <div className="filters libraryGroups">
-        {[
-          "Tous",
-          ...groups,
-          "Référence bpm.*",
-          "Mes blocs",
-          "Assemblages",
-          "Avec une IA",
-          "Exemples",
-        ].map((l, i) => (
-          <button
-            key={l}
-            className={group === i - 1 ? "active" : ""}
-            aria-pressed={group === i - 1}
-            onClick={() => filter(i - 1)}
-          >
-            {l}
-          </button>
-        ))}
-      </div>
-      {group === -1 && <Intent {...{ q, target, add, insert }} set={set} />}
-      {group === -1 && q.trim() && hits.length > 0 && (
-        <h3>Dans les blocs Studio</h3>
-      )}
-      {group === 9 && <Gallery Frame={Frame} activate={activate} />}
-      {group === 8 && <Assistant {...{ target, activate, Frame }} />}
-      {group === 7 && <Recipes insert={insert} />}
-      {group === 6 &&
-        all.map((q) => (
-          <div key={q.id}>
-            <h3>{q.name}</h3>
-            <div className="catalog">
-              {q.pages.flatMap((page) =>
-                page.blocks
-                  .filter((b) =>
-                    matches(kit[b.type][0] + " " + page.name + " " + b.title),
-                  )
-                  .map((b) => (
-                    <button key={b.id} onClick={() => clone(b)}>
-                      <Ic type={b.type} />
-                      <span>
-                        {kit[b.type][0]}
-                        <small>
-                          {page.name} · {b.title || b.action || kit[b.type][0]}
-                        </small>
-                      </span>
-                      <Plus />
-                    </button>
-                  )),
-              )}
-            </div>
+      <div className="libraryControls">
+        {group < 7 && (
+          <div className="search">
+            <Search />
+            <input
+              data-dialog-search="true"
+              maxLength={500}
+              placeholder="Chercher un bloc ou décrire un besoin"
+              aria-label="Rechercher un composant"
+              value={q}
+              onChange={(e) => set(e.target.value)}
+            />
           </div>
-        ))}
-      {group === 5 ? (
-        <>
-          <p>
-            {refs.length} fiches publiques · Core 0.4.3. Les blocs intégrés
-            peuvent être ajoutés au projet.
-          </p>
-          {refs.map(([name, desc, guide, props, example, status]) => {
-            const type = Object.keys(core).find((k) => core[k] === name);
-            return (
-              <details key={name}>
-                <summary>bpm.{name}</summary>
-                <p>{desc}</p>
-                {status === "needs-curation" && (
-                  <p>
-                    <b>Choix à arbitrer selon le contexte</b>
-                  </p>
-                )}
-                <p>{guide}</p>
-                <pre>{example}</pre>
-                <pre>{props}</pre>
-                {type && (
-                  <button className="primary" onClick={() => add(type)}>
-                    Ajouter au projet
-                  </button>
-                )}
-              </details>
-            );
-          })}
-        </>
-      ) : (
-        <div className="catalog">
-          {hits.map(([k, [name, g]]) => (
-            <button key={k} title={"Ajouter · " + name} onClick={() => add(k)}>
-              <Ic type={k} />
-              <span>
-                {name}
-                <small>{core[k] ? "bpm." + core[k] : groups[g]}</small>
-              </span>
-              <Plus />
+        )}
+        <div className="filters libraryGroups">
+          {[
+            "Tous",
+            ...groups,
+            "Référence bpm.*",
+            "Mes blocs",
+            "Assemblages",
+            "Avec une IA",
+            "Exemples",
+          ].map((l, i) => (
+            <button
+              key={l}
+              className={group === i - 1 ? "active" : ""}
+              aria-pressed={group === i - 1}
+              onClick={() => filter(i - 1)}
+            >
+              {l}
             </button>
           ))}
         </div>
-      )}
-      {group < 7 &&
-        group !== -1 &&
-        group !== 6 &&
-        !(group === 5 ? refs : hits).length && <p>Aucun résultat.</p>}
+      </div>
+      <div className="libraryResults" ref={results}>
+        {group === -1 && <Intent {...{ q, target, add, insert }} set={set} />}
+        {group === -1 && q.trim() && hits.length > 0 && (
+          <h3>Dans les blocs Studio</h3>
+        )}
+        {group === 9 && <Gallery Frame={Frame} activate={activate} />}
+        {group === 8 && <Assistant {...{ target, activate, Frame }} />}
+        {group === 7 && <Recipes insert={insert} />}
+        {group === 6 &&
+          all.map((q) => (
+            <div key={q.id}>
+              <h3>{q.name}</h3>
+              <div className="catalog">
+                {q.pages.flatMap((page) =>
+                  page.blocks
+                    .filter((b) =>
+                      matches(kit[b.type][0] + " " + page.name + " " + b.title),
+                    )
+                    .map((b) => (
+                      <button key={b.id} onClick={() => clone(b)}>
+                        <Ic type={b.type} />
+                        <span>
+                          {kit[b.type][0]}
+                          <small>
+                            {page.name} ·{" "}
+                            {b.title || b.action || kit[b.type][0]}
+                          </small>
+                        </span>
+                        <Plus />
+                      </button>
+                    )),
+                )}
+              </div>
+            </div>
+          ))}
+        {group === 5 ? (
+          <>
+            <p>
+              {refs.length} fiches publiques · Core 0.4.3. Les blocs intégrés
+              peuvent être ajoutés au projet.
+            </p>
+            {refs.map(([name, desc, guide, props, example, status]) => {
+              const type = Object.keys(core).find((k) => core[k] === name);
+              return (
+                <details key={name}>
+                  <summary>bpm.{name}</summary>
+                  <p>{desc}</p>
+                  {status === "needs-curation" && (
+                    <p>
+                      <b>Choix à arbitrer selon le contexte</b>
+                    </p>
+                  )}
+                  <p>{guide}</p>
+                  <pre>{example}</pre>
+                  <pre>{props}</pre>
+                  {type && (
+                    <button className="primary" onClick={() => add(type)}>
+                      Ajouter au projet
+                    </button>
+                  )}
+                </details>
+              );
+            })}
+          </>
+        ) : (
+          <div className="catalog">
+            {hits.map(([k, [name, g]]) => (
+              <button
+                key={k}
+                title={"Ajouter · " + name}
+                onClick={() => add(k)}
+              >
+                <Ic type={k} />
+                <span>
+                  {name}
+                  <small>{core[k] ? "bpm." + core[k] : groups[g]}</small>
+                </span>
+                <Plus />
+              </button>
+            ))}
+          </div>
+        )}
+        {group < 7 &&
+          group !== -1 &&
+          group !== 6 &&
+          !(group === 5 ? refs : hits).length && <p>Aucun résultat.</p>}
+      </div>
     </>
   );
 }
@@ -399,7 +437,8 @@ export default function Workshop() {
         ? "assistant"
         : model && location.hash !== "#donnees"
           ? "model"
-          : location.hash !== "#donnees" && new URLSearchParams(location.search).get("examples") === "1"
+          : location.hash !== "#donnees" &&
+              new URLSearchParams(location.search).get("examples") === "1"
             ? "library"
             : "",
     ),
@@ -1419,7 +1458,7 @@ export default function Workshop() {
         </Dialog>
       )}
       {modal === "library" && (
-        <Dialog title="Bibliothèque" close={close} wide>
+        <Dialog title="Bibliothèque" close={close} wide library>
           <Library
             activate={activate}
             add={add}
