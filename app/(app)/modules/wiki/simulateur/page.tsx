@@ -13,30 +13,37 @@ import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { STR } from "../strings";
 import "highlight.js/styles/github.css";
 
-const STORAGE_KEY_SANDBOX_TO_NEW = "wiki-sandbox-content";
+import { SANDBOX_KEY } from "../sandbox";
 
 export default function WikiSimulateurPage() {
   const { locale } = useI18n();
   const t = STR[locale];
   const router = useRouter();
   const [content, setContent] = useState(t.sandbox.initialContent);
+  const [transferFailed, setTransferFailed] = useState(false);
   const contentTextareaRef = useRef<HTMLTextAreaElement>(null);
 
   const handleReset = () => {
     if (typeof window !== "undefined" && window.confirm(t.sandbox.confirmReset)) {
+      setTransferFailed(false);
       setContent(t.sandbox.initialContent);
     }
   };
 
   const handleCreateFromContent = () => {
-    if (typeof window !== "undefined") {
-      try {
-        sessionStorage.setItem(STORAGE_KEY_SANDBOX_TO_NEW, content);
-      } catch {
-        // ignore quota
+    if (!content.trim()) return;
+    try {
+      sessionStorage.setItem(SANDBOX_KEY, content);
+      if (sessionStorage.getItem(SANDBOX_KEY) !== content) {
+        setTransferFailed(true);
+        return;
       }
-      router.push("/modules/wiki/new");
+    } catch {
+      setTransferFailed(true);
+      return;
     }
+    setTransferFailed(false);
+    router.push("/modules/wiki/new?source=sandbox");
   };
 
   return (
@@ -62,16 +69,17 @@ export default function WikiSimulateurPage() {
         <span className="text-sm font-medium">
           {t.sandbox.sandboxNotice}
         </span>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 min-w-0">
           <Button variant="outline" size="small" onClick={handleReset} aria-label={t.sandbox.resetLabel}>
             {t.sandbox.reset}
           </Button>
-          <Button variant="primary" size="small" onClick={handleCreateFromContent} aria-label={t.sandbox.createFromContentLabel}>
+          <Button variant="primary" size="small" disabled={!content.trim()} onClick={handleCreateFromContent} aria-label={t.sandbox.createFromContentLabel}>
             {t.sandbox.createFromContent}
           </Button>
         </div>
       </div>
 
+      {transferFailed && <p role="alert" className="my-3 text-sm">{t.sandbox.transferFailed}</p>}
       <h1 className="text-xl font-semibold mb-4" style={{ color: "var(--bpm-text-primary)" }}>
         {t.sandbox.title}
       </h1>
@@ -98,7 +106,7 @@ export default function WikiSimulateurPage() {
           <textarea
             ref={contentTextareaRef}
             value={content}
-            onChange={(e) => setContent(e.target.value)}
+            onChange={(e) => { setTransferFailed(false); setContent(e.target.value); }}
             className="flex-1 min-h-[480px] p-4 font-mono text-sm resize-none border-0 rounded-none w-full"
             style={{
               background: "var(--bpm-bg-primary)",

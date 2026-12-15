@@ -148,6 +148,9 @@ def verify(origin):
     with sync_playwright() as playwright:
         browser = playwright.chromium.launch(executable_path=os.environ["MODULAR_TEST_CHROMIUM"])
         try:
+            from document_browser import check_documents
+            check_documents(browser, origin)
+
             context = browser.new_context(locale="fr-FR", timezone_id="Europe/Paris")
             page = context.new_page()
             page.set_default_timeout(10000)
