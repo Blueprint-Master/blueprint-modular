@@ -3,7 +3,7 @@
  * Any thrown exception = FAIL (names the offending component).
  */
 import { render, cleanup } from "@testing-library/react";
-import { afterEach, describe, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { bpm } from "../src/bpm";
 import { FIXTURES } from "./fixtures";
 
@@ -29,7 +29,12 @@ describe("bpm smoke render", () => {
       const fn = bpm[key] as (props: Record<string, unknown>) => React.ReactElement;
       const props = (FIXTURES[key] ?? {}) as Record<string, unknown>;
       const element = fn(props);
-      render(element);
+      const { container } = render(element);
+      for (const shape of container.querySelectorAll("svg *")) {
+        for (const attribute of Array.from(shape.attributes)) {
+          expect(attribute.value).not.toMatch(/NaN|Infinity/);
+        }
+      }
     });
   }
 });

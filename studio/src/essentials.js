@@ -17,6 +17,79 @@ const titleBody = {
   body: "La lumière évolue avec les saisons.",
 };
 const list = {
+  title: ["Titre principal Core", 1, { title: "Carnet des cimes" }],
+  button: [
+    "Bouton de lecture",
+    3,
+    { title: "Lire l’indice", body: "Suivre les marques bleues." },
+    "Affiche ou masque le texte localement.",
+  ],
+  modal: [
+    "Fenêtre de lecture",
+    3,
+    { title: "Légende", body: "Les points bleus indiquent les sources." },
+    "Titre du bouton et contenu de la fenêtre.",
+  ],
+  drawer: [
+    "Panneau latéral",
+    3,
+    {
+      title: "Conseils de marche",
+      body: "Prendre une gourde et prévoir une veste.",
+    },
+    "Titre du bouton et contenu du panneau.",
+  ],
+  confirmModal: [
+    "Confirmation locale",
+    3,
+    {
+      title: "Valider une étape",
+      body: "Marquer cette étape comme terminée dans cet aperçu ?",
+    },
+    "Choix local, sans envoi ni modification de données distantes.",
+  ],
+  container: [
+    "Encadré de lecture",
+    1,
+    { ...titleBody, value: "16" },
+    "Marge intérieure entière de 0 à 48 pixels.",
+    { value: "Marge intérieure (px)" },
+  ],
+  grid: [
+    "Grille de repères",
+    1,
+    {
+      title: "Itinéraire",
+      lines: "Départ | Col du Pré\nAltitude | 1 703 m\nDurée | 2 h",
+      value: "3",
+    },
+    "De 1 à 4 colonnes. Une ligne par Libellé | Valeur, sans doublon de libellé.",
+    { value: "Colonnes" },
+  ],
+  column: [
+    "Textes en colonnes",
+    1,
+    { title: "Préparatifs", lines: prep, value: "2" },
+    "De 1 à 4 colonnes. " + pair,
+    { value: "Colonnes" },
+  ],
+  scrollContainer: [
+    "Liste défilante",
+    1,
+    {
+      title: "Étapes",
+      lines: "Parking\nSous-bois\nClairière\nRefuge\nSommet\nLac\nRetour",
+      value: "144",
+    },
+    "Une étape par ligne. Hauteur maximale entière de 96 à 640 pixels.",
+    { value: "Hauteur maximale (px)" },
+  ],
+  treeview: [
+    "Arborescence",
+    0,
+    { title: "Parcours", lines: "Aller | Forêt\nAller | Crête\nRetour | Lac" },
+    "Un chemin unique par ligne au format Groupe | Élément.",
+  ],
   title1: ["Titre de niveau 1", 1, { title: "Carnet de voyage" }],
   title2: ["Titre de niveau 2", 1, { title: "Les étapes" }],
   title3: ["Titre de niveau 3", 1, { title: "Le premier jour" }],
@@ -443,6 +516,35 @@ export function problem(x, r, num) {
     ("reference" in d.fields && !numeric(x.reference))
   )
     return "Nombre attendu";
+  if (
+    ["button", "modal", "drawer", "confirmModal"].includes(k) &&
+    x.title.length > 64
+  )
+    return "Libellé limité à 64 caractères.";
+  if (k === "container" && (!Number.isInteger(v) || v < 0 || v > 48))
+    return invalid();
+  if (
+    k === "scrollContainer" &&
+    (!Number.isInteger(v) ||
+      v < 96 ||
+      v > 640 ||
+      r.some((row) => row.length !== 1))
+  )
+    return invalid();
+  if (["column", "grid", "treeview"].includes(k)) {
+    if (r.some((row) => row.length !== 2)) return invalid();
+    if (
+      k !== "treeview" &&
+      (!Number.isInteger(v) || v < 1 || v > Math.min(4, n))
+    )
+      return invalid();
+    const keys = r.map((row) =>
+      JSON.stringify(k === "grid" ? row[0] : row)
+        .normalize("NFC")
+        .toLowerCase(),
+    );
+    if (k !== "column" && new Set(keys).size !== n) return invalid();
+  }
   if (k === "jsonViewer") {
     try {
       const data = JSON.parse(x.body);
