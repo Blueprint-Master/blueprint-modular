@@ -7,14 +7,14 @@ import { interpret } from "../../../components/bpm/interpret";
 
 describe("interpret — niveau (gap orienté)", () => {
   it("valeur >> reference & higher_is_better → favorable, gap > 0", () => {
-    const j = interpret(150, { reference: 100, direction: "higher_is_better" });
+    const j = interpret(150, { reference: 100, severeGap: 50, direction: "higher_is_better" });
     expect(j.level.status).toBe("favorable");
     expect(j.level.gap).toBe(50);
     expect(j.severity).toBe(0);
   });
 
   it("valeur >> reference & lower_is_better → unfavorable (orientation inversée)", () => {
-    const j = interpret(150, { reference: 100, direction: "lower_is_better" });
+    const j = interpret(150, { reference: 100, severeGap: 50, direction: "lower_is_better" });
     expect(j.level.status).toBe("unfavorable");
     expect(j.level.gap).toBe(-50);
     expect(j.severity).toBeGreaterThan(0);
@@ -96,11 +96,11 @@ describe("interpret — tendance (trajectoire v(t))", () => {
 });
 
 describe("interpret — anomalie (comparisonFrame)", () => {
-  it("valeur > 2σ du cadre → abnormal", () => {
+  it("valeur hors limites explicites → abnormal", () => {
     const j = interpret(200, {
       reference: 100,
       direction: "higher_is_better",
-      comparisonFrame: [98, 100, 102, 99, 101],
+      normalRange: [98, 102], comparisonFrame: [98, 100, 102, 99, 101],
     });
     expect(j.anomaly?.status).toBe("abnormal");
   });
@@ -109,7 +109,7 @@ describe("interpret — anomalie (comparisonFrame)", () => {
     const j = interpret(100, {
       reference: 100,
       direction: "higher_is_better",
-      comparisonFrame: [98, 100, 102, 99, 101],
+      normalRange: [98, 102], comparisonFrame: [98, 100, 102, 99, 101],
     });
     expect(j.anomaly?.status).toBe("normal");
   });
@@ -120,9 +120,9 @@ describe("interpret — anomalie (comparisonFrame)", () => {
   });
 });
 
-describe("interpret — sévérité combinée", () => {
-  it("severity ∈ [0,1] et croît avec le cumul des écarts", () => {
-    const ok = interpret(120, { reference: 100, direction: "higher_is_better" });
+describe("interpret — sévérité sur une échelle explicite", () => {
+  it("severity ∈ [0,1] et atteint son maximum au seuil déclaré", () => {
+    const ok = interpret(120, { severeGap: 50, reference: 100, direction: "higher_is_better" });
     const bad = interpret(
       [
         { t: 0, v: 90 },
@@ -130,13 +130,13 @@ describe("interpret — sévérité combinée", () => {
         { t: 2, v: 50 },
       ],
       {
-        reference: 100,
+        reference: 100, severeGap: 50,
         direction: "higher_is_better",
-        comparisonFrame: [98, 100, 102, 99, 101],
+        normalRange: [98, 102], comparisonFrame: [98, 100, 102, 99, 101],
       }
     );
     expect(ok.severity).toBe(0);
-    expect(bad.severity).toBeGreaterThan(0.5);
+    expect(bad.severity).toBe(1);
     expect(bad.severity).toBeLessThanOrEqual(1);
   });
 });
@@ -145,7 +145,7 @@ describe("interpret — échelle du repère", () => {
   it.each([0.2, -0.2])("conserve niveau, tendance et sévérité pour le repère %s exprimé dans deux unités", (reference) => {
     const read = (factor: number) => interpret(
       [{ t: 0, v: reference * factor }, { t: 1, v: (reference + 0.01) * factor }],
-      { reference: reference * factor, direction: "lower_is_better" }
+      { reference: reference * factor, severeGap: 0.02 * factor, direction: "lower_is_better" }
     );
     const euros = read(1);
     const cents = read(100);

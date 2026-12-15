@@ -108,9 +108,9 @@ export function Rating(props: RatingProps) {
           className="text-xs ml-1"
           style={{ color: filledColor }}
         >
-          {judgment.level.gap >= 0 ? "▲" : "▼"}{" "}
+          {judgment.reason ? judgmentLabel(judgment) : <>{judgment.level.gap >= 0 ? "▲" : "▼"}{" "}
           {Math.abs(judgment.level.gap).toFixed(1)} vs cible
-          {judgment.trend ? ` ${trendArrow(judgment)}` : ""}
+          {judgment.trend ? ` ${trendArrow(judgment)}` : ""}</>}
         </span>
       )}
     </div>

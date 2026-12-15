@@ -41,7 +41,7 @@ export interface ProgressProps {
  * @context PARENT: bpm.panel | bpm.card | bpm.tabs. ASSOCIATED: bpm.metric, bpm.slider. FORBIDDEN: aucun.
  */
 export function Progress({
-  value = 0,
+  value,
   max = 1,
   label,
   showValue = true,
@@ -49,19 +49,18 @@ export function Progress({
   context,
 }: ProgressProps) {
   const en = useBpmLocale() === "en";
+  if (value === undefined && !context) value = 0;
+  const judgment = context ? interpret(value ?? NaN, context) : null;
   const current = Array.isArray(value)
-    ? value.length > 0
-      ? [...value].sort(
-          (a, b) =>
-            (a.t instanceof Date ? a.t.getTime() : a.t) -
-            (b.t instanceof Date ? b.t.getTime() : b.t)
-        )[value.length - 1].v
-      : 0
+    ? (judgment ?? interpret(value, {reference: 0, direction:"higher_is_better"})).current
     : value;
-  const judgment =
-    context && Number.isFinite(current)
-      ? interpret(Array.isArray(value) ? value : current, context)
-      : null;
+  if (current == null || !Number.isFinite(current) || !Number.isFinite(max) || max <= 0 ||
+      current < 0 || current > max) {
+    const name = label || (en ? "Progress" : "Progression");
+    const unavailable = en ? "Progress unavailable" : "Progression indisponible";
+    return <div role="progressbar" aria-label={name} aria-valuetext={unavailable}
+      data-judgment="abstain">{name} — {unavailable}</div>;
+  }
   const fillColor = judgment ? judgmentColor(judgment) : "var(--bpm-accent)";
   const pct = max > 0 ? Math.min(100, Math.max(0, (current / max) * 100)) : 0;
   return (
@@ -70,7 +69,8 @@ export function Progress({
       data-judgment={judgment ? judgment.level.status : undefined}
     >
       {(label != null || showValue) && (
-        <div className="flex justify-between items-center mb-1">
+        <div className="flex justify-between items-center mb-1"
+          style={{ display:"flex", gap:8, justifyContent:"space-between", alignItems:"center", marginBottom:6 }}>
           {label != null && (
             <span className="text-sm" style={{ color: "var(--bpm-text-primary)" }}>{label}</span>
           )}
@@ -87,16 +87,16 @@ export function Progress({
         aria-valuemin={0}
         aria-valuemax={max}
         className="bpm-progress-track h-2 rounded-full overflow-hidden"
-        style={{ background: "var(--bpm-bg-secondary)" }}
+        style={{ background: "var(--bpm-bg-secondary, #e2e8f0)", height:8, borderRadius:8, overflow:"hidden" }}
       >
         <div
           className="bpm-progress-fill h-full rounded-full transition-[width]"
-          style={{ width: `${pct}%`, background: fillColor }}
+          style={{ height:"100%", width: `${pct}%`, background: fillColor }}
         />
       </div>
       {judgment && (
-        <div role="status" className="text-xs mt-1" style={{ color: fillColor }}>
-          {judgmentLabel(judgment)}
+        <div role="status" className="text-xs mt-1" style={{ color: fillColor, marginTop:5 }}>
+          {judgmentLabel(judgment, {locale: en ? "en" : "fr"})}
         </div>
       )}
     </div>
