@@ -1,4 +1,5 @@
 import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import React from "react";
 import { cleanup, fireEvent, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -6,7 +7,9 @@ import { ApprovalFlow, type ApprovalStep } from "../../../components/bpm/Approva
 import { approvalDecision } from "../../../components/bpm/approval-flow-contract";
 
 afterEach(cleanup);
-const cases: { scenario: string; steps: unknown; wanted: string[] }[] = JSON.parse(readFileSync(new URL("../../../docs/semantics/approval-flow-cases.json", import.meta.url), "utf8"));
+const cases: { scenario: string; steps: unknown; wanted: string[] }[] = JSON.parse(
+  readFileSync(resolve(__dirname, "../../../docs/semantics/approval-flow-cases.json"), "utf8"),
+);
 
 describe("sequential approval: declared conditions are not authorisation", () => {
   it.each(cases)("$scenario", ({ steps, wanted }) => {
