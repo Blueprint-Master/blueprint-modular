@@ -31,7 +31,11 @@ const nextConfig = {
   output: "standalone",
   outputFileTracingRoot: rootDir,
   outputFileTracingIncludes: {
-    "/api/module-workers/*": ["./bpm/__init__.py", "./bpm/_module_store.py", "./bpm/worker_console.py", "./bpm/webhooks.py", "./bpm/scheduled_exports.py"],
+    // python3 -m bpm.worker_console first executes bpm/__init__.py, which imports studio.
+    "/api/module-workers/*": [
+      "./bpm/__init__.py", "./bpm/studio.py", "./bpm/_module_store.py",
+      "./bpm/worker_console.py", "./bpm/webhooks.py", "./bpm/scheduled_exports.py",
+    ],
   },
   turbopack: { root: rootDir },
   env: {

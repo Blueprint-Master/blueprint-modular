@@ -118,7 +118,18 @@ def concurrent_command(page, endpoint, command):
     return ids[0]
 
 
+def check_worker_import():
+    """Check the installed runtime, without the checkout, PYTHONPATH or a local wheel."""
+    runtime = APP / ".next" / "standalone"
+    subprocess.run(
+        ["python3", "-B", "-E", "-S", "-c", "import bpm.worker_console"],
+        cwd=runtime, check=True, timeout=15,
+    )
+    print("Standalone Python worker import passed", flush=True)
+
+
 def verify(tmp):
+    check_worker_import()
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))
         port = probe.getsockname()[1]
