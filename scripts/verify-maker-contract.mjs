@@ -1,0 +1,89 @@
+/** Run from an isolated installation, with the path to Studio catalogue.json. */
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { inspectCore, linkPlans, generatorInput } from "./maker-contract.mjs";
+
+const studio = JSON.parse(readFileSync(process.argv[2], "utf8"));
+const contract = await inspectCore(process.cwd());
+contract.components = linkPlans(contract, studio);
+const compact = generatorInput(contract);
+const names = compact.components.map((c) => c.name);
+assert.equal(names.length, 188);
+const byName = (key) => compact.components.find((c) => c.name === "bpm." + key);
+const props = (key, required = false) =>
+  byName(key)
+    .props.filter((p) => !required || p.required)
+    .map((p) => p.name);
+assert.deepEqual(props("table", true).sort(), ["columns", "data"]);
+assert.deepEqual(props("page", true), ["children"]);
+assert.ok(props("tabs").includes("tabs") && !props("tabs").includes("length"));
+assert.ok(
+  !props("title1").includes("level") && props("titleBpm").includes("level"),
+);
+assert.ok(byName("spinner").signature.includes("arg?"));
+assert.ok(props("checklist", true).includes("onChange"));
+const column = compact.subTypes.TableColumn.fields.map((p) => p.name);
+assert.ok(column.includes("render") && !column.includes("renderCell"));
+assert.ok(
+  compact.subTypes.DataExplorerAnalyticsProps.fields.some(
+    (p) => p.name === "columns" && p.required,
+  ),
+);
+assert.ok(!props("dataExplorer", true).includes("columns"));
+for (const c of compact.components) {
+  assert.ok(
+    c.props.length && !c.props.some((p) => ["props", "arg"].includes(p.name)),
+    c.name,
+  );
+  assert.equal(
+    new Set(c.props.map((p) => p.name)).size,
+    c.props.length,
+    c.name,
+  );
+}
+assert.equal(byName("skyMap").studio.insertable, false);
+assert.equal(byName("syncStatus").studio.sampleOnly, true);
+assert.equal(byName("syncStatus").studio.configurable, false);
+assert.equal(
+  byName("syncStatus").props.find((p) => p.name === "state").required,
+  true,
+);
+assert.deepEqual(byName("title").studio.fields, ["title"]);
+for (const mutate of [
+  (s) => (s.core = "0.0.0"),
+  (s) => s.schema++,
+  (s) => s.targets.pop(),
+  (s) => s.components.pop(),
+  (s) => (s.components[1] = s.components[0]),
+  (s) => (s.components[0].name = "bpm.unknown"),
+  (s) => (s.components.find((c) => !c.insertable).fields = ["title"]),
+  (s) => (s.components.find((c) => c.insertable && !c.sampleOnly).fields = []),
+  (s) => (s.components.find((c) => c.insertable).fields = ["title", "title"]),
+  (s) => (s.components.find((c) => c.insertable).fields = [" "]),
+  (s) => (s.components.find((c) => c.insertable).sampleOnly = "false"),
+]) {
+  const broken = structuredClone(studio);
+  mutate(broken);
+  assert.throws(() => linkPlans(contract, broken), assert.AssertionError);
+}
+const linked = compact.components.filter((c) => c.studio.insertable);
+console.log(
+  JSON.stringify(
+    {
+      version: contract.version,
+      components: names.length,
+      fullFields: contract.components.reduce((n, c) => n + c.props.length, 0),
+      compactFields: compact.components.reduce((n, c) => n + c.props.length, 0),
+      insertable: linked.length,
+      withFields: linked.filter((c) => c.studio.configurable).length,
+      sampleOnly: linked.filter((c) => c.studio.sampleOnly).length,
+      noFields: linked.filter((c) => !c.studio.configurable).map((c) => c.name),
+      contractSha256: createHash("sha256")
+        .update(JSON.stringify(contract, null, 2) + "\n")
+        .digest("hex"),
+    },
+    null,
+    2,
+  ),
+);

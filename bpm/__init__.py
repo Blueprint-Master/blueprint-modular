@@ -224,6 +224,82 @@ def table(data: Any) -> None:
     _node("table", rows=rows)
 
 
+def data_explorer(data: list[dict], *, columns: Optional[list[dict]] = None,
+                  mode: str = "classic", page_size: Optional[int] = None,
+                  exportable: bool = False) -> None:
+    """Explore flat rows locally. Explicit columns limit which values reach the browser."""
+    import math
+    from datetime import date
+
+    if mode not in ("classic", "analytics") or not isinstance(exportable, bool):
+        raise ValueError("Invalid explorer mode or export option")
+    if mode == "analytics" and (page_size is not None or exportable or not columns):
+        raise ValueError("Analytics requires typed columns and has no CSV or page size option")
+    if page_size is not None and (type(page_size) is not int or not 1 <= page_size <= 2**53 - 1):
+        raise ValueError("Expected a positive safe integer page size")
+    if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
+        raise ValueError("Expected a list of records")
+
+    def valid_key(key):
+        return isinstance(key, str) and bool(key.strip()) and key not in ("__proto__", "constructor", "prototype")
+
+    if columns is None:
+        keys = list(dict.fromkeys(key for row in data for key in row))
+        if not all(valid_key(key) for key in keys):
+            raise ValueError("Expected non-empty field names")
+        columns = [dict(key=key, label=key, sortable=True) for key in keys]
+    elif not isinstance(columns, list) or not columns:
+        raise ValueError("Expected non-empty columns")
+    analytics = mode == "analytics"
+    types = ("string", "number", "date", "enum") if analytics else ("text", "number", "date", "badge")
+    result = []
+    seen = set()
+    for col in columns:
+        if not isinstance(col, dict) or not valid_key(col.get("key")) or col["key"] in seen:
+            raise ValueError("Expected unique column keys")
+        key = col["key"]
+        seen.add(key)
+        kind = col.get("type", None if analytics else "text")
+        if kind not in types or not isinstance(col.get("label"), str) or not col["label"].strip():
+            raise ValueError("Missing or invalid column type or label")
+        allowed = {"key", "label", "type"}
+        if not analytics:
+            allowed.add("sortable")
+            if type(col.get("sortable", False)) is not bool:
+                raise ValueError("Expected boolean sortable")
+        if kind == "enum":
+            allowed.add("enumValues")
+            choices = col.get("enumValues")
+            if (not isinstance(choices, list) or not choices or
+                    not all(isinstance(c, str) and c.strip() for c in choices) or
+                    len(choices) != len(set(choices))):
+                raise ValueError("Expected unique enum values")
+        if set(col) - allowed:
+            raise ValueError("Unsupported column setting")
+        result.append(dict(col))
+
+    rows = []
+    for row in data:
+        visible = {}
+        for col in result:
+            key, kind = col["key"], col.get("type")
+            value = row.get(key)
+            if value is not None:
+                numeric = (type(value) is int and abs(value) <= 2**53 - 1 or
+                           type(value) is float and math.isfinite(value))
+                if (kind == "number" and not numeric or
+                        not numeric and not isinstance(value, (str, bool))):
+                    raise ValueError("Expected a scalar value compatible with the column")
+                if kind == "enum" and value not in col["enumValues"]:
+                    raise ValueError("Unknown enum value")
+                if kind == "date" and (not isinstance(value, str) or date.fromisoformat(value).isoformat() != value):
+                    raise ValueError("Expected YYYY-MM-DD")
+            visible[key] = value
+        rows.append(visible)
+    options = {} if analytics else dict(searchable=True, exportable=exportable, pageSize=page_size or 20)
+    _node("dataExplorer", mode=mode, data=rows, columns=result, **options)
+
+
 def header(text: str) -> None:
     _node("header", text=text)
 
@@ -522,6 +598,7 @@ __all__ = [
     "button",
     "metric",
     "table",
+    "data_explorer",
     "header",
     "subheader",
     "caption",
