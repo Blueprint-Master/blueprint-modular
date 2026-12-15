@@ -1,0 +1,366 @@
+{
+  "cases": 30,
+  "positifs": 8,
+  "negatifs": 22,
+  "ancien": {
+    "exact": 10,
+    "valides": 8,
+    "indus": 16,
+    "exceptions": 4
+  },
+  "baseline": {
+    "exact": 17,
+    "valides": 8,
+    "indus": 12,
+    "exceptions": 1
+  },
+  "candidat": {
+    "exact": 30,
+    "valides": 8,
+    "indus": 0,
+    "exceptions": 0
+  },
+  "records": [
+    {
+      "scenario": "Facture à soumettre",
+      "wanted": [
+        "s1"
+      ],
+      "ancien": [
+        "s1"
+      ],
+      "baseline": [
+        "s1"
+      ],
+      "candidat": [
+        "s1"
+      ]
+    },
+    {
+      "scenario": "Capex · premier valideur en attente",
+      "wanted": [
+        "s1"
+      ],
+      "ancien": [
+        "s1"
+      ],
+      "baseline": [
+        "s1"
+      ],
+      "candidat": [
+        "s1"
+      ]
+    },
+    {
+      "scenario": "Contrôle qualité terminé puis validation",
+      "wanted": [
+        "s2"
+      ],
+      "ancien": [
+        "s2"
+      ],
+      "baseline": [
+        "s2"
+      ],
+      "candidat": [
+        "s2"
+      ]
+    },
+    {
+      "scenario": "Revue documentaire · dispense explicite",
+      "wanted": [
+        "s2"
+      ],
+      "ancien": [
+        "s2"
+      ],
+      "baseline": [
+        "s2"
+      ],
+      "candidat": [
+        "s2"
+      ]
+    },
+    {
+      "scenario": "Achat · deux validations et dispense",
+      "wanted": [
+        "s4"
+      ],
+      "ancien": [
+        "s4"
+      ],
+      "baseline": [
+        "s4"
+      ],
+      "candidat": [
+        "s4"
+      ]
+    },
+    {
+      "scenario": "Révision · dispense déclarée après attente",
+      "wanted": [
+        "s1"
+      ],
+      "ancien": [
+        "s1"
+      ],
+      "baseline": [
+        "s1"
+      ],
+      "candidat": [
+        "s1"
+      ]
+    },
+    {
+      "scenario": "Préfixe approuvé · dernière en attente",
+      "wanted": [
+        "s3"
+      ],
+      "ancien": [
+        "s3"
+      ],
+      "baseline": [
+        "s3"
+      ],
+      "candidat": [
+        "s3"
+      ]
+    },
+    {
+      "scenario": "Responsable nommé · id non numérique",
+      "wanted": [
+        "REV-B"
+      ],
+      "ancien": [
+        "REV-B"
+      ],
+      "baseline": [
+        "REV-B"
+      ],
+      "candidat": [
+        "REV-B"
+      ]
+    },
+    {
+      "scenario": "Dossier clôturé",
+      "wanted": [],
+      "ancien": [],
+      "baseline": [],
+      "candidat": []
+    },
+    {
+      "scenario": "Circuit vide",
+      "wanted": [],
+      "ancien": [],
+      "baseline": [],
+      "candidat": []
+    },
+    {
+      "scenario": "Facture rejetée en amont",
+      "wanted": [],
+      "ancien": [
+        "s2"
+      ],
+      "baseline": [],
+      "candidat": []
+    },
+    {
+      "scenario": "Refus après une approbation",
+      "wanted": [],
+      "ancien": [
+        "s3"
+      ],
+      "baseline": [],
+      "candidat": []
+    },
+    {
+      "scenario": "Refus avant une dispense",
+      "wanted": [],
+      "ancien": [
+        "s3"
+      ],
+      "baseline": [],
+      "candidat": []
+    },
+    {
+      "scenario": "Rejet aval alors qu'une étape reste en attente",
+      "wanted": [],
+      "ancien": [
+        "s1"
+      ],
+      "baseline": [],
+      "candidat": []
+    },
+    {
+      "scenario": "Ordre incohérent · approbation aval",
+      "wanted": [],
+      "ancien": [
+        "s1"
+      ],
+      "baseline": [
+        "s1"
+      ],
+      "candidat": []
+    },
+    {
+      "scenario": "Ordre incohérent · attente intermédiaire",
+      "wanted": [],
+      "ancien": [
+        "s2"
+      ],
+      "baseline": [
+        "s2"
+      ],
+      "candidat": []
+    },
+    {
+      "scenario": "Identifiant en double avec étape approuvée",
+      "wanted": [],
+      "ancien": [
+        "s1",
+        "s1"
+      ],
+      "baseline": [
+        "s1",
+        "s1"
+      ],
+      "candidat": []
+    },
+    {
+      "scenario": "Identifiant en double entre deux attentes",
+      "wanted": [],
+      "ancien": [
+        "s1",
+        "s1"
+      ],
+      "baseline": [
+        "s1",
+        "s1"
+      ],
+      "candidat": []
+    },
+    {
+      "scenario": "Doublon hors nouvelle étape",
+      "wanted": [],
+      "ancien": [
+        "s3"
+      ],
+      "baseline": [
+        "s3"
+      ],
+      "candidat": []
+    },
+    {
+      "scenario": "Identifiant vide",
+      "wanted": [],
+      "ancien": [
+        ""
+      ],
+      "baseline": [
+        ""
+      ],
+      "candidat": []
+    },
+    {
+      "scenario": "Identifiant composé d'espaces",
+      "wanted": [],
+      "ancien": [
+        " "
+      ],
+      "baseline": [
+        " "
+      ],
+      "candidat": []
+    },
+    {
+      "scenario": "Identifiant absent",
+      "wanted": [],
+      "ancien": [
+        null
+      ],
+      "baseline": [
+        null
+      ],
+      "candidat": []
+    },
+    {
+      "scenario": "Identifiant numérique",
+      "wanted": [],
+      "ancien": [
+        12
+      ],
+      "baseline": [
+        12
+      ],
+      "candidat": []
+    },
+    {
+      "scenario": "Statut inconnu",
+      "wanted": [],
+      "ancien": [
+        "s2"
+      ],
+      "baseline": [
+        "s2"
+      ],
+      "candidat": []
+    },
+    {
+      "scenario": "Responsable non identifié",
+      "wanted": [],
+      "ancien": [
+        "s1"
+      ],
+      "baseline": [
+        "s1"
+      ],
+      "candidat": []
+    },
+    {
+      "scenario": "Responsable incompatible",
+      "wanted": [],
+      "ancien": "exception",
+      "baseline": [
+        "s2"
+      ],
+      "candidat": []
+    },
+    {
+      "scenario": "Structure nulle",
+      "wanted": [],
+      "ancien": "exception",
+      "baseline": [],
+      "candidat": []
+    },
+    {
+      "scenario": "Élément nul",
+      "wanted": [],
+      "ancien": "exception",
+      "baseline": "exception",
+      "candidat": []
+    },
+    {
+      "scenario": "Liste non tableau",
+      "wanted": [],
+      "ancien": "exception",
+      "baseline": [],
+      "candidat": []
+    },
+    {
+      "scenario": "Contre-exemple politique collect-all : rejet puis approbation parallèle (hors du circuit séquentiel)",
+      "wanted": [],
+      "ancien": [
+        "s2"
+      ],
+      "baseline": [],
+      "candidat": []
+    }
+  ],
+  "client_transition": {
+    "calls": [
+      "one",
+      "two"
+    ],
+    "afterRejectionButtons": 0
+  }
+}
