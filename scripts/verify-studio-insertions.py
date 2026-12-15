@@ -17,38 +17,48 @@ class Handler(SimpleHTTPRequestHandler):
 def verify(browser, host, names):
     changed = {"bpm." + name for name in (
         "button", "title", "modal", "confirmModal", "drawer", "column", "grid",
+        "masterDetail", "filterPanel", "codeEditor", "jsonEditor",
         "container", "treeview", "scrollContainer",
     )}
     assert changed <= set(names)
     errors, results = [], []
     for width in (390, 1440):
-        page = browser.new_page(viewport=dict(width=width, height=844))
-        page.on("pageerror", lambda e: errors.append(str(e)))
-        page.on("request", lambda r: errors.append(r.url[:100]) if
-                r.url.startswith("http") and not r.url.startswith(host + "/") else None)
-        page.set_default_timeout(5000)
-        page.goto(host + "/atelier/")
+        # Chromium crashed after repeated reloads in a constrained environment.
+        # Start each insertion with isolated storage and release its renderer.
         for i, name in enumerate(names):
-            if i:
-                page.evaluate("localStorage.clear()")
-                page.reload()
+            page = browser.new_page(viewport=dict(width=width, height=844))
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("request", lambda r: errors.append(r.url[:100]) if
+                    r.url.startswith("http") and not r.url.startswith(host + "/") else None)
+            page.set_default_timeout(5000)
+            page.goto(host + "/atelier/")
             page.get_by_role("button", name="Ajouter" if width == 390 else "Bibliothèque", exact=True).first.click()
             options = page.locator(".catalog button")
-            assert options.count() == 139
+            if not i:
+                # The palette also includes Studio-only blocks. Compare actual Core identities.
+                labels = options.locator("small").all_text_contents()
+                refs = [label for label in labels if label.startswith("bpm.")]
+                assert sorted(refs) == sorted(names), (width, refs)
+                assert len(labels) == options.count() == 143
             options.filter(has=page.get_by_text(name, exact=True)).click()
             page.locator("code").and_(page.get_by_text(name, exact=True)).first.wait_for()
             preview = page.frame_locator('iframe[title="Produit interactif"]')
-            block = preview.locator("main > section.selected")
+            # Portable blocks use their own key, Essentials use ui_ and metricRow uses metrics.
+            key = "metrics" if name == "bpm.metricRow" else name.removeprefix("bpm.")
+            block = preview.locator(f"main > section.selected:is(.{key}, .ui_{key})")
             block.wait_for()
             assert block.evaluate("e=>e.childElementCount>0 && e.offsetHeight>0"), name
+            component = block.locator(f'[data-core="{name}"]')
+            if "ui_" + key in block.get_attribute("class").split():
+                assert component.count() == 1, (width, name)
             if name in changed:
                 value = "Essai " + name
                 page.locator("input:visible").first.fill(value)
-                block.locator(f'[data-core="{name}"]').get_by_text(value, exact=True).first.wait_for()
+                component.get_by_text(value, exact=True).first.wait_for()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             results.append(dict(width=width, component=name, block=block.get_attribute("class").split()[0],
                                 edited=name in changed))
-        page.close()
+            page.close()
     assert not errors, errors[:5]
     print(json.dumps(results, indent=2))
 
@@ -57,7 +67,8 @@ if __name__ == "__main__":
     public = Path(__file__).resolve().parents[1] / "public"
     catalog = json.loads((public / "atelier/catalogue.json").read_text())
     names = [c["name"] for c in catalog["components"] if c["insertable"]]
-    assert len(set(names)) == len(names) == 100
+    release = json.loads((public / "atelier/release.json").read_text())
+    assert len(set(names)) == len(names) == release["insertable"] >= 104
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(public))) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:
