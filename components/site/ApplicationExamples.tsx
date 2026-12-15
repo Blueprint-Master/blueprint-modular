@@ -88,8 +88,9 @@ export function ApplicationExamples() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={product.image} referrerPolicy="no-referrer" alt={(en ? "Preview of " : "Aperçu de ") + active.name}
               onError={() => setFailed(active.id)} />
-            <figcaption>{active.name} · {en ? "Screenshot · All rights reserved" : "Capture · Tous droits réservés"}</figcaption>
+            <figcaption>{active.name} · {en ? "Delivered screenshot" : "Capture de livraison"} {product.imageVersion} · {en ? "All rights reserved" : "Tous droits réservés"}</figcaption>
           </figure>}
+          {!product.image && <p className="msKicker">{en ? "Verified screenshot not yet available." : "Capture de livraison vérifiée non disponible."}</p>}
         </section>
         <p className="msRights">{en ? rights.en : rights.fr}</p>
         <details onToggle={e => setPractice(e.currentTarget.open ? active.id : "")}>
