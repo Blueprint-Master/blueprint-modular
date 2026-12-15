@@ -24,3 +24,7 @@ python -m unittest discover -s tests/python -p test_scheduled_exports.py -v
 ~~~
 
 Les 330 lignes de dates.json couvrent les 22 exemples, cinq heures et trois fuseaux. Vérifier chaque due avec bpm.scheduled_exports.next_due(after, frequency, hour, zone). Les tests du catalogue et de la console se lancent dans le processus existant de recette des modules avec des services éphémères isolés. Le test de console utilise un récepteur SMTP local.
+
+## Afficher le fuseau de la planification
+
+Un essai supplémentaire sur ab1082b a montré que l’heure affichée dans la console dépendait du poste de consultation. Le créneau de 08:00 à Paris apparaissait à 02:00 sur un navigateur new-yorkais et le créneau de 08:00 à New York apparaissait à 14:00 à Paris, sans précision du fuseau de lecture. Les instants enregistrés étaient corrects. Afficher l’échéance dans le fuseau de la planification et l’indiquer dans la cellule. En cas de fuseau inconnu du navigateur, afficher explicitement l’instant UTC. Les quatre couples testés sur le banc local avec l’adaptateur Python et une base jetable ont restitué 08:00 dans le fuseau demandé. Le test d’installation contrôle également cette cellule. Le banc local ne valide ni les autorisations de l’API ni une livraison distante.

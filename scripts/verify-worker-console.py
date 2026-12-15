@@ -201,6 +201,9 @@ def verify(tmp):
                 (tmp / "sales.csv").write_bytes(expected)
                 due, frequency = schedules.execute("SELECT due,frequency FROM schedule").fetchone()
                 assert frequency == "weekdays"
+                # Check the scheduled zone on the due cell, not just the frequency label.
+                row = page.get_by_role("row").filter(has_text="finance@example.test")
+                expect(row.get_by_role("cell").nth(3)).to_contain_text("08:00 · Europe/Paris")
                 # Advance only the worker clock to the actual due time saved by the browser.
                 for _ in range(2):
                     exports.tick(schedules, lambda r, f: exports.report_file(tmp, r, f), exports.smtp_sender(), now=due)

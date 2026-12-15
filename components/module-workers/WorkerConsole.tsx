@@ -108,6 +108,22 @@ export function WorkerConsole({ module }: { module: Module }) {
     daily: t("Chaque jour", "Daily"), weekdays: t("Du lundi au vendredi", "Weekdays"), weekly: t("Chaque lundi", "Every Monday"), monthly: t("Le 1ᵉʳ du mois", "First of each month"),
   };
   const date = (value: unknown) => typeof value === "number" ? new Date(value * 1000).toLocaleString(locale) : "—";
+  // The device and the scheduled report may use different local dates.
+  const nextDelivery = (value: unknown, row: Record<string, unknown>) => {
+    if (!row.active || typeof value !== "number") return "—";
+    const due = new Date(value * 1000);
+    if (!Number.isFinite(due.getTime())) return "—";
+    const zone = String(row.zone);
+    try {
+      return due.toLocaleString(locale === "fr" ? "fr-FR" : "en-GB", {
+        timeZone: zone, dateStyle: "short", timeStyle: "short", hourCycle: "h23",
+      }) + " · " + zone;
+    } catch (error) {
+      // A newer worker may know a zone missing from this browser's Intl data.
+      if (error instanceof RangeError) return due.toISOString() + " (UTC)";
+      throw error;
+    }
+  };
   const state = (value: unknown) => states[String(value)] ?? String(value);
   const col = (key: string, label: string, render?: TableColumn["render"]): TableColumn => ({ key, label, render });
   const items = hooks ? [
@@ -118,7 +134,7 @@ export function WorkerConsole({ module }: { module: Module }) {
     col("report", t("Rapport", "Report"), (v, row) => v + "." + row.format),
     col("recipients", t("Destinataires", "Recipients")),
     col("frequency", t("Fréquence", "Frequency"), (v, r) => [state(v), r.hour, r.zone].join(" · ")),
-    col("due", t("Prochain envoi", "Next delivery"), (v, r) => r.active ? date(v) : "—"),
+    col("due", t("Prochain envoi", "Next delivery"), nextDelivery),
   ];
   items.push(col("status", t("État", "Status"), (_, r) => (hooks ? !r.paused : r.active) ? t("Actif", "Active") : t("Suspendu", "Paused")));
   items.push(col("actions", "Actions", (_, r) => {
