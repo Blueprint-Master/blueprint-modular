@@ -495,7 +495,13 @@ def cache_data(fn: F) -> F:
     return fn
 
 
+from .studio import studio_screen, studio_check, studio_export, studio_catalogue
+
 __all__ = [
+    "studio_screen",
+    "studio_check",
+    "studio_export",
+    "studio_catalogue",
     "set_page_config",
     "ai_block",
     "register",

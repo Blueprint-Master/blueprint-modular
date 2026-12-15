@@ -227,3 +227,12 @@ test("moteur autonome, compilation CLI et six outils MCP en stdio", () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test("Une page composée conserve le titre et masque seulement son doublon", () => {
+  const p = blank("app", sample("app"));
+  p.pages[0].blocks[1].title = p.name;
+  assert.match(render(p), /<section hidden="" class="mast">/);
+  assert.match(render(p), /<h1>Sans titre<\/h1>/);
+  p.pages[0].blocks[1].title = "Le détail";
+  assert.doesNotMatch(render(p), /<section hidden="" class="mast">/);
+});

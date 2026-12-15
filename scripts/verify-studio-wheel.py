@@ -1,0 +1,155 @@
+"""Run against the installed wheel, with Node and Playwright. No web service required."""
+import io
+import json
+import os
+from pathlib import Path
+import shutil
+import socket
+import subprocess
+import tempfile
+import time
+from urllib.request import urlopen
+import zipfile
+
+import bpm
+from playwright.sync_api import sync_playwright
+
+
+def exercise(page):
+    field = page.locator('[data-core="bpm.autocomplete"] input')
+    field.fill("Lil")
+    field.press("Enter")
+    assert field.input_value() == "Lille"
+    control = page.locator('[data-core="bpm.pagination"]')
+    control.locator("button").last.click()
+    assert "Cologne" in control.inner_text()
+    return field
+
+
+def verify(work):
+    catalog = bpm.studio_catalogue()
+    controls = [c["name"] for c in catalog["components"] if c["insertable"]]
+    missing = next(c["name"] for c in catalog["components"] if not c["insertable"])
+    assert len(controls) >= 90
+    plan = dict(target="app", title="Les étapes", components=[
+        dict(name="bpm.autocomplete", fields=dict(lines="Lille\nParis\nLyon", title="Départ")),
+        dict(name="bpm.pagination"), dict(name="bpm.spinner"),
+        dict(name="bpm.text", fields=dict(body="Un exemple <em>en texte</em>")),
+    ])
+    report = bpm.studio_check(plan)
+    assert report["valid"] and report["items"][2]["sampleOnly"]
+    assert report["items"][0]["defaults"] == []
+    assert "lines" in report["items"][1]["defaults"]
+    for entry in [dict(name=missing), dict(name="bpm.unknown"),
+                  dict(name="bpm.text", fields=dict(unknown="0")),
+                  dict(name="bpm.pagination", fields=dict(value="0"))]:
+        try:
+            bpm.studio_export(dict(plan, components=[entry]))
+        except ValueError as exc:
+            assert str(exc)
+        else:
+            raise AssertionError(entry)
+    html = work / "studio.html"
+    html.write_bytes(bpm.studio_export(plan))
+    errors = []
+    with sync_playwright() as pw:
+        browser = pw.chromium.launch(executable_path=os.getenv("MODULAR_TEST_CHROMIUM"))
+        page = browser.new_page(offline=True)
+        page.set_default_timeout(5000)
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("request", lambda r: errors.append(r.url[:100]) if r.url.startswith("http") else None)
+        page.goto(html.as_uri())
+        exercise(page)
+        assert page.locator("header:visible").count() == 0
+        assert page.get_by_text("Un exemple <em>en texte</em>", exact=True).count() == 1
+        renders = blocks = 0
+        for target in catalog["targets"]:
+            for start in range(0, len(controls), 15):
+                names = controls[start:start + 15]
+                batch = dict(plan, target=target, components=[dict(name=n) for n in names])
+                data = bpm.studio_export(batch, format="zip")
+                folder = work / target / str(start)
+                folder.mkdir(parents=True, exist_ok=True)
+                (folder / "export.zip").write_bytes(data)
+                with zipfile.ZipFile(io.BytesIO(data)) as archive:
+                    assert archive.testzip() is None
+                    project = json.loads(archive.read("project.json"))
+                    assert project["target"] == target
+                    types = [b["type"] for b in project["pages"][0]["blocks"][2:]]
+                    assert len(types) == len(names)
+                    if target == "extension":
+                        assert json.loads(archive.read("manifest.json"))["manifest_version"] == 3
+                    if target in ("app", "desktop"):
+                        assert "sw.js" in archive.namelist() and "app.webmanifest" in archive.namelist()
+                    archive.extractall(folder)
+                for width in (320, 390, 1024, 1440):
+                    page.set_viewport_size(dict(width=width, height=844))
+                    page.goto((folder / "index.html").as_uri())
+                    page.locator("main").wait_for()
+                    page.evaluate("document.fonts.ready")
+                    assert page.evaluate("""types => {
+                      const rendered = [...document.querySelectorAll('main > section')].slice(2);
+                      return rendered.length === types.length && rendered.every((el,i) =>
+                        el.classList.contains(types[i]) && el.childElementCount && el.offsetHeight > 0) &&
+                        document.documentElement.scrollWidth <= innerWidth &&
+                        !/\\b(NaN|undefined)\\b/.test(document.body.innerText)
+                    }""", types), (target, start, width)
+                    renders += 1
+                    blocks += len(names)
+        print(f"{len(controls)} controls · {renders} renders · {blocks} blocks", flush=True)
+        verify_server(browser, work, plan, missing, errors)
+        browser.close()
+    assert not errors, errors
+
+
+def verify_server(browser, work, plan, missing, errors):
+    app = work / "app.py"
+    invalid = dict(plan, title="Incomplet", components=[{"name": missing}])
+    app.write_text(
+        "import bpm\nbpm.write('<em>Brut</em>')\nbpm.markdown('**Repère**')\n"
+        f"bpm.studio_screen({plan!r})\nbpm.studio_screen({invalid!r})\n",
+        encoding="utf-8",
+    )
+    with socket.socket() as test:
+        test.bind(("127.0.0.1", 0))
+        port = test.getsockname()[1]
+    origin = f"http://127.0.0.1:{port}"
+    env = dict(os.environ, BROWSER="true")
+    env.pop("BPM_SERVER_URL", None)
+    proc = subprocess.Popen([shutil.which("bpm"), "run", str(app), "--port", str(port)], cwd=work, env=env)
+    try:
+        for _ in range(60):
+            try:
+                with urlopen(origin + "/api/nodes", timeout=1) as response:
+                    assert json.load(response)["nodes"][-1]["type"] == "studio_screen"
+                    break
+            except OSError:
+                time.sleep(.1)
+        page = browser.new_page()
+        page.set_default_timeout(6000)
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.on("request", lambda r: errors.append(r.url[:100]) if r.url.startswith("http") and not r.url.startswith(origin + "/") else None)
+        for width in (390, 1440):
+            page.set_viewport_size(dict(width=width, height=844))
+            page.goto(origin)
+            page.get_by_text("<em>Brut</em>", exact=True).wait_for()
+            page.locator("strong", has_text="Repère").wait_for()
+            page.get_by_role("alert").filter(has_text=missing).wait_for()
+            page.get_by_text("Démonstration locale", exact=False).wait_for()
+            frame = page.frame_locator("iframe")
+            field = exercise(frame)
+            with page.expect_response(origin + "/api/nodes"):
+                pass
+            assert field.input_value() == "Lille"
+            assert "Cologne" in frame.locator('[data-core="bpm.pagination"]').inner_text()
+            assert page.evaluate("document.documentElement.scrollWidth<=innerWidth")
+            page.screenshot(path=str(work / f"python-{width}.png"), full_page=True)
+        print("Installed bpm run · two widths · local state, refusal and Markdown passed")
+    finally:
+        proc.terminate()
+        proc.wait(timeout=10)
+
+
+if __name__ == "__main__":
+    with tempfile.TemporaryDirectory() as tmp:
+        verify(Path(os.getenv("MODULAR_PROOFS", tmp)).resolve())
