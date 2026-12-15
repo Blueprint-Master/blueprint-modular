@@ -207,14 +207,14 @@ export function Table({
         return (
           <span
             data-judgment={j.level.status}
-            title={j.reason ? undefined : measureTitle(j.level.difference, col.context.reference, bpmLocale)}
+            title={j.level.status === "abstain" ? undefined : measureTitle(j.level.difference, col.context.reference, bpmLocale)}
             style={{
               color: judgmentColor(j),
               fontWeight: j.level.status === "unfavorable" ? 600 : undefined,
             }}
           >
             {formatted}
-            {j.reason && <small> · {judgmentLabel(j, {locale:bpmLocale})}</small>}
+            {j.level.status === "abstain" && <small> · {judgmentLabel(j, {locale:bpmLocale})}</small>}
           </span>
         );
       }
