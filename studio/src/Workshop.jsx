@@ -84,6 +84,7 @@ import css from "./product.css?raw";
 import { contrast } from "./model.js";
 import { download } from "./export.js";
 import { archive, produce, json, designFiles } from "./pack.js";
+import { restoreProjects, persistProjects, mergeProjectBackup, recoverProjects } from "./projectStore.js";
 const key = "modular-ateliers-v2";
 import { blockIcons, screenIcon } from "./blockIcons.js";
 import { DataView } from "./DataView.jsx";
@@ -381,11 +382,7 @@ function Library({ add, target, all, clone, insert, activate }) {
   );
 }
 function restore() {
-  try {
-    const a = JSON.parse(localStorage.getItem(key));
-    if (a?.length) return a.map(validate);
-  } catch {}
-  return [sample()];
+  return restoreProjects(() => localStorage.getItem(key), validate, sample);
 }
 const fileData = (f) =>
   new Promise((yes, no) => {
@@ -426,8 +423,10 @@ export default function Workshop() {
     const name = params.get("model");
     return specimen(name, params.get("lang") === "en");
   });
-  const [all, setAll] = useState(restore),
+  const [restored] = useState(restore);
+  const [all, setAll] = useState(restored.projects),
     p = all[0];
+  const snapshot = useRef(restored.snapshot);
   const [pageId, to] = useState(p.pages[0].id),
     [selected, pick] = useState(""),
     [tab, show] = useState("Style"),
@@ -448,7 +447,8 @@ export default function Workshop() {
     [past, history] = useState([]),
     [future, redo] = useState([]),
     [error, say] = useState(""),
-    [saved, save] = useState(true),
+    [blocked, blockStorage] = useState(restored.issue),
+    [saveStatus, save] = useState(restored.issue || "saved"),
     [busy, wait] = useState(false),
     [width, measure] = useState(0);
   const canvas = useRef(),
@@ -472,6 +472,38 @@ export default function Workshop() {
   );
   const [baseline, setBaseline] = useState(grid);
   const dirty = !!grid && JSON.stringify(grid) !== JSON.stringify(baseline);
+  const saved = saveStatus === "saved";
+  const unsaved = !saved && all !== restored.projects;
+  const exportSession = () =>
+    download("modular-sauvegarde.json", json(all), "application/json");
+  function recoverSession() {
+    if (blocked !== "invalid") return;
+    if (!confirm("Réactiver la sauvegarde locale ? Une copie brute de l’ancienne sauvegarde sera conservée avant son remplacement. Exportez-la aussi dans un fichier par précaution."))
+      return;
+    const result = recoverProjects(
+      () => localStorage.getItem(key),
+      (value) => localStorage.setItem(key, value),
+      (value) => {
+        let backupKey = key + "-recovery-" + id();
+        while (localStorage.getItem(backupKey) !== null)
+          backupKey = key + "-recovery-" + id();
+        localStorage.setItem(backupKey, value);
+        if (localStorage.getItem(backupKey) !== value) throw Error("Backup failed");
+      },
+      snapshot.current,
+      all,
+      json,
+    );
+    if (result.status === "saved") {
+      snapshot.current = result.snapshot;
+      blockStorage(null);
+      save("saved");
+      info("Sauvegarde réactivée. L’original brut a été conservé.");
+    } else {
+      save(result.status);
+      info("Récupération non terminée. Exportez la session ; l’original n’a pas été écrasé par cette tentative.");
+    }
+  }
   function data() {
     if (grid) return;
     drawer("");
@@ -516,22 +548,28 @@ export default function Workshop() {
       e.preventDefault();
       e.returnValue = true;
     };
-    if (dirty) window.addEventListener("beforeunload", warn);
+    if (dirty || unsaved) window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty]);
+  }, [dirty, unsaved]);
   const info = (msg) => {
     say(msg);
     clearTimeout(timer.current);
     timer.current = setTimeout(() => say(""), 4200);
   };
   useEffect(() => {
-    try {
-      localStorage.setItem(key, json(all));
-      save(true);
-    } catch {
-      save(false);
-    }
-  }, [all]);
+    // Never replace an unreadable or partly invalid collection with the
+    // example project, including after an edit or a React remount.
+    const result = persistProjects(
+      () => localStorage.getItem(key),
+      (value) => localStorage.setItem(key, value),
+      snapshot.current,
+      all,
+      json,
+      blocked,
+    );
+    snapshot.current = result.snapshot;
+    save(result.status);
+  }, [all, blocked]);
   useEffect(() => {
     const o = new ResizeObserver(([entry]) =>
       measure(Math.round(entry.contentRect.width)),
@@ -701,6 +739,18 @@ export default function Workshop() {
       if (kind === "project") {
         if (f.size > 8000000) throw Error("Fichier trop lourd.");
         const parsed = JSON.parse(await f.text());
+        if (Array.isArray(parsed)) {
+          const { copies, projects } = mergeProjectBackup(all, parsed, validate, id);
+          setAll(projects);
+          history([]);
+          redo([]);
+          last.current = {};
+          go(copies[0].pages[0].id);
+          deviceTo(device(copies[0]));
+          close();
+          info(copies.length + " projet(s) importé(s) sans remplacer les précédents.");
+          return;
+        }
         const missing = ["font", "body", "numbers"].filter(
           (k) =>
             ["Mojinobi", "Cadran", "Selene", "Sillage"].includes(parsed?.[k]) &&
@@ -1302,14 +1352,31 @@ export default function Workshop() {
           </div>
           <button
             className="save"
-            onClick={() => output("json")}
-            title="Télécharger le projet"
+            onClick={() => saved ? output("json") : exportSession()}
+            title={saved ? "Télécharger le projet" : "Exporter tous les projets de cette session"}
           >
             {saved ? <CheckCheck /> : <AlertCircle />}
             {saved
               ? "Enregistré sur cet appareil"
-              : "Stockage plein · exporter"}
+              : saveStatus === "conflict"
+                ? "Sauvegarde modifiée ailleurs · exporter"
+                : blocked
+                  ? "Restauration bloquée · exporter"
+                  : "Stockage indisponible · exporter"}
           </button>
+          {restored.issue === "invalid" && (
+            <button
+              className="save"
+              onClick={() => download(
+                "modular-sauvegarde-originale.txt",
+                restored.snapshot,
+                "text/plain",
+              )}
+            >
+              <Download />
+              Sauvegarde d’origine (brute)
+            </button>
+          )}
         </aside>
         <section className="stage">
           <div className="toolbar">
@@ -1523,6 +1590,24 @@ export default function Workshop() {
       )}
       {modal === "projects" && (
         <Dialog title="Mes projets" close={close}>
+          {blocked && (
+            <>
+              <p role="alert">
+                La sauvegarde locale n’a pas pu être restaurée intégralement.
+                Son contenu n’est pas écrasé. Les projets affichés restent
+                en mémoire : exportez la session avant de fermer.
+              </p>
+              {blocked === "invalid" && (
+                <button className="border" onClick={recoverSession}>
+                  Réactiver la sauvegarde locale
+                </button>
+              )}
+            </>
+          )}
+          <button className="border" onClick={exportSession}>
+            <Download />
+            Exporter tous les projets
+          </button>
           {all.map((q) => (
             <div className="between line" key={q.id}>
               <button onClick={() => activate(q)}>

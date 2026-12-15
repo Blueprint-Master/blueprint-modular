@@ -1,0 +1,266 @@
+{
+  "doc": [
+    {
+      "module": "audit-log",
+      "count": 3,
+      "error": "AttributeError",
+      "grouped": false,
+      "exact": false,
+      "localNs": 5198,
+      "input": 143,
+      "output": 2
+    },
+    {
+      "module": "audit-log",
+      "count": 3,
+      "error": "AttributeError",
+      "grouped": false,
+      "exact": false,
+      "localNs": 3365,
+      "input": 132,
+      "output": 2
+    },
+    {
+      "module": "catalogue-produits",
+      "count": 3,
+      "error": "AttributeError",
+      "grouped": false,
+      "exact": false,
+      "localNs": 2554,
+      "input": 148,
+      "output": 2
+    },
+    {
+      "module": "connecteurs",
+      "count": 2,
+      "error": "AttributeError",
+      "grouped": false,
+      "exact": false,
+      "localNs": 2884,
+      "input": 110,
+      "output": 2
+    },
+    {
+      "module": "devis-facturation",
+      "count": 3,
+      "error": "AttributeError",
+      "grouped": false,
+      "exact": false,
+      "localNs": 2774,
+      "input": 158,
+      "output": 2
+    },
+    {
+      "module": "export-planifie",
+      "count": 2,
+      "error": "AttributeError",
+      "grouped": false,
+      "exact": false,
+      "localNs": 1622,
+      "input": 107,
+      "output": 2
+    },
+    {
+      "module": "multi-langue",
+      "count": 3,
+      "error": "AttributeError",
+      "grouped": false,
+      "exact": false,
+      "localNs": 1493,
+      "input": 132,
+      "output": 2
+    },
+    {
+      "module": "notifications-ciblees",
+      "count": 2,
+      "error": "AttributeError",
+      "grouped": false,
+      "exact": false,
+      "localNs": 1402,
+      "input": 101,
+      "output": 2
+    },
+    {
+      "module": "rapports",
+      "count": 2,
+      "error": "AttributeError",
+      "grouped": false,
+      "exact": false,
+      "localNs": 1111,
+      "input": 110,
+      "output": 2
+    },
+    {
+      "module": "referentiels",
+      "count": 3,
+      "error": "AttributeError",
+      "grouped": false,
+      "exact": false,
+      "localNs": 1232,
+      "input": 136,
+      "output": 2
+    },
+    {
+      "module": "reservation-creneaux",
+      "count": 3,
+      "error": "AttributeError",
+      "grouped": false,
+      "exact": false,
+      "localNs": 1172,
+      "input": 171,
+      "output": 2
+    },
+    {
+      "module": "taches",
+      "count": 3,
+      "error": "AttributeError",
+      "grouped": false,
+      "exact": false,
+      "localNs": 1863,
+      "input": 112,
+      "output": 2
+    },
+    {
+      "module": "veille",
+      "count": 3,
+      "error": "AttributeError",
+      "grouped": false,
+      "exact": false,
+      "localNs": 1552,
+      "input": 152,
+      "output": 2
+    }
+  ],
+  "flat": [
+    {
+      "module": "audit-log",
+      "count": 3,
+      "error": null,
+      "grouped": false,
+      "exact": true,
+      "localNs": 6029,
+      "input": 109,
+      "output": 269
+    },
+    {
+      "module": "audit-log",
+      "count": 3,
+      "error": null,
+      "grouped": false,
+      "exact": true,
+      "localNs": 2344,
+      "input": 98,
+      "output": 258
+    },
+    {
+      "module": "catalogue-produits",
+      "count": 3,
+      "error": null,
+      "grouped": false,
+      "exact": true,
+      "localNs": 2824,
+      "input": 114,
+      "output": 274
+    },
+    {
+      "module": "connecteurs",
+      "count": 2,
+      "error": null,
+      "grouped": false,
+      "exact": true,
+      "localNs": 1772,
+      "input": 81,
+      "output": 188
+    },
+    {
+      "module": "devis-facturation",
+      "count": 3,
+      "error": null,
+      "grouped": false,
+      "exact": true,
+      "localNs": 2383,
+      "input": 124,
+      "output": 284
+    },
+    {
+      "module": "export-planifie",
+      "count": 2,
+      "error": null,
+      "grouped": false,
+      "exact": true,
+      "localNs": 2393,
+      "input": 78,
+      "output": 185
+    },
+    {
+      "module": "multi-langue",
+      "count": 3,
+      "error": null,
+      "grouped": false,
+      "exact": true,
+      "localNs": 3595,
+      "input": 98,
+      "output": 258
+    },
+    {
+      "module": "notifications-ciblees",
+      "count": 2,
+      "error": null,
+      "grouped": false,
+      "exact": true,
+      "localNs": 1472,
+      "input": 72,
+      "output": 179
+    },
+    {
+      "module": "rapports",
+      "count": 2,
+      "error": null,
+      "grouped": false,
+      "exact": true,
+      "localNs": 1202,
+      "input": 81,
+      "output": 188
+    },
+    {
+      "module": "referentiels",
+      "count": 3,
+      "error": null,
+      "grouped": false,
+      "exact": true,
+      "localNs": 1512,
+      "input": 102,
+      "output": 262
+    },
+    {
+      "module": "reservation-creneaux",
+      "count": 3,
+      "error": null,
+      "grouped": false,
+      "exact": true,
+      "localNs": 2304,
+      "input": 137,
+      "output": 297
+    },
+    {
+      "module": "taches",
+      "count": 3,
+      "error": null,
+      "grouped": false,
+      "exact": true,
+      "localNs": 1732,
+      "input": 78,
+      "output": 238
+    },
+    {
+      "module": "veille",
+      "count": 3,
+      "error": null,
+      "grouped": false,
+      "exact": true,
+      "localNs": 2073,
+      "input": 118,
+      "output": 254
+    }
+  ]
+}

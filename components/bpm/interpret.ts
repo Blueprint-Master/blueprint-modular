@@ -222,7 +222,7 @@ export function trendArrow(j: Judgment): string {
 
 /** Libellé court du jugement, ex. "▲ +12 vs repère · tendance ↘ · anomalie". */
 export function judgmentLabel(j: Judgment, opts: { locale?: string; unit?: string } = {}): string {
-  if (j.reason) return opts.locale?.startsWith("en") ? "Comparison unavailable" : "Comparaison indisponible";
+  if (j.level.status === "abstain") return opts.locale?.startsWith("en") ? "Comparison unavailable" : "Comparaison indisponible";
   const arrow = j.level.status === "favorable" ? "▲" : j.level.status === "unfavorable" ? "▼" : "•";
   const gapAbs = Math.abs(j.level.gap);
   // Même écriture que la valeur affichée : séparateurs et virgule de la locale, deux
@@ -236,7 +236,7 @@ export function judgmentLabel(j: Judgment, opts: { locale?: string; unit?: strin
   const gapStr = gapAbs.toLocaleString(opts.locale ?? "fr-FR", format);
 
   const unit = opts.unit ? `\u00a0${opts.unit}` : "";
-  const difference = j.level.difference ?? j.level.gap;
+  const difference = j.level.difference;
   const parts = [`${arrow} ${difference >= 0 ? "+" : "−"}${gapStr}${unit} vs repère`];
   if (j.trend) parts.push(`tendance ${trendArrow(j)}`);
   if (j.anomaly?.status === "abnormal") parts.push("anomalie");

@@ -1,5 +1,9 @@
 /** Studio subset. Always instantiate the original React components. */
 import { wrap } from "../wrap";
+import { JsonEditor } from "../../../../components/bpm/JsonEditor";
+import { CodeEditor } from "../../../../components/bpm/CodeEditor";
+import { MasterDetail } from "../../../../components/bpm/MasterDetail";
+import { FilterPanel } from "../../../../components/bpm/FilterPanel";
 export { BpmI18nProvider } from "../../../../components/bpm/i18n";
 import { Accordion } from "../../../../components/bpm/Accordion";
 import { Tabs } from "../../../../components/bpm/Tabs";
@@ -80,6 +84,10 @@ import { ConfirmModal } from "../../../../components/bpm/ConfirmModal";
 import { Title as StudioTitle } from "../StudioTitle";
 
 export const bpm = {
+  jsonEditor: wrap(JsonEditor),
+  codeEditor: wrap(CodeEditor),
+  masterDetail: wrap(MasterDetail),
+  filterPanel: wrap(FilterPanel),
   title: wrap(StudioTitle),
   button: wrap(Button),
   container: wrap(Container),

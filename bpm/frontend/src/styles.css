@@ -114,6 +114,8 @@ html, body {
   gap: 12px;
 }
 
+.bpm-metrics-row > * { flex: 1 1 160px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
+
 .bpm-metric-card {
   display: flex;
   flex-direction: column;
