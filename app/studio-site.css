@@ -149,3 +149,10 @@ html:has(.studioSite){scrollbar-gutter:auto;background:#fff}
 .msPractice{margin:6px 0 18px;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
 @media(max-width:1000px){.msProduct{grid-column:1/-1}}
 @media(max-width:760px){.msProductIntro,.msPractice{grid-template-columns:minmax(0,1fr)}.msProductView img{max-height:310px}}
+
+.studioSite .msScroll button.msProductRow{display:flex;align-items:center;gap:12px;overflow-wrap:anywhere}
+.msThumb{display:grid;place-items:center;flex:none;width:36px;height:36px;border-radius:9px;overflow:hidden;background:var(--light);color:var(--blue)}
+.msAppIcon{margin-bottom:16px;border-radius:15px}
+.msProductView{grid-template-columns:minmax(0,1fr)}
+.msProductView img{width:auto;height:auto}
+.msProductView figcaption{text-align:center}

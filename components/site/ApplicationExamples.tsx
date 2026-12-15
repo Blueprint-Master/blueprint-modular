@@ -54,8 +54,14 @@ export function ApplicationExamples() {
           <span aria-live="polite">{matches.length}</span>
         </label>
         <div className="msScroll">{matches.map(item =>
-          <button key={item.id} aria-pressed={item === active} onClick={() => select(item.id)}>
-            {item.name}<small>{en ? applications[item.id].en : applications[item.id].fr}</small>
+          <button className="msProductRow" key={item.id} aria-pressed={item === active} onClick={() => select(item.id)}>
+            <span className="msThumb" aria-hidden="true">
+              {applications[item.id].icon ?
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={applications[item.id].icon} width="36" height="36" alt="" loading="lazy"
+                  onError={e => {e.currentTarget.hidden = true;}} /> : item.name.slice(0, 1)}
+            </span>
+            <span>{item.name}<small>{en ? applications[item.id].en : applications[item.id].fr}</small></span>
           </button>)}</div>
         {active && <select aria-label={en ? "Choose an app" : "Choisir une application"}
           value={active.id} onChange={e => select(e.target.value)}>
@@ -65,6 +71,11 @@ export function ApplicationExamples() {
       {active ? <div className="msProduct" key={active.id}>
         <section className="msProductIntro">
           <div className="msSpecs">
+            {product.icon && (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={product.icon} width="64" height="64" className="msAppIcon" alt=""
+                onError={e => {e.currentTarget.hidden = true;}} />
+            )}
             <p className="msKicker">{en ? product.en : product.fr}</p>
             <h2>{active.name}</h2>
             <p>{en ? product.description : product.summary}</p>
@@ -77,7 +88,7 @@ export function ApplicationExamples() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={product.image} referrerPolicy="no-referrer" alt={(en ? "Preview of " : "Aperçu de ") + active.name}
               onError={() => setFailed(active.id)} />
-            <figcaption>{active.name} · {en ? "Product preview" : "Aperçu du produit"}</figcaption>
+            <figcaption>{active.name} · {en ? "Screenshot · All rights reserved" : "Capture · Tous droits réservés"}</figcaption>
           </figure>}
         </section>
         <p className="msRights">{en ? rights.en : rights.fr}</p>

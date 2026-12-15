@@ -97,8 +97,11 @@ La galerie et Studio partent du même fichier showcases.js. L’interface de la 
 
 ## Galerie des applications · 15 décembre 2026
 
-La version précédente ouvrait directement un exercice sous le nom du produit. La fiche de l’application présente désormais son usage, son site lorsqu’il est identifié et, si disponible, un visuel du site. Une erreur de chargement laisse la fiche utilisable. Le clic sur un lien sortant est volontaire. Le dépôt ne contient aucun nouveau fichier d’installation, visuel source, lien de livraison privé ou donnée de compte.
+La version précédente ouvrait directement un exercice sous le nom du produit. La fiche de l’application présente désormais son usage, son site lorsqu’il est identifié et, si disponible, une vignette autorisée. Une erreur de chargement laisse la fiche utilisable. Le clic sur un lien sortant est volontaire. Le dépôt ne contient aucun nouveau fichier d’installation, visuel source, lien de livraison privé ou donnée de compte.
 
 Les exercices restent disponibles dans une section distincte. Les signets historiques fonctionnent. Dans les nouveaux exports, exercise-01 à exercise-35 remplacent les noms de produits comme identifiants. Le titre du plan et du projet décrit l’action. Le JSON global est projeté sur une liste explicite de champs sans contenu des fiches. Les anciens fichiers déjà téléchargés restent inchangés.
 
 La licence du code de Modular demeure en vigueur. Aucune licence sur les applications externes, leurs logos ou leurs noms n’est accordée par la galerie. La présentation d’une application ne vaut ni dépôt de marque ni constat juridique de titularité. Les pièces de propriété, d’antériorité et de distribution restent hors du dépôt public.
+
+
+La publication autorisée se limite à 29 icônes de 88 pixels et 12 captures réduites à 640 × 480 pixels au maximum. Les WebP sans métadonnées sont isolés dans public/product-previews avec une notice dédiée. Les fiches sans visuel vérifié gardent leur libellé. Les exercices et les fichiers exportés n'intègrent aucune de ces vignettes.

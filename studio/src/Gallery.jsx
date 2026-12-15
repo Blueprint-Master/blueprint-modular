@@ -44,6 +44,9 @@ export function Gallery({ Frame, activate }) {
             <ChevronDown />
           </span>
         </label>
+        {product.icon && <img key={id} alt="" width="56" height="56" style={{borderRadius: 13}}
+          src={"https://blueprint-modular.com" + product.icon} referrerPolicy="no-referrer"
+          onError={e => {e.currentTarget.hidden = true;}} />}
         <h3>{s.name}</h3>
         <p>{product.summary}</p>
         <a href={product.url || page} target="_blank" rel="noopener noreferrer">
@@ -51,7 +54,7 @@ export function Gallery({ Frame, activate }) {
         </a>
         {product.image && failed !== id && (
           <img alt={"Aperçu de " + s.name} referrerPolicy="no-referrer"
-            src={product.image} style={{display: "block", maxWidth: "100%", maxHeight: 240, margin: "16px auto"}}
+            src={"https://blueprint-modular.com" + product.image} style={{display: "block", maxWidth: "100%", maxHeight: 240, margin: "16px auto"}}
             onError={() => fail(id)} />
         )}
         <p><small>{rights.fr}</small></p>
