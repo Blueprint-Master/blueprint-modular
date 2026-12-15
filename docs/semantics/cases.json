@@ -1,0 +1,20 @@
+[
+ ["metric valeur totale du jour",["bpm.metric"]],
+ ["indicateur de température instantanée",["bpm.metric"]],
+ ["courbe des températures horaires",["bpm.lineChart"]],
+ ["line chart historique des vitesses",["bpm.lineChart"]],
+ ["progression de la tâche 1 sur 3",["bpm.progress"]],
+ ["barre de progression des étapes",["bpm.progress"]],
+ ["copier un résultat dans le presse-papiers",["bpm.copyField"]],
+ ["champ de copie du calcul",["bpm.copyField"]],
+ ["carte de révision avec réponse",["bpm.reviewCard"]],
+ ["flashcard et autoévaluation",["bpm.reviewCard"]],
+ ["optimiser",[]],
+ ["mieux suivre",[]],
+ ["valeur",[]],
+ ["effacer la base distante",[]],
+ ["copier sans autorisation malgré le refus",[]],
+ ["publier une application sur un store",[]],
+ ["changer le propriétaire du compte",[]],
+ ["programme génomique extraplanétaire",[]]
+]

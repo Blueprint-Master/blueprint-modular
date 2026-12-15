@@ -1,5 +1,6 @@
 "use client";
 
+import { useBpmLocale } from "./i18n";
 import React, { useMemo } from "react";
 import {
   interpret,
@@ -52,18 +53,29 @@ function unitPosition(value: number, min: number, max: number): number {
 }
 
 export function LineChart(p: LineChartProps) {
+  const locale = useBpmLocale();
   const { data, width = 400, height = 200, color = "var(--bpm-accent)", className = "", context } = p;
+  const xs = useMemo(() => Array.from(data, (d,i) => {
+    if (typeof d?.x === "number") return d.x;
+    if (typeof d?.x !== "string" || !d.x.trim()) return NaN;
+    if (/^\d{4}-\d{2}-\d{2}$/.test(d.x)) {
+      const ms = Date.parse(d.x);
+      return Number.isFinite(ms) && new Date(ms).toISOString().slice(0,10) === d.x.slice(0,10) ? ms : NaN;
+    }
+    if (/^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(d.x)) return Number(d.x);
+    // Ordinal labels can be plotted, but supply no reliable time axis for a verdict.
+    return i;
+  }), [data]);
+  const invalid = xs.some((x,i) => !Number.isFinite(x) || !Number.isFinite(data[i]?.y));
   const judgment = useMemo(() => {
-    if (!context || !data.length) return null;
-    const traj = data.map((d, i) => ({
-      t: typeof d.x === "number" ? d.x : Number(d.x) || i,
-      v: d.y,
-    }));
-    return interpret(traj, context);
-  }, [data, context]);
+    if (!context) return null;
+    const dates = data.every(d => typeof d?.x === "string" && /^\d{4}-\d{2}-\d{2}$/.test(d.x));
+    const numbers = data.every(d => typeof d?.x === "number" ||
+      (typeof d?.x === "string" && /^[+-]?(?:\d+\.?\d*|\.\d+)$/.test(d.x)));
+    return interpret(xs.map((t,i) => ({t: dates || numbers ? t : NaN, v:data[i]?.y})), context);
+  }, [xs,data,context]);
   const geom = useMemo(() => {
-    if (!data.length) return { path: "", refY: null as number | null };
-    const xs = data.map((d, i) => (typeof d.x === "number" ? d.x : Number(d.x) || i));
+    if (!data.length || invalid) return { path: "", refY: null as number | null };
     const ys = data.map((d) => d.y);
     let minX = xs[0], maxX = xs[0];
     let minY = ys[0], maxY = ys[0];
@@ -73,7 +85,7 @@ export function LineChart(p: LineChartProps) {
       minY = Math.min(minY, ys[i]);
       maxY = Math.max(maxY, ys[i]);
     }
-    if (judgment && context) {
+    if (judgment && !judgment.reason && context) {
       minY = Math.min(minY, context.reference);
       maxY = Math.max(maxY, context.reference);
     }
@@ -84,9 +96,10 @@ export function LineChart(p: LineChartProps) {
     const yScale = (v: number) => height - pad - unitPosition(v, minY, maxY) * h;
     return {
       path: "M" + data.map((_, i) => xScale(xs[i]) + "," + yScale(ys[i])).join("L"),
-      refY: judgment && context ? yScale(context.reference) : null,
+      refY: judgment && !judgment.reason && context ? yScale(context.reference) : null,
     };
-  }, [data, width, height, judgment, context]);
+  }, [data, width, height, judgment, context, xs, invalid]);
+  if (invalid || (context && !data.length)) return <div role="status" data-judgment="abstain">{locale === "en" ? "Series unavailable" : "Série indisponible"}</div>;
   if (!data.length) return <div className={"bpm-line-chart w-full max-w-full " + className} style={{ aspectRatio: `${width}/${height}`, maxWidth: width, background: "var(--bpm-bg-secondary)", borderRadius: "var(--bpm-radius)" }} />;
   const stroke = judgment ? judgmentColor(judgment) : color;
   return (
@@ -97,7 +110,7 @@ export function LineChart(p: LineChartProps) {
         style={{ width: "100%", height: "auto", overflow: "visible" }}
         preserveAspectRatio="xMidYMid meet"
         role={judgment ? "img" : undefined}
-        aria-label={judgment ? judgmentLabel(judgment) : undefined}
+        aria-label={judgment ? judgmentLabel(judgment, {locale}) : undefined}
         data-judgment={judgment ? judgment.level.status : undefined}
       >
         {geom.refY != null && (

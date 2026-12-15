@@ -111,9 +111,9 @@ export function Metric({
   deltaType = "normal",
   help = null,
   deltaDecimals = 0,
-  currency = "EUR",
+  currency,
   valueLocale,
-  valueDecimals = 0,
+  valueDecimals,
   valueGrouping = true,
   border = true,
   icon = null,
@@ -131,24 +131,12 @@ export function Metric({
   const clickable = typeof onClick === "function";
   // ── Jugement (additif) : trajectoire → dernier point + tendance ──────────
   const trajectory = Array.isArray(value) ? value : null;
-  const sortedTraj = trajectory
-    ? [...trajectory].sort(
-        (a, b) =>
-          (a.t instanceof Date ? a.t.getTime() : a.t) -
-          (b.t instanceof Date ? b.t.getTime() : b.t)
-      )
+  const judgment: Judgment | null = context
+    ? interpret(typeof value === "number" || Array.isArray(value) ? value : NaN, context)
     : null;
-  const numericValue = sortedTraj
-    ? sortedTraj.length > 0
-      ? sortedTraj[sortedTraj.length - 1].v
-      : NaN
-    : typeof value === "number"
-      ? value
-      : NaN;
-  const judgment: Judgment | null =
-    context && Number.isFinite(numericValue)
-      ? interpret(sortedTraj ?? numericValue, context)
-      : null;
+  const sortedTraj = trajectory && !judgment?.reason && Array.from(trajectory).every(p => p && Number.isFinite(p.v))
+    ? [...trajectory].sort((a,b) => Number(a.t) - Number(b.t)) : null;
+  const numericValue = sortedTraj?.length ? sortedTraj[sortedTraj.length - 1].v : NaN;
   const trendToSparkline: Record<string, SparklineTrend> = {
     improving: "up",
     worsening: "down",
@@ -161,7 +149,8 @@ export function Metric({
     JPY: "¥",
     CHF: "CHF",
   };
-  const sym = currency && currency !== "%" ? (symbols[currency] ?? currency) : "";
+  currency ??= context ? context.measures?.observed?.unit ?? "" : "EUR";
+  const sym = typeof currency === "string" && currency && currency !== "%" ? (Object.prototype.hasOwnProperty.call(symbols,currency) ? symbols[currency] : currency) : "";
   const locale = valueLocale ?? "fr-FR";
   // Écart au repère : en points pour un taux, dans la devise sinon (cf. differenceUnit de l'artefact).
   const judgmentFormat = { locale, unit: judgmentUnit || (currency === "%" ? "pt" : sym || undefined) };
@@ -179,12 +168,15 @@ export function Metric({
     if (!currency || currency === "") return `${sign}${fmt}`;
     return `${sign}${fmt} ${sym}`;
   };
+  const displayNumber = (n: number) => valueDecimals == null && context
+    ? n.toLocaleString(locale, { maximumSignificantDigits: 17, useGrouping: valueGrouping })
+    : formatWithLocale(n, valueDecimals ?? 0);
   const displayValue = Array.isArray(value)
     ? Number.isFinite(numericValue)
-      ? formatWithLocale(numericValue, valueDecimals)
+      ? displayNumber(numericValue)
       : "—"
     : typeof value === "number"
-      ? formatWithLocale(value, valueDecimals)
+      ? Number.isFinite(value) ? displayNumber(value) : "—"
       : value;
   const suppliedText = typeof delta === "string" ? delta : "";
   const deltaStr = suppliedText.trim();

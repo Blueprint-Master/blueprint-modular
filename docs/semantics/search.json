@@ -1,0 +1,866 @@
+{
+  "inputBytes": [
+    16679,
+    123929,
+    289921
+  ],
+  "sets": {
+    "public": {
+      "counts": [
+        {
+          "hits": 6,
+          "top3": 6,
+          "wrong": 3,
+          "abstainedPositive": 1,
+          "falsePositive": 6,
+          "abstainedNegative": 2,
+          "responseBytes": 19381,
+          "ms": [
+            18.52,
+            17.89,
+            18.02
+          ]
+        },
+        {
+          "hits": 6,
+          "top3": 6,
+          "wrong": 3,
+          "abstainedPositive": 1,
+          "falsePositive": 6,
+          "abstainedNegative": 2,
+          "responseBytes": 23742,
+          "ms": [
+            78.77,
+            79,
+            79.62
+          ]
+        },
+        {
+          "hits": 3,
+          "top3": 6,
+          "wrong": 6,
+          "abstainedPositive": 1,
+          "falsePositive": 6,
+          "abstainedNegative": 2,
+          "responseBytes": 29536,
+          "ms": [
+            139.66,
+            162.63,
+            142.34
+          ]
+        }
+      ],
+      "loss": [
+        3,
+        4,
+        6
+      ],
+      "gain": [
+        2,
+        8,
+        9
+      ],
+      "ranks": [
+        {
+          "id": 1,
+          "negative": false,
+          "first": [
+            "bpm.metric",
+            "bpm.metric",
+            "bpm.metric"
+          ],
+          "rank": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": 2,
+          "negative": false,
+          "first": [
+            "bpm.spinner",
+            "bpm.spinner",
+            "bpm.machineStatus"
+          ],
+          "rank": [
+            null,
+            null,
+            2
+          ]
+        },
+        {
+          "id": 3,
+          "negative": false,
+          "first": [
+            "bpm.lineChart",
+            "bpm.lineChart",
+            "bpm.airportBoard"
+          ],
+          "rank": [
+            1,
+            1,
+            6
+          ]
+        },
+        {
+          "id": 4,
+          "negative": false,
+          "first": [
+            "bpm.lineChart",
+            "bpm.lineChart",
+            "bpm.predictiveChart"
+          ],
+          "rank": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "id": 5,
+          "negative": false,
+          "first": [
+            "bpm.progress",
+            "bpm.progress",
+            "bpm.progress"
+          ],
+          "rank": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": 6,
+          "negative": false,
+          "first": [
+            "bpm.progress",
+            "bpm.progress",
+            "bpm.statusTracker"
+          ],
+          "rank": [
+            1,
+            1,
+            2
+          ]
+        },
+        {
+          "id": 7,
+          "negative": false,
+          "first": [
+            "bpm.copyField",
+            "bpm.copyField",
+            "bpm.copyField"
+          ],
+          "rank": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": 8,
+          "negative": false,
+          "first": [
+            "bpm.locationField",
+            "bpm.locationField",
+            "bpm.locationField"
+          ],
+          "rank": [
+            9,
+            9,
+            8
+          ]
+        },
+        {
+          "id": 9,
+          "negative": false,
+          "first": [
+            "bpm.card",
+            "bpm.card",
+            "bpm.card"
+          ],
+          "rank": [
+            14,
+            14,
+            10
+          ]
+        },
+        {
+          "id": 10,
+          "negative": false,
+          "first": [
+            null,
+            null,
+            null
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 11,
+          "negative": true,
+          "first": [
+            null,
+            null,
+            null
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 12,
+          "negative": true,
+          "first": [
+            "bpm.checklist",
+            "bpm.checklist",
+            "bpm.checklist"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 13,
+          "negative": true,
+          "first": [
+            "bpm.metric",
+            "bpm.metric",
+            "bpm.metric"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 14,
+          "negative": true,
+          "first": [
+            "bpm.signaturePad",
+            "bpm.signaturePad",
+            "bpm.signaturePad"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 15,
+          "negative": true,
+          "first": [
+            "bpm.codeBlock",
+            "bpm.codeBlock",
+            "bpm.codeBlock"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 16,
+          "negative": true,
+          "first": [
+            "bpm.airportBoard",
+            "bpm.airportBoard",
+            "bpm.theme"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 17,
+          "negative": true,
+          "first": [
+            "bpm.offlineIndicator",
+            "bpm.offlineIndicator",
+            "bpm.metric"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 18,
+          "negative": true,
+          "first": [
+            null,
+            null,
+            null
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    },
+    "transfer": {
+      "counts": [
+        {
+          "hits": 3,
+          "top3": 4,
+          "wrong": 18,
+          "abstainedPositive": 14,
+          "falsePositive": 0,
+          "abstainedNegative": 0,
+          "responseBytes": 11334,
+          "ms": [
+            26.23,
+            23.87,
+            23.64
+          ]
+        },
+        {
+          "hits": 3,
+          "top3": 4,
+          "wrong": 23,
+          "abstainedPositive": 9,
+          "falsePositive": 0,
+          "abstainedNegative": 0,
+          "responseBytes": 18238,
+          "ms": [
+            140.19,
+            113.13,
+            113.93
+          ]
+        },
+        {
+          "hits": 4,
+          "top3": 6,
+          "wrong": 25,
+          "abstainedPositive": 6,
+          "falsePositive": 0,
+          "abstainedNegative": 0,
+          "responseBytes": 45734,
+          "ms": [
+            211.68,
+            217.67,
+            210.98
+          ]
+        }
+      ],
+      "loss": [],
+      "gain": [
+        1,
+        3,
+        4,
+        10,
+        23,
+        34
+      ],
+      "ranks": [
+        {
+          "id": 1,
+          "negative": false,
+          "first": [
+            "bpm.airportBoard",
+            "bpm.airportBoard",
+            "bpm.fontSpecimen"
+          ],
+          "rank": [
+            4,
+            4,
+            3
+          ]
+        },
+        {
+          "id": 2,
+          "negative": false,
+          "first": [
+            null,
+            null,
+            null
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 3,
+          "negative": false,
+          "first": [
+            null,
+            "bpm.title1",
+            "bpm.title1"
+          ],
+          "rank": [
+            null,
+            null,
+            5
+          ]
+        },
+        {
+          "id": 4,
+          "negative": false,
+          "first": [
+            "bpm.sparkline",
+            "bpm.sparkline",
+            "bpm.sparkline"
+          ],
+          "rank": [
+            null,
+            null,
+            4
+          ]
+        },
+        {
+          "id": 5,
+          "negative": false,
+          "first": [
+            null,
+            null,
+            null
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 6,
+          "negative": false,
+          "first": [
+            "bpm.skyMap",
+            "bpm.skyMap",
+            "bpm.skyMap"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 7,
+          "negative": false,
+          "first": [
+            null,
+            null,
+            null
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 8,
+          "negative": false,
+          "first": [
+            "bpm.emailComposer",
+            "bpm.emailComposer",
+            "bpm.emailComposer"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 9,
+          "negative": false,
+          "first": [
+            "bpm.flightMap",
+            "bpm.flightMap",
+            "bpm.flightMap"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 10,
+          "negative": false,
+          "first": [
+            "bpm.airportBoard",
+            "bpm.airportBoard",
+            "bpm.segmentedControl"
+          ],
+          "rank": [
+            2,
+            2,
+            1
+          ]
+        },
+        {
+          "id": 11,
+          "negative": false,
+          "first": [
+            null,
+            null,
+            null
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 12,
+          "negative": false,
+          "first": [
+            "bpm.invoiceTemplate",
+            "bpm.invoiceTemplate",
+            "bpm.locationField"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 13,
+          "negative": false,
+          "first": [
+            null,
+            "bpm.transition",
+            "bpm.timeInput"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 14,
+          "negative": false,
+          "first": [
+            null,
+            null,
+            "bpm.mapView"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 15,
+          "negative": false,
+          "first": [
+            "bpm.stepper",
+            "bpm.stepper",
+            "bpm.stepper"
+          ],
+          "rank": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": 16,
+          "negative": false,
+          "first": [
+            null,
+            "bpm.tabs",
+            "bpm.tabs"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 17,
+          "negative": false,
+          "first": [
+            null,
+            null,
+            null
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 18,
+          "negative": false,
+          "first": [
+            "bpm.segmentedControl",
+            "bpm.segmentedControl",
+            "bpm.segmentedControl"
+          ],
+          "rank": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": 19,
+          "negative": false,
+          "first": [
+            "bpm.orbitalSystem",
+            "bpm.orbitalSystem",
+            "bpm.passwordField"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 20,
+          "negative": false,
+          "first": [
+            null,
+            null,
+            null
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 21,
+          "negative": false,
+          "first": [
+            "bpm.fontSpecimen",
+            "bpm.fontSpecimen",
+            "bpm.fontSpecimen"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 22,
+          "negative": false,
+          "first": [
+            "bpm.masterDetail",
+            "bpm.masterDetail",
+            "bpm.transition"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 23,
+          "negative": false,
+          "first": [
+            "bpm.commandPalette",
+            "bpm.commandPalette",
+            "bpm.commandPalette"
+          ],
+          "rank": [
+            4,
+            4,
+            2
+          ]
+        },
+        {
+          "id": 24,
+          "negative": false,
+          "first": [
+            "bpm.locationField",
+            "bpm.locationField",
+            "bpm.emailComposer"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 25,
+          "negative": false,
+          "first": [
+            "bpm.segmentedControl",
+            "bpm.segmentedControl",
+            "bpm.segmentedControl"
+          ],
+          "rank": [
+            1,
+            1,
+            1
+          ]
+        },
+        {
+          "id": 26,
+          "negative": false,
+          "first": [
+            "bpm.highlightBox",
+            "bpm.highlightBox",
+            "bpm.highlightBox"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 27,
+          "negative": false,
+          "first": [
+            null,
+            "bpm.container",
+            "bpm.commentThread"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 28,
+          "negative": false,
+          "first": [
+            null,
+            null,
+            "bpm.locationField"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 29,
+          "negative": false,
+          "first": [
+            null,
+            null,
+            "bpm.emailComposer"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 30,
+          "negative": false,
+          "first": [
+            "bpm.dataExplorer",
+            "bpm.dataExplorer",
+            "bpm.dataExplorer"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 31,
+          "negative": false,
+          "first": [
+            "bpm.scrollContainer",
+            "bpm.scrollContainer",
+            "bpm.scrollContainer"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 32,
+          "negative": false,
+          "first": [
+            "bpm.moonPhase",
+            "bpm.moonPhase",
+            "bpm.moonPhase"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 33,
+          "negative": false,
+          "first": [
+            "bpm.richTextEditor",
+            "bpm.richTextEditor",
+            "bpm.richTextEditor"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        },
+        {
+          "id": 34,
+          "negative": false,
+          "first": [
+            "bpm.fontSpecimen",
+            "bpm.fontSpecimen",
+            "bpm.fontSpecimen"
+          ],
+          "rank": [
+            null,
+            null,
+            6
+          ]
+        },
+        {
+          "id": 35,
+          "negative": false,
+          "first": [
+            null,
+            "bpm.metric",
+            "bpm.title"
+          ],
+          "rank": [
+            null,
+            null,
+            null
+          ]
+        }
+      ]
+    }
+  }
+}

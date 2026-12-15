@@ -1,0 +1,224 @@
+{
+  "base": "bf4ab705babb155bd3e54920b6b5cd2f815db6e5",
+  "results": [
+    {
+      "method": "simple",
+      "valid": 5,
+      "falseVerdicts": 12
+    },
+    {
+      "method": "previous",
+      "valid": 6,
+      "falseVerdicts": 20
+    },
+    {
+      "method": "candidate",
+      "valid": 6,
+      "falseVerdicts": 0
+    }
+  ],
+  "rows": [
+    {
+      "id": "temperatures",
+      "expected": "favorable",
+      "simple": "favorable",
+      "previous": "favorable",
+      "candidate": "favorable"
+    },
+    {
+      "id": "speed",
+      "expected": "favorable",
+      "simple": "favorable",
+      "previous": "favorable",
+      "candidate": "favorable"
+    },
+    {
+      "id": "result",
+      "expected": "neutral",
+      "simple": "neutral",
+      "previous": "neutral",
+      "candidate": "neutral"
+    },
+    {
+      "id": "progress",
+      "expected": "unfavorable",
+      "simple": "unfavorable",
+      "previous": "unfavorable",
+      "candidate": "unfavorable"
+    },
+    {
+      "id": "band",
+      "expected": "neutral",
+      "simple": "unfavorable",
+      "previous": "neutral",
+      "candidate": "neutral"
+    },
+    {
+      "id": "zero",
+      "expected": "neutral",
+      "simple": "neutral",
+      "previous": "neutral",
+      "candidate": "neutral"
+    },
+    {
+      "id": "NaN",
+      "expected": "abstain",
+      "simple": "abstain",
+      "previous": "neutral",
+      "candidate": "abstain",
+      "reason": "value"
+    },
+    {
+      "id": "Infinity",
+      "expected": "abstain",
+      "simple": "abstain",
+      "previous": "neutral",
+      "candidate": "abstain",
+      "reason": "value"
+    },
+    {
+      "id": "empty",
+      "expected": "abstain",
+      "simple": "abstain",
+      "previous": "neutral",
+      "candidate": "abstain",
+      "reason": "trajectory"
+    },
+    {
+      "id": "referenceNaN",
+      "expected": "abstain",
+      "simple": "abstain",
+      "previous": "unfavorable",
+      "candidate": "abstain",
+      "reason": "reference"
+    },
+    {
+      "id": "referenceInfinity",
+      "expected": "abstain",
+      "simple": "abstain",
+      "previous": "neutral",
+      "candidate": "abstain",
+      "reason": "reference"
+    },
+    {
+      "id": "missingDirection",
+      "expected": "abstain",
+      "simple": "unfavorable",
+      "previous": "unfavorable",
+      "candidate": "abstain",
+      "reason": "direction"
+    },
+    {
+      "id": "unknownDirection",
+      "expected": "abstain",
+      "simple": "unfavorable",
+      "previous": "unfavorable",
+      "candidate": "abstain",
+      "reason": "direction"
+    },
+    {
+      "id": "interval",
+      "expected": "abstain",
+      "simple": "abstain",
+      "previous": "unfavorable",
+      "candidate": "abstain",
+      "reason": "interval"
+    },
+    {
+      "id": "invalidDate",
+      "expected": "abstain",
+      "simple": "unfavorable",
+      "previous": "unfavorable",
+      "candidate": "abstain",
+      "reason": "timestamp"
+    },
+    {
+      "id": "duplicateDate",
+      "expected": "abstain",
+      "simple": "unfavorable",
+      "previous": "unfavorable",
+      "candidate": "abstain",
+      "reason": "timestamp"
+    },
+    {
+      "id": "missingValue",
+      "expected": "abstain",
+      "simple": "abstain",
+      "previous": "neutral",
+      "candidate": "abstain",
+      "reason": "value"
+    },
+    {
+      "id": "invalidLast",
+      "expected": "abstain",
+      "simple": "abstain",
+      "previous": "neutral",
+      "candidate": "abstain",
+      "reason": "value"
+    },
+    {
+      "id": "unit",
+      "expected": "abstain",
+      "simple": "favorable",
+      "previous": "favorable",
+      "candidate": "abstain",
+      "reason": "unit"
+    },
+    {
+      "id": "period",
+      "expected": "abstain",
+      "simple": "favorable",
+      "previous": "favorable",
+      "candidate": "abstain",
+      "reason": "period"
+    },
+    {
+      "id": "unverified",
+      "expected": "abstain",
+      "simple": "favorable",
+      "previous": "favorable",
+      "candidate": "abstain",
+      "reason": "quality"
+    },
+    {
+      "id": "negativeBand",
+      "expected": "abstain",
+      "simple": "neutral",
+      "previous": "unfavorable",
+      "candidate": "abstain",
+      "reason": "band"
+    },
+    {
+      "id": "overflow",
+      "expected": "abstain",
+      "simple": "favorable",
+      "previous": "favorable",
+      "candidate": "abstain",
+      "reason": "overflow"
+    },
+    {
+      "id": "badFrame",
+      "expected": "abstain",
+      "simple": "neutral",
+      "previous": "neutral",
+      "candidate": "abstain",
+      "reason": "frame"
+    },
+    {
+      "id": "badTimestamp",
+      "expected": "abstain",
+      "simple": "neutral",
+      "previous": "neutral",
+      "candidate": "abstain",
+      "reason": "timestamp"
+    },
+    {
+      "id": "missingUnit",
+      "expected": "abstain",
+      "simple": "neutral",
+      "previous": "neutral",
+      "candidate": "abstain",
+      "reason": "unit"
+    }
+  ]
+}

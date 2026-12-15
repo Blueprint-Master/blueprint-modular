@@ -68,7 +68,28 @@ import { InlineEdit } from "../../../../components/bpm/InlineEdit";
 import { SuggestionCard } from "../../../../components/bpm/SuggestionCard";
 import { DiffViewer } from "../../../../components/bpm/DiffViewer";
 
+import { Button } from "../../../../components/bpm/Button";
+import { Container } from "../../../../components/bpm/Container";
+import { Column } from "../../../../components/bpm/Column";
+import { Grid } from "../../../../components/bpm/Grid";
+import { ScrollContainer } from "../../../../components/bpm/ScrollContainer";
+import { Treeview } from "../../../../components/bpm/Treeview";
+import { Drawer } from "../../../../components/bpm/Drawer";
+import { Modal } from "../../../../components/bpm/Modal";
+import { ConfirmModal } from "../../../../components/bpm/ConfirmModal";
+import { Title as StudioTitle } from "../StudioTitle";
+
 export const bpm = {
+  title: wrap(StudioTitle),
+  button: wrap(Button),
+  container: wrap(Container),
+  column: wrap(Column),
+  grid: wrap(Grid),
+  scrollContainer: wrap(ScrollContainer),
+  treeview: wrap(Treeview),
+  drawer: wrap(Drawer),
+  modal: wrap(Modal),
+  confirmModal: wrap(ConfirmModal),
   title1: wrap(Title1),
   title2: wrap(Title2),
   title3: wrap(Title3),

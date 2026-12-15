@@ -1,0 +1,165 @@
+import React, { useState } from "react";
+import { createRoot } from "react-dom/client";
+import { bpm } from "@blueprint-modular/core/portable";
+import { ALLOWED_BPM_COMPONENTS } from "./allowed";
+import "./demo.css";
+import "@blueprint-modular/core/portable.css";
+
+for (const key of Object.keys(bpm))
+  if (!ALLOWED_BPM_COMPONENTS.has("bpm." + key)) throw Error(key);
+const stops = ["Port", "Jardin", "Musée"];
+function App() {
+  const [query, search] = useState(""),
+    [day, changeDay] = useState("Samedi"),
+    [qty, count] = useState(2);
+  const [tags, tag] = useState(["Balade"]),
+    [done, check] = useState<string[]>([]),
+    [color, paint] = useState("#16554a");
+  const [review, grade] = useState(""),
+    [version, keep] = useState(""),
+    [extra, add] = useState(false),
+    [notice, show] = useState(false);
+  const matches = stops.filter((s) =>
+    s.toLowerCase().includes(query.trim().toLowerCase()),
+  );
+  return (
+    <main style={{ "--bpm-accent": color } as React.CSSProperties}>
+      <header>
+        <span>.modular</span>
+        <small>ATELIER / 04</small>
+      </header>
+      <article>
+        <p>MON CARNET DE VOYAGE</p>
+        <h1>Lisbonne</h1>
+        <div>
+          {day} · {qty} {qty === 1 ? "voyageur" : "voyageurs"}
+        </div>
+      </article>
+      <div className="layout">
+        <section>
+          <h2>Organiser la visite</h2>
+          {bpm.segmentedControl({
+            label: "Jour",
+            options: ["Samedi", "Dimanche"],
+            value: day,
+            onChange: changeDay,
+          })}
+          {bpm.quantityStepper({
+            label: "Voyageurs",
+            value: qty,
+            min: 1,
+            max: 6,
+            onChange: count,
+          })}
+          {bpm.searchField({
+            label: "Trouver une étape",
+            value: query,
+            onChange: search,
+            results: matches.length,
+          })}
+          <div id="matches">{matches.join(" · ") || "Aucune étape"}</div>
+          {bpm.tagEditor({ label: "Thèmes", value: tags, onChange: tag })}
+        </section>
+        <section>
+          <h2>Avant le départ</h2>
+          {bpm.checklist({
+            label: "À préparer",
+            items: [
+              { id: "a", label: "Prendre les billets" },
+              { id: "b", label: "Remplir la gourde" },
+            ],
+            checked: done,
+            onChange: check,
+          })}
+          <div className="line">
+            <strong>Pause au belvédère</strong>
+            {extra ? (
+              <span>Ajoutée</span>
+            ) : (
+              bpm.creationMenu({
+                label: "Ajouter une pause",
+                actions: [{ id: "view", label: "Ajouter au circuit" }],
+                onChoose: () => {
+                  add(true);
+                  show(true);
+                },
+              })
+            )}
+          </div>
+          {notice &&
+            bpm.undoNotice({
+              message: "Pause ajoutée",
+              onUndo: () => {
+                add(false);
+                show(false);
+              },
+              onDismiss: () => show(false),
+            })}
+          {bpm.reviewCard({
+            question: "Comment dire « bonjour » le matin ?",
+            answer: "Bom dia",
+            onReview: (b) => grade(b ? "Acquis" : "À reprendre"),
+          })}
+          {review && <output>{review}</output>}
+          {bpm.worldClock({
+            instant: Date.UTC(2026, 11, 15, 12),
+            cities: [
+              { name: "Lisbonne", zone: "Europe/Lisbon" },
+              { name: "Paris", zone: "Europe/Paris" },
+            ],
+          })}
+          <small>Heures au 15 décembre 2026 à midi UTC.</small>
+        </section>
+        <section>
+          <h2>Personnaliser le carnet</h2>
+          {bpm.swatchPicker({
+            label: "Couleur de couverture",
+            options: [
+              { label: "Pin", hex: "#16554a" },
+              { label: "Argile", hex: "#934621" },
+            ],
+            value: color,
+            onChange: paint,
+          })}
+          {bpm.fontSpecimen({ sample: "Belém, sur le Tage", size: 26 })}
+          {bpm.copyField({
+            label: "Référence",
+            value: "LIS-04",
+            copy: (s) => navigator.clipboard.writeText(s),
+          })}
+        </section>
+        <section>
+          <h2>Essais locaux</h2>
+          <small>
+            Versions fictives, sans serveur. Utilisez uniquement des données de
+            démonstration.
+          </small>
+          {bpm.syncStatus({ state: "local" })}
+          {bpm.conflictResolver({
+            revision: "4",
+            local: "Musée",
+            remote: "Jardin",
+            onResolve: (c) =>
+              keep(
+                c === "both"
+                  ? "Musée et jardin"
+                  : c === "local"
+                    ? "Musée"
+                    : "Jardin",
+              ),
+          })}
+          {version && <output id="choice">{version}</output>}
+          <div id="test">
+            {bpm.passwordField({ name: "demo", label: "Champ masqué fictif" })}
+          </div>
+          {bpm.errorSummary({
+            issues: [{ id: "test", message: "Revenir au champ d’essai" }],
+            onFocusField: () =>
+              document.querySelector<HTMLInputElement>("#test input")?.focus(),
+          })}
+        </section>
+      </div>
+    </main>
+  );
+}
+createRoot(document.getElementById("app")!).render(<App />);

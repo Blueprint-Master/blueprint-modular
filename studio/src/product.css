@@ -862,3 +862,90 @@ fieldset button {
 .essential .bpm-chip {
   width: fit-content;
 }
+/* Le portail des dialogues est un enfant du produit, hors du bloc. */
+[data-bpm-product]
+  :is(.bpm-modal-backdrop, .bpm-confirm-modal-backdrop, .bpm-drawer-backdrop) {
+  --bpm-overlay-bg: rgb(12 22 38 / 56%);
+  --bpm-surface: var(--paper);
+  --bpm-bg-primary: var(--paper);
+  --bpm-bg-secondary: var(--soft);
+  --bpm-text-primary: var(--text);
+  --bpm-text-secondary: var(--text);
+  --bpm-border: var(--line);
+  --bpm-radius: var(--radius, 12px);
+  --bpm-font-size-lg: 1.125rem;
+  --bpm-font-size-base: 1rem;
+}
+.bpm-modal-content {
+  padding: 1.5rem;
+}
+.bpm-confirm-modal > div:last-child {
+  flex-wrap: wrap;
+}
+.essential .bpm-container,
+.essential .bpm-grid dl {
+  background: var(--soft);
+  border-radius: var(--radius);
+}
+.essential .bpm-grid dl {
+  margin: 0;
+  padding: 12px;
+}
+.essential .bpm-grid dd {
+  margin: 0;
+  font-size: 1.3em;
+  font-weight: 600;
+}
+.essential .bpm-column h3 {
+  margin: 0 0 0.4em;
+}
+.essential .bpm-scroll-container li {
+  padding-block: 0.4em;
+}
+.essential .bpm-treeview button {
+  min-width: 44px;
+}
+.essential .bpm-treeview [aria-pressed="true"] {
+  font-weight: 700;
+}
+.essential output:empty {
+  display: none;
+}
+.ui_button .essential button {
+  white-space: normal !important;
+  height: auto !important;
+}
+.ui_grid,
+.ui_column {
+  container-type: inline-size;
+}
+@container (width < 520px) {
+  .essential :is(.bpm-grid, .bpm-column) {
+    grid-template-columns: 1fr !important;
+  }
+}
+.bpm-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.bpm-modal-title {
+  margin: 0;
+}
+.bpm-modal-close {
+  font-size: 1.5rem;
+  flex-shrink: 0;
+}
+.essential button[aria-haspopup="dialog"] {
+  border: 1px solid var(--bpm-border);
+  border-radius: var(--radius);
+  background: var(--soft);
+  padding: 10px 16px;
+  font-weight: 600;
+}
+.essential .bpm-treeview [aria-pressed] {
+  justify-content: flex-start;
+}
+.essential .bpm-treeview [aria-expanded] {
+  font-size: 1rem;
+}

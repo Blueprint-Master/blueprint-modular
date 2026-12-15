@@ -1,0 +1,187 @@
+{
+  "platform": "Linux, Node 24.24, Python 3.12, Playwright 1.62, Chromium 158, emulated viewports",
+  "core": 762,
+  "root": {
+    "passed": 418,
+    "skipped": 31
+  },
+  "python": {
+    "passed": 45,
+    "skipped": 3
+  },
+  "browser": [
+    {
+      "width": 320,
+      "copy": [
+        "denied",
+        "resolved"
+      ],
+      "flow": [
+        "again",
+        "recalled"
+      ],
+      "comparisons": [
+        "valid",
+        "unit",
+        "period",
+        "quality",
+        "valid"
+      ]
+    },
+    {
+      "width": 390,
+      "copy": [
+        "denied",
+        "resolved"
+      ],
+      "flow": [
+        "again",
+        "recalled"
+      ],
+      "comparisons": [
+        "valid",
+        "unit",
+        "period",
+        "quality",
+        "valid"
+      ]
+    },
+    {
+      "width": 1024,
+      "copy": [
+        "denied",
+        "resolved"
+      ],
+      "flow": [
+        "again",
+        "recalled"
+      ],
+      "comparisons": [
+        "valid",
+        "unit",
+        "period",
+        "quality",
+        "valid"
+      ]
+    },
+    {
+      "width": 1440,
+      "copy": [
+        "denied",
+        "resolved"
+      ],
+      "flow": [
+        "again",
+        "recalled"
+      ],
+      "comparisons": [
+        "valid",
+        "unit",
+        "period",
+        "quality",
+        "valid"
+      ]
+    },
+    {
+      "width": 320,
+      "wheel": [
+        "favorable",
+        "favorable",
+        "unfavorable",
+        "abstain",
+        "abstain",
+        "abstain",
+        "abstain",
+        "abstain",
+        "abstain",
+        "abstain",
+        "unfavorable"
+      ]
+    },
+    {
+      "width": 390,
+      "wheel": [
+        "favorable",
+        "favorable",
+        "unfavorable",
+        "abstain",
+        "abstain",
+        "abstain",
+        "abstain",
+        "abstain",
+        "abstain",
+        "abstain",
+        "unfavorable"
+      ]
+    },
+    {
+      "width": 1024,
+      "wheel": [
+        "favorable",
+        "favorable",
+        "unfavorable",
+        "abstain",
+        "abstain",
+        "abstain",
+        "abstain",
+        "abstain",
+        "abstain",
+        "abstain",
+        "unfavorable"
+      ]
+    },
+    {
+      "width": 1440,
+      "wheel": [
+        "favorable",
+        "favorable",
+        "unfavorable",
+        "abstain",
+        "abstain",
+        "abstain",
+        "abstain",
+        "abstain",
+        "abstain",
+        "abstain",
+        "unfavorable"
+      ]
+    }
+  ],
+  "mcp": {
+    "tools": [
+      "list_components",
+      "search_components",
+      "get_component",
+      "suggest_composition",
+      "prepare_screen",
+      "check_screen"
+    ],
+    "localCalls": 55,
+    "expectedErrors": 3
+  },
+  "studio": {
+    "exports": 28,
+    "configuredExports": 4,
+    "renders": 112,
+    "configuredRenders": 16,
+    "blocks": 1600,
+    "offlinePwa": 14
+  },
+  "manifest": {
+    "version": "0.4.3",
+    "components": 188,
+    "fullFields": 3199,
+    "compactFields": 1231,
+    "insertable": 100,
+    "withFields": 99,
+    "sampleOnly": 11,
+    "noFields": [
+      "bpm.syncStatus"
+    ],
+    "contractSha256": "38dcd1d0a65cb3c560f8f55fd844b7df212fc6d24e9298cd11d61cdd7e17029d"
+  },
+  "sha256": {
+    "blueprint_modular-0.1.55-py3-none-any.whl": "958bb341dfebc137b3ceecad0a2b951504b8218df4380cfab51c2c7219d04020",
+    "blueprint-modular-core-0.4.3.tgz": "aa5e9deca32269053a6fa35caa8e4f359871635686ac3f931c6ddee9eb670b84"
+  }
+}

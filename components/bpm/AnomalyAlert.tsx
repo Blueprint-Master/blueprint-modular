@@ -19,13 +19,13 @@ export interface AnomalyAlertProps {
   title?: string;
   expected: string | number;
   actual: string | number;
-  /** Niveau de gravité. Si omis et context fourni, dérivé automatiquement de interpret().severity. */
+  /** Niveau de gravité. Avec contexte, le style reste informatif par défaut. */
   severity?: AnomalySeverity;
   className?: string;
   onDismiss?: () => void;
   /** Historique v(t) [{t, v}] de la mesure — révèle la tendance dans le verdict si context est fourni. */
   history?: TrajectoryPoint[];
-  /** Contexte de jugement { reference, direction, comparisonFrame? } : gravité auto-dérivée de la sévérité combinée (≥0.5 critical, >0.15 warning, sinon info) et verdict écart/tendance révélé. Additif : sans context, rendu inchangé. */
+  /** Contexte de jugement { reference, direction, comparisonFrame? } : verdict écart/tendance révélé. Additif : sans context, rendu inchangé. */
   context?: InterpretContext;
 }
 
@@ -61,7 +61,7 @@ const SEV_TEXT: Record<AnomalySeverity, string> = {
  * @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel.
  * @param {function} [props.onDismiss] - Callback pour fermer l'alerte. Optionnel.
  * @param {TrajectoryPoint[]} [props.history] - Historique v(t) de la mesure pour la tendance. Optionnel.
- * @param {InterpretContext} [props.context] - Contexte de jugement : gravité auto-dérivée + verdict interpret révélé. Optionnel.
+ * @param {InterpretContext} [props.context] - Contexte de jugement : verdict interpret révélé. Optionnel.
  *
  * @associated bpm.alarmPanel, bpm.statusBox, bpm.panel
  */
@@ -98,21 +98,14 @@ export function AnomalyAlert({
   const numericActual =
     typeof actual === "number"
       ? actual
-      : Number.isFinite(parseFloat(actual))
-        ? parseFloat(actual)
+      : actual.trim() && Number.isFinite(Number(actual))
+        ? Number(actual)
         : null;
   const judged =
     context && (history?.length || numericActual != null)
       ? interpret(history && history.length > 0 ? history : (numericActual as number), context)
       : null;
-  const derivedSeverity: AnomalySeverity | null = judged
-    ? judged.severity >= 0.5
-      ? "critical"
-      : judged.severity > 0.15
-        ? "warning"
-        : "info"
-    : null;
-  const sev: AnomalySeverity = severity ?? derivedSeverity ?? "warning";
+  const sev: AnomalySeverity = severity ?? (context ? "info" : "warning");
   return (
     <div
       role="alert"
@@ -140,7 +133,7 @@ export function AnomalyAlert({
         </div>
         {judged && (
           <div role="status" style={{ fontSize: 12, marginTop: 4, opacity: 0.95 }}>
-            {judgmentLabel(judged)} · {t.severity} {(judged.severity * 100).toFixed(0)} %
+            {judgmentLabel(judged)}{judged.severity != null && ` · ${t.severity} ${(judged.severity * 100).toFixed(0)} %`}
           </div>
         )}
       </div>

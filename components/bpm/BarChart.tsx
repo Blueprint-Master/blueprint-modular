@@ -58,7 +58,7 @@ export function BarChart(p: BarChartProps) {
   const geom = useMemo(() => {
     if (!data.length) return { bars: [], refY: null as number | null };
     const ys = data.map((d) => d.y);
-    const reference = judgment && context ? context.reference : 0;
+    const reference = judgment && !judgment.reason && context ? context.reference : 0;
     const maxY = Math.max(0, reference, ...ys);
     const minY = Math.min(0, reference, ...ys);
     const pad = 20;
@@ -73,7 +73,7 @@ export function BarChart(p: BarChartProps) {
         y: Math.min(y(d.y), y(0)),
         fill: context ? judgmentColor(interpret(d.y, context)) : color,
       })),
-      refY: judgment && context ? y(context.reference) : null,
+      refY: judgment && !judgment.reason && context ? y(context.reference) : null,
     };
   }, [data, width, height, judgment, context, color]);
   if (!data.length) {

@@ -1,0 +1,15 @@
+import { bpm } from "@blueprint-modular/core";
+// @ts-expect-error Missing required handler
+bpm.checklist({label:"Essai",items:[],checked:[]});
+// @ts-expect-error Wrong callback type
+bpm.searchField({label:"Lieu",value:"",onChange:(n:number)=>n});
+// @ts-expect-error No such property in TableColumn
+bpm.table({data:[],columns:[{key:"n",label:"Note",renderCell:()=>"Non"}]});
+// @ts-expect-error Studio fields are not React props
+bpm.title({title:"Destination"});
+// @ts-expect-error Required analytics columns
+bpm.dataExplorer({mode:"analytics",data:[]});
+// @ts-expect-error Unknown state
+bpm.syncStatus({state:"online"});
+// @ts-expect-error Level fixed by the renderer
+bpm.title1({children:"Titre",level:3});

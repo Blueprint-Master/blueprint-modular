@@ -5,12 +5,12 @@ import { core, kit, auditProduct } from "../src/engine.js";
 import { names } from "@blueprint-modular/core/selection";
 test("exact links across targets", () => {
   assert.equal(names.length, 188);
-  assert.equal(names.filter((n) => info(n).studio.insertable).length, 90);
-  assert.equal(Object.keys(kit).length, 129);
+  assert.equal(names.filter((n) => info(n).studio.insertable).length, 100);
+  assert.equal(Object.keys(kit).length, 139);
   for (const target of ["site", "app", "desktop", "extension"]) {
     for (const part of [
-      Object.values(core).slice(0, 40),
-      Object.values(core).slice(40),
+      Object.values(core).slice(0, 50),
+      Object.values(core).slice(50),
     ]) {
       const components = part.map((k) => ({ name: "bpm." + k }));
       const p = compose({ title: "Essai", target, components });
@@ -82,6 +82,14 @@ test("Bloquer les données invalides avant export", () => {
     ["waterfall", { lines: "Prix | 8\nVolume | x" }],
     ["funnelChart", { lines: "Visite | 1\nEssai | 2" }],
     ["rating", { value: "12" }],
+    ["treeview", { lines: "Aller | Col\nAller | col" }],
+    ["treeview", { lines: "Aller | Col | Sommet" }],
+    ["column", { value: "1.5" }],
+    ["grid", { lines: "A | 1\na | 2", value: "2" }],
+    ["grid", { value: "4" }],
+    ["scrollContainer", { value: "0" }],
+    ["container", { value: "-1" }],
+    ["confirmModal", { title: "X".repeat(65) }],
   ]) {
     assert.throws(
       () =>
@@ -107,7 +115,7 @@ import { brief, readPlan } from "../src/assistant.js";
 test("Le fichier pour IA permet de composer sans client MCP", () => {
   for (const t of ["site", "desktop", "app", "extension"]) {
     const b = brief(t);
-    assert.equal(b.controls.length, 90);
+    assert.equal(b.controls.length, 100);
     const raw = JSON.stringify(b.example);
     assert.equal(readPlan(raw).project.target, t);
     assert.equal(readPlan("```json\n" + raw + "\n```").entries.length, 3);

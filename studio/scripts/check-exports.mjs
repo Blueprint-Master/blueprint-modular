@@ -13,7 +13,7 @@ const a = assets();
 const data = catalogue();
 const all = data.components.filter((x) => x.insertable);
 assert.deepEqual(data.targets.slice().sort(), ["app", "desktop", "extension", "site"]);
-assert.ok(all.length >= 90);
+assert.ok(all.length >= 100);
 const matrix = [];
 for (const target of data.targets) {
   for (let offset = 0; offset < all.length; offset += 15) {
