@@ -33,6 +33,13 @@ try {
     recursive: true,
     filter: (f) => !/(^|\/)(node_modules|dist|vendor|\.git)($|\/)/.test(f),
   });
+  // The gallery tests also verify the shared, reduced public assets. Mirror
+  // their repository-relative path in the isolated editor workspace; they
+  // remain outside editor/dist and are not part of exported exercises.
+  mkdirSync(join(wd, "public"), { recursive: true });
+  cpSync("public/product-previews", join(wd, "public/product-previews"), {
+    recursive: true,
+  });
   assert.deepEqual(Object.keys(json(editor + "/src/fonts.json")), ["DM Sans"]);
   const pkg = join(wd, "package");
   mkdirSync(pkg);
