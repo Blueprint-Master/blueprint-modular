@@ -3,7 +3,7 @@
 import React, { useMemo } from "react";
 import { readMeasure, measureTitle } from "./data-values";
 import { useBpmLocale } from "./i18n";
-import { interpret, judgmentColor, type InterpretContext } from "./interpret";
+import { interpret, judgmentColor, judgmentLabel, type InterpretContext } from "./interpret";
 
 /**
  * @component bpm.comparison
@@ -128,7 +128,7 @@ export function Comparison({
                     data-judgment={judgment ? judgment.level.status : undefined}
                     title={
                       ctx && judgment && !judgment.reason && n != null
-                        ? measureTitle(judgment.level.difference ?? n - ctx.reference, ctx.reference, locale)
+                        ? measureTitle(judgment.level.difference, ctx.reference, locale)
                         : undefined
                     }
                     style={{
@@ -145,6 +145,7 @@ export function Comparison({
                     }}
                   >
                     {n != null ? String(raw) : String(raw ?? "—")}
+                    {judgment?.reason && <small> · {judgmentLabel(judgment, {locale})}</small>}
                   </td>
                 );
               })}

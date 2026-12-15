@@ -4,6 +4,7 @@ import React, { useMemo } from "react";
 import {
   interpret,
   judgmentColor,
+  judgmentLabel,
   type InterpretContext,
 } from "./interpret";
 
@@ -152,6 +153,8 @@ export function Treemap({
     [data, width, height],
   );
 
+  const assessments = context ? cells.map(c => interpret(c.value, context)) : [];
+  const unavailable = assessments.find(j => j.reason);
   return (
     <svg
       viewBox={`0 0 ${width} ${height}`} width={width}
@@ -159,13 +162,14 @@ export function Treemap({
       className={className}
       style={{ maxWidth: "100%", height: "auto", background: "var(--bpm-bg-secondary)", borderRadius: "var(--bpm-radius)" }}
       role="img"
-      aria-label="Treemap"
+      aria-label={unavailable ? "Treemap — " + judgmentLabel(unavailable) : "Treemap"}
     >
       {cells.map((c, i) => {
-        const j = context ? interpret(c.value, context) : null;
-        const judged = j && j.level.status !== "neutral";
+        const j = assessments[i];
+        const judged = j && !j.reason && j.level.status !== "neutral";
         return (
         <g key={i} data-judgment={j ? j.level.status : undefined}>
+          {j?.reason && <title>{`${c.name} — ${judgmentLabel(j)}`}</title>}
           <rect
             x={c.x + 1}
             y={c.y + 1}

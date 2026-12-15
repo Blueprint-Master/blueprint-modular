@@ -2,7 +2,7 @@
 
 import { useBpmLocale } from "./i18n";
 import React, { useCallback, useMemo, useState } from "react";
-import { interpret, judgmentColor, type InterpretContext } from "./interpret";
+import { interpret, judgmentColor, judgmentLabel, type InterpretContext } from "./interpret";
 
 /**
  * @component bpm.heatmap
@@ -127,11 +127,11 @@ export function Heatmap({
                   const num = v ?? NaN;
                   const bg = Number.isFinite(num) ? cellColor(num) : "var(--bpm-bg-secondary)";
                   const judgment = judgeCell(num);
-                  const judged = judgment && judgment.level.status !== "neutral";
+                  const judged = judgment && !judgment.reason && judgment.level.status !== "neutral";
                   return (
                     <td key={j}>
                       <button
-                        aria-label={`${yLabels[i] ?? i+1} · ${xLabels[j] ?? j+1} · ${Number.isFinite(num) ? num : en ? "No data" : "Sans donnée"}`}
+                        aria-label={`${yLabels[i] ?? i+1} · ${xLabels[j] ?? j+1} · ${Number.isFinite(num) ? num : en ? "No data" : "Sans donnée"}${judgment?.reason ? " — " + judgmentLabel(judgment, {locale:en?"en":"fr"}) : ""}`}
                         data-judgment={judgment ? judgment.level.status : undefined}
                         data-abnormal={judgment?.anomaly?.status === "abnormal" ? "true" : undefined}
                         type="button"
@@ -146,7 +146,7 @@ export function Heatmap({
                             text:
                               `${xLabels[j] ?? j} × ${yLabels[i] ?? i}: ${num}` +
                               (judgment
-                                ? ` — ${judgment.level.status}${judgment.anomaly?.status === "abnormal" ? " · anomalie" : ""}`
+                                ? ` — ${judgment.reason ? judgmentLabel(judgment, {locale:en?"en":"fr"}) : judgment.level.status}${judgment.anomaly?.status === "abnormal" ? " · anomalie" : ""}`
                                 : ""),
                           });
                         }}
