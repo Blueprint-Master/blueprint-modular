@@ -79,3 +79,12 @@ it("keeps closed answers mounted, hidden and uniquely associated", () => {
   expect(screen.getByRole("region").id).toBe(b.getAttribute("aria-controls"));
   expect(screen.getAllByText("Texte")).toHaveLength(2);
 });
+it.each(["fr", "en"] as const)("keeps declared states separate from judgments in %s", (locale) => {
+  const view = render(<BpmI18nProvider locale={locale}>
+    {bpm.machineStatus({title:"Presse", state:"unknown"})}
+    {bpm.sensorGrid({sensors:[{id:"north",label:"Nord",value:"—",status:"offline"}]})}
+  </BpmI18nProvider>);
+  expect(view.getByText(locale === "fr" ? "Inconnu" : "Unknown")).toBeTruthy();
+  expect(view.getByText(locale === "fr" ? "Hors ligne" : "Offline").getAttribute("data-sensor-status")).toBe("offline");
+  expect(view.container.querySelector("[data-judgment]")).toBeNull();
+});

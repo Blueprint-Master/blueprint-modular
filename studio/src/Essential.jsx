@@ -54,7 +54,7 @@ export function Essential({ x, p, t }) {
         return wrap(<>
           <small>{t("Relevés saisis · états déclarés", "Manual readings · declared states")}</small>
           {bpm.sensorGrid({
-            className: "reading-cards", columns: 1,
+            columns: 1,
             sensors: r.map(([name, value, unit, status]) => ({
               id: name, label: name, value, unit, status,
             })),

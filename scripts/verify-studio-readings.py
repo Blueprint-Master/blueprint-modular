@@ -59,7 +59,7 @@ def verify(out, historical):
                     return page.locator('[data-core="bpm.'+key+'"]')
                 root("machineStatus").get_by_text("Inconnu",exact=True).wait_for()
                 sensor = root("sensorGrid").inner_text().lower()
-                assert "-1,5" in sensor and "offline" in sensor and "—" in sensor, sensor
+                assert "-1,5" in sensor and "hors ligne" in sensor and "avertissement" in sensor and "—" in sensor, sensor
                 assert not page.locator("[data-judgment]").count()
                 legend = root("mapLegend").get_by_role("region",name="Circuit")
                 assert "Piste" in legend.inner_text()
