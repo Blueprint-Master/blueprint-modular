@@ -108,7 +108,7 @@ def skeleton(page, t, capture):
 
 
 def webhooks(page, t, capture):
-    target = "HTTPS://example.test:8443/events?case=one"
+    target = "HTTPS://example.test.:8443/events?case=one"
     choose(page, "commande.creee")
     field = page.get_by_placeholder(t("https://votre-app.fr/webhooks", "https://your-app.com/webhooks"))
     submit = button(page, t("Créer le webhook", "Create webhook"))
@@ -118,7 +118,7 @@ def webhooks(page, t, capture):
     history = tables.last.locator("tbody tr")
     before = [table.inner_text() for table in tables.all()]
     for url in ("http://example.test", "https://localhost/a.b", "https://example.test:99999",
-                "https://ex ample.test", "https://demo@example.test"):
+                "https://ex ample.test", "https://demo@example.test", "https://-start.example/abc"):
         field.fill(url)
         submit.click()
         expect(page.locator(".doc-page [role=alert]")).to_be_visible()

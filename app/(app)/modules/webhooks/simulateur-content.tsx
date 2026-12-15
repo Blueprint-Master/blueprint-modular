@@ -248,9 +248,13 @@ export default function WebhooksSimulateur() {
       setFormError(S.errorUrlComplete);
       return;
     }
+    // URL normalizes international names. Allow one final DNS root dot.
+    const host = target.hostname.replace(/\.$/, "");
+    const labels = host.split(".");
+    const validLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
     if (
       /[\s\\]/.test(cible) || cible[8] === "/" || target.username || target.password ||
-      !target.hostname.includes(".") || target.hostname.split(".").some((part) => !part)
+      host.length > 253 || labels.length < 2 || labels.some((label) => !validLabel.test(label))
     ) {
       setFormError(S.errorUrlComplete);
       return;
