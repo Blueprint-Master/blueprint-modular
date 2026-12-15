@@ -240,9 +240,18 @@ function computeLanes<T extends { heure: string; duree?: number }>(events: T[]):
   return lanes;
 }
 
-const DAY_START_MIN = 8 * 60;
-const DAY_END_MIN = 20 * 60;
-const TOTAL_MIN = DAY_END_MIN - DAY_START_MIN;
+// Keep the default working hours but include every visible appointment.
+function timeWindow(events: CalEvent[]) {
+  let start = 8 * 60;
+  let end = 20 * 60;
+  for (const event of events) {
+    const minute = hourStringToMinutes(event.heure);
+    start = Math.min(start, Math.floor(minute / 60) * 60);
+    end = Math.max(end, Math.ceil((minute + (event.duree ?? 60)) / 60) * 60);
+  }
+  end = Math.min(end, 24 * 60);
+  return { start, span: end - start };
+}
 
 export default function CalendrierSimulateurPage() {
   const { locale } = useI18n();
@@ -306,6 +315,11 @@ export default function CalendrierSimulateurPage() {
     const list = Array.isArray(ev) ? ev : [ev];
     const baseId = `user-${crypto.randomUUID()}`;
     setUserEvents((prev) => [...prev, ...list.map((e, i) => ({ ...e, id: `${baseId}-${i}`, _user: true }))]);
+    const first = list[0];
+    if (first) {
+      setFocusDate(new Date(first.date + "T12:00:00"));
+      if (filterCouleur && filterCouleur !== first.couleur) setFilterCouleur(null);
+    }
     setFormOpen(false);
   };
 
@@ -317,6 +331,7 @@ export default function CalendrierSimulateurPage() {
   const daysInMonth = lastDay.getDate();
 
   const dayEvents = eventsForDay(focusKey);
+  const { start: gridStart, span } = timeWindow(view === "jour" ? dayEvents : weekEvents);
   const dayLanes = useMemo(() => computeLanes(dayEvents), [dayEvents]);
   const maxLaneDay = dayEvents.length ? Math.max(...Array.from(dayLanes.values())) + 1 : 1;
 
@@ -339,7 +354,7 @@ export default function CalendrierSimulateurPage() {
           className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b"
           style={{ borderColor: "var(--bpm-border)", background: "var(--bpm-sidebar-bg)" }}
         >
-          <div className="flex items-center gap-1 flex-shrink-0">
+          <div className="flex flex-wrap items-center gap-1 min-w-0">
             <Button size="small" variant="secondary" onClick={goPrev} aria-label={s.prevAria}>←</Button>
             <Button size="small" variant="secondary" onClick={goNext} aria-label={s.nextAria}>→</Button>
             <Button size="small" variant="secondary" onClick={goToday}>{s.today}</Button>
@@ -408,21 +423,21 @@ export default function CalendrierSimulateurPage() {
               </p>
               <div className="flex gap-0 min-w-0">
               <div className="cal-time-col shrink-0 w-14 flex flex-col" style={{ color: "var(--bpm-text-secondary)", minWidth: 56 }}>
-                {Array.from({ length: (DAY_END_MIN - DAY_START_MIN) / 30 }, (_, i) => (
+                {Array.from({ length: span / 30 }, (_, i) => (
                   <div key={i} className="h-8 text-xs flex items-center" style={{ minHeight: 32 }}>
-                    {(DAY_START_MIN / 60 + i / 2) | 0}h{i % 2 === 1 ? "30" : "00"}
+                    {(gridStart / 60 + i / 2) | 0}h{i % 2 === 1 ? "30" : "00"}
                   </div>
                 ))}
               </div>
-              <div className="flex-1 min-w-0 relative" style={{ minHeight: (TOTAL_MIN / 30) * 32 }}>
+              <div className="flex-1 min-w-0 relative" style={{ minHeight: (span / 30) * 32 }}>
                 {dayEvents.length === 0 && (
                   <p className="absolute top-4 left-0 text-sm" style={{ color: "var(--bpm-text-secondary)" }}>{s.emptyDay}</p>
                 )}
                 {dayEvents.map((ev, i) => {
                   const startMin = hourStringToMinutes(ev.heure);
                   const dur = ev.duree ?? 60;
-                  const top = ((startMin - DAY_START_MIN) / TOTAL_MIN) * 100;
-                  const height = (dur / TOTAL_MIN) * 100;
+                  const top = ((startMin - gridStart) / span) * 100;
+                  const height = (Math.min(dur, gridStart + span - startMin) / span) * 100;
                   const lane = dayLanes.get(ev) ?? 0;
                   const widthPercent = 100 / maxLaneDay;
                   const left = lane * widthPercent;
@@ -432,7 +447,8 @@ export default function CalendrierSimulateurPage() {
                       type="button"
                       className="absolute left-0 right-0 rounded border text-left px-2 py-1 overflow-hidden cursor-pointer hover:opacity-90 transition-opacity"
                       style={{
-                        top: `${top}%`,
+                        top: `min(${top}%, 100% - 32px)`,
+                        minHeight: 32,
                         height: `${height}%`,
                         left: `${left}%`,
                         width: `${widthPercent}%`,
@@ -461,8 +477,8 @@ export default function CalendrierSimulateurPage() {
               <div
                 className="grid text-sm w-full"
                 style={{
-                  gridTemplateColumns: "56px repeat(7, minmax(0, 1fr))",
-                  gridTemplateRows: `auto repeat(${(DAY_END_MIN - DAY_START_MIN) / 30}, 32px)`,
+                  gridTemplateColumns: "56px repeat(7, minmax(108px, 1fr))",
+                  gridTemplateRows: `auto repeat(${span / 30}, minmax(32px, auto))`,
                   minWidth: 0,
                 }}
               >
@@ -495,10 +511,10 @@ export default function CalendrierSimulateurPage() {
                     </div>
                   );
                 })}
-                {Array.from({ length: (DAY_END_MIN - DAY_START_MIN) / 30 }, (_, rowIdx) => (
+                {Array.from({ length: span / 30 }, (_, rowIdx) => (
                   <React.Fragment key={rowIdx}>
                     <div className="cal-time-col text-xs flex items-center justify-end pr-2 border-b min-h-[32px]" style={{ gridColumn: 1, gridRow: rowIdx + 2, borderColor: "var(--bpm-border)", color: "var(--bpm-text-secondary)" }}>
-                      {(DAY_START_MIN / 60 + rowIdx / 2) | 0}h{rowIdx % 2 === 1 ? "30" : "00"}
+                      {(gridStart / 60 + rowIdx / 2) | 0}h{rowIdx % 2 === 1 ? "30" : "00"}
                     </div>
                     {[0, 1, 2, 3, 4, 5, 6].map((dayOffset) => {
                       const { start } = getWeekRange(focusDate);
@@ -507,20 +523,20 @@ export default function CalendrierSimulateurPage() {
                       const dateKey = formatDateKey(d);
                       const cellEvents = weekEvents.filter((e) => e.date === dateKey).filter((e) => {
                         const startMin = hourStringToMinutes(e.heure);
-                        const slotStart = DAY_START_MIN + rowIdx * 30;
+                        const slotStart = gridStart + rowIdx * 30;
                         return startMin >= slotStart && startMin < slotStart + 30;
                       });
                       return (
                         <div
                           key={`${dayOffset}-${rowIdx}`}
-                          className="border-b border-r relative min-h-[32px]"
+                          className="border-b border-r p-0.5 min-h-[32px] space-y-0.5"
                           style={{ gridColumn: dayOffset + 2, gridRow: rowIdx + 2, borderColor: "var(--bpm-border)" }}
                         >
                           {cellEvents.map((ev) => (
                             <button
                               key={ev.id}
                               type="button"
-                              className="absolute inset-0.5 rounded px-1 text-left text-xs truncate cursor-pointer hover:opacity-90"
+                              className="block w-full min-h-[28px] rounded px-1 text-left text-xs break-words cursor-pointer hover:opacity-90"
                               style={{
                                 background: (ev.couleur ?? "var(--bpm-accent-cyan)") + "33",
                                 borderLeft: `3px solid ${ev.couleur ?? "var(--bpm-accent-cyan)"}`,
@@ -715,8 +731,9 @@ function EventFormModal({
       <form onSubmit={handleSubmit} className="space-y-3">
         <Input label={s.fieldTitle} value={titre} onChange={setTitre} placeholder={s.fieldTitlePlaceholder} required />
         <div>
-          <label className="block text-sm font-medium mb-1" style={{ color: "var(--bpm-text-primary)" }}>{s.fieldFrom}</label>
+          <label htmlFor="eventFrom" className="block text-sm font-medium mb-1" style={{ color: "var(--bpm-text-primary)" }}>{s.fieldFrom}</label>
           <input
+            id="eventFrom"
             type="date"
             required
             value={date}
@@ -726,8 +743,9 @@ function EventFormModal({
           />
         </div>
         <div>
-          <label className="block text-sm font-medium mb-1" style={{ color: "var(--bpm-text-primary)" }}>{s.fieldTo}</label>
+          <label htmlFor="eventTo" className="block text-sm font-medium mb-1" style={{ color: "var(--bpm-text-primary)" }}>{s.fieldTo}</label>
           <input
+            id="eventTo"
             type="date"
             value={dateFin}
             onChange={(e) => setDateFin(e.target.value)}
@@ -739,8 +757,9 @@ function EventFormModal({
         </div>
         <div className="grid grid-cols-2 gap-2">
           <div>
-            <label className="block text-sm font-medium mb-1" style={{ color: "var(--bpm-text-primary)" }}>{s.fieldTime}</label>
+            <label htmlFor="eventTime" className="block text-sm font-medium mb-1" style={{ color: "var(--bpm-text-primary)" }}>{s.fieldTime}</label>
             <input
+              id="eventTime"
               type="time"
               required
               value={heure}
@@ -782,9 +801,9 @@ function EventFormModal({
             ))}
           </div>
         </div>
-        <div className="flex gap-2 pt-2">
+        <div className="flex flex-wrap gap-2 pt-2">
           {error && <p role="alert">{error}</p>}
-          <Button type="submit" size="small">{s.create}</Button>
+          <Button type="submit" size="small" disabled={!titre.trim()}>{s.create}</Button>
           <Button type="button" variant="secondary" size="small" onClick={onClose}>{s.cancel}</Button>
         </div>
       </form>

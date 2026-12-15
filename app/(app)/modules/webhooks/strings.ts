@@ -45,7 +45,7 @@ bpm.button("Créer le webhook", on_click=creer_webhook)`,
   simulatorBreadcrumb: "Simulateur",
   simulatorTitle: "Simulateur — Webhooks",
   simulatorDescription:
-    "Quatre webhooks déjà configurés (Slack, ERP, compta, CRM). Testez une livraison, créez un webhook avec validation de l'URL, suspendez ou supprimez : chaque action met à jour le tableau, les métriques et le journal des livraisons.",
+    "Simulation locale sans envoi réseau. Utilisez des URL fictives sans identifiants. Les codes HTTP et les durées sont simulés.",
 
   // ---- Page documentation (documentation/page.tsx) ----
   docBreadcrumb: "Documentation",
@@ -141,29 +141,29 @@ bpm.button("Créer le webhook", on_click=creer_webhook)`,
     return `${day}/${month}/${year} ${time}`;
   },
   errorChooseEvent: "Choisissez un événement déclencheur.",
-  errorUrlHttps: "L'URL doit commencer par https:// (TLS obligatoire pour la signature).",
-  errorUrlComplete: "Indiquez une URL complète, par exemple https://votre-app.fr/webhooks.",
-  toastSource: "Webhooks",
+  errorUrlHttps: "Utilisez une URL HTTPS.",
+  errorUrlComplete: "Saisissez une URL complète avec un nom de domaine, sans espace ni identifiants.",
+  toastSource: "Webhooks · simulation",
   toastFailTitle: "Échec de la livraison",
   toastFailMsg: (url: string, duree: number) =>
-    `${url} a répondu HTTP 500 en ${duree} ms. La livraison sera retentée automatiquement.`,
+    `Échec simulé pour ${url} (HTTP 500, ${duree} ms).`,
   toastOkTitle: "Livraison réussie",
-  toastOkMsg: (url: string, duree: number) => `${url} a répondu HTTP 200 en ${duree} ms.`,
+  toastOkMsg: (url: string, duree: number) => `Succès simulé pour ${url} (HTTP 200, ${duree} ms).`,
   toastResumedTitle: "Webhook activé",
   toastResumedMsg: (evenement: string) =>
-    `Le webhook « ${evenement} » est de nouveau actif : les prochains événements seront livrés.`,
+    `« ${evenement} » est de nouveau actif dans la simulation.`,
   toastSuspendedTitle: "Webhook suspendu",
   toastSuspendedMsg: (evenement: string) =>
     `Le webhook « ${evenement} » est suspendu : aucun événement ne sera envoyé.`,
   toastDeletedTitle: "Webhook supprimé",
   toastDeletedMsg: (evenement: string, url: string) =>
-    `« ${evenement} → ${url} » a été supprimé. Le secret associé est révoqué.`,
+    `« ${evenement} → ${url} » a été supprimé. Le journal local est conservé.`,
   toastCreatedTitle: "Webhook créé",
   toastCreatedMsg: (evenement: string, url: string, secret: string) =>
-    `« ${evenement} » sera livré sur ${url}. Secret de signature : ${secret}.`,
+    `« ${evenement} » ajouté pour ${url}. Clé fictive ${secret}.`,
   confirmDeleteTitle: "Supprimer le webhook",
   confirmDeleteMsg: (evenement: string, url: string) =>
-    `« ${evenement} » ne sera plus livré sur ${url} et le secret de signature sera révoqué. Cette action est immédiate.`,
+    `Retirer « ${evenement} » pour ${url} de cette simulation ? Le journal local sera conservé.`,
 };
 
 type ModuleStrings = typeof fr;
@@ -210,7 +210,7 @@ bpm.button("Create webhook", on_click=creer_webhook)`,
   simulatorBreadcrumb: "Simulator",
   simulatorTitle: "Simulator — Webhooks",
   simulatorDescription:
-    "Four webhooks already configured (Slack, ERP, accounting, CRM). Test a delivery, create a webhook with URL validation, suspend or delete one: every action updates the table, the metrics and the delivery log.",
+    "Local simulation without network delivery. Use sample URLs without credentials. HTTP codes and timings are simulated.",
 
   // ---- Documentation page (documentation/page.tsx) ----
   docBreadcrumb: "Documentation",
@@ -306,29 +306,29 @@ bpm.button("Create webhook", on_click=creer_webhook)`,
     return `${month}/${day}/${year} ${time}`;
   },
   errorChooseEvent: "Choose a trigger event.",
-  errorUrlHttps: "The URL must start with https:// (TLS is required for signing).",
-  errorUrlComplete: "Enter a full URL, for example https://your-app.com/webhooks.",
-  toastSource: "Webhooks",
+  errorUrlHttps: "Use an HTTPS URL.",
+  errorUrlComplete: "Enter a full URL with a domain name and no spaces or credentials.",
+  toastSource: "Webhooks · simulation",
   toastFailTitle: "Delivery failed",
   toastFailMsg: (url: string, duree: number) =>
-    `${url} responded with HTTP 500 in ${duree} ms. Delivery will be retried automatically.`,
+    `Simulated failure for ${url} (HTTP 500, ${duree} ms).`,
   toastOkTitle: "Delivery succeeded",
-  toastOkMsg: (url: string, duree: number) => `${url} responded with HTTP 200 in ${duree} ms.`,
+  toastOkMsg: (url: string, duree: number) => `Simulated success for ${url} (HTTP 200, ${duree} ms).`,
   toastResumedTitle: "Webhook resumed",
   toastResumedMsg: (evenement: string) =>
-    `Webhook “${evenement}” is active again: upcoming events will be delivered.`,
+    `“${evenement}” is active again in the simulation.`,
   toastSuspendedTitle: "Webhook suspended",
   toastSuspendedMsg: (evenement: string) =>
     `Webhook “${evenement}” is suspended: no events will be sent.`,
   toastDeletedTitle: "Webhook deleted",
   toastDeletedMsg: (evenement: string, url: string) =>
-    `“${evenement} → ${url}” has been deleted. The associated secret has been revoked.`,
+    `“${evenement} → ${url}” has been deleted. The local log is retained.`,
   toastCreatedTitle: "Webhook created",
   toastCreatedMsg: (evenement: string, url: string, secret: string) =>
-    `“${evenement}” will be delivered to ${url}. Signing secret: ${secret}.`,
+    `Added “${evenement}” for ${url}. Mock key ${secret}.`,
   confirmDeleteTitle: "Delete webhook",
   confirmDeleteMsg: (evenement: string, url: string) =>
-    `“${evenement}” will no longer be delivered to ${url} and the signing secret will be revoked. This action is immediate.`,
+    `Remove “${evenement}” for ${url} from this simulation? The local log will be retained.`,
 };
 
 export const STR = { fr, en } as const;

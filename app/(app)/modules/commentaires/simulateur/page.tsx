@@ -78,6 +78,7 @@ function TypeChip({
         background: selected ? color : "var(--bpm-sidebar-bg)",
         color: selected ? "#fff" : "var(--bpm-text-primary)",
       }}
+      aria-pressed={selected}
       onClick={onClick}
     >
       {label}
@@ -201,6 +202,7 @@ export default function CommentairesSimulateurPage() {
         type: newCommentType,
       };
       setComments((prev) => [...prev, c]);
+      setFilterType((active) => active === c.type ? active : null);
       setNewComment("");
       setVisibleCount((n) => Math.max(n, comments.length + 1));
       requestAnimationFrame(() => lastCommentRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" }));
@@ -220,7 +222,7 @@ export default function CommentairesSimulateurPage() {
 
   const handleDelete = (id: string) => {
     setComments((prev) => prev.filter((c) => c.id !== id));
-    setEditingId(null);
+    setEditingId((active) => active === id ? null : active);
   };
 
   const handleEdit = (id: string, content: string) => {
@@ -309,7 +311,8 @@ export default function CommentairesSimulateurPage() {
               <div
                 key={c.id}
                 ref={displayedComments[displayedComments.length - 1]?.id === c.id ? lastCommentRef : undefined}
-                className="group relative flex gap-3 p-3 rounded-lg border transition-colors"
+                role="article"
+                className="flex gap-3 p-3 rounded-lg border transition-colors"
                 style={{
                   borderColor: "var(--bpm-border)",
                   background: isOwn ? "rgba(0,163,226,0.06)" : "var(--bpm-sidebar-bg)",
@@ -352,36 +355,35 @@ export default function CommentairesSimulateurPage() {
                         autoFocus
                       />
                       <div className="flex gap-2 mt-1">
-                        <Button size="small" onClick={handleSaveEdit}>{t.save}</Button>
+                        <Button size="small" disabled={!editContent.trim()} onClick={handleSaveEdit}>{t.save}</Button>
                         <Button size="small" variant="secondary" onClick={() => { setEditingId(null); setEditContent(""); }}>{t.cancel}</Button>
                       </div>
                     </div>
                   ) : (
-                    <p className="m-0 mt-1 text-sm" style={{ color: "var(--bpm-text-primary)", whiteSpace: "pre-wrap" }}>{contentText}</p>
+                    <p className="m-0 mt-1 text-sm" style={{ color: "var(--bpm-text-primary)", whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}>{contentText}</p>
+                  )}
+                  {!isEditing && (
+                    <div className="flex flex-wrap justify-end gap-1">
+                      {isOwn && (
+                        <>
+                          <button type="button" onClick={() => handleEdit(c.id, contentText)} className="w-10 h-10 rounded hover:bg-black/10 flex items-center justify-center" title={t.actionEdit} aria-label={t.actionEdit}>
+                            <IconEdit />
+                          </button>
+                          <button type="button" onClick={() => handleDelete(c.id)} className="w-10 h-10 rounded hover:bg-black/10 flex items-center justify-center" title={t.actionDelete} aria-label={t.actionDelete}>
+                            <IconTrash />
+                          </button>
+                        </>
+                      )}
+                      {!c.resolved && (c.type === "décision" || c.type === "blocage" || c.type === "annotation") && (
+                        <button type="button" onClick={() => handleResolve(c.id)} className="w-10 h-10 rounded hover:bg-black/10 flex items-center justify-center" title={t.actionResolve} aria-label={t.actionResolve}>
+                          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--bpm-accent)" }} aria-hidden>
+                            <path d="M5 13l4 4L19 7" />
+                          </svg>
+                        </button>
+                      )}
+                    </div>
                   )}
                 </div>
-                {/* Actions au survol (P12) */}
-                {!isEditing && (
-                  <div className="absolute top-2 right-2 opacity-0 group-hover:opacity-100 transition-opacity flex gap-1">
-                    {isOwn && (
-                      <>
-                        <button type="button" onClick={() => handleEdit(c.id, contentText)} className="p-1 rounded hover:bg-black/10 flex items-center justify-center" title={t.actionEdit} aria-label={t.actionEdit}>
-                          <IconEdit />
-                        </button>
-                        <button type="button" onClick={() => handleDelete(c.id)} className="p-1 rounded hover:bg-black/10 flex items-center justify-center" title={t.actionDelete} aria-label={t.actionDelete}>
-                          <IconTrash />
-                        </button>
-                      </>
-                    )}
-                    {!c.resolved && (c.type === "décision" || c.type === "blocage" || c.type === "annotation") && (
-                      <button type="button" onClick={() => handleResolve(c.id)} className="p-1 rounded hover:bg-black/10 flex items-center justify-center" title={t.actionResolve} aria-label={t.actionResolve}>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" style={{ color: "var(--bpm-accent)" }} aria-hidden>
-                          <path d="M5 13l4 4L19 7" />
-                        </svg>
-                      </button>
-                    )}
-                  </div>
-                )}
               </div>
             );
           })}

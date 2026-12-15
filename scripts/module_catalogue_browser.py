@@ -142,6 +142,8 @@ def check_interactions(page, base):
     for scenario in scenarios:
         scenario()
         print(f"Browser interaction passed: {scenario.__name__}", flush=True)
+    from simulator_browser import check_simulators
+    check_simulators(page.context, base)
 
 
 def verify(origin):
