@@ -257,15 +257,19 @@ export default function ReservationCreneauxSimulateur() {
 
       <Card variant="outlined" title={s.planningTitle}>
         <div className="mb-4 flex flex-wrap items-end gap-4">
-          <div className="w-full max-w-[240px]">
-            <Selectbox
-              label={s.resourceLabel}
-              options={RESSOURCES.map((r) => ({ value: r.id, label: r.nom[locale] }))}
+          <label className="grid gap-1 text-sm w-full max-w-[240px]">
+            {s.resourceLabel}
+            <select
+              className={styles.picker}
+              aria-label={s.resourceLabel}
               value={ressourceId}
-              onChange={(v) => setRessourceId(v)}
-              placeholder={s.resourcePlaceholder}
-            />
-          </div>
+              onChange={(event) => setRessourceId(event.target.value)}
+            >
+              {RESSOURCES.map((room) => (
+                <option key={room.id} value={room.id}>{room.nom[locale]}</option>
+              ))}
+            </select>
+          </label>
           <div className="flex flex-wrap items-center gap-2 pb-1">
             <Badge variant="default">{s.seats(ressource.capacite)}</Badge>
             {ressource.equipements.map((eq) => (
@@ -278,6 +282,7 @@ export default function ReservationCreneauxSimulateur() {
           <label className={styles.dayPicker}>
             {s.dayLabel}
             <select
+              className={styles.picker}
               aria-label={s.dayLabel}
               value={day}
               onChange={(event) => setDay(Number(event.target.value))}

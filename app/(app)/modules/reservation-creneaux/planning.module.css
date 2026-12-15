@@ -25,6 +25,17 @@
   display: none;
 }
 
+.picker {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--bpm-radius);
+  border: 1px solid var(--bpm-border);
+  color: var(--bpm-text-primary);
+  background-color: var(--bpm-bg-secondary);
+}
+
 @container (max-width: 759px) {
   .dayPicker {
     display: flex;
@@ -36,13 +47,6 @@
 
   .dayPicker select {
     flex: 1;
-    min-width: 0;
-    min-height: 44px;
-    padding: 0 12px;
-    border-radius: var(--bpm-radius);
-    border: 1px solid var(--bpm-border);
-    color: var(--bpm-text-primary);
-    background-color: var(--bpm-bg-secondary);
   }
 
   .week {
