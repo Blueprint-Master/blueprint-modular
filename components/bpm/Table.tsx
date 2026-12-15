@@ -207,7 +207,7 @@ export function Table({
         return (
           <span
             data-judgment={j.level.status}
-            title={measureTitle(j.level.difference ?? num - col.context.reference, col.context.reference, bpmLocale)}
+            title={j.reason ? undefined : measureTitle(j.level.difference, col.context.reference, bpmLocale)}
             style={{
               color: judgmentColor(j),
               fontWeight: j.level.status === "unfavorable" ? 600 : undefined,

@@ -76,17 +76,74 @@ def button(label: str, key: Optional[str] = None) -> bool:
     return session_state.get(f"_clicked_{key or f'btn_{len(_current_nodes)-1}'}") is True
 
 
+def _instrument_number(value):
+    import math
+    if ((type(value) is int and abs(value) <= 2**53 - 1) or
+            (type(value) is float and math.isfinite(value))):
+        return value
+    raise ValueError("Expected a finite number representable in JavaScript")
+
+
+def _comparison(context):
+    """Transport only the supported Core fields. React evaluates the comparison once."""
+    if context is None:
+        return {}
+    if not isinstance(context, dict) or set(context) - {
+        "reference", "direction", "neutralBand", "measures", "normalRange", "severeGap"
+    }:
+        raise ValueError("Unsupported comparison context")
+    out = {}
+    for key in ("reference", "neutralBand", "severeGap"):
+        if key in context:
+            out[key] = _instrument_number(context[key])
+    if "direction" in context:
+        if not isinstance(context["direction"], str):
+            raise ValueError("Expected a direction string")
+        out["direction"] = context["direction"]
+    if "normalRange" in context:
+        bounds = context["normalRange"]
+        if not isinstance(bounds, (list, tuple)) or len(bounds) != 2:
+            raise ValueError("Expected two bounds")
+        out["normalRange"] = [_instrument_number(n) for n in bounds]
+    if "measures" in context:
+        pair = context["measures"]
+        if not isinstance(pair, dict) or set(pair) != {"observed", "target"}:
+            raise ValueError("Declare observed and target together")
+        out["measures"] = {}
+        for role, basis in pair.items():
+            if (not isinstance(basis, dict) or set(basis) != {"unit", "period", "source", "quality"}
+                    or not all(isinstance(v, str) for v in basis.values())):
+                raise ValueError("Expected unit, period, public source label and quality")
+            out["measures"][role] = dict(basis)
+    return {"context": out}
+
+
+def line_chart(data: list[dict], *, context: Optional[dict] = None) -> None:
+    """Plot numeric x/y observations. The browser receives no other columns."""
+    if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
+        raise ValueError("Expected a list of points")
+    points = [dict(x=_instrument_number(row.get("x")), y=_instrument_number(row.get("y")))
+              for row in data]
+    _node("lineChart", data=points, **_comparison(context))
+
+
 def metric(
     label: str,
     value: Any,
     delta: Optional[Any] = None,
     *,
     name: Optional[str] = None,
+    context: Optional[dict] = None,
 ) -> None:
     """Affiche une métrique (valeur, label, delta optionnel). Si name est fourni, la métrique peut être référencée dans le chat IA via $metric:name ou @name."""
     props: dict[str, Any] = {"label": str(label), "value": value, "delta": delta}
     if name is not None:
         props["name"] = name
+    if context is not None:
+        _instrument_number(value)
+        if delta is not None:
+            raise ValueError("Use the comparison context alone to avoid conflicting deltas")
+        props.update(_comparison(context))
     _node("metric", **props)
 
 
@@ -105,9 +162,11 @@ def progress(
     *,
     label: Optional[str] = None,
     show_value: bool = False,
+    context: Optional[dict] = None,
 ) -> None:
     """Barre de progression (value sur une échelle 0..max). show_value affiche la valeur."""
-    _node("progress", value=value, max=max, label=label, showValue=show_value)
+    _node("progress", value=_instrument_number(value), max=_instrument_number(max),
+          label=label, showValue=show_value, **_comparison(context))
 
 
 def live_gauge(
@@ -597,6 +656,7 @@ __all__ = [
     "markdown",
     "button",
     "metric",
+    "line_chart",
     "table",
     "data_explorer",
     "header",

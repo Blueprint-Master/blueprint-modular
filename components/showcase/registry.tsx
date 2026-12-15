@@ -320,12 +320,12 @@ export const SHOWCASE: ShowcaseEntry[] = [
       },
       {
         name: "déviant",
-        note: "context → gravité auto-dérivée de interpret().severity + verdict",
+        note: "context → échelle de sévérité explicite + verdict",
         render: () => (
           <AnomalyAlert
             expected={100}
             actual={55}
-            context={{ reference: 100, direction: "higher_is_better", comparisonFrame: [97, 99, 102, 101, 98] }}
+            context={{ reference: 100, direction: "higher_is_better", severeGap: 45, normalRange: [95, 105] }}
           />
         ),
       },
@@ -474,7 +474,7 @@ export const SHOWCASE: ShowcaseEntry[] = [
       },
       {
         name: "déviant + anomalie",
-        note: "context → points jugés individuellement, outlier >2σ cerclé, repère pointillé",
+        note: "context → points jugés individuellement, point hors limites cerclé, repère pointillé",
         render: () => (
           <ScatterChart
             data={[
@@ -483,7 +483,7 @@ export const SHOWCASE: ShowcaseEntry[] = [
             ]}
             width={320}
             height={120}
-            context={{ reference: 100, direction: "higher_is_better" }}
+            context={{ reference: 100, normalRange: [95,105], direction: "higher_is_better" }}
           />
         ),
       },
@@ -691,7 +691,7 @@ export const SHOWCASE: ShowcaseEntry[] = [
       },
       {
         name: "déviant + anomalie",
-        note: "context → cellules sous le repère liserées en rouge, outlier >2σ souligné",
+        note: "context → cellules sous le repère liserées en rouge, point hors limites souligné",
         render: () => (
           <Heatmap
             data={[[98, 101, 97], [102, 99, 55]]}
@@ -699,7 +699,7 @@ export const SHOWCASE: ShowcaseEntry[] = [
             yLabels={["M1", "M2"]}
             colorScale={{ min: "#eff6ff", max: "#1d4ed8" }}
             showValues
-            context={{ reference: 100, direction: "higher_is_better" }}
+            context={{ reference: 100, normalRange: [95,105], direction: "higher_is_better" }}
           />
         ),
       },

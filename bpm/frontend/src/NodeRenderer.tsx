@@ -73,6 +73,10 @@ export function NodeRenderer({ node, onAction }: Props) {
     }
 
     case 'metric': {
+      if (props.context != null) {
+        const Metric = componentFor('metric')!
+        return <>{Metric(props)}</>
+      }
       const delta = props.delta as number | undefined
       const isPos = delta !== undefined && delta >= 0
       return (

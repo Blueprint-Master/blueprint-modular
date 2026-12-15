@@ -21,7 +21,7 @@ import {
  * @param {string} [props.color="var(--bpm-accent)"] - Couleur des points. Optionnel.
  * @param {number} [props.radius=4] - Rayon des cercles. Optionnel.
  * @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel.
- * @param {InterpretContext} [props.context] - Contexte de jugement : points colorés par écart individuel, anomalies (>2σ du nuage) cerclées, repère pointillé, verdict global. Optionnel.
+ * @param {InterpretContext} [props.context] - Contexte de jugement : points colorés par écart individuel, valeurs hors normalRange cerclées, repère pointillé, verdict global. Optionnel.
  *
  * @associated bpm.lineChart, bpm.areaChart, bpm.plotlyChart
  * @parent bpm.card, bpm.grid
@@ -43,7 +43,7 @@ export interface ScatterChartProps {
   color?: string;
   radius?: number;
   className?: string;
-  /** Contexte de jugement { reference, direction, comparisonFrame? } : chaque point est jugé (couleur par écart au repère ; anomalie >2σ — du comparisonFrame ou, à défaut, du nuage lui-même — cerclée), repère pointillé tracé, verdict global de la série en aria-label + data-judgment. Additif : sans context, rendu inchangé. */
+  /** Contexte de jugement { reference, direction, comparisonFrame? } : chaque point est jugé (couleur par écart au repère ; hors normalRange cerclé), repère pointillé tracé, verdict global de la série en aria-label + data-judgment. Additif : sans context, rendu inchangé. */
   context?: InterpretContext;
 }
 
@@ -62,7 +62,7 @@ export function ScatterChart({ data, width = 400, height = 200, color = "var(--b
     const maxX = Math.max(...xs);
     let minY = Math.min(...ys);
     let maxY = Math.max(...ys);
-    if (judgment && context) {
+    if (judgment && !judgment.reason && context) {
       minY = Math.min(minY, context.reference);
       maxY = Math.max(maxY, context.reference);
     }
@@ -71,10 +71,9 @@ export function ScatterChart({ data, width = 400, height = 200, color = "var(--b
     const pad = 20;
     const w = width - pad * 2;
     const h = height - pad * 2;
-    const frame = context?.comparisonFrame ?? ys;
     return {
       points: data.map((d) => {
-        const j = context ? interpret(d.y, { ...context, comparisonFrame: frame }) : null;
+        const j = context ? interpret(d.y, context) : null;
         return {
           cx: pad + ((d.x - minX) / rangeX) * w,
           cy: height - pad - ((d.y - minY) / rangeY) * h,
@@ -82,7 +81,7 @@ export function ScatterChart({ data, width = 400, height = 200, color = "var(--b
           abnormal: j?.anomaly?.status === "abnormal",
         };
       }),
-      refY: judgment && context ? height - pad - ((context.reference - minY) / rangeY) * h : null,
+      refY: judgment && !judgment.reason && context ? height - pad - ((context.reference - minY) / rangeY) * h : null,
     };
   }, [data, width, height, judgment, context, color]);
 

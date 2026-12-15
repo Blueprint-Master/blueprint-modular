@@ -258,7 +258,7 @@ describe("elevate(instrument): heatmap", () => {
   });
 
   it("avec context → cellules jugées, outlier 55 marqué abnormal", () => {
-    const { container } = render(<Heatmap {...PROPS} context={CTX_HIB} />);
+    const { container } = render(<Heatmap {...PROPS} context={{...CTX_HIB, normalRange:[95,105]}} />);
     expect(container.querySelectorAll("[data-judgment]").length).toBe(6);
     expect(container.querySelectorAll("[data-abnormal]").length).toBe(1);
   });
@@ -389,14 +389,14 @@ describe("elevate(instrument): scatterChart", () => {
     expect(container.querySelector("[data-judgment]")).toBeNull();
   });
 
-  it("avec context → outlier >2σ marqué data-abnormal + repère", () => {
+  it("avec context → point hors limites marqué data-abnormal + repère", () => {
     const { container } = render(
       <ScatterChart
         data={[
           { x: 1, y: 101 }, { x: 2, y: 99 }, { x: 3, y: 102 },
           { x: 4, y: 98 }, { x: 5, y: 100 }, { x: 6, y: 62 },
         ]}
-        context={CTX_HIB}
+        context={{...CTX_HIB, normalRange:[95,105]}}
       />
     );
     const svg = container.querySelector("svg")!;
@@ -491,12 +491,12 @@ describe("elevate(instrument): anomalyAlert", () => {
     expect(container.querySelector("[data-judgment]")).toBeNull();
   });
 
-  it("context + écart fort + anomalie → gravité critical dérivée + verdict", () => {
+  it("échelle de sévérité explicite et verdict", () => {
     const { container } = render(
       <AnomalyAlert
         expected={100}
         actual={55}
-        context={{ reference: 100, direction: "higher_is_better", comparisonFrame: [97, 99, 102, 101, 98] }}
+        context={{ reference: 100, direction: "higher_is_better", severeGap: 45, comparisonFrame: [97, 99, 102, 101, 98] }}
       />
     );
     expect(container.querySelector("[data-judgment]")?.getAttribute("data-judgment")).toBe(

@@ -152,7 +152,7 @@ INTERDIT : import { bpm.modal } ou tout autre destructuring
 ```
 
 ## bpm.anomalyAlert
-@component bpm.anomalyAlert @description Alerte d'anomalie affichant l'écart entre valeur attendue et mesurée avec niveau de gravité. @example bpm.anomalyAlert({ expected: "100 kg", actual: "85 kg", severity: "warning" }) @param {object} props @param {string} [props.title="Anomalie détectée"] - Titre de l'alerte. Optionnel. @param {string|number} props.expected - Valeur attendue. Obligatoire. @param {string|number} props.actual - Valeur mesurée. Obligatoire. @param {"info"|"warning"|"critical"} [props.severity="warning"] - Niveau de gravité. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @param {function} [props.onDismiss] - Callback pour fermer l'alerte. Optionnel. @param {TrajectoryPoint[]} [props.history] - Historique v(t) de la mesure pour la tendance. Optionnel. @param {InterpretContext} [props.context] - Contexte de jugement : gravité auto-dérivée + verdict interpret révélé. Optionnel. @associated bpm.alarmPanel, bpm.statusBox, bpm.panel
+@component bpm.anomalyAlert @description Alerte d'anomalie affichant l'écart entre valeur attendue et mesurée avec niveau de gravité. @example bpm.anomalyAlert({ expected: "100 kg", actual: "85 kg", severity: "warning" }) @param {object} props @param {string} [props.title="Anomalie détectée"] - Titre de l'alerte. Optionnel. @param {string|number} props.expected - Valeur attendue. Obligatoire. @param {string|number} props.actual - Valeur mesurée. Obligatoire. @param {"info"|"warning"|"critical"} [props.severity="warning"] - Niveau de gravité. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @param {function} [props.onDismiss] - Callback pour fermer l'alerte. Optionnel. @param {TrajectoryPoint[]} [props.history] - Historique v(t) de la mesure pour la tendance. Optionnel. @param {InterpretContext} [props.context] - Contexte de jugement : verdict interpret révélé. Optionnel. @associated bpm.alarmPanel, bpm.statusBox, bpm.panel
 @semantic role=indicateur frame=kpi type=scalaire-kpi,statut direction=contextuel temporalite=instantane status=proposed
 @guidance Signaler un écart entre mesure attendue et mesure observée, avec une gravité explicite ou calculée. Associer : bpm.metric, bpm.lineChart, bpm.alarmPanel. Éviter : Une simple information sans repère relève de bpm.message.
 @hint Aligner expected, actual et context.reference dans la même unité.
@@ -161,11 +161,11 @@ INTERDIT : import { bpm.modal } ou tout autre destructuring
   title?: string
   expected*: string | number
   actual*: string | number
-  severity?: AnomalySeverity  — Niveau de gravité. Si omis et context fourni, dérivé automatiquement de interpret().severity.
+  severity?: AnomalySeverity  — Niveau de gravité. Avec contexte, le style reste informatif par défaut.
   className?: string
   onDismiss?: () => void
   history?: TrajectoryPoint[]  — Historique v(t) [{t, v}] de la mesure — révèle la tendance dans le verdict si context est fourni.
-  context?: InterpretContext  — Contexte de jugement { reference, direction, comparisonFrame? } : gravité auto-dérivée de la sévérité combinée (≥0.5 critical, >0.15 warning, sinon info) et verdict écart/tendance révélé. Additif : sans context, rendu inchangé.
+  context?: InterpretContext  — Contexte de jugement { reference, direction, comparisonFrame? } : verdict écart/tendance révélé. Additif : sans context, rendu inchangé.
 ```
 
 ## bpm.approvalFlow
@@ -1172,7 +1172,7 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
 ```
 
 ## bpm.heatmap
-@component bpm.heatmap @description Grille de valeurs numériques avec dégradé de couleur, infobulle au survol et clic optionnel sur cellule. @example bpm.heatmap({ data: [[1,2],[3,4]], xLabels: ["A","B"], yLabels: ["X","Y"], colorScale: { min: "#fff", max: "#f00" } }) @param {object} props @param {number[][]} props.data - Matrice 2D de valeurs numériques. Obligatoire. @param {string[]} props.xLabels - Libellés des colonnes. Obligatoire. @param {string[]} props.yLabels - Libellés des lignes. Obligatoire. @param {{ min: string; max: string }} props.colorScale - Couleurs min/max du dégradé. Obligatoire. @param {number} [props.valueMin] - Valeur minimale pour l'échelle. Optionnel, calculé automatiquement. @param {number} [props.valueMax] - Valeur maximale pour l'échelle. Optionnel, calculé automatiquement. @param {boolean} [props.showValues=false] - Affiche les valeurs dans les cellules. Optionnel. @param {function} [props.onCellClick] - Callback au clic sur une cellule (row, col, value). Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @param {InterpretContext} [props.context] - Contexte de jugement : chaque cellule est jugée vs le repère (liseré coloré sur les écarts, anomalies >2σ — comparisonFrame ou matrice — soulignées, infobulle enrichie du verdict). Optionnel.
+@component bpm.heatmap @description Grille de valeurs numériques avec dégradé de couleur, infobulle au survol et clic optionnel sur cellule. @example bpm.heatmap({ data: [[1,2],[3,4]], xLabels: ["A","B"], yLabels: ["X","Y"], colorScale: { min: "#fff", max: "#f00" } }) @param {object} props @param {number[][]} props.data - Matrice 2D de valeurs numériques. Obligatoire. @param {string[]} props.xLabels - Libellés des colonnes. Obligatoire. @param {string[]} props.yLabels - Libellés des lignes. Obligatoire. @param {{ min: string; max: string }} props.colorScale - Couleurs min/max du dégradé. Obligatoire. @param {number} [props.valueMin] - Valeur minimale pour l'échelle. Optionnel, calculé automatiquement. @param {number} [props.valueMax] - Valeur maximale pour l'échelle. Optionnel, calculé automatiquement. @param {boolean} [props.showValues=false] - Affiche les valeurs dans les cellules. Optionnel. @param {function} [props.onCellClick] - Callback au clic sur une cellule (row, col, value). Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @param {InterpretContext} [props.context] - Contexte de jugement : chaque cellule est jugée vs le repère (liseré coloré sur les écarts, valeurs hors normalRange soulignées, infobulle enrichie du verdict). Optionnel.
 @semantic role=indicateur frame=kpi type=distribution,compte direction=contextuel temporalite=instantane status=proposed
 @guidance Intensité d'une mesure sur deux dimensions catégorielles : repérer concentrations, creux et points chauds dans une matrice. Associer : bpm.metric, bpm.caption, bpm.filterPanel. Éviter : Comparaison sur une seule dimension (bpm.barChart) ou évolution temporelle continue (bpm.lineChart).
 @hint Matrice 2D de valeurs de même unité (xLabels × yLabels) ; l'échelle de couleur porte le jugement.
@@ -1186,7 +1186,7 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
   showValues?: boolean
   onCellClick?: (row: number, col: number, value: number) => void
   className?: string
-  context?: InterpretContext  — Contexte de jugement { reference, direction, comparisonFrame? } : chaque cellule est jugée par interpret — liseré coloré par verdict (hors zone neutre), data-judgment par cellule, infobulle enrichie. Anomalie >2σ évaluée contre comparisonFrame ou, à défaut, la matrice entière. Additif : sans context, rendu inchangé.
+  context?: InterpretContext  — Contexte de jugement { reference, direction, comparisonFrame? } : chaque cellule est jugée par interpret — liseré coloré par verdict (hors zone neutre), data-judgment par cellule, infobulle enrichie. Anomalie uniquement hors des limites explicites normalRange. Additif : sans context, rendu inchangé.
 ```
 
 ## bpm.highlightBox
@@ -2058,7 +2058,7 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
 ```
 
 ## bpm.scatterChart
-@component bpm.scatterChart @description Graphique de dispersion (nuage de points) SVG simple et responsive. @example bpm.scatterChart({ data: [{ x: 1, y: 10 }, { x: 2, y: 25 }], color: "#3b82f6", radius: 5 }) @param {object} props @param {ScatterChartDatum[]} props.data - Points { x, y }. Obligatoire. @param {number} [props.width=400] - Largeur du SVG. Optionnel. @param {number} [props.height=200] - Hauteur du SVG. Optionnel. @param {string} [props.color="var(--bpm-accent)"] - Couleur des points. Optionnel. @param {number} [props.radius=4] - Rayon des cercles. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @param {InterpretContext} [props.context] - Contexte de jugement : points colorés par écart individuel, anomalies (>2σ du nuage) cerclées, repère pointillé, verdict global. Optionnel. @associated bpm.lineChart, bpm.areaChart, bpm.plotlyChart @parent bpm.card, bpm.grid @forbidden Évolution temporelle — utiliser bpm.lineChart
+@component bpm.scatterChart @description Graphique de dispersion (nuage de points) SVG simple et responsive. @example bpm.scatterChart({ data: [{ x: 1, y: 10 }, { x: 2, y: 25 }], color: "#3b82f6", radius: 5 }) @param {object} props @param {ScatterChartDatum[]} props.data - Points { x, y }. Obligatoire. @param {number} [props.width=400] - Largeur du SVG. Optionnel. @param {number} [props.height=200] - Hauteur du SVG. Optionnel. @param {string} [props.color="var(--bpm-accent)"] - Couleur des points. Optionnel. @param {number} [props.radius=4] - Rayon des cercles. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @param {InterpretContext} [props.context] - Contexte de jugement : points colorés par écart individuel, valeurs hors normalRange cerclées, repère pointillé, verdict global. Optionnel. @associated bpm.lineChart, bpm.areaChart, bpm.plotlyChart @parent bpm.card, bpm.grid @forbidden Évolution temporelle — utiliser bpm.lineChart
 @semantic role=indicateur frame=kpi type=distribution direction=neutre temporalite=instantane status=proposed
 @guidance Relation entre deux mesures : corrélation, dispersion, valeurs atypiques. Associer : bpm.metric, bpm.caption. Éviter : Évolution d'une seule mesure (bpm.lineChart). Règle apps générées : bpm.plotlyChart.
 @hint Deux mesures continues par point ; assez de points pour qu'un motif émerge.
@@ -2069,7 +2069,7 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
   color?: string
   radius?: number
   className?: string
-  context?: InterpretContext  — Contexte de jugement { reference, direction, comparisonFrame? } : chaque point est jugé (couleur par écart au repère ; anomalie >2σ — du comparisonFrame ou, à défaut, du nuage lui-même — cerclée), repère pointillé tracé, verdict global de la série en aria-label + data-judgment. Additif : sans context, rendu inchangé.
+  context?: InterpretContext  — Contexte de jugement { reference, direction, comparisonFrame? } : chaque point est jugé (couleur par écart au repère ; hors normalRange cerclé), repère pointillé tracé, verdict global de la série en aria-label + data-judgment. Additif : sans context, rendu inchangé.
 ```
 
 ## bpm.scheduler

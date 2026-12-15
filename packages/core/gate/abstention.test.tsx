@@ -1,0 +1,95 @@
+import React from "react";
+import { describe, it, expect, vi } from "vitest";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { bpm, interpret, judgmentLabel, type InterpretContext } from "../src/index";
+
+const base = { reference: 10, direction: "higher_is_better" } as const;
+const basis = { unit: "km/h", source: "example", quality: "verified", period: "day" } as const;
+describe("Abstention is distinct from equality", () => {
+  for (const [label, value, reason] of [
+    ["empty", [], "trajectory"], ["wrong type", "3", "value"], ["null", null, "value"],
+    ["sparse", new Array(2), "value"], ["invalid last", [{t:1,v:7},{t:2,v:Infinity}], "value"],
+    ["bad date", [{t:new Date(NaN),v:3}], "timestamp"],
+    ["invalid time", [{t:1e18,v:3}], "timestamp"],
+    ["collision", [{t:new Date(1),v:1},{t:1,v:3}], "timestamp"],
+  ] as const) {
+    it(label, () => {
+      const j = interpret(value as never,base);
+      expect(j).toEqual({ reason, level:{gap:null,difference:null,status:"abstain"},current:null,severity:null });
+      expect(judgmentLabel(j)).toBe("Comparaison indisponible");
+      expect(judgmentLabel(j,{locale:"en-US"})).toBe("Comparison unavailable");
+    });
+  }
+  for(const [key,change] of Object.entries({unit:{unit:"mph"},period:{period:"month"},quality:{quality:"unverified"},source:{source:" "}})){
+    it("requires compatible evidence for "+key,()=>{
+      const context={...base,measures:{observed:basis,target:{...basis,...change}}} as InterpretContext;
+      expect(interpret(10,context).reason).toBe(key);
+      for(const el of [
+        bpm.metric({label:"V",value:10,context}),
+        bpm.progress({value:10,max:20,context}),
+        bpm.lineChart({data:[{x:0,y:10}],context}),
+      ]) {
+        const html=renderToStaticMarkup(el);
+        expect(html).toContain('data-judgment="abstain"');
+        expect(html).not.toMatch(/vs repère|<line |NaN|Infinity/);
+      }
+    });
+  }
+  it("keeps labels on the graph separate from an actual time series",()=>{
+    const plot=(x:string)=>renderToStaticMarkup(bpm.lineChart({data:[{x,y:9}],context:base}));
+    expect(plot("not-a-date")).toContain('data-judgment="abstain"');
+    expect(plot("2026-02-28")).toContain('data-judgment="unfavorable"');
+    const bar=renderToStaticMarkup(bpm.progress({value:35,label:"Livraisons"}));
+    expect(bar).toContain("Livraisons");
+    expect(bar).not.toContain("aria-valuenow");
+    expect(bar).not.toContain("100 %");
+    expect(renderToStaticMarkup(bpm.metric({label:"Essai",value:0.31,context:base}))).toContain("0,31");
+  });
+  it("uses explicit policy only",()=>{
+    const sample={...base,comparisonFrame:[1,2,3]};
+    expect(interpret(100,sample).anomaly).toBeUndefined();
+    expect(interpret(1,sample).severity).toBeNull();
+    expect(interpret(1,{...base,severeGap:18}).severity).toBe(0.5);
+    expect(interpret(1,{...base,normalRange:[1,3]}).anomaly?.status).toBe("normal");
+    expect(interpret(1,{...base,normalRange:[3,1]}).reason).toBe("policy");
+    expect(interpret(1,{...base,severeGap:0}).reason).toBe("policy");
+    expect(interpret(10,{...base,measures:{observed:basis,target:basis}}).level.status).toBe("neutral");
+  });
+  it("does not render a bogus reading, percent or SVG",()=>{
+    for(const element of [
+      bpm.metric({label:"Test",value:Infinity,context:base}),
+      bpm.metric({label:"Test",value:[null] as never,context:base}),
+      bpm.progress({value:[],context:base}),
+      bpm.progress({value:2,max:0,context:base}),
+      bpm.progress({context:base}),
+      bpm.lineChart({data:[],context:base}),
+      bpm.lineChart({data:[{x:"2026-02-30",y:1}],context:base}),
+      bpm.lineChart({data:[{x:1,y:NaN}],context:base}),
+    ]){
+      const html=renderToStaticMarkup(element);
+      expect(html).toContain('data-judgment="abstain"');
+      expect(html).not.toMatch(/NaN|Infinity|0 %|vs repère|<svg/);
+    }
+  });
+  it("does not reveal a previous review on return",()=>{
+    const card=(question:string)=>bpm.reviewCard({question,answer:"answer"});
+    const view=render(card("A"));
+    fireEvent.click(screen.getByText("Voir la réponse"));
+    view.rerender(card("B"));view.rerender(card("A"));
+    expect(screen.queryByText("answer")).toBeNull();
+  });
+  it("does not attribute old confirmations to a later request",async()=>{
+    const copy=vi.fn(async()=>{});
+    const field=(value:string)=>bpm.copyField({value,label:"Code",copy});
+    const view=render(field("X"));
+    fireEvent.click(screen.getByText("Copier"));
+    await screen.findByText("Copié");
+    view.rerender(field("Y"));view.rerender(field("X"));
+    expect(screen.queryByText("Copié")).toBeNull();
+    expect(copy).toHaveBeenCalledTimes(1);
+    view.rerender(bpm.copyField({label:"Code",value:"Y",copy:(()=>undefined) as never}));
+    fireEvent.click(screen.getByText("Copier"));
+    await waitFor(()=>expect(screen.getByRole("status").textContent).toContain("manuellement"));
+  });
+});

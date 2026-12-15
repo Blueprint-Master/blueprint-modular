@@ -20,7 +20,7 @@ import { interpret, judgmentColor, type InterpretContext } from "./interpret";
  * @param {boolean} [props.showValues=false] - Affiche les valeurs dans les cellules. Optionnel.
  * @param {function} [props.onCellClick] - Callback au clic sur une cellule (row, col, value). Optionnel.
  * @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel.
- * @param {InterpretContext} [props.context] - Contexte de jugement : chaque cellule est jugée vs le repère (liseré coloré sur les écarts, anomalies >2σ — comparisonFrame ou matrice — soulignées, infobulle enrichie du verdict). Optionnel.
+ * @param {InterpretContext} [props.context] - Contexte de jugement : chaque cellule est jugée vs le repère (liseré coloré sur les écarts, valeurs hors normalRange soulignées, infobulle enrichie du verdict). Optionnel.
  */
 export interface HeatmapProps {
   data: number[][];
@@ -32,7 +32,7 @@ export interface HeatmapProps {
   showValues?: boolean;
   onCellClick?: (row: number, col: number, value: number) => void;
   className?: string;
-  /** Contexte de jugement { reference, direction, comparisonFrame? } : chaque cellule est jugée par interpret — liseré coloré par verdict (hors zone neutre), data-judgment par cellule, infobulle enrichie. Anomalie >2σ évaluée contre comparisonFrame ou, à défaut, la matrice entière. Additif : sans context, rendu inchangé. */
+  /** Contexte de jugement { reference, direction, comparisonFrame? } : chaque cellule est jugée par interpret — liseré coloré par verdict (hors zone neutre), data-judgment par cellule, infobulle enrichie. Anomalie uniquement hors des limites explicites normalRange. Additif : sans context, rendu inchangé. */
   context?: InterpretContext;
 }
 
@@ -61,10 +61,9 @@ export function Heatmap({
   const judgeCell = useCallback(
     (v: number) => {
       if (!context || !Number.isFinite(v)) return null;
-      const frame = context.comparisonFrame ?? data.flat().filter((x) => Number.isFinite(x));
-      return interpret(v, { ...context, comparisonFrame: frame });
+      return interpret(v, context);
     },
-    [context, data]
+    [context]
   );
   const { minV, maxV } = useMemo(() => {
     const flat = data.flat();

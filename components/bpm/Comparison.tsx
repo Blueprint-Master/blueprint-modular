@@ -48,6 +48,8 @@ export function Comparison({
     const m = new Map<string, number>();
     if (!highlightBest) return m;
     for (const d of dimensions) {
+      const ctx = contexts?.[d];
+      if (ctx && interpret(ctx.reference, ctx).reason) continue;
       const lower = contexts?.[d]?.direction === "lower_is_better";
       let bestValue = lower ? Infinity : -Infinity;
       let bestIndex = -1;
@@ -125,7 +127,7 @@ export function Comparison({
                     key={d}
                     data-judgment={judgment ? judgment.level.status : undefined}
                     title={
-                      ctx && judgment && n != null
+                      ctx && judgment && !judgment.reason && n != null
                         ? measureTitle(judgment.level.difference ?? n - ctx.reference, ctx.reference, locale)
                         : undefined
                     }

@@ -311,7 +311,7 @@ def main():
             print(f"  {k:16s}: {tally.get(k, 0)}")
         print(f"  {'uncurated':16s}: {tally.get(BACKLOG, 0)}   (backlog — informatif, non bloquant)")
         print(f"  {'malformed':16s}: {tally.get(MALFORMED, 0)}   (forme invalide — BLOQUANT)")
-        print(f"Couverture sémantique : {valid_form}/{len(catalogue)} "
+        print(f"Fiches de forme valide : {valid_form}/{len(catalogue)} "
               f"({100 * valid_form // max(1, len(catalogue))}%)")
 
         # Taux par check sur les composants QUI ONT une sémantique (qualité de forme).
@@ -327,7 +327,7 @@ def main():
                 print(f"  {r['bpm']:24s} {r['gap']}")
 
         # Backlog visible mais non bloquant.
-        print(f"\n--- Backlog curation (uncurated, non bloquant) : {len(backlog)} composants ---")
+        print(f"\n--- Fiches sans annotation (non bloquant) : {len(backlog)} composants ---")
         if backlog:
             names = [r["bpm"] for r in backlog]
             head = ", ".join(names[:20])
@@ -362,7 +362,11 @@ def main():
         if args.strict and backlog:
             print(f"\n❌ --strict : {len(backlog)} composant(s) non curés (couverture incomplète).")
         sys.exit(1)
-    print(f"\n✅ Forme valide ({valid_form} sémantiques) ; backlog de curation : {len(backlog)} (non bloquant).")
+    if not args.json:
+        approved = tally.get("done", 0)
+        print(f"Validées par un humain selon le statut déclaré : {approved}/{len(catalogue)}."
+              f" Sans validation : {len(catalogue) - approved}."
+              f" Questions ouvertes : {tally.get('needs-curation', 0)}.")
 
 
 if __name__ == "__main__":

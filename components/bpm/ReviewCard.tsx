@@ -16,12 +16,14 @@ export interface ReviewCardProps {
 }
 
 export function ReviewCard(p: ReviewCardProps) {
+  return <ReviewCardSession key={JSON.stringify([p.question, p.answer])} {...p} />;
+}
+
+function ReviewCardSession(p: ReviewCardProps) {
   const en = useBpmLocale() === "en";
 
   const id = React.useId(),
-    [shown, set] = React.useState<string | null>(null);
-  const signature = JSON.stringify([p.question, p.answer]);
-  const open = shown === signature;
+    [open, set] = React.useState(false);
   return (
     <section className="bpm-portable bpm-review">
       <strong>{p.question}</strong>
@@ -29,7 +31,7 @@ export function ReviewCard(p: ReviewCardProps) {
         type="button"
         aria-expanded={open}
         aria-controls={id}
-        onClick={() => set(open ? null : signature)}
+        onClick={() => set(!open)}
       >
         {open
           ? en
@@ -49,7 +51,7 @@ export function ReviewCard(p: ReviewCardProps) {
             type="button"
             key={String(ok)}
             onClick={() => {
-              set(null);
+              set(false);
               p.onReview?.(ok);
             }}
           >
