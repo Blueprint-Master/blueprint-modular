@@ -72,16 +72,32 @@ describe("bpm.autocomplete — distinguer la frappe du choix", () => {
        LIBELLÉ pour l'afficher — sinon il remet le cuid dans le champ. */
     const onSelect = vi.fn();
     render(<Autocomplete options={OPTIONS} value="" onChange={() => {}} onSelect={onSelect} />);
-    fireEvent.focus(screen.getByRole("textbox"));
-    fireEvent.mouseDown(screen.getByText("Fournisseur Alpha"));
+    const input = screen.getByRole("combobox");
+    fireEvent.focus(input);
+    expect(input.getAttribute("aria-controls")).toBe(screen.getByRole("listbox").id);
+    const option = screen.getByRole("option", { name: "Fournisseur Alpha" });
+    fireEvent.mouseDown(option);
+    expect(onSelect).not.toHaveBeenCalled();
+    fireEvent.mouseUp(option);
+    fireEvent.click(option);
+    expect(onSelect).toHaveBeenCalledTimes(1);
+    expect(input.getAttribute("aria-expanded")).toBe("false");
     expect(onSelect).toHaveBeenCalledWith({ value: "cm1a2b3c", label: "Fournisseur Alpha" });
   });
 
   it("`onChange` reste appelé à la sélection — aucun consommateur existant ne casse", () => {
     const onChange = vi.fn();
     render(<Autocomplete options={OPTIONS} value="" onChange={onChange} onSelect={() => {}} />);
-    fireEvent.focus(screen.getByRole("textbox"));
-    fireEvent.mouseDown(screen.getByText("Fournisseur Beta"));
+    const input = screen.getByRole("combobox");
+    fireEvent.focus(input);
+    expect(input.getAttribute("aria-controls")).toBe(screen.getByRole("listbox").id);
+    const option = screen.getByRole("option", { name: "Fournisseur Beta" });
+    fireEvent.mouseDown(option);
+    expect(onChange).not.toHaveBeenCalled();
+    fireEvent.mouseUp(option);
+    fireEvent.click(option);
+    expect(onChange).toHaveBeenCalledTimes(1);
+    expect(input.getAttribute("aria-expanded")).toBe("false");
     expect(onChange).toHaveBeenCalledWith("cm9z8y7x");
   });
 

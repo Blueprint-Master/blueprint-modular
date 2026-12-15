@@ -67,3 +67,7 @@ Régler la police des chiffres, la cible tactile des contrôles BPM et la réduc
 La référence lit directement les 188 noms du paquet embarqué. Une fiche décrit un composant React, seuls les blocs dont l’adaptateur est disponible proposent l’ajout au canevas. Le serveur local MCP fournit product_identity pour produire les mêmes variables et ressources à partir d’un projet. Pour reconstruire Studio, conserver vendor/core.tgz avec son verrou. Exécuter npm ci, npm test puis npm run build.
 
 L’archive de Studio contient tous les modules du paquet 0.4.3. Elle exclut les médias optionnels de dist/assets/objects, inutilisés ici. Pour un produit qui utilise ces objets, installer le paquet complet du dossier Core à la place de l’archive embarquée dans Studio.
+
+### Vérifier les exports dans Chromium
+
+Installer Playwright pour Python puis définir `MODULAR_TEST_CHROMIUM` avec le chemin du navigateur, ou installer son Chromium avec `python -m playwright install chromium`. À la racine du dépôt avec les dépendances installées et Core reconstruit, exécuter `MODULAR_VERIFY_EXPORTS=1 node scripts/build-studio.mjs`. Le test facultatif génère les vrais fichiers des quatre formats dans un dossier temporaire, ouvre leur index hors ligne aux largeurs 320, 390, 1024 et 1440 px, repère les blocs absents, les débordements de page, les erreurs JavaScript et les tentatives réseau. Il vérifie le rendu initial. L’installation et les interactions exigent des essais séparés.

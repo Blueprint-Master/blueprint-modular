@@ -53,3 +53,11 @@ Limiter la profondeur des données JSON, la taille des comparaisons, les niveaux
 ## D22 · 15 décembre 2026 · Validation dans le navigateur
 
 L’essai au clavier a reproduit une saisie assistée où Entrée laissait le préfixe tapé. Le composant gère désormais les flèches, Entrée, Échap et la composition de texte, avec une liste accessible. La comparaison de deux lignes occupait 640 px car un nombre sans unité multipliait la taille de police. La ligne et son numéro prennent tous deux 20 px. Le soulignement de la navigation du produit débordait du fil d’Ariane. Le limiter aux boutons concernés.
+
+## D23 · 15 décembre 2026 · Mesurer le rendu après export
+
+Refaire les exports dans le répertoire temporaire qui installe le paquet Core construit depuis les sources. Un test limité au HTML autonome ne couvrirait ni les fichiers séparés ni le manifeste des autres formats. Les 90 références sont réparties en six groupes de quinze par support. L’option MODULAR_VERIFY_EXPORTS permet de rejouer le test avec Chromium sans imposer son installation pour compiler Studio. Les 96 rendus sur quatre largeurs vérifient la présence de 1 440 blocs, le débordement horizontal et les erreurs visibles. Les interactions métier et l’installation restent des contrôles distincts.
+
+## D24 · 15 décembre 2026 · Rétablir les contrôles de Core
+
+Le premier passage de la CI a signalé trois échecs. Le point d’entrée essentials expose 69 composants après les 21 ajouts. Les 21 autres liaisons Studio empruntent un autre chemin. Garder la comparaison avec le rendu racine dans les deux langues pour chaque référence. Pour la saisie assistée, viser le rôle combobox et reproduire le clic complet. La pression seule conserve la sélection en attente, puis le clic délivre une seule fois la valeur et l’option entière. Contrôler aussi les relations d’accessibilité et la fermeture. Les 725 essais de Core passent localement.
