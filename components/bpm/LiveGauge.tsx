@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useMemo } from "react";
+import { useBpmLocale } from "./i18n";
+import React from "react";
 import {
   interpret,
   judgmentColor,
@@ -75,25 +76,19 @@ export function LiveGauge({
   const cy = h - 4;
   const r = Math.min(w * 0.42, (h - 8) * 0.9);
 
+  const en = useBpmLocale() === "en";
+  const judgment = context ? interpret(value, context) : null;
   const current = Array.isArray(value)
-    ? value.length > 0
-      ? [...value].sort(
-          (a, b) =>
-            (a.t instanceof Date ? a.t.getTime() : a.t) -
-            (b.t instanceof Date ? b.t.getTime() : b.t)
-        )[value.length - 1].v
-      : min
+    ? (judgment ?? interpret(value, {reference: 0, direction:"higher_is_better"})).current
     : value;
-  const judgment =
-    context && Number.isFinite(current)
-      ? interpret(Array.isArray(value) ? value : current, context)
-      : null;
-
-  const t = useMemo(() => {
-    if (max <= min) return 0;
-    return Math.min(1, Math.max(0, (current - min) / (max - min)));
-  }, [current, min, max]);
-
+  if (current == null || !Number.isFinite(current) || !Number.isFinite(max) ||
+      !Number.isFinite(min) || max <= min || !Number.isFinite(max - min) ||
+      (warningAbove != null && !Number.isFinite(warningAbove)) ||
+      (criticalAbove != null && !Number.isFinite(criticalAbove))) {
+    return <span role="status" data-judgment="abstain">
+      {en ? "Measurement unavailable" : "Mesure indisponible"}
+    </span>;
+  }
   const angleFor = (v: number) => {
     if (max <= min) return 180;
     const x = Math.min(1, Math.max(0, (v - min) / (max - min)));
@@ -129,7 +124,7 @@ export function LiveGauge({
           </>
         ) : (
           <path
-            d={arcPath(180, 180 + t * 180)}
+            d={arcPath(180, needleAngle)}
             fill="none"
             stroke="var(--bpm-accent)"
             strokeWidth={stroke}

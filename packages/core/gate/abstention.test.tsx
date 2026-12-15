@@ -72,6 +72,17 @@ describe("Abstention is distinct from equality", () => {
       expect(html).not.toMatch(/NaN|Infinity|0 %|vs repère|<svg/);
     }
   });
+  it("uses the abstain level for ratings and table cells, with no numerical verdict",()=>{
+    const invalid={...base,reference:NaN};
+    const rating=(context:InterpretContext)=>renderToStaticMarkup(bpm.rating({value:3,context}));
+    const table=(context:InterpretContext)=>renderToStaticMarkup(bpm.table({columns:[{key:"n",label:"Note",context}],data:[{n:3}]}));
+    for(const html of [rating(invalid),table(invalid)]) {
+      expect(html).toContain('data-judgment="abstain"');
+      expect(html).not.toMatch(/NaN|Infinity|vs cible|vs repère/);
+    }
+    expect(rating(invalid)).toContain("Comparaison indisponible");
+    for(const html of [rating(base),table(base)]) expect(html).toContain('data-judgment="unfavorable"');
+  });
   it("does not reveal a previous review on return",()=>{
     const card=(question:string)=>bpm.reviewCard({question,answer:"answer"});
     const view=render(card("A"));

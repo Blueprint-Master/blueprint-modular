@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T11:53:01.556Z",
+  "generatedAt": "2026-12-15T13:13:06.333Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -2416,7 +2416,7 @@
       "description": "Flux de validation multi-étapes (approuvé / en attente / rejeté).",
       "category": "Affichage de données",
       "status": "uncurated",
-      "fullDescription": "Circuit de validation multi-étapes avec approbateurs, statuts et possibilité d'approuver/rejeter avec commentaire.",
+      "fullDescription": "Circuit de validation successif avec approbateurs et commentaire. Une action locale cible uniquement la première étape en attente, après approbations ou dispenses explicites, hors rejet ou état incohérent. Le service métier contrôle les droits et la persistance.",
       "props": "  steps*: ApprovalStep[]\n  onApprove?: (stepId: string, comment?: string) => void\n  onReject?: (stepId: string, comment?: string) => void\n  direction?: \"horizontal\" | \"vertical\"\n  showCommentInput?: boolean\n  className?: string",
       "example": "bpm.approvalFlow({ steps: [{ id: \"1\", approver: \"Marie\", status: \"approved\" }, { id: \"2\", approver: \"Jean\", status: \"pending\" }] })",
       "associated": [
@@ -2442,7 +2442,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.approvalFlow approvalflow Flux de validation multi-étapes (approuvé / en attente / rejeté). Affichage de données Circuit de validation multi-étapes avec approbateurs, statuts et possibilité d'approuver/rejeter avec commentaire.   steps*: ApprovalStep[]\n  onApprove?: (stepId: string, comment?: string) => void\n  onReject?: (stepId: string, comment?: string) => void\n  direction?: \"horizontal\" | \"vertical\"\n  showCommentInput?: boolean\n  className?: string bpm.stepper bpm.timeline bpm.workflow composite workflow Présenter les approbateurs successifs et enregistrer leur décision avec un commentaire éventuel. bpm.statusTracker bpm.commentThread bpm.changelog Un parcours de saisie relève de bpm.wizardForm. Une validation visuelle ne confère aucun droit. Identifier chaque étape et son responsable. Relier onApprove et onReject au service qui vérifie les droits et persiste la décision."
+      "_haystack": "bpm.approvalFlow approvalflow Flux de validation multi-étapes (approuvé / en attente / rejeté). Affichage de données Circuit de validation successif avec approbateurs et commentaire. Une action locale cible uniquement la première étape en attente, après approbations ou dispenses explicites, hors rejet ou état incohérent. Le service métier contrôle les droits et la persistance.   steps*: ApprovalStep[]\n  onApprove?: (stepId: string, comment?: string) => void\n  onReject?: (stepId: string, comment?: string) => void\n  direction?: \"horizontal\" | \"vertical\"\n  showCommentInput?: boolean\n  className?: string bpm.stepper bpm.timeline bpm.workflow composite workflow Présenter les approbateurs successifs et enregistrer leur décision avec un commentaire éventuel. bpm.statusTracker bpm.commentThread bpm.changelog Un parcours de saisie relève de bpm.wizardForm. Une validation visuelle ne confère aucun droit. Identifier chaque étape et son responsable. Relier onApprove et onReject au service qui vérifie les droits et persiste la décision."
     },
     {
       "slug": "orgchart",
@@ -3564,7 +3564,7 @@
       "category": "IA & Spécialisés",
       "status": "uncurated",
       "fullDescription": "Explorateur de données. Omettre mode pour le tableau classique. Avec mode \"analytics\", fournir columns de type ExplorerAnalyticsColumn[].",
-      "props": "  data*: Record<string, unknown>[]\n  columns?: ColumnDef[] | ExplorerAnalyticsColumn[]  — classique (optionnel) | analytics (requis)\n  title?: string  — classique (optionnel)\n  searchable?: boolean  — classique (optionnel)\n  exportable?: boolean  — classique (optionnel)\n  pageSize?: number  — classique (optionnel)\n  className?: string\n  mode?: \"analytics\"  — analytics (requis)\n  chartConfig?: { type: \"bar\" | \"line\" | \"pie\"; xKey: string; yKey: string }  — analytics (optionnel)\n  onFilter?: (filtered: Record<string, unknown>[]) => void  — analytics (optionnel)",
+      "props": "  mode?: \"classic\" | \"analytics\"  — classique (optionnel) | analytics (requis)\n  data*: Record<string, unknown>[]\n  columns?: ColumnDef[] | ExplorerAnalyticsColumn[]  — classique (optionnel) | analytics (requis)\n  title?: string  — classique (optionnel)\n  searchable?: boolean  — classique (optionnel)\n  exportable?: boolean  — classique (optionnel)\n  pageSize?: number  — classique (optionnel)\n  className?: string\n  chartConfig?: { type: \"bar\" | \"line\" | \"pie\"; xKey: string; yKey: string }  — analytics (optionnel)\n  onFilter?: (filtered: Record<string, unknown>[]) => void  — analytics (optionnel)",
       "example": "bpm.dataExplorer({ data: [{ mois: \"Mai\", ventes: 20 }], searchable: true })",
       "associated": [
         "bpm.table",
@@ -3593,7 +3593,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.dataExplorer dataexplorer Explorateur de données (table, recherche, tri, pagination, export CSV). IA & Spécialisés Explorateur de données. Omettre mode pour le tableau classique. Avec mode \"analytics\", fournir columns de type ExplorerAnalyticsColumn[].   data*: Record<string, unknown>[]\n  columns?: ColumnDef[] | ExplorerAnalyticsColumn[]  — classique (optionnel) | analytics (requis)\n  title?: string  — classique (optionnel)\n  searchable?: boolean  — classique (optionnel)\n  exportable?: boolean  — classique (optionnel)\n  pageSize?: number  — classique (optionnel)\n  className?: string\n  mode?: \"analytics\"  — analytics (requis)\n  chartConfig?: { type: \"bar\" | \"line\" | \"pie\"; xKey: string; yKey: string }  — analytics (optionnel)\n  onFilter?: (filtered: Record<string, unknown>[]) => void  — analytics (optionnel) bpm.table bpm.filterPanel bpm.barChart composite entity Exploration autonome d'une collection : table + recherche + tri + pagination + export CSV en un composant. bpm.metric bpm.filterPanel bpm.plotlyChart Affichage simple sans outillage (bpm.table) ou gestion avec écriture (bpm.crud). Collection d'Entity en lecture ; l'export CSV expose les données — vérifier les permissions (Role read)."
+      "_haystack": "bpm.dataExplorer dataexplorer Explorateur de données (table, recherche, tri, pagination, export CSV). IA & Spécialisés Explorateur de données. Omettre mode pour le tableau classique. Avec mode \"analytics\", fournir columns de type ExplorerAnalyticsColumn[].   mode?: \"classic\" | \"analytics\"  — classique (optionnel) | analytics (requis)\n  data*: Record<string, unknown>[]\n  columns?: ColumnDef[] | ExplorerAnalyticsColumn[]  — classique (optionnel) | analytics (requis)\n  title?: string  — classique (optionnel)\n  searchable?: boolean  — classique (optionnel)\n  exportable?: boolean  — classique (optionnel)\n  pageSize?: number  — classique (optionnel)\n  className?: string\n  chartConfig?: { type: \"bar\" | \"line\" | \"pie\"; xKey: string; yKey: string }  — analytics (optionnel)\n  onFilter?: (filtered: Record<string, unknown>[]) => void  — analytics (optionnel) bpm.table bpm.filterPanel bpm.barChart composite entity Exploration autonome d'une collection : table + recherche + tri + pagination + export CSV en un composant. bpm.metric bpm.filterPanel bpm.plotlyChart Affichage simple sans outillage (bpm.table) ou gestion avec écriture (bpm.crud). Collection d'Entity en lecture ; l'export CSV expose les données — vérifier les permissions (Role read)."
     },
     {
       "slug": "chatinterface",

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
-import { type InterpretContext } from "./interpret";
+import { interpret, judgmentLabel, type InterpretContext } from "./interpret";
 
 /**
  * @component bpm.radarChart
@@ -64,8 +64,9 @@ export function RadarChart({
   const rings = 4;
 
   // Anneau de repère par axe (géométrique) — pas de verdict agrégé sur le polygone.
-  const refT = context ? Math.min(1, Math.max(0, context.reference / max)) : 0;
-  const refRingPts = context
+  const check = context && interpret(context.reference, context);
+  const refT = context && !check?.reason ? Math.min(1, Math.max(0, context.reference / max)) : 0;
+  const refRingPts = context && !check?.reason
     ? Array.from({ length: n }, (_, i) => {
         const a = (i / n) * Math.PI * 2 - Math.PI / 2;
         return `${cx + R * refT * Math.cos(a)},${cy + R * refT * Math.sin(a)}`;
@@ -79,7 +80,7 @@ export function RadarChart({
       className={className}
       style={{ background: "var(--bpm-bg-secondary)", borderRadius: "var(--bpm-radius)" }}
       role="img"
-      aria-label="Radar"
+      aria-label={check?.reason ? "Radar — " + judgmentLabel(check) : "Radar"}
     >
       {Array.from({ length: rings }, (_, k) => {
         const rr = (R * (k + 1)) / rings;

@@ -1,0 +1,828 @@
+{
+  "records": [
+    {
+      "numeric": "favorable",
+      "rendered": {
+        "metric": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 80,
+          "output": 735,
+          "ms": 20.423
+        },
+        "progress": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 88,
+          "output": 892,
+          "ms": 1.016
+        },
+        "progressRing": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 1,
+          "input": 80,
+          "output": 607,
+          "ms": 1.12
+        },
+        "liveGauge": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 80,
+          "output": 1213,
+          "ms": 1.005
+        },
+        "machineStatus": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 110,
+          "output": 890,
+          "ms": 0.844
+        },
+        "statusBox": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 80,
+          "output": 904,
+          "ms": 0.895
+        },
+        "anomalyAlert": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 82,
+          "output": 679,
+          "ms": 0.818
+        },
+        "labelValue": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 80,
+          "output": 469,
+          "ms": 0.642
+        },
+        "rating": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 80,
+          "output": 1151,
+          "ms": 1.033
+        },
+        "sensorGrid": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 117,
+          "output": 782,
+          "ms": 0.635
+        },
+        "table": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 111,
+          "output": 1174,
+          "ms": 1.489
+        },
+        "comparison": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 110,
+          "output": 1235,
+          "ms": 0.937
+        },
+        "sparkline": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 1,
+          "input": 73,
+          "output": 459,
+          "ms": 0.765
+        },
+        "liveChart": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 1,
+          "input": 143,
+          "output": 754,
+          "ms": 0.939
+        },
+        "predictiveChart": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 2,
+          "input": 129,
+          "output": 715,
+          "ms": 0.74
+        },
+        "lineChart": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 1,
+          "input": 95,
+          "output": 588,
+          "ms": 0.766
+        },
+        "barChart": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 1,
+          "input": 95,
+          "output": 643,
+          "ms": 0.655
+        },
+        "areaChart": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 1,
+          "input": 95,
+          "output": 584,
+          "ms": 0.757
+        },
+        "scatterChart": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 1,
+          "input": 95,
+          "output": 579,
+          "ms": 0.785
+        },
+        "heatmap": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 150,
+          "output": 1272,
+          "ms": 1.064
+        },
+        "treemap": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 90,
+          "output": 469,
+          "ms": 0.618
+        },
+        "waterfall": {
+          "states": [
+            "favorable"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 106,
+          "output": 751,
+          "ms": 0.855
+        },
+        "radarChart": {
+          "states": [],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 1,
+          "input": 104,
+          "output": 2035,
+          "ms": 1.171
+        }
+      }
+    },
+    {
+      "numeric": "abstain",
+      "rendered": {
+        "metric": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 84,
+          "output": 761,
+          "ms": 0.374
+        },
+        "progress": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 92,
+          "output": 911,
+          "ms": 0.284
+        },
+        "progressRing": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 1,
+          "input": 84,
+          "output": 626,
+          "ms": 0.227
+        },
+        "liveGauge": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 84,
+          "output": 1232,
+          "ms": 0.357
+        },
+        "machineStatus": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 114,
+          "output": 909,
+          "ms": 0.266
+        },
+        "statusBox": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 84,
+          "output": 923,
+          "ms": 0.322
+        },
+        "anomalyAlert": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 86,
+          "output": 684,
+          "ms": 0.241
+        },
+        "labelValue": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 84,
+          "output": 481,
+          "ms": 0.165
+        },
+        "rating": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 84,
+          "output": 1192,
+          "ms": 0.33
+        },
+        "sensorGrid": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 121,
+          "output": 801,
+          "ms": 0.24
+        },
+        "table": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 115,
+          "output": 1148,
+          "ms": 0.484
+        },
+        "comparison": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 114,
+          "output": 1171,
+          "ms": 0.352
+        },
+        "sparkline": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": true,
+          "dash": 1,
+          "input": 77,
+          "output": 454,
+          "ms": 0.878
+        },
+        "liveChart": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": true,
+          "dash": 1,
+          "input": 147,
+          "output": 750,
+          "ms": 0.306
+        },
+        "predictiveChart": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": true,
+          "dash": 2,
+          "input": 133,
+          "output": 732,
+          "ms": 0.303
+        },
+        "lineChart": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 99,
+          "output": 449,
+          "ms": 0.185
+        },
+        "barChart": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 99,
+          "output": 481,
+          "ms": 0.264
+        },
+        "areaChart": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 99,
+          "output": 452,
+          "ms": 0.184
+        },
+        "scatterChart": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 99,
+          "output": 447,
+          "ms": 0.216
+        },
+        "heatmap": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 154,
+          "output": 1282,
+          "ms": 0.452
+        },
+        "treemap": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 94,
+          "output": 474,
+          "ms": 0.22
+        },
+        "waterfall": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 110,
+          "output": 770,
+          "ms": 0.289
+        },
+        "radarChart": {
+          "states": [],
+          "unavailable": false,
+          "nonFinite": true,
+          "dash": 1,
+          "input": 108,
+          "output": 1985,
+          "ms": 0.496
+        }
+      }
+    },
+    {
+      "numeric": "favorable",
+      "rendered": {
+        "metric": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 249,
+          "output": 761,
+          "ms": 0.327
+        },
+        "progress": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 257,
+          "output": 911,
+          "ms": 0.258
+        },
+        "progressRing": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 1,
+          "input": 249,
+          "output": 626,
+          "ms": 0.197
+        },
+        "liveGauge": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 249,
+          "output": 1232,
+          "ms": 0.291
+        },
+        "machineStatus": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 279,
+          "output": 909,
+          "ms": 0.262
+        },
+        "statusBox": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 249,
+          "output": 923,
+          "ms": 0.293
+        },
+        "anomalyAlert": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 251,
+          "output": 684,
+          "ms": 0.233
+        },
+        "labelValue": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 249,
+          "output": 481,
+          "ms": 0.229
+        },
+        "rating": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 249,
+          "output": 1192,
+          "ms": 0.31
+        },
+        "sensorGrid": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 286,
+          "output": 801,
+          "ms": 0.208
+        },
+        "table": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 280,
+          "output": 1148,
+          "ms": 0.431
+        },
+        "comparison": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 279,
+          "output": 1171,
+          "ms": 2.456
+        },
+        "sparkline": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 1,
+          "input": 242,
+          "output": 448,
+          "ms": 0.121
+        },
+        "liveChart": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 1,
+          "input": 312,
+          "output": 748,
+          "ms": 0.165
+        },
+        "predictiveChart": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 2,
+          "input": 298,
+          "output": 727,
+          "ms": 0.181
+        },
+        "lineChart": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 264,
+          "output": 449,
+          "ms": 0.102
+        },
+        "barChart": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 264,
+          "output": 481,
+          "ms": 0.209
+        },
+        "areaChart": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 264,
+          "output": 452,
+          "ms": 0.097
+        },
+        "scatterChart": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 264,
+          "output": 447,
+          "ms": 0.102
+        },
+        "heatmap": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 319,
+          "output": 1282,
+          "ms": 0.241
+        },
+        "treemap": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 259,
+          "output": 474,
+          "ms": 0.178
+        },
+        "waterfall": {
+          "states": [
+            "abstain"
+          ],
+          "unavailable": true,
+          "nonFinite": false,
+          "dash": 0,
+          "input": 275,
+          "output": 770,
+          "ms": 0.195
+        },
+        "radarChart": {
+          "states": [],
+          "unavailable": false,
+          "nonFinite": false,
+          "dash": 1,
+          "input": 273,
+          "output": 2035,
+          "ms": 0.405
+        }
+      }
+    }
+  ],
+  "extra": [
+    {
+      "name": "progressRing",
+      "value": [],
+      "states": [
+        "abstain"
+      ],
+      "unavailable": true,
+      "nonFinite": false,
+      "dash": 1,
+      "input": 69,
+      "output": 626,
+      "ms": 0.204
+    },
+    {
+      "name": "progressRing",
+      "value": [
+        null
+      ],
+      "error": "Cannot read properties of null (reading 'v')",
+      "input": 73
+    },
+    {
+      "name": "liveGauge",
+      "value": [],
+      "states": [
+        "abstain"
+      ],
+      "unavailable": true,
+      "nonFinite": false,
+      "dash": 0,
+      "input": 69,
+      "output": 1152,
+      "ms": 0.211
+    },
+    {
+      "name": "liveGauge",
+      "value": [
+        null
+      ],
+      "error": "Cannot read properties of null (reading 'v')",
+      "input": 73
+    },
+    {
+      "name": "sensorGrid",
+      "states": [
+        "favorable"
+      ],
+      "unavailable": false,
+      "nonFinite": false,
+      "dash": 0,
+      "input": 122,
+      "output": 785,
+      "ms": 0.261
+    }
+  ]
+}

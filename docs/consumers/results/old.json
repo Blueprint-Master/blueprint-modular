@@ -1,0 +1,49 @@
+{
+  "version": 1,
+  "spec": {
+    "title": "Contrôle des écarts",
+    "locale": "fr-FR",
+    "blocks": [
+      {
+        "kind": "indicator",
+        "label": "Contrôle",
+        "value": 3,
+        "context": {
+          "reference": 2,
+          "direction": "higher_is_better"
+        }
+      },
+      {
+        "kind": "indicator",
+        "label": "Limite",
+        "value": 1.7976931348623157e+308,
+        "context": {
+          "reference": -1.7976931348623157e+308,
+          "direction": "higher_is_better"
+        }
+      }
+    ]
+  },
+  "observations": [
+    {
+      "block": 0,
+      "component": "bpm.metric",
+      "label": "Contrôle",
+      "value": 3,
+      "reference": 2,
+      "direction": "higher_is_better",
+      "difference": 1,
+      "assessment": "favorable"
+    },
+    {
+      "block": 1,
+      "component": "bpm.metric",
+      "label": "Limite",
+      "value": 1.7976931348623157e+308,
+      "reference": -1.7976931348623157e+308,
+      "direction": "higher_is_better",
+      "difference": null,
+      "assessment": "abstain"
+    }
+  ]
+}

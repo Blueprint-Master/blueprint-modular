@@ -5,8 +5,8 @@ import { core, kit, auditProduct } from "../src/engine.js";
 import { names } from "@blueprint-modular/core/selection";
 test("exact links across targets", () => {
   assert.equal(names.length, 188);
-  assert.equal(names.filter((n) => info(n).studio.insertable).length, 100);
-  assert.equal(Object.keys(kit).length, 139);
+  assert.equal(names.filter((n) => info(n).studio.insertable).length, 104);
+  assert.equal(Object.keys(kit).length, 143);
   for (const target of ["site", "app", "desktop", "extension"]) {
     for (const part of [
       Object.values(core).slice(0, 50),
@@ -115,7 +115,7 @@ import { brief, readPlan } from "../src/assistant.js";
 test("Le fichier pour IA permet de composer sans client MCP", () => {
   for (const t of ["site", "desktop", "app", "extension"]) {
     const b = brief(t);
-    assert.equal(b.controls.length, 100);
+    assert.equal(b.controls.length, 104);
     const raw = JSON.stringify(b.example);
     assert.equal(readPlan(raw).project.target, t);
     assert.equal(readPlan("```json\n" + raw + "\n```").entries.length, 3);
@@ -166,4 +166,21 @@ test("Saisie, navigation, texte et indicateurs • limites de chaque adaptateur"
     auditProduct(page("pagination", { value: "3", lines: "A\nB\nC\nD" })),
     [],
   );
+});
+
+
+test("Editeurs et exploration : contrat des données locales sur quatre supports", () => {
+  const names = ["jsonEditor", "codeEditor", "masterDetail", "filterPanel"];
+  for (const target of ["site", "app", "desktop", "extension"]) {
+    const p = compose({ title: "Carnet", target, components: names.map(name => ({ name: "bpm." + name })) });
+    assert.deepEqual(auditProduct(p), []);
+    for (const name of names) assert.equal(info("bpm." + name).studio.sampleOnly, false);
+  }
+  for (const [name, fields] of [
+    ["jsonEditor", { body: '{"mesures":' }],
+    ["masterDetail", { lines: "Lille | Nord\nlille | France" }],
+    ["masterDetail", { lines: "Lille" }],
+    ["filterPanel", { lines: "Lille | France | Europe" }],
+    ["filterPanel", { lines: Array.from({length: 13}, (_, i) => `Nom ${i} | Cat ${i}`).join("\n") }],
+  ]) assert.throws(() => compose({title:"Essai", target:"app", components:[{name:"bpm." + name, fields}]}), undefined, name);
 });

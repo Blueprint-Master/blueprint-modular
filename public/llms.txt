@@ -1,7 +1,7 @@
 # Blueprint Modular — Agent Context File
 # Version React (@blueprint-modular/core, npm) : 0.4.3
 # Version Python (blueprint-modular, PyPI)      : 0.1.55
-# Date    : 2026-12-14
+# Date    : 2026-12-15
 # URL canonique : https://blueprint-modular.com/llms.txt
 #
 # Ce fichier est la référence machine de @blueprint-modular/core.
@@ -169,7 +169,7 @@ INTERDIT : import { bpm.modal } ou tout autre destructuring
 ```
 
 ## bpm.approvalFlow
-@component bpm.approvalFlow @description Circuit de validation multi-étapes avec approbateurs, statuts et possibilité d'approuver/rejeter avec commentaire. @example bpm.approvalFlow({ steps: [{ id: "1", approver: "Marie", status: "approved" }, { id: "2", approver: "Jean", status: "pending" }] }) @param {object} props @param {ApprovalStep[]} props.steps - Liste des étapes d'approbation. Obligatoire. @param {function} [props.onApprove] - Callback appelé lors de l'approbation (stepId, comment). Optionnel. @param {function} [props.onReject] - Callback appelé lors du rejet (stepId, comment). Optionnel. @param {"horizontal"|"vertical"} [props.direction] - Direction d'affichage. Auto si non spécifié. Optionnel. @param {boolean} [props.showCommentInput=true] - Affiche le champ commentaire. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.stepper, bpm.timeline, bpm.workflow
+@component bpm.approvalFlow @description Circuit de validation successif avec approbateurs et commentaire. Une action locale cible uniquement la première étape en attente, après approbations ou dispenses explicites, hors rejet ou état incohérent. Le service métier contrôle les droits et la persistance. @example bpm.approvalFlow({ steps: [{ id: "1", approver: "Marie", status: "approved" }, { id: "2", approver: "Jean", status: "pending" }] }) @param {object} props @param {ApprovalStep[]} props.steps - Liste des étapes d'approbation. Obligatoire. @param {function} [props.onApprove] - Callback appelé lors de l'approbation (stepId, comment). Optionnel. @param {function} [props.onReject] - Callback appelé lors du rejet (stepId, comment). Optionnel. @param {"horizontal"|"vertical"} [props.direction] - Direction d'affichage. Auto si non spécifié. Optionnel. @param {boolean} [props.showCommentInput=true] - Affiche le champ commentaire. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.stepper, bpm.timeline, bpm.workflow
 @semantic role=composite frame=workflow status=proposed
 @guidance Présenter les approbateurs successifs et enregistrer leur décision avec un commentaire éventuel. Associer : bpm.statusTracker, bpm.commentThread, bpm.changelog. Éviter : Un parcours de saisie relève de bpm.wizardForm. Une validation visuelle ne confère aucun droit.
 @hint Identifier chaque étape et son responsable.
@@ -723,6 +723,7 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
 @guidance Exploration autonome d'une collection : table + recherche + tri + pagination + export CSV en un composant. Associer : bpm.metric, bpm.filterPanel, bpm.plotlyChart. Éviter : Affichage simple sans outillage (bpm.table) ou gestion avec écriture (bpm.crud).
 @hint Collection d'Entity en lecture ; l'export CSV expose les données — vérifier les permissions (Role read).
 ```
+  mode?: "classic" | "analytics"  — classique (optionnel) | analytics (requis)
   data*: Record<string, unknown>[]
   columns?: ColumnDef[] | ExplorerAnalyticsColumn[]  — classique (optionnel) | analytics (requis)
   title?: string  — classique (optionnel)
@@ -730,7 +731,6 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
   exportable?: boolean  — classique (optionnel)
   pageSize?: number  — classique (optionnel)
   className?: string
-  mode?: "analytics"  — analytics (requis)
   chartConfig?: { type: "bar" | "line" | "pie"; xKey: string; yKey: string }  — analytics (optionnel)
   onFilter?: (filtered: Record<string, unknown>[]) => void  — analytics (optionnel)
 ```
@@ -2174,6 +2174,7 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
   columns?: number
   className?: string
 ```
+INTERDIT : Never attach a verdict for another sample to the displayed reading.
 
 ## bpm.signaturePad
 @component bpm.signaturePad @description Zone de signature canvas avec export data URL PNG et boutons effacer/enregistrer. @example bpm.signaturePad({ width: 400, height: 160, onChangeDataUrl: setSignature }) @param {object} props @param {number} [props.width=400] - Largeur du canvas. Optionnel. @param {number} [props.height=160] - Hauteur du canvas. Optionnel. @param {string} [props.lineColor="var(--bpm-text-primary)"] - Couleur du trait. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @param {function} [props.onChangeDataUrl] - Callback (dataUrl | null). Optionnel. @associated bpm.fileUploader, bpm.image
@@ -2821,6 +2822,7 @@ INTERDIT : Tableau de données — obligatoire. INTERDIT : JSX dans data[], util
 @component bpm.dataExplorerClassic @description Explorateur de données classique avec table triable, recherche, pagination et export CSV. @example bpm.dataExplorerClassic({ data: [...], columns: [...], searchable: true, exportable: true }) @param {object} props @param {Record<string, unknown>[]} props.data - Données à afficher. Obligatoire. @param {ColumnDef[]} [props.columns] - Définition des colonnes (auto-inféré si absent). Optionnel. @param {string} [props.title] - Titre de l'explorateur. Optionnel. @param {boolean} [props.searchable=true] - Active la recherche. Optionnel. @param {boolean} [props.exportable=false] - Active l'export CSV. Optionnel. @param {number} [props.pageSize=20] - Nombre d'éléments par page. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.table, bpm.pagination, bpm.input
 @internal Référence interne uniquement, aucun appel public sur bpm.
 ```
+  mode?: "classic"
   data*: Record<string, unknown>[]
   columns?: ColumnDef[]
   title?: string

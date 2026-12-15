@@ -45,6 +45,42 @@ export function Essential({ x, p, t }) {
   );
   function view() {
     switch (k) {
+      case "jsonEditor":
+        return wrap(bpm.jsonEditor({ value: state ?? body, onChange: (value) => set(value), height: 224 }));
+      case "codeEditor":
+        return wrap(bpm.codeEditor({ value: state ?? body, onChange: set, height: 180, placeholder: label }));
+      case "masterDetail": {
+        const items = r.map(([name, description]) => ({ id: name, name, description }));
+        return wrap(bpm.masterDetail({
+          items,
+          columns: [{ key: "name", label: t("Nom", "Name") }],
+          selectedId: state ?? undefined,
+          onSelect: (item) => set(item.id),
+          renderDetail: (item) => <><h3>{item.name}</h3><p>{item.description}</p></>,
+          searchable: true,
+        }));
+      }
+      case "filterPanel": {
+        const values = state ?? {};
+        const categories = [...new Set(r.map(([, category]) => category))];
+        const query = (values.query ?? "").trim().toLowerCase();
+        const selected = values.category ?? [];
+        const shown = r.filter(([name, category]) => name.toLowerCase().includes(query) && (!selected.length || selected.includes(category)));
+        return wrap(<>
+          {bpm.filterPanel({
+            filters: [
+              { key: "query", label: t("Nom", "Name"), type: "text" },
+              { key: "category", label: t("Catégories", "Categories"), type: "multiselect", options: categories.map((v) => ({ label: v, value: v })) },
+            ],
+            values,
+            onChange: (key, value) => set((previous) => ({ ...previous, [key]: value })),
+            onReset: () => set(null),
+            orientation: "horizontal",
+          })}
+          <output role="status">{shown.length} {t("résultat(s)", "result(s)")}</output>
+          <ul>{shown.map(([name, category]) => <li key={name}>{name} · {category}</li>)}</ul>
+        </>);
+      }
       case "title":
         return bpm.title({ children: label });
       case "container":
