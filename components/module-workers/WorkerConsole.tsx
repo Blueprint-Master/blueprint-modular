@@ -105,7 +105,7 @@ export function WorkerConsole({ module }: { module: Module }) {
     sent: t("Accepté par le relais SMTP", "Accepted by SMTP relay"), sending: t("En cours", "Sending"),
     pending: t("En attente", "Pending"), uncertain: t("Réception à vérifier", "Acknowledgement uncertain"),
     cancelled: t("Annulé", "Cancelled"), failed: t("Échec", "Failed"),
-    daily: t("Chaque jour", "Daily"), weekly: t("Chaque lundi", "Every Monday"), monthly: t("Le 1ᵉʳ du mois", "First of each month"),
+    daily: t("Chaque jour", "Daily"), weekdays: t("Du lundi au vendredi", "Weekdays"), weekly: t("Chaque lundi", "Every Monday"), monthly: t("Le 1ᵉʳ du mois", "First of each month"),
   };
   const date = (value: unknown) => typeof value === "number" ? new Date(value * 1000).toLocaleString(locale) : "—";
   const state = (value: unknown) => states[String(value)] ?? String(value);
@@ -158,7 +158,7 @@ export function WorkerConsole({ module }: { module: Module }) {
     {data && <>
       {!hooks && (data.reports?.length ? <form onSubmit={schedule} className="flex flex-wrap items-end gap-3">
         <label className="grid gap-1">{t("Rapport", "Report")}<select className={field} name="file">{data.reports.map(file => <option key={file}>{file}</option>)}</select></label>
-        <label className="grid gap-1">{t("Fréquence", "Frequency")}<select className={field} name="frequency">{["daily","weekly","monthly"].map(v => <option key={v} value={v}>{state(v)}</option>)}</select></label>
+        <label className="grid gap-1">{t("Fréquence", "Frequency")}<select className={field} name="frequency">{["daily","weekdays","weekly","monthly"].map(v => <option key={v} value={v}>{state(v)}</option>)}</select></label>
         <label className="grid gap-1">{t("Heure locale", "Local time")}<input className={field} name="hour" type="time" defaultValue="08:00" required /></label>
         <label className="grid gap-1">{t("Fuseau horaire", "Time zone")}<input className={field} name="zone" defaultValue="Europe/Paris" required /></label>
         <label className="grid gap-1">{t("Destinataires (séparés par des virgules)", "Recipients (comma-separated)")}<input className={field} name="recipients" type="email" multiple required /></label>

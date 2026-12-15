@@ -11,7 +11,7 @@ export const runtime = "nodejs";
 const add = z.object({
   action: z.literal("add"), requestId: z.string().uuid(),
   file: z.string().regex(/^[a-z0-9][a-z0-9_-]{0,79}\.(csv|pdf)$/),
-  frequency: z.enum(["daily", "weekly", "monthly"]), hour: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  frequency: z.enum(["daily", "weekdays", "weekly", "monthly"]), hour: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
   zone: z.string().min(1).max(80), recipients: z.array(z.string().email().max(254)).min(1).max(100),
 }).strict();
 const control = z.object({ action: z.enum(["pause", "resume"]), id: z.string().min(1).max(80) }).strict();
