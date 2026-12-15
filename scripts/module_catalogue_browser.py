@@ -8,6 +8,9 @@ from playwright.sync_api import expect, sync_playwright
 
 
 def check_interactions(page, base):
+    from booking_workflow_browser import check_journeys
+    check_journeys(page.context, base)
+
     def visit(name, suffix='/simulateur'):
         page.goto(base + '/modules/' + name + suffix, wait_until='networkidle')
 
