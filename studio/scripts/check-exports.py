@@ -6,6 +6,7 @@ import subprocess
 import tempfile
 
 from playwright.sync_api import sync_playwright
+from verify_pwa import verify_pwa
 
 
 def verify(root):
@@ -39,6 +40,14 @@ def verify(root):
                     issues.append((batch["target"], batch["offset"], width, result))
                 renders += 1
                 blocks += len(batch["types"])
+        page.goto((root / "prefs.html").as_uri())
+        page.locator(".settings input").first.check()
+        page.reload()
+        page.locator("main.large").wait_for(timeout=4000)
+        page.evaluate("() => { Storage.prototype.setItem = () => { throw new Error('quota'); }; }")
+        page.locator(".settings input").last.check()
+        page.locator("main.strong [role=alert]").wait_for(timeout=3000)
+        verify_pwa(browser, root)
         browser.close()
     if issues:
         raise RuntimeError(issues)

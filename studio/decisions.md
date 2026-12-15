@@ -61,3 +61,9 @@ Refaire les exports dans le répertoire temporaire qui installe le paquet Core c
 ## D24 · 15 décembre 2026 · Rétablir les contrôles de Core
 
 Le premier passage de la CI a signalé trois échecs. Le point d’entrée essentials expose 69 composants après les 21 ajouts. Les 21 autres liaisons Studio empruntent un autre chemin. Garder la comparaison avec le rendu racine dans les deux langues pour chaque référence. Pour la saisie assistée, viser le rôle combobox et reproduire le clic complet. La pression seule conserve la sélection en attente, puis le clic délivre une seule fois la valeur et l’option entière. Contrôler aussi les relations d’accessibilité et la fermeture. Les 725 essais de Core passent localement.
+
+## D25 · 15 décembre 2026 · Relance hors ligne et préférences
+
+L’export promettait un test sur localhost alors que le script exigeait une URL HTTPS. Le navigateur a reproduit une erreur de déconnexion sur la première page relancée. Accepter le contexte sécurisé du navigateur en HTTP local et HTTPS. Une inscription du service worker refusée déclenche un message explicite. Le test ouvre les douze exports PWA sur la boucle locale, décode leurs deux icônes, contrôle le périmètre du service worker et vérifie que les deux adresses de départ sont servies par ce dernier sans réseau.
+
+Les préférences contournaient la gestion des échecs de stockage. Leur appliquer le même traitement que pour les saisies. Vérifier la réouverture avec le zoom conservé et le changement de contraste avec quota épuisé. Le réglage reste utilisable et une alerte signale la perte de persistance.

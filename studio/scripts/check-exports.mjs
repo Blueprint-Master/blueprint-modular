@@ -1,3 +1,4 @@
+import { block } from "../src/engine.js";
 import { assets } from "./assets.mjs";
 import { produce } from "../src/pack.js";
 import { catalogue, check } from "../src/bridge.js";
@@ -31,3 +32,6 @@ for (const target of data.targets) {
   }
 }
 writeFileSync(join(root, "index.json"), JSON.stringify(matrix, null, 2));
+const prefs = compose({target: "site", title: "Affichage", components: [{name:"bpm.metric"}]});
+prefs.pages[0].blocks.push(block("settings"));
+writeFileSync(join(root, "prefs.html"), produce(prefs, "html", a));
