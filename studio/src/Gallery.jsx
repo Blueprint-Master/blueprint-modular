@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { download } from "./export.js";
 import { showcases, exerciseId } from "./showcases.js";
-import { applications, rights } from "./applications.js";
+import { applications, rights, previewLabel } from "./applications.js";
 import { compose } from "./planner.js";
 import { palettes, sample, targets } from "./engine.js";
 import { Download, Plus, ChevronDown } from "lucide-react";
@@ -57,9 +57,9 @@ export function Gallery({ Frame, activate }) {
             <img alt={"Aperçu de " + s.name} referrerPolicy="no-referrer"
               src={"https://blueprint-modular.com" + product.image} style={{display: "block", maxWidth: "100%", maxHeight: 240, margin: "0 auto"}}
               onError={() => fail(id)} />
-            <figcaption><small>Capture de livraison {product.imageVersion}</small></figcaption>
+            <figcaption><small>{previewLabel(product)}</small></figcaption>
           </figure>
-        ) : <p><small>Capture de livraison vérifiée non disponible.</small></p>}
+        ) : <p><small>Aperçu de version vérifié non disponible.</small></p>}
         <p><small>{rights.fr}</small></p>
       </div>
       <div className="caseMenu" key={id}>

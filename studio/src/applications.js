@@ -7,9 +7,12 @@ export const applications = {
     "description": "Measure how much time each watch gains or loses and track adjustments.",
     "url": "https://kizanami.com",
     "icon": "/product-previews/kizanami-icon.webp",
-    "image": null,
+    "image": "/product-previews/kizanami-view.webp",
     "iconVersion": "1.9.2",
-    "imageVersion": null
+    "imageVersion": "1.9.2",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": true,
+    "iconKind": "launcher"
   },
   "memomaki": {
     "fr": "Savoirs",
@@ -20,7 +23,10 @@ export const applications = {
     "icon": "/product-previews/memomaki-icon.webp",
     "image": "/product-previews/memomaki-view.webp",
     "iconVersion": "2.7.0",
-    "imageVersion": "2.7.0"
+    "imageVersion": "2.7.0",
+    "imageKind": "delivered",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "mojinobi": {
     "fr": "Typographie",
@@ -28,9 +34,12 @@ export const applications = {
     "summary": "Parcourez une collection de caractères et éprouvez une police sur vos propres textes.",
     "description": "Browse typefaces and try them with your own text.",
     "icon": "/product-previews/mojinobi-icon.webp",
-    "image": null,
+    "image": "/product-previews/mojinobi-view.webp",
     "iconVersion": "2.2.0",
-    "imageVersion": null
+    "imageVersion": "2.2.0",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "shimobana": {
     "fr": "Météo",
@@ -39,9 +48,12 @@ export const applications = {
     "description": "Check favourite places by the hour and over the next ten days.",
     "url": "https://shimobana.com",
     "icon": "/product-previews/shimobana-icon.webp",
-    "image": null,
+    "image": "/product-previews/shimobana-view.webp",
     "iconVersion": "0.3.6",
-    "imageVersion": null
+    "imageVersion": "0.3.6",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "shiotoki": {
     "fr": "Marées",
@@ -50,9 +62,12 @@ export const applications = {
     "description": "Choose a port to see the tide curve, heights and times.",
     "url": "https://shiotoki.com",
     "icon": "/product-previews/shiotoki-icon.webp",
-    "image": null,
+    "image": "/product-previews/shiotoki-view.webp",
     "iconVersion": "2.3.2",
-    "imageVersion": null
+    "imageVersion": "2.3.2",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "hoshilo": {
     "fr": "Astronomie",
@@ -61,9 +76,12 @@ export const applications = {
     "description": "Locate stars, planets and constellations on an offline sky map.",
     "url": "https://hoshilo.com",
     "icon": "/product-previews/hoshilo-icon.webp",
-    "image": null,
+    "image": "/product-previews/hoshilo-view.webp",
     "iconVersion": "1.4.1",
-    "imageVersion": null
+    "imageVersion": "1.4.1",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": true,
+    "iconKind": "launcher"
   },
   "nidovino": {
     "fr": "Cave à vin",
@@ -74,7 +92,10 @@ export const applications = {
     "icon": "/product-previews/nidovino-icon.webp",
     "image": null,
     "iconVersion": "2.0.0",
-    "imageVersion": null
+    "imageVersion": null,
+    "imageKind": null,
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "hadanami": {
     "fr": "Poésie",
@@ -84,7 +105,10 @@ export const applications = {
     "icon": "/product-previews/hadanami-icon.webp",
     "image": "/product-previews/hadanami-view.webp",
     "iconVersion": "0.1.0",
-    "imageVersion": "0.1.0"
+    "imageVersion": "0.1.0",
+    "imageKind": "delivered",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "utsuriga": {
     "fr": "Correspondance",
@@ -94,7 +118,10 @@ export const applications = {
     "icon": "/product-previews/utsuriga-icon.webp",
     "image": "/product-previews/utsuriga-view.webp",
     "iconVersion": "0.1.0",
-    "imageVersion": "0.1.0"
+    "imageVersion": "0.1.0",
+    "imageKind": "delivered",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "mizarelie": {
     "fr": "Applications en double",
@@ -104,7 +131,10 @@ export const applications = {
     "icon": "/product-previews/mizarelie-icon.webp",
     "image": "/product-previews/mizarelie-view.webp",
     "iconVersion": "1.1.0",
-    "imageVersion": "1.1.0"
+    "imageVersion": "1.1.0",
+    "imageKind": "delivered",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "tokikoto": {
     "fr": "Notes et rappels",
@@ -114,7 +144,10 @@ export const applications = {
     "icon": "/product-previews/tokikoto-icon.webp",
     "image": "/product-previews/tokikoto-view.webp",
     "iconVersion": "0.5.3",
-    "imageVersion": "0.5.3"
+    "imageVersion": "0.5.3",
+    "imageKind": "delivered",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "kazuseki": {
     "fr": "Calculatrice",
@@ -122,9 +155,12 @@ export const applications = {
     "summary": "Faites vos calculs et revenez sur les opérations précédentes.",
     "description": "Calculate and revisit previous operations.",
     "icon": "/product-previews/kazuseki-icon.webp",
-    "image": null,
+    "image": "/product-previews/kazuseki-view.webp",
     "iconVersion": "0.4.5",
-    "imageVersion": null
+    "imageVersion": "0.4.5",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "laptiko": {
     "fr": "Chronomètre",
@@ -133,9 +169,12 @@ export const applications = {
     "description": "Time laps or count down on an analogue dial.",
     "url": "https://laptiko.com",
     "icon": "/product-previews/laptiko-icon.webp",
-    "image": null,
+    "image": "/product-previews/laptiko-view.webp",
     "iconVersion": "2.8.9",
-    "imageVersion": null
+    "imageVersion": "2.8.9",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": true,
+    "iconKind": "launcher"
   },
   "togemichi": {
     "fr": "Conduite",
@@ -144,9 +183,12 @@ export const applications = {
     "description": "Track speed and review speed limits and licence points.",
     "url": "https://togemichi.com",
     "icon": "/product-previews/togemichi-icon.webp",
-    "image": null,
+    "image": "/product-previews/togemichi-view.webp",
     "iconVersion": "1.6.0",
-    "imageVersion": null
+    "imageVersion": "1.6.0",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": true,
+    "iconKind": "launcher"
   },
   "zazigo": {
     "fr": "Voyage en famille",
@@ -154,9 +196,12 @@ export const applications = {
     "summary": "Aidez les enfants à suivre les étapes du trajet et à se représenter le temps restant.",
     "description": "Show children the stages of a journey and how much time remains.",
     "icon": "/product-previews/zazigo-icon.webp",
-    "image": null,
+    "image": "/product-previews/zazigo-view.webp",
     "iconVersion": "0.1.12-prototype",
-    "imageVersion": null
+    "imageVersion": "0.1.12-prototype",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "mecamemo": {
     "fr": "Montage et réparation",
@@ -165,19 +210,25 @@ export const applications = {
     "description": "Annotate disassembly photos to put each part back in place.",
     "url": "https://mecamemo.fr",
     "icon": "/product-previews/mecamemo-icon.webp",
-    "image": null,
+    "image": "/product-previews/mecamemo-view.webp",
     "iconVersion": "1.5.1",
-    "imageVersion": null
+    "imageVersion": "1.5.1",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": true,
+    "iconKind": "launcher"
   },
   "beauparleur": {
     "fr": "Radio",
     "en": "Radio",
     "summary": "Retrouvez vos stations sur un poste ancien équipé d’un lecteur audio pour Windows.",
     "description": "Listen to stations on a vintage radio fitted with a Windows audio player.",
-    "icon": null,
-    "image": null,
-    "iconVersion": null,
-    "imageVersion": null
+    "icon": "/product-previews/beauparleur-icon.webp",
+    "image": "/product-previews/beauparleur-view.webp",
+    "iconVersion": "0.2.0",
+    "imageVersion": "0.2.0",
+    "imageKind": "local-server",
+    "newerBuildKnown": false,
+    "iconKind": "signature"
   },
   "afitune": {
     "fr": "Accordeur",
@@ -185,9 +236,12 @@ export const applications = {
     "summary": "Accordez votre instrument en suivant la hauteur de chaque note.",
     "description": "Tune an instrument by following the pitch of each note.",
     "icon": "/product-previews/afitune-icon.webp",
-    "image": null,
+    "image": "/product-previews/afitune-view.webp",
     "iconVersion": "1.0.5",
-    "imageVersion": null
+    "imageVersion": "1.0.5",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "ticadence": {
     "fr": "Métronome",
@@ -197,7 +251,10 @@ export const applications = {
     "icon": "/product-previews/ticadence-icon.webp",
     "image": null,
     "iconVersion": "1.0.1",
-    "imageVersion": null
+    "imageVersion": null,
+    "imageKind": null,
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "larsen": {
     "fr": "Improvisation",
@@ -205,9 +262,12 @@ export const applications = {
     "summary": "Travaillez vos gammes et exercez-vous à improviser à la guitare.",
     "description": "Practise scales and guitar improvisation.",
     "icon": "/product-previews/larsen-icon.webp",
-    "image": null,
+    "image": "/product-previews/larsen-view.webp",
     "iconVersion": "1.7.0",
-    "imageVersion": null
+    "imageVersion": "1.7.0",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "riff": {
     "fr": "Guitare",
@@ -215,9 +275,12 @@ export const applications = {
     "summary": "Travaillez un riff ou un solo par phrases courtes.",
     "description": "Practise a riff or solo one phrase at a time.",
     "icon": "/product-previews/riff-icon.webp",
-    "image": null,
+    "image": "/product-previews/riff-view.webp",
     "iconVersion": "1.0.0",
-    "imageVersion": null
+    "imageVersion": "1.0.0",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "sosta": {
     "fr": "Photographie",
@@ -225,9 +288,12 @@ export const applications = {
     "summary": "Préparez une prise de vue en fonction de la lumière et de la sensibilité choisie.",
     "description": "Plan a shot around the available light and your chosen sensitivity.",
     "icon": "/product-previews/sosta-icon.webp",
-    "image": null,
+    "image": "/product-previews/sosta-view.webp",
     "iconVersion": "1.4.1",
-    "imageVersion": null
+    "imageVersion": "1.4.1",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "painted-hands": {
     "fr": "Coloriage",
@@ -235,9 +301,12 @@ export const applications = {
     "summary": "Transformez une image en support de coloriage.",
     "description": "Turn an image into a colouring page.",
     "icon": "/product-previews/painted-hands-icon.webp",
-    "image": null,
+    "image": "/product-previews/painted-hands-view.webp",
     "iconVersion": "1.5.0",
-    "imageVersion": null
+    "imageVersion": "1.5.0",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "calque": {
     "fr": "Dessin",
@@ -247,7 +316,10 @@ export const applications = {
     "icon": "/product-previews/calque-icon.webp",
     "image": null,
     "iconVersion": "1.5",
-    "imageVersion": null
+    "imageVersion": null,
+    "imageKind": null,
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "ouf": {
     "fr": "Respiration",
@@ -255,9 +327,12 @@ export const applications = {
     "summary": "Prenez quelques minutes pour suivre un exercice de respiration guidée.",
     "description": "Take a few minutes for a guided breathing exercise.",
     "icon": "/product-previews/ouf-icon.webp",
-    "image": null,
+    "image": "/product-previews/ouf-view.webp",
     "iconVersion": "2.0.5",
-    "imageVersion": null
+    "imageVersion": "2.0.5",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "family-mode": {
     "fr": "Temps en famille",
@@ -267,7 +342,10 @@ export const applications = {
     "icon": "/product-previews/family-mode-icon.webp",
     "image": null,
     "iconVersion": "0.2.1",
-    "imageVersion": null
+    "imageVersion": null,
+    "imageKind": null,
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "toilet-mode": {
     "fr": "Temps d’écran",
@@ -277,7 +355,10 @@ export const applications = {
     "icon": "/product-previews/toilet-mode-icon.webp",
     "image": null,
     "iconVersion": "1.1.3",
-    "imageVersion": null
+    "imageVersion": null,
+    "imageKind": null,
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "loustic": {
     "fr": "Enfance",
@@ -285,9 +366,12 @@ export const applications = {
     "summary": "Consignez les mesures de croissance dans un carnet familial.",
     "description": "Keep a family record of growth measurements.",
     "icon": "/product-previews/loustic-icon.webp",
-    "image": null,
+    "image": "/product-previews/loustic-view.webp",
     "iconVersion": "1.3.1",
-    "imageVersion": null
+    "imageVersion": "1.3.1",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "recettes": {
     "fr": "Cuisine",
@@ -295,9 +379,12 @@ export const applications = {
     "summary": "Rassemblez les recettes familiales, les ingrédients et les étapes de préparation.",
     "description": "Collect family recipes, ingredients and cooking instructions.",
     "icon": "/product-previews/recettes-icon.webp",
-    "image": null,
+    "image": "/product-previews/recettes-view.webp",
     "iconVersion": "1.3",
-    "imageVersion": null
+    "imageVersion": "1.3",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "amiens": {
     "fr": "Patrimoine",
@@ -307,7 +394,10 @@ export const applications = {
     "icon": null,
     "image": null,
     "iconVersion": null,
-    "imageVersion": null
+    "imageVersion": null,
+    "imageKind": null,
+    "newerBuildKnown": false,
+    "iconKind": null
   },
   "batisseurs": {
     "fr": "Jeu éducatif",
@@ -315,9 +405,12 @@ export const applications = {
     "summary": "Relevez des défis de construction pour apprendre en jouant.",
     "description": "Solve building challenges through play.",
     "icon": "/product-previews/batisseurs-icon.webp",
-    "image": null,
+    "image": "/product-previews/batisseurs-view.webp",
     "iconVersion": "1.0.3",
-    "imageVersion": null
+    "imageVersion": "1.0.3",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "linatlas": {
     "fr": "Ciel et symboles",
@@ -327,7 +420,10 @@ export const applications = {
     "icon": "/product-previews/linatlas-icon.webp",
     "image": "/product-previews/linatlas-view.webp",
     "iconVersion": "0.3.0",
-    "imageVersion": "0.3.0"
+    "imageVersion": "0.3.0",
+    "imageKind": "delivered",
+    "newerBuildKnown": false,
+    "iconKind": "delivered"
   },
   "maker": {
     "fr": "Création d’applications",
@@ -338,7 +434,10 @@ export const applications = {
     "icon": "/product-previews/maker-icon.webp",
     "image": null,
     "iconVersion": "1.0.1",
-    "imageVersion": null
+    "imageVersion": null,
+    "imageKind": null,
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "mind": {
     "fr": "Aide à la décision",
@@ -348,7 +447,10 @@ export const applications = {
     "icon": "/product-previews/mind-icon.webp",
     "image": null,
     "iconVersion": "0.11.130",
-    "imageVersion": null
+    "imageVersion": null,
+    "imageKind": null,
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   },
   "modular": {
     "fr": "Conception d’interfaces",
@@ -359,7 +461,10 @@ export const applications = {
     "icon": "/product-previews/modular-icon.webp",
     "image": null,
     "iconVersion": "1.0.4",
-    "imageVersion": null
+    "imageVersion": null,
+    "imageKind": null,
+    "newerBuildKnown": false,
+    "iconKind": "launcher"
   }
 };
 
@@ -367,3 +472,11 @@ export const rights = {
   fr: "Les noms, logos, captures et logiciels présentés restent soumis aux droits de leurs titulaires. Les exercices réutilisables ne donnent aucun droit sur l’identité des applications. Les licences existantes restent applicables.",
   en: "Names, logos, screenshots and software remain subject to their respective owners’ rights. Reusing an exercise grants no rights to the apps’ identities. Existing licences still apply.",
 };
+
+/** @param {{imageKind: string|null, imageVersion: string|null, newerBuildKnown: boolean}} product */
+export function previewLabel(product, en = false) {
+  const kind = product.imageKind === "embedded-html" ? (en ? "Embedded HTML · offline" : "HTML embarqué · hors ligne")
+    : product.imageKind === "local-server" ? (en ? "Local server screenshot" : "Capture du serveur local")
+    : (en ? "Delivered screenshot" : "Capture de livraison");
+  return `${kind} ${product.imageVersion}${product.newerBuildKnown ? (en ? " · Newer build reported" : " · Version plus récente signalée") : ""}`;
+}
