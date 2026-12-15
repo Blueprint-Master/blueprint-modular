@@ -25,7 +25,7 @@ SOURCES = [
     "scripts/generate-component-examples.mjs", "scripts/build-python-runtime.sh",
     "scripts/build-artifact.mjs", "packages/core/bin",
     "studio", "scripts/build-studio.mjs", "scripts/verify-studio.mjs",
-    "scripts/verify-studio-wheel.py", "scripts/verify-skeleton-wheel.py",
+    "scripts/package-python-wheel.py", "scripts/verify-studio-wheel.py", "scripts/verify-skeleton-wheel.py",
     "docs/studio-integration.md", "public/.well-known/assetlinks.json",
     "docs/DATABASE.md", "docs/modules-bundle.md",
 ]

@@ -38,4 +38,4 @@ include = ["bpm*"]
 namespaces = false
 
 [tool.setuptools.package-data]
-bpm = ["manifest.json", "integration-reference.md", "static/**/*", "frontend/src/**/*", "frontend/index.html", "frontend/package.json", "frontend/vite.config.ts", "frontend/tsconfig.json"]
+bpm = ["manifest.json", "integration-reference.md", "static/**/*", "frontend/src/**/*", "frontend/index.html", "frontend/package.json", "frontend/package-lock.json", "frontend/vite.config.ts", "frontend/tsconfig.json"]

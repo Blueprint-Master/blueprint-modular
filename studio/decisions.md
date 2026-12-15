@@ -79,3 +79,7 @@ Le serveur relit le script toutes les demi-secondes. Conserver l’écran isolé
 ## D32 · 15 décembre 2026 · Texte et ressources locales
 
 Le client Python interprétait le texte et le Markdown comme du HTML. Afficher le texte littéral et déléguer le Markdown au composant Core. Les scripts qui utilisaient des balises brutes doivent adapter leur contenu. Un essai en navigateur a révélé un appel à Google Fonts depuis la page de démarrage malgré le retrait de l’import CSS. Embarquer DM Sans et Material Symbols avec leurs licences. Le verrou du client décrit maintenant Core 0.4.3 et ses deux exécutables. Ne pas modifier les versions diffusées de Maker ou des paquets.
+
+## D33 · 15 décembre 2026 · Produire une wheel propre
+
+Deux compilations successives de la wheel ont embarqué six anciens fichiers dans le cache build/lib de setuptools. Préparer la distribution dans un dossier temporaire vierge, embarquer le verrou frontal, contrôler les noms et le contenu de tous les actifs face au build Vite, puis enregistrer le paquet sans écraser un fichier existant. Les essais de consommation doivent utiliser un dossier d’installation neuf.

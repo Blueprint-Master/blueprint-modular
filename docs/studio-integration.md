@@ -45,7 +45,7 @@ Construire la wheel depuis la racine du dépôt sous Linux, avec Node 22.12 ou p
 ```bash
 bash scripts/build-python-runtime.sh
 out="$(mktemp -d)"
-python -m pip wheel --no-deps . -w "$out"
+python scripts/package-python-wheel.py "$out"
 python -m pip install --no-deps "$out"/*.whl
 python -m pip install playwright
 export MODULAR_TEST_CHROMIUM=/chemin/vers/chromium
