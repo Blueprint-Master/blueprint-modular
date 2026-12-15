@@ -52,11 +52,14 @@ export function Gallery({ Frame, activate }) {
         <a href={product.url || page} target="_blank" rel="noopener noreferrer">
           {product.url ? "Ouvrir le site du produit" : "Voir la fiche publique"}
         </a>
-        {product.image && failed !== id && (
-          <img alt={"Aperçu de " + s.name} referrerPolicy="no-referrer"
-            src={"https://blueprint-modular.com" + product.image} style={{display: "block", maxWidth: "100%", maxHeight: 240, margin: "16px auto"}}
-            onError={() => fail(id)} />
-        )}
+        {product.image && failed !== id ? (
+          <figure style={{margin: "16px 0"}}>
+            <img alt={"Aperçu de " + s.name} referrerPolicy="no-referrer"
+              src={"https://blueprint-modular.com" + product.image} style={{display: "block", maxWidth: "100%", maxHeight: 240, margin: "0 auto"}}
+              onError={() => fail(id)} />
+            <figcaption><small>Capture de livraison {product.imageVersion}</small></figcaption>
+          </figure>
+        ) : <p><small>Capture de livraison vérifiée non disponible.</small></p>}
         <p><small>{rights.fr}</small></p>
       </div>
       <div className="caseMenu" key={id}>

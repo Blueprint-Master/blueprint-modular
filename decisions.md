@@ -105,3 +105,10 @@ La licence du code de Modular demeure en vigueur. Aucune licence sur les applica
 
 
 La publication autorisée se limite à 29 icônes de 88 pixels et 12 captures réduites à 640 × 480 pixels au maximum. Les WebP sans métadonnées sont isolés dans public/product-previews avec une notice dédiée. Les fiches sans visuel vérifié gardent leur libellé. Les exercices et les fichiers exportés n'intègrent aucune de ces vignettes.
+
+
+## Galerie des applications · correction des visuels vérifiés · 15 décembre 2026
+
+Rémi demande de remplacer les illustrations obsolètes par les véritables actifs des livraisons. Ne pas prendre la présence d'un dossier historique de logos pour une preuve d'actualité. Extraire le visuel de lancement du dernier APK retrouvé ou, pour le produit HTML Linatlas, le logo livré ; faire correspondre les captures à la version de livraison retrouvée. Des images adaptatives sont reconstituées à partir de leurs couches Android et réduites, sans création d'une nouvelle identité.
+
+Ce lot remplace ou ajoute 33 icônes et six captures de livraison vérifiées ; deux logos et 29 captures restent à retrouver ou à produire depuis les builds de référence. Les captures anciennes ou sans version attestée ne sont pas présentées comme actuelles. La version d'une livraison n'établit pas à elle seule l'actualité du dernier développement ou de la version installée. L'inventaire détaillé et les pièces de provenance restent dans le relais privé. Le catalogue et Studio partagent les mêmes références et rendent explicite l'absence de capture. Les tests contrôlent la présence et la cohérence des fichiers et versions, et l'absence de ressources orphelines. Les limites 88 px / 640 × 480 et les mentions de droits sont conservées. Aucune fusion ou mise en production automatique.
