@@ -72,6 +72,7 @@ import {
   faces,
   families,
 } from "./engine.js";
+import { syncStates } from "./portableKit.js";
 import { essentials } from "./essentials.js";
 import utilities from "./core-utilities.css?raw";
 import { brief } from "./assistant.js";
@@ -1079,7 +1080,9 @@ export default function Workshop() {
       {core[x.type] && <code>bpm.{core[x.type]}</code>}
       {forms[x.type] && <p>{forms[x.type]}</p>}
       {Object.keys(kit[x.type][2]).map((k) =>
-        k === "to" ? (
+        x.type === "syncStatus" && k === "state" ? (
+          select("État simulé", syncStates, x.state ?? "local", (v) => modify(k, v))
+        ) : k === "to" ? (
           select(
             "Destination",
             Object.fromEntries([

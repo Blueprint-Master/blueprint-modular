@@ -1,3 +1,16 @@
+// Only a sample. No remote state is read or written by this control.
+export const syncStates = {
+  local: "Sur cet appareil",
+  queued: "En attente de synchronisation",
+  syncing: "Synchronisation en cours",
+  synced: "Synchronisé",
+  failed: "Échec de synchronisation",
+};
+export const syncHint =
+  "Simulation sans service connecté. État fixe au choix · " +
+  Object.keys(syncStates).join(", ") +
+  ".";
+
 export const portableKit = {
   reviewCard: [
     "Carte de révision",
@@ -63,7 +76,7 @@ export const portableKit = {
     3,
     { title: "Note du jour", body: "Note supprimée" },
   ],
-  syncStatus: ["État de synchronisation", 4, {}],
+  syncStatus: ["État de synchronisation", 4, { state: "local" }],
   conflictResolver: [
     "Versions concurrentes",
     4,

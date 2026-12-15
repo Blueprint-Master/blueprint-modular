@@ -9,7 +9,7 @@ import {
   targets,
   auditProduct,
 } from "./engine.js";
-import { portableKit } from "./portableKit.js";
+import { portableKit, syncHint } from "./portableKit.js";
 import { essentials } from "./essentials.js";
 const links = new Map(Object.entries(core).map(([k, v]) => ["bpm." + v, k]));
 for (const name of links.keys())
@@ -47,6 +47,7 @@ function binding(name) {
     ...(detailed
       ? { guidance: detailed.hint, fieldLabels: detailed.labels }
       : {}),
+    ...(type === "syncStatus" ? { guidance: syncHint } : {}),
     type,
     insertable: true,
     label: kit[type][0],
