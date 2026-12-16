@@ -6,7 +6,7 @@ from pathlib import Path
 from playwright.sync_api import expect
 
 
-def templates(page, base, en=False, capture=None):
+def templates(page, base, en=False, capture=None, *, inject_errors=True):
     page.goto(base + "/modules/templates/simulateur" + ("#en" if en else ""), wait_until="networkidle")
     panel = page.locator(".doc-page")
     submit = panel.get_by_role("button", name="Create from template" if en else "Créer à partir du modèle", exact=True)
@@ -38,25 +38,30 @@ def templates(page, base, en=False, capture=None):
     submit.click()
     expect(alert).to_contain_text("Actual revenue" if en else "CA réalisé")
     amount.fill("-1250,50")
-    for code, mime, body, headers in [
+    failures = [
         (503, "text/plain", "Unavailable", {}),
         (200, "text/html", "<p>Login</p>", {}),
         (200, "text/html", "", {"Content-Disposition": "attachment; filename=empty.html"}),
         (200, "application/json", "{}", {"Content-Disposition": "attachment; filename=bad.html"}),
-    ]:
+    ]
+    for code, mime, body, headers in (failures if inject_errors else []):
         def fail(route):
             route.fulfill(status=code, content_type=mime, body=body, headers=headers)
 
-        page.route("**/api/templates", fail)
+        # The installed PWA forwards POST through its service worker. Page routes
+        # miss those requests. Intercept the context and verify the actual response.
+        page.context.route("**/api/templates", fail)
         try:
-            with page.expect_response("**/api/templates"):
+            with page.expect_response("**/api/templates") as response:
                 submit.click()
+            assert response.value.status == code
+            assert response.value.body() == body.encode()
             expect(alert).to_contain_text("Retry" if en else "Réessaie")
             expect(submit).to_be_enabled()
             expect(amount).to_have_value("-1250,50")
             expect(panel.get_by_role("status").filter(has_text="Download started" if en else "Téléchargement lancé")).to_have_count(0)
         finally:
-            page.unroute("**/api/templates", fail)
+            page.context.unroute("**/api/templates", fail)
     assert not downloads
     report = receive("État.html").decode().replace("\u202f", " ").replace("\xa0", " ")
     assert "A &amp; B &lt;C&gt;" in report and "Mars" in report
@@ -73,7 +78,7 @@ def templates(page, base, en=False, capture=None):
     assert draft["Subject"] == "Échéance"
     assert draft.get_content().splitlines() == ["Étape 1", "Étape 2"]
     assert downloads == ["État.html", "Suivi.html", "Courrier.eml"]
-    print("Document journey passed templates", page.viewport_size["width"], "en" if en else "fr", flush=True)
+    print("Document journey passed templates" if inject_errors else "Live template downloads passed", page.viewport_size["width"], "en" if en else "fr", flush=True)
 
 
 def wiki(page, base, en=False, capture=None):
@@ -132,10 +137,18 @@ def wiki(page, base, en=False, capture=None):
 
 def check_documents(browser, origin):
     for width in (390, 1440):
-        for case in (templates, wiki):
-            page = browser.new_page(locale="fr-FR", viewport={"width": width, "height": 900})
+        # Keep the real PWA path for all downloads. Isolate only the fault
+        # injection pass so it also works on older Playwright service workers.
+        for case, inject in ((templates, False), (templates, True), (wiki, False)):
+            page = browser.new_page(
+                locale="fr-FR", viewport={"width": width, "height": 900},
+                service_workers="block" if inject else "allow",
+            )
             try:
                 page.set_default_timeout(10000)
-                case(page, origin)
+                if case is templates:
+                    templates(page, origin, inject_errors=inject)
+                else:
+                    wiki(page, origin)
             finally:
                 page.close()
