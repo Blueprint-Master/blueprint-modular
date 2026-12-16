@@ -4,6 +4,7 @@ import React from "react";
 import { useBPMContext } from "@/lib/ai/context";
 import {
   interpret,
+  trajectoryIssue,
   judgmentColor,
   judgmentLabel,
   type InterpretContext,
@@ -106,7 +107,7 @@ function readDelta(text: string): { number: number | null; literal: boolean } {
 export function Metric({
   label,
   value,
-  delta,
+  delta: suppliedDelta,
   name = null,
   deltaType = "normal",
   help = null,
@@ -134,7 +135,7 @@ export function Metric({
   const judgment: Judgment | null = context
     ? interpret(typeof value === "number" || Array.isArray(value) ? value : NaN, context)
     : null;
-  const sortedTraj = trajectory && judgment?.level.status !== "abstain" && Array.from(trajectory).every(p => p && Number.isFinite(p.v))
+  const sortedTraj = trajectory && judgment?.level.status !== "abstain" && (judgment || !trajectoryIssue(trajectory))
     ? [...trajectory].sort((a,b) => Number(a.t) - Number(b.t)) : null;
   const numericValue = sortedTraj?.length ? sortedTraj[sortedTraj.length - 1].v : NaN;
   const trendToSparkline: Record<string, SparklineTrend> = {
@@ -171,13 +172,13 @@ export function Metric({
   const displayNumber = (n: number) => valueDecimals == null && context
     ? n.toLocaleString(locale, { maximumSignificantDigits: 17, useGrouping: valueGrouping })
     : formatWithLocale(n, valueDecimals ?? 0);
-  const displayValue = Array.isArray(value)
-    ? Number.isFinite(numericValue)
-      ? displayNumber(numericValue)
-      : "—"
-    : typeof value === "number"
-      ? Number.isFinite(value) ? displayNumber(value) : "—"
-      : value;
+  const available = Array.isArray(value) ? Number.isFinite(numericValue)
+    : typeof value === "string" ? value.trim().length > 0 : Number.isFinite(value);
+  // A separate variation must not contradict a refused comparison.
+  const delta = available && judgment?.level.status !== "abstain" ? suppliedDelta : null;
+  const displayValue = !available ? "—" : Array.isArray(value)
+    ? displayNumber(numericValue)
+    : typeof value === "number" ? displayNumber(value) : value;
   const suppliedText = typeof delta === "string" ? delta : "";
   const deltaStr = suppliedText.trim();
   const parsed = typeof delta === "string" ? readDelta(deltaStr) : null;
@@ -208,7 +209,7 @@ export function Metric({
         ...(clickable ? { cursor: "pointer" } : {}),
       }}
       data-metric-name={name && name !== "" ? name : undefined}
-      data-judgment={judgment ? judgment.level.status : undefined}
+      data-judgment={judgment ? judgment.level.status : !available ? "abstain" : undefined}
       {...(clickable
         ? {
             role: "button" as const,

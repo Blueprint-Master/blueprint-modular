@@ -74,6 +74,17 @@ def _nodes_to_html(nodes: list) -> str:
         line.textContent = props[key];
         m.appendChild(line);
       }}
+      if (props.unavailable) {{
+        const note = document.createElement('small');
+        note.setAttribute('role', 'status');
+        if (props.unavailable === 'value') {{
+          note.textContent = 'Valeur indisponible';
+          m.dataset.judgment = 'abstain';
+        }} else {{
+          note.textContent = 'Variation indisponible';
+        }}
+        m.appendChild(note);
+      }}
       if (props.context != null) {{
         const note = document.createElement('small');
         note.textContent = 'Comparaison indisponible';

@@ -92,6 +92,18 @@ function toMs(t: number | Date): number {
   return t instanceof Date ? t.getTime() : t;
 }
 
+/** Validate before selecting the latest point, even when no target is supplied. */
+export function trajectoryIssue(value: readonly TrajectoryPoint[]): Reason | undefined {
+  if (!value.length) return "trajectory";
+  const seen = new Set<number>();
+  for (const point of value) {
+    if (!point || !Number.isFinite(point.v)) return "value";
+    const time = toMs(point.t);
+    if (!Number.isFinite(time) || Math.abs(time) > 8.64e15 || seen.has(time)) return "timestamp";
+    seen.add(time);
+  }
+}
+
 /** Pente par moindres carrés de v sur t (t normalisé pour la stabilité numérique). */
 function leastSquaresSlope(points: TrajectoryPoint[]): number {
   const n = points.length;
@@ -134,14 +146,8 @@ export function interpret(value: InterpretValue, context: InterpretContext): Jud
   let trajectory: TrajectoryPoint[] | undefined;
   let current: number;
   if (Array.isArray(value)) {
-    if (!value.length) return abstain("trajectory");
-    const seen = new Set<number>();
-    for (const point of value) {
-      if (!point || !Number.isFinite(point.v)) return abstain("value");
-      const time = toMs(point.t);
-      if (!Number.isFinite(time) || Math.abs(time) > 8.64e15 || seen.has(time)) return abstain("timestamp");
-      seen.add(time);
-    }
+    const issue = trajectoryIssue(value);
+    if (issue) return abstain(issue);
     trajectory = value.slice().sort((a,b) => toMs(a.t) - toMs(b.t));
     current = trajectory[trajectory.length - 1].v;
   } else {
