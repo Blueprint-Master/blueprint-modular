@@ -666,14 +666,39 @@ const date = (s) =>
   /^\d{4}-\d{2}-\d{2}$/.test(s) &&
   Number.isFinite(Date.parse(s)) &&
   new Date(s).toISOString().slice(0, 10) === s;
-// Screen the container, not the pixels. Browser decoding remains authoritative.
+// Chromium may resolve decode() for a damaged IDAT and paint transparent pixels.
+// Check each PNG chunk before accepting it, including its type in the CRC-32.
+const crcTable = Uint32Array.from({ length: 256 }, (_, n) => {
+  for (let bit = 0; bit < 8; bit++) n = (n >>> 1) ^ ((n & 1) ? 0xedb88320 : 0);
+  return n;
+});
+function validPng(bytes) {
+  if (!bytes.startsWith("\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")) return false;
+  const u32 = i => bytes.charCodeAt(i) * 0x1000000 + (bytes.charCodeAt(i + 1) << 16) +
+    (bytes.charCodeAt(i + 2) << 8) + bytes.charCodeAt(i + 3);
+  let hasData = false;
+  for (let start = 8; start + 12 <= bytes.length;) {
+    const length = u32(start);
+    const end = start + length + 8;
+    if (end + 4 > bytes.length) return false;
+    let crc = 0xffffffff;
+    for (let i = start + 4; i < end; i++)
+      crc = (crc >>> 8) ^ crcTable[(crc ^ bytes.charCodeAt(i)) & 255];
+    if ((~crc >>> 0) !== u32(end)) return false;
+    const type = bytes.slice(start + 4, start + 8);
+    if (type === "IDAT" && length) hasData = true;
+    if (type === "IEND") return hasData && !length && end + 4 === bytes.length;
+    start = end + 4;
+  }
+  return false;
+}
+
+// Container checks cannot verify the pixels or the meaning of an image.
 export function isLocalRaster(uri) {
   const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(uri);
   if (!match || match[2].length % 4 || match[2].length > 2800000) return false;
   const bytes = atob(match[2]);
-  if (match[1] === "png")
-    return bytes.length >= 57 && bytes.startsWith("\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR") &&
-      bytes.endsWith("IEND\xaeB\x60\x82") && bytes.includes("IDAT");
+  if (match[1] === "png") return validPng(bytes);
   if (match[1] === "jpeg")
     return bytes.startsWith("\xff\xd8\xff") && bytes.includes("\xff\xda") && bytes.endsWith("\xff\xd9");
   return bytes.startsWith("RIFF") && bytes.slice(8, 15) === "WEBPVP8" &&

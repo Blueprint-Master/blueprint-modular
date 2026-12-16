@@ -77,6 +77,11 @@ def editor(page, host, width, out, baseline):
         decoded(image, size)
         expect(image).to_have_attribute("alt", "Deux rectangles " + kind)
 
+    damaged = bytearray(base64.b64decode(fixture(page, "png", 125).split(",")[1]))
+    damaged[damaged.index(b"IDAT") + 4] ^= 255
+    upload.set_input_files(dict(name="damaged.png", mimeType="image/png", buffer=bytes(damaged)))
+    expect(page.locator(".modtoast")).to_contain_text("Import refusé")
+    decoded(image, 127)
     upload.set_input_files(dict(name="bad.png", mimeType="image/png", buffer=b"not an image"))
     expect(page.locator(".modtoast")).to_contain_text("Import refusé")
     decoded(image, 127)
@@ -118,12 +123,15 @@ def exports(page, root, out):
     items = [dict(name="bpm.image", fields=dict(title="Format " + kind, image=fixture(page, kind, size),
                  alt="Une barre bleue et une barre orange", value="256"))
              for size, kind in enumerate(("png", "jpeg", "webp"), 125)]
+    png = bytearray(base64.b64decode(items[0]["fields"]["image"].split(",")[1]))
+    png[png.index(b"IDAT") + 4] ^= 255
+    damaged = "data:image/png;base64," + base64.b64encode(png).decode()
     for target in ("site", "app", "desktop", "extension"):
         folder = root / target
         folder.mkdir(parents=True, exist_ok=True)
         plan = dict(title="Album de test", target=target, components=items)
         assert bpm.studio_check(plan)["valid"]
-        for invalid in [dict(alt=" "), dict(value="0"), dict(value="2000"), dict(image="data:image/png;base64,AAAA"),
+        for invalid in [dict(image=damaged), dict(alt=" "), dict(value="0"), dict(value="2000"), dict(image="data:image/png;base64,AAAA"),
                         dict(image="data:image/svg+xml;base64,PHN2Zy8+"), dict(image="https://example.invalid/a.png")]:
             try:
                 bpm.studio_export(dict(plan, components=[dict(name="bpm.image", fields=items[0]["fields"] | invalid)]))
