@@ -84,9 +84,9 @@ export function Portable({ x, p, t }) {
       case "quantityStepper":
         return bpm.quantityStepper({
           label,
-          value: v ?? (number(x.value) || 0),
+          value: v ?? number(x.value),
           min: 0,
-          max: number(x.reference) || 1,
+          max: number(x.reference),
           onChange: set,
         });
       case "copyField":

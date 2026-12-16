@@ -19,7 +19,7 @@ export function metricProblem(x) {
       (typeof x.direction !== "string" || !Object.hasOwn(metricDirections, x.direction)))
     return "Choisir un sens de comparaison valide.";
   if (!x.title.trim() || !x.unit.trim()) return "Titre et unité requis.";
-  if (![x.value, x.reference].every(s => /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(s.trim()) && Number.isFinite(number(s))))
+  if (![x.value, x.reference].every(s => Number.isFinite(number(s))))
     return "Valeur et repère décimaux requis.";
   return "";
 }
@@ -426,8 +426,40 @@ export const rows = (s) =>
     .split("\n")
     .filter((l) => l.trim())
     .map((l) => l.split("|").map((v) => v.trim()));
-export const number = (s) =>
-  typeof s === "string" && s.trim() ? Number(s.replace(",", ".")) : NaN;
+// Fields are decimal strings, including when a project comes from the bridge.
+export function number(s) {
+  if (typeof s !== "string") return NaN;
+  const text = s.trim().replace(",", ".");
+  const match = /^[+-]?(\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.exec(text);
+  if (!match) return NaN;
+  const value = Number(text);
+  // A nonzero significand can round to zero below the representable range.
+  if (!Number.isFinite(value) || (value === 0 && /[1-9]/.test(match[1]))) return NaN;
+  return value;
+}
+
+export function numericProblem(x, r) {
+  if (["lineChart", "barChart", "metrics"].includes(x.type)) {
+    const grouped = x.type === "metrics";
+    if (!grouped && r.length < 2) return "Deux points au minimum";
+    if (!r.length || r.length > 250) return "Prévoir 1 à 250 lignes";
+    const i = r.findIndex(row =>
+      !row[0] || !Number.isFinite(number(row[1])) ||
+      (row.length !== 2 && !(grouped && row.length === 3)));
+    if (i !== -1)
+      return "Ligne " + (i + 1) + " · Libellé | Nombre décimal" +
+        (grouped ? " | Unité facultative" : " (deux colonnes)");
+  }
+  if (["progress", "quantityStepper", "range"].includes(x.type)) {
+    const v = number(x.value);
+    const m = x.type === "range" ? 100 : number(x.reference);
+    if (!Number.isFinite(v) || !Number.isFinite(m)) return "Nombre décimal attendu";
+    if (x.type === "quantityStepper" && ![v, m].every(Number.isSafeInteger))
+      return "Quantité et maximum entiers attendus";
+    if (m <= 0 || v < 0 || v > m) return "Valeur hors limites";
+  }
+  return "";
+}
 export function validate(p) {
   const need = (v, msg = "Format de projet incompatible.") => {
     if (!v) throw Error(msg);
@@ -602,7 +634,7 @@ export function auditProduct(p) {
     for (const x of page.blocks) {
       const err = (m) => fail(kit[x.type][0] + " · " + m, page, x),
         r = rows(x.lines || "");
-      const fault = x.type === "metric" ? metricProblem(x) : problem(x, r, number);
+      const fault = x.type === "metric" ? metricProblem(x) : numericProblem(x, r) || problem(x, r, number);
       if (fault) err(fault);
       for (const k of Object.keys(kit[x.type][2]))
         if (
@@ -622,7 +654,7 @@ export function auditProduct(p) {
         err("Texte alternatif requis");
       if (x.type === "picture" && (!x.image || !x.alt.trim()))
         err("Image et texte alternatif requis");
-      if ("lines" in x && (!r.length || r.length > 250))
+      if (!fault && "lines" in x && (!r.length || r.length > 250))
         err("Prévoir 1 à 250 lignes");
       if (
         x.type === "swatchPicker" &&
@@ -630,16 +662,6 @@ export function auditProduct(p) {
           new Set(r.map(([, h]) => h?.toLowerCase())).size !== r.length)
       )
         err("Nom | #RRGGBB unique attendu");
-      if (
-        x.type === "quantityStepper" &&
-        (![x.value, x.reference].every((s) =>
-          Number.isSafeInteger(number(s)),
-        ) ||
-          number(x.value) < 0 ||
-          number(x.reference) < 1 ||
-          number(x.value) > number(x.reference))
-      )
-        err("Quantité entière entre zéro et le maximum");
       if (
         x.type === "segmentedControl" &&
         (r.length < 2 || new Set(r.map(([s]) => s)).size !== r.length)
@@ -668,33 +690,15 @@ export function auditProduct(p) {
       )
         err("Titre | Texte attendu");
       if (
-        ["barChart", "lineChart", "metrics"].includes(x.type) &&
-        r.some(([s, n]) => !s || !Number.isFinite(number(n)))
-      )
-        err("Libellé | Nombre attendu");
-      if (["barChart", "lineChart"].includes(x.type) && r.length < 2)
-        err("Deux points au minimum");
-      if (
         x.type === "table" &&
         (r.length < 2 || r.some((l) => l.length !== r[0].length))
       )
         err("En-têtes et lignes de même largeur requis");
-      if (x.type !== "metric" && (
+      if (!fault && (
         ("value" in x && !Number.isFinite(number(x.value))) ||
         ("reference" in x && !Number.isFinite(number(x.reference)))
       ))
         err("Nombre attendu");
-      if (
-        (x.type === "range" &&
-          !(number(x.value) >= 0 && number(x.value) <= 100)) ||
-        (x.type === "progress" &&
-          !(
-            number(x.reference) > 0 &&
-            number(x.value) >= 0 &&
-            number(x.value) <= number(x.reference)
-          ))
-      )
-        err("Valeur hors limites");
     }
   }
   return out;

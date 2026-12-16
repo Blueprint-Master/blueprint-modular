@@ -100,3 +100,9 @@ Pour `bpm.metric`, laisser `direction` à `none` ou l’omettre si le sens favor
 ```
 
 Ici, 85 ms dépassent de 25 ms le repère et le résultat est défavorable. Utiliser `higher_is_better` si une hausse est préférable. La comparaison est stricte, sans marge. L’écart d’un taux en % s’exprime en points. Pour une cible à intervalle, une règle incertaine ou des mesures non comparables, garder `none`. Une direction erronée inverse le verdict.
+
+## Fournir les valeurs d’une série
+
+Pour `bpm.lineChart` et `bpm.barChart`, saisir de 2 à 250 lignes de deux colonnes, par exemple `Lun | 12,5` puis `Mar | 17`. Donner l’unité commune dans `unit`. Dans `bpm.metricRow`, une troisième colonne peut préciser l’unité de chaque mesure. Pour conserver des colonnes supplémentaires, choisir un tableau.
+
+Les champs numériques de Studio attendent des chaînes décimales avec point ou virgule, sans séparateur de milliers. La notation scientifique est possible. Vérifier la précision à la source. Une base non décimale, un dépassement ou un nombre non nul converti en zéro empêchent l’export. Un ancien projet reste ouvrable pour corriger ses données. Ne pas remplacer une observation manquante par zéro.

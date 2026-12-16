@@ -24,7 +24,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { Dial, Landscape, parts } from "./Dial.jsx";
-import { rows, number, validUrl, zoneOk, metricProblem } from "./engine.js";
+import { rows, number, validUrl, zoneOk, metricProblem, numericProblem } from "./engine.js";
 function useTime() {
   const [now, set] = useState(() => new Date());
   useEffect(() => {
@@ -379,6 +379,9 @@ function Piece({ x, p, move, page, t, store, prefs, change }) {
         </button>
       );
     });
+  const fault = numericProblem(x, r);
+  if (fault)
+    return <aside role="status">{t(fault, "Check the decimal values and columns")}</aside>;
   switch (x.type) {
     default:
       if (Object.hasOwn(essentials, x.type))
@@ -533,7 +536,8 @@ function Piece({ x, p, move, page, t, store, prefs, change }) {
             type="range"
             min="0"
             max="100"
-            value={active || x.value}
+            step="any"
+            value={active || number(x.value)}
             onChange={(e) => set(e.target.value)}
           />
         </label>
@@ -559,8 +563,8 @@ function Piece({ x, p, move, page, t, store, prefs, change }) {
         <label>
           {x.title} · {x.value} / {x.reference} {x.unit}
           <progress
-            value={number(x.value) || 0}
-            max={number(x.reference) || 1}
+            value={number(x.value)}
+            max={number(x.reference)}
           />
         </label>
       );
@@ -606,8 +610,6 @@ function Piece({ x, p, move, page, t, store, prefs, change }) {
       });
     case "barChart":
     case "lineChart":
-      if (r.length < 2 || r.some(([s, n]) => !s || !Number.isFinite(number(n))))
-        return <aside>{t("Données à compléter", "Incomplete data")}</aside>;
       return (
         <figure>
           <h2>
@@ -615,7 +617,7 @@ function Piece({ x, p, move, page, t, store, prefs, change }) {
           </h2>
           <div className="graph">
             {bpm[x.type]({
-              data: r.map(([x, v]) => ({ x, y: number(v) || 0 })),
+              data: r.map(([x, v]) => ({ x, y: number(v) })),
               color: "var(--accent)",
               height: 200,
               width: 560,
