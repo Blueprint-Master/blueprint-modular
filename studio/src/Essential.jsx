@@ -123,6 +123,29 @@ function LocalApproval({ rows, t }) {
   </div>;
 }
 
+function LocalSchedule({ rows, t }) {
+  const tasks = rows.map(([label, start, end, progress, previous], i) => ({
+    id: String(i), label, start, end, progress: number(progress),
+    dependencies: previous ? [String(rows.findIndex(row => row[0] === previous))] : [],
+  }));
+  const [index, select] = useState(0);
+  const task = tasks[index];
+  const previous = tasks[task.dependencies[0]];
+  return <div className="local-schedule">
+    {bpm.gantt({
+      tasks, viewMode: "day", todayLine: false,
+      onTaskClick: item => select(Number(item.id)),
+    })}
+    <p role="status">
+      <strong>{task.label}</strong> · {task.start === task.end
+        ? t("Jalon", "Milestone") + " " + task.start
+        : task.start + " → " + task.end + t(" (fin exclue)", " (end excluded)")}
+      <br />{t("Avancement déclaré", "Reported progress")} · {task.progress}%
+      {previous && <><br />{t("Après", "After")} · {previous.label}</>}
+    </p>
+  </div>;
+}
+
 export function Essential({ x, p, t }) {
   const [state, set] = useState(null);
   const d = essentials[x.type],
@@ -168,6 +191,8 @@ export function Essential({ x, p, t }) {
     switch (k) {
       case "decisionTree":
         return wrap(<GuidedChoice key={x.lines} rows={r} t={t} />);
+      case "gantt":
+        return wrap(<LocalSchedule key={x.lines} rows={r} t={t} />);
       case "approvalFlow":
         return wrap(<LocalApproval key={JSON.stringify([label, x.lines])} rows={r} t={t} />);
       case "wizardForm":

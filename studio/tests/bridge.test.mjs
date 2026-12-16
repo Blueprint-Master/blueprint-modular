@@ -135,3 +135,23 @@ test("approvalFlow never offers remote approval or accepts supplied outcomes", (
       assert.throws(() => item({ ...fields, [key]: "approved" }));
   }
 });
+
+test("gantt accepts explicit dates and keeps human review for recommendations", () => {
+  const name = "bpm.gantt";
+  for (const target of catalogue().targets) {
+    const result = prepare(target, [name]);
+    assert.equal(result.steps[0].action, "review");
+    assert.equal(result.example, null);
+    const item = lines => check({ target, title: "Test", components: [{ name, fields: { lines } }] }).items[0];
+    const valid = "É|2024-02-29|2024-03-01|0";
+    const row = "B|2024-03-01|2024-03-01|99,75|É";
+    assert.equal(item(valid + "\n" + row).sampleOnly, false);
+    for (const lines of [
+      valid.replace("2024-02", "2023-02"), valid.replace("29", "30"), valid.replace("02", "04"),
+      valid.replace("2024-03", "2026-03"), valid + "\n" + valid.replace("É", "e\u0301"), row,
+      valid + "\n" + row.replace("É", "B"), valid + "\n" + row.replace("03-01", "02-29"),
+      valid + "\n" + row + "|extra", valid.slice(0, -2),
+      ...["-1", "101", "NaN", "1e2", "0x10", "100.01"].map(v => valid.slice(0, -1) + v),
+    ]) assert.throws(() => item(lines), lines);
+  }
+});

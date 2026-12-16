@@ -2,16 +2,22 @@
 
 import React, { useId, useMemo } from "react";
 
+import { useBpmLocale } from "./i18n";
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function parseIsoMs(iso: string): number {
-  const t = Date.parse(iso);
-  return Number.isNaN(t) ? 0 : t;
+  // Date.parse normalizes some nonexistent days. Check the calendar part
+  // separately so an offset crossing midnight does not change validation.
+  if (typeof iso !== "string" ||
+      !/^\d{4}-\d{2}-\d{2}(?:T(?:[01]\d|2[0-3]):[0-5]\d(?::[0-5]\d(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2}))?$/i.test(iso)) return NaN;
+  const day = iso.slice(0, 10);
+  const ts = Date.parse(day);
+  return Number.isFinite(ts) && new Date(ts).toISOString().startsWith(day) ? Date.parse(iso) : NaN;
 }
 
 function startOfUtcDay(ms: number): number {
-  const d = new Date(ms);
-  return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate());
+  return Math.floor(ms / DAY_MS) * DAY_MS;
 }
 
 function endOfUtcDay(ms: number): number {
@@ -77,14 +83,32 @@ export function Gantt({
   showDependencies = true,
   todayLine = true,
 }: GanttProps) {
+  const en = useBpmLocale() === "en";
+  const describe = (task: GanttTask) => [
+    task.label, task.start, task.end,
+    task.progress === undefined ? (en ? "Progress not provided" : "Avancement non renseigné") : task.progress + "%",
+  ].join(" · ");
   const arrowMarkerId = useId().replace(/:/g, "");
-  const labelColWidth = 168;
-  const rowHeight = 36;
+  const labelColWidth = "clamp(88px, 30%, 168px)";
+  const rowHeight = 44;
   const groupRowHeight = 24;
   const barHeight = 20;
 
-  const { displayRows, timelineWidth, barLayouts, todayX, contentHeight } = useMemo(() => {
-    const valid = tasks.filter((t) => parseIsoMs(t.end) >= parseIsoMs(t.start));
+  const { invalid, ticks, displayRows, timelineWidth, barLayouts, todayX, contentHeight } = useMemo(() => {
+    const ids = new Set<string>();
+    const invalid = !Array.isArray(tasks) || tasks.some(t => {
+      if (!t || typeof t.id !== "string" || !t.id.trim() || ids.has(t.id) ||
+          typeof t.label !== "string" || !t.label.trim() ||
+          !(parseIsoMs(t.end) >= parseIsoMs(t.start)) ||
+          (t.progress !== undefined && (!Number.isFinite(t.progress) || t.progress < 0 || t.progress > 100)))
+        return true;
+      ids.add(t.id);
+      return false;
+    });
+    const brokenLinks = !invalid && tasks.some(t => t.dependencies !== undefined &&
+      (!Array.isArray(t.dependencies) || new Set(t.dependencies).size !== t.dependencies.length ||
+        t.dependencies.some(id => id === t.id || !ids.has(id))));
+    const valid = invalid || brokenLinks ? [] : tasks;
     const byGroup = [...valid].sort((a, b) => {
       const ga = a.group ?? "";
       const gb = b.group ?? "";
@@ -155,7 +179,14 @@ export function Gantt({
       tX = scaleX(now);
     }
 
+    // Sparse UTC ticks, bounded even when the source spans many years.
+    const ticks: { left: number; date: string }[] = [];
+    const step = Math.ceil(rangeMs / DAY_MS / Math.min(120, Math.floor(timelineWidthPx / 96)));
+    for (let ms = rangeStartMs; scaleX(ms) + 88 <= timelineWidthPx; ms += step * DAY_MS) {
+      ticks.push({ left: scaleX(ms), date: new Date(ms).toISOString().split("T")[0] });
+    }
     return {
+      invalid: invalid || brokenLinks, ticks,
       displayRows: rows,
       timelineWidth: timelineWidthPx,
       barLayouts: layouts,
@@ -191,6 +222,9 @@ export function Gantt({
     return out;
   }, [showDependencies, displayRows, barLayouts]);
 
+  if (invalid) return <p role="alert">{en ? "Invalid schedule." : "Planning invalide."}</p>;
+  if (!displayRows.length) return <p role="status">{en ? "No tasks" : "Aucune tâche"}</p>;
+
   return (
     <div
       style={{
@@ -202,17 +236,18 @@ export function Gantt({
       }}
     >
       <div tabIndex={0} role="region" aria-label="Gantt" style={{ overflowX: "auto", overflowY: "hidden" }}>
-        <div style={{ display: "flex", minWidth: labelColWidth + timelineWidth }}>
+        <div style={{ display: "flex", width: "100%" }}>
           <div
             style={{
-              flex: `0 0 ${labelColWidth}px`,
+              flex: `0 0 ${labelColWidth}`, minWidth: 0,
+              position: "sticky", left: 0, zIndex: 3,
               borderRight: "1px solid var(--bpm-border)",
               background: "var(--bpm-bg-secondary, var(--bpm-surface))",
             }}
           >
             <div
               style={{
-                height: headerHeight,
+                height: headerHeight, boxSizing: "border-box",
                 display: "flex",
                 alignItems: "center",
                 paddingLeft: 10,
@@ -222,7 +257,7 @@ export function Gantt({
                 borderBottom: "1px solid var(--bpm-border)",
               }}
             >
-              Task
+              {en ? "Task" : "Tâche"}
             </div>
             {displayRows.map((r, i) =>
               r.kind === "group" ? (
@@ -246,9 +281,24 @@ export function Gantt({
                   {r.label}
                 </div>
               ) : (
-                <div
+                <button
+                  type="button"
                   key={r.task.id}
+                  aria-label={describe(r.task)}
+                  title={describe(r.task)}
+                  onClick={event => {
+                    const region = event.currentTarget.closest<HTMLElement>('[role="region"]');
+                    const label = event.currentTarget.parentElement;
+                    const layout = barLayouts.get(r.task.id);
+                    if (region && label && layout) {
+                      const visible = region.clientWidth - label.offsetWidth;
+                      region.scrollLeft = layout.left - Math.max(12, (visible - layout.width) / 2);
+                    }
+                    onTaskClick(r.task);
+                  }}
                   style={{
+                    boxSizing: "border-box", width: "100%", justifyContent: "flex-start", background: "transparent",
+                    border: 0, color: "inherit", cursor: "pointer", borderRadius: 0, outlineOffset: -3,
                     height: rowHeight,
                     display: "flex",
                     alignItems: "center",
@@ -256,13 +306,12 @@ export function Gantt({
                     paddingRight: 8,
                     fontSize: 12,
                     borderBottom: "1px solid var(--bpm-border)",
-                    boxSizing: "border-box",
                   }}
                 >
                   <span style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
                     {r.task.label}
                   </span>
-                </div>
+                </button>
               ),
             )}
           </div>
@@ -277,7 +326,7 @@ export function Gantt({
           >
             <div
               style={{
-                height: headerHeight,
+                height: headerHeight, boxSizing: "border-box",
                 borderBottom: "1px solid var(--bpm-border)",
                 background: "var(--bpm-bg-secondary, var(--bpm-surface))",
                 fontSize: 10,
@@ -287,10 +336,15 @@ export function Gantt({
                 paddingLeft: 8,
               }}
             >
-              Timeline
+              {ticks.map(({ left, date }) => (
+                <time dateTime={date} key={date} style={{ position: "absolute", left: left + 6, fontSize: 12, whiteSpace: "nowrap", fontVariantNumeric: "tabular-nums" }}>{date}</time>
+              ))}
             </div>
 
             <div style={{ position: "relative", width: timelineWidth, minHeight: svgHeight }}>
+              {ticks.map(({ left, date }) => (
+                <div aria-hidden key={date} style={{ position: "absolute", left, insetBlock: 0, borderLeft: "1px solid var(--bpm-border)" }} />
+              ))}
               {showDependencies && depPaths.length > 0 && (
                 <svg
                   width={timelineWidth}
@@ -351,7 +405,7 @@ export function Gantt({
                 const t = r.task;
                 const layout = barLayouts.get(t.id);
                 if (!layout) return null;
-                const pct = Math.min(100, Math.max(0, t.progress ?? 0));
+                const pct = t.progress;
                 const bg = t.color ?? "var(--bpm-accent)";
                 let yOffset = 0;
                 for (let j = 0; j < i; j++) {
@@ -375,21 +429,16 @@ export function Gantt({
                       overflow: "hidden",
                       zIndex: 1,
                     }}
-                    role="button"
-                    tabIndex={0}
+                    aria-hidden
+                    title={describe(t)}
                     onClick={() => onTaskClick(t)}
-                    onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === " ") {
-                        e.preventDefault();
-                        onTaskClick(t);
-                      }
-                    }}
                   >
                     <div
                       style={{
                         height: "100%",
-                        width: `${pct}%`,
-                        background: bg,
+                        width: pct === undefined ? "100%" : `${pct}%`,
+                        background: pct === undefined
+                          ? "repeating-linear-gradient(45deg, transparent 0 4px, var(--bpm-border) 4px 6px)" : bg,
                         transition: "width 0.2s ease",
                       }}
                     />

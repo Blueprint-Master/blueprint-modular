@@ -1162,3 +1162,6 @@ fieldset button {
 .local-approval button { font-size: inherit !important; }
 .local-approval button:disabled { opacity: .55; cursor: default; }
 .local-approval [role="status"]:empty { margin: -6px 0; }
+.local-schedule { min-width: 0; --bpm-radius-sm: 5px; }
+.local-schedule button:is(:hover, :focus-visible) { background: var(--soft) !important; }
+.local-schedule [role="status"] { background: var(--soft); padding: 12px; margin-top: 10px; }

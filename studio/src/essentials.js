@@ -22,6 +22,12 @@ const list = {
     { title: "Choisir un atelier", lines: "Envie ? | Dessiner | Croquis\nEnvie ? | Imprimer | Gravure" },
     "Question | Choix | Destination. Commencer par la racine, introduire chaque destination une seule fois. Deux choix ou plus par question, six nœuds maximum. Exploration locale sans exécution.",
   ],
+  gantt: [
+    "Diagramme de Gantt", 4,
+    { title: "Atelier", lines: "Croquis | 2026-03-02 | 2026-03-04 | 100\nGravure | 2026-03-05 | 2026-03-08 | 40 | Croquis\nTirage | 2026-03-09 | 2026-03-09 | 0 | Gravure" },
+    "Tâche | Début | Fin exclue | Avancement de 0 à 100 | Prédécesseur facultatif déjà listé et terminé au plus tard au début prévu. Dates AAAA-MM-JJ, dates identiques pour un jalon. 12 tâches distinctes de 40 caractères, 366 jours maximum. Aucun retard déduit.",
+    { lines: "Tâches et dates" },
+  ],
   approvalFlow: [
     "Circuit de validation", 4,
     { title: "Bon à tirer", lines: "Rédaction\nMaquette\nImpression" },
@@ -684,6 +690,21 @@ export function problem(x, r, num) {
     if (x.body === "sum" && groups.size * columns.size !== pairs.size)
       return "Somme impossible avec des couples absents. Compléter les mesures sans inventer de zéro.";
     return "";
+  }
+  if (k === "gantt") {
+    const seen = new Set(), ends = new Map();
+    if (n > 12) return invalid();
+    for (const [label, start, end, progress, previous, extra] of r) {
+      const key = label.normalize("NFC").toLowerCase();
+      if (extra !== undefined || label.length > 40 || seen.has(key) ||
+          !date(start) || !date(end) || end < start ||
+          !/^\d{1,3}(?:[.,]\d{1,2})?$/.test(progress) || num(progress) > 100 ||
+          (previous && (!ends.has(previous) || ends.get(previous) > start))) return invalid();
+      seen.add(key);
+      ends.set(label, end);
+    }
+    const span = Math.max(...r.map(row => Date.parse(row[2]))) - Math.min(...r.map(row => Date.parse(row[1])));
+    return span <= 366 * 86400000 ? "" : invalid();
   }
   if (k === "approvalFlow") {
     const roles = r.map(([role]) => role.normalize("NFC").toLowerCase());
