@@ -22,6 +22,12 @@ const list = {
     { title: "Choisir un atelier", lines: "Envie ? | Dessiner | Croquis\nEnvie ? | Imprimer | Gravure" },
     "Question | Choix | Destination. Commencer par la racine, introduire chaque destination une seule fois. Deux choix ou plus par question, six nœuds maximum. Exploration locale sans exécution.",
   ],
+  seatMap: [
+    "Plan de cabine", 4,
+    { title: "Cabine", lines: "1 | A+ | Bx | _ | C-\n2 | A+ | B+ | _ | C+", body: "simple" },
+    "Simulation locale sans réservation. Exemple 1 | A+ | Bx | _ | C-. Une ligne par rangée de 1 à 99, une lettre majuscule par place suivie de + libre, x occupée ou - bloquée. Le signe _ indique un couloir. Sans doublons, 12 rangées et 9 colonnes maximum.",
+    { lines: "Rangées et sièges", body: "Sélection (simple ou multiple)" },
+  ],
   gantt: [
     "Diagramme de Gantt", 4,
     { title: "Atelier", lines: "Croquis | 2026-03-02 | 2026-03-04 | 100\nGravure | 2026-03-05 | 2026-03-08 | 40 | Croquis\nTirage | 2026-03-09 | 2026-03-09 | 0 | Gravure" },
@@ -689,6 +695,21 @@ export function problem(x, r, num) {
     // Core's sum displays zero for absent cells. Never infer a zero observation.
     if (x.body === "sum" && groups.size * columns.size !== pairs.size)
       return "Somme impossible avec des couples absents. Compléter les mesures sans inventer de zéro.";
+    return "";
+  }
+  if (k === "seatMap") {
+    if (!["simple", "multiple"].includes(x.body) || n > 12 || new Set(r.map(row => row[0])).size !== n)
+      return invalid();
+    for (const [id, ...cells] of r) {
+      if (!/^[1-9]\d?$/.test(id) || cells.length > 9) return invalid();
+      const labels = new Set();
+      for (const cell of cells) {
+        if (cell === "_") continue;
+        if (!/^[A-Z][+x-]$/.test(cell) || labels.has(cell[0])) return invalid();
+        labels.add(cell[0]);
+      }
+      if (!labels.size) return invalid();
+    }
     return "";
   }
   if (k === "gantt") {

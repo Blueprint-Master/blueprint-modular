@@ -155,3 +155,21 @@ test("gantt accepts explicit dates and keeps human review for recommendations", 
     ]) assert.throws(() => item(lines), lines);
   }
 });
+
+test("seatMap requires explicit local availability and cannot book a seat", () => {
+  const name = "bpm.seatMap";
+  for (const target of catalogue().targets) {
+    const proposal = prepare(target, [name]);
+    assert.equal(proposal.steps[0].action, "sample");
+    assert.equal(proposal.example, null);
+    assert.deepEqual(proposal.controls, []);
+    const item = fields => check({ target, title: "Test", components: [{ name, fields }] }).items[0];
+    const fields = { title: "Cabine", lines: "1 | A+ | Bx | _ | C-\n2 | A+", body: "multiple" };
+    assert.equal(item(fields).sampleOnly, true);
+    for (const lines of ["1|A", "1|A+|Ax", "1|_", "0|A+", "1|A?", "1|Ax\n1|B+", "1|A+||C-",
+      "1|A+|B+|C+|D+|E+|F+|G+|H+|I+|J+", Array.from({length: 13}, (_, i) => (i+1)+"|A+").join("\n")])
+      assert.throws(() => item({ ...fields, lines }));
+    for (const extra of [{body: "auto"}, {onSelectionChange: "book"}, {selectedSeatIds: ["1B"]}])
+      assert.throws(() => item({ ...fields, ...extra }));
+  }
+});

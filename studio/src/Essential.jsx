@@ -191,6 +191,21 @@ export function Essential({ x, p, t }) {
     switch (k) {
       case "decisionTree":
         return wrap(<GuidedChoice key={x.lines} rows={r} t={t} />);
+      case "seatMap":
+        return <div key={JSON.stringify([label, x.lines, body])} className="local-cabin">
+          <p>{t("Simulation locale sans réservation.", "Local simulation. No booking.")}</p>
+          {bpm.seatMap({
+            title: label,
+            multiple: body === "multiple",
+            rows: r.map(([id, ...cells]) => ({
+              id, label: id,
+              seats: cells.map(cell => cell === "_" ? null : {
+                id: id + cell[0], label: id + cell[0],
+                status: cell[1] === "+" ? "available" : cell[1] === "x" ? "occupied" : "blocked",
+              }),
+            })),
+          })}
+        </div>;
       case "gantt":
         return wrap(<LocalSchedule key={x.lines} rows={r} t={t} />);
       case "approvalFlow":
