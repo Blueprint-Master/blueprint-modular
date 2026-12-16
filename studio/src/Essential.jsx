@@ -46,6 +46,60 @@ function LocalSteps({ rows, linear, t }) {
   );
 }
 
+function GuidedChoice({ rows, t }) {
+  const root = rows[0][0];
+  const [current, select] = useState(root);
+  const nodes = [root, ...rows.map(row => row[2])].map(id => {
+    const branches = rows.filter(([from]) => from === id)
+      .map(([, label, targetId]) => ({ label, targetId }));
+    return { id, label: id, branches, kind: branches.length ? "question" : "result" };
+  });
+  const path = [current];
+  while (path[0] !== root) {
+    const [parent, choice] = rows.find(row => row[2] === path[0]);
+    path.unshift(parent, choice);
+  }
+  return <div className="guided">
+    <p>{t("Explorer les choix sans déclencher d’action.", "Explore choices without running actions.")}</p>
+    <p role="status">{path.join(" → ")}</p>
+    {bpm.decisionTree({
+      nodes, rootId: root, currentNodeId: current,
+      onNodeClick: (id, branch) => select(branch?.targetId ?? id),
+    })}
+    <button type="button" disabled={current === root} onClick={() => select(root)}>
+      {t("Recommencer", "Restart")}
+    </button>
+  </div>;
+}
+
+function LocalWizard({ rows, t }) {
+  const group = React.useId();
+  const [answers, setAnswers] = useState(() => rows.map(() => ""));
+  const [finished, finish] = useState(false);
+  const steps = rows.map(([title, ...options], i) => ({
+    title,
+    validate: () => options.includes(answers[i]) || t("Choisir une option.", "Select an option."),
+    content: <fieldset>
+      <legend>{title}</legend>
+      {options.map(option => <label key={option}>
+        <input type="radio" name={group} value={option} checked={answers[i] === option}
+          onChange={() => setAnswers(old => old.map((v, j) => i === j ? option : v))} />
+        {option}
+      </label>)}
+    </fieldset>,
+  }));
+  return <div className="guided">
+    <p>{t("Choix locaux, sans envoi ni sauvegarde.", "Local choices, not sent or saved.")}</p>
+    {finished ? <>
+      <p role="status">{t("Récapitulatif", "Summary")}</p>
+      <dl>{rows.map(([label], i) => <div key={label}><dt>{label}</dt><dd>{answers[i]}</dd></div>)}</dl>
+      <button type="button" onClick={() => { setAnswers(rows.map(() => "")); finish(false); }}>
+        {t("Recommencer", "Restart")}
+      </button>
+    </> : bpm.wizardForm({ steps, onComplete: () => finish(true) })}
+  </div>;
+}
+
 export function Essential({ x, p, t }) {
   const [state, set] = useState(null);
   const d = essentials[x.type],
@@ -89,6 +143,10 @@ export function Essential({ x, p, t }) {
   );
   function view() {
     switch (k) {
+      case "decisionTree":
+        return wrap(<GuidedChoice key={x.lines} rows={r} t={t} />);
+      case "wizardForm":
+        return wrap(<LocalWizard key={x.lines} rows={r} t={t} />);
       case "dataExplorer": {
         const columns = r[0].map((label, i) => ({ key: columnKey(i), label, type: "text", sortable: true }));
         return wrap(<React.Fragment key={JSON.stringify([x.lines, v])}>

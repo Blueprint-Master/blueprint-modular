@@ -1,5 +1,7 @@
 /** Studio subset. Always instantiate the original React components. */
 import { wrap } from "../wrap";
+import { DecisionTree } from "../../../../components/bpm/DecisionTree";
+import { WizardForm } from "../../../../components/bpm/WizardForm";
 import { DataExplorer } from "../../../../components/bpm/DataExplorer";
 import { PivotTable } from "../../../../components/bpm/PivotTable";
 import { Empty } from "../../../../components/bpm/Empty";
@@ -96,6 +98,8 @@ import { ConfirmModal } from "../../../../components/bpm/ConfirmModal";
 import { Title as StudioTitle } from "../StudioTitle";
 
 export const bpm = {
+  decisionTree: wrap(DecisionTree),
+  wizardForm: wrap(WizardForm),
   dataExplorer: wrap(DataExplorer),
   pivotTable: wrap(PivotTable),
   empty: wrap(Empty),

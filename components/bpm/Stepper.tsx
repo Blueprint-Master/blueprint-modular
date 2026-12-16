@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useBpmLocale } from "./i18n";
 
 export interface StepperStep {
   id?: string;
@@ -54,6 +55,7 @@ export function Stepper({
   size = "md",
   className = "",
 }: StepperProps) {
+  const locale = useBpmLocale();
   const dim = SIZE_PX[size];
   const canClick = typeof onStepClick === "function";
 
@@ -87,7 +89,7 @@ export function Stepper({
       `}</style>
       <nav
         className={`bpm-stepper ${className}`.trim()}
-        aria-label="Étapes"
+        aria-label={locale === "fr" ? "Étapes" : "Steps"}
         style={{
           display: "flex",
           flexDirection: track.flexDir,
@@ -114,10 +116,10 @@ export function Stepper({
                 borderColor: isPast || isActive ? "var(--bpm-accent)" : "var(--bpm-border)",
                 background: isPast ? "var(--bpm-accent)" : "var(--bpm-surface)",
                 color: isPast ? "var(--bpm-accent-contrast)" : "var(--bpm-text-secondary)",
-                cursor: clickableBack ? "pointer" : isFuture ? "default" : "default",
+                cursor: clickableBack ? "pointer" : "default",
                 outlineOffset: 2,
               }}
-              disabled={isFuture}
+              disabled={!clickableBack}
               aria-current={isActive ? "step" : undefined}
               aria-label={step.label}
               onClick={clickableBack ? () => onStepClick!(i) : undefined}
@@ -152,7 +154,7 @@ export function Stepper({
                 }}
               >
                 {step.label}
-                {step.optional ? <span style={{ opacity: 0.7 }}> (optionnel)</span> : null}
+                {step.optional ? <span style={{ opacity: 0.7 }}> {locale === "fr" ? "(optionnel)" : "(optional)"}</span> : null}
               </div>
               {step.description && (
                 <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)", marginTop: 4 }}>{step.description}</div>

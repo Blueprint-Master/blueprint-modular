@@ -1077,3 +1077,72 @@ fieldset button {
 .ui_pivotTable .essential :is(td, th) {
   min-width: 4rem;
 }
+
+.essential .guided {
+  --bpm-radius: var(--radius, 12px);
+  --bpm-radius-sm: 8px;
+  --bpm-error: var(--text);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.guided > button {
+  justify-self: start;
+  border: 1px solid var(--bpm-border);
+  border-radius: var(--bpm-radius-sm);
+  padding: 8px 16px;
+  color: var(--text);
+}
+.guided button:disabled { cursor: default; }
+.guided > button:disabled { opacity: 0.6; }
+.guided [role="status"], .guided [role="alert"] { font-weight: 650; }
+.guided .bpm-wizard-form {
+  width: 100%;
+  min-width: 0;
+}
+.guided .bpm-stepper {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.guided .bpm-stepper > div:has(button) { flex: 1; text-align: center; }
+.guided .bpm-stepper > div:not(:has(button)) { flex: 0 0 12px !important; }
+.guided .bpm-stepper button {
+  min-width: 44px !important;
+  min-height: 44px;
+  border: 1px solid;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.guided .bpm-stepper button:after { content: none; }
+.guided .bpm-stepper button + div { min-width: 0 !important; max-width: 100%; }
+.guided fieldset { border: 0; }
+.guided legend { font-weight: 600; padding: 8px 0; }
+.guided fieldset label, .guided dl div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 46px;
+  border-bottom: 1px solid var(--line);
+}
+.guided fieldset label { cursor: pointer; }
+.guided input[type="radio"] { flex: none; height: 20px; accent-color: var(--accent); }
+.guided dl div { justify-content: space-between; }
+.guided dd { margin: 0; font-weight: 600; }
+.guided .bpm-wizard-form > div:last-child { flex-wrap: wrap; gap: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .guided .bpm-wizard-step-body, .guided .bpm-stepper-current-dot { animation: none !important; }
+}
+.guided .bpm-wizard-form { container-type: inline-size; }
+@container (max-width: 480px) {
+  /* The current question stays visible in the legend. Keep the accessible names. */
+  .guided .bpm-stepper button + div { display: none; }
+}
+.guided .bpm-decision-branch:has(.bpm-decision-branch) {
+  border-inline-start: 2px solid var(--bpm-border);
+  padding: 8px;
+  max-width: 100%;
+}
+.guided .bpm-decision-branch { min-width: 0; }
+.guided .bpm-decision-branch button { max-width: 100%; }

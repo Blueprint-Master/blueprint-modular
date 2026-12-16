@@ -17,6 +17,16 @@ const titleBody = {
   body: "La lumière évolue avec les saisons.",
 };
 const list = {
+  decisionTree: [
+    "Arbre de décision", 4,
+    { title: "Choisir un atelier", lines: "Envie ? | Dessiner | Croquis\nEnvie ? | Imprimer | Gravure" },
+    "Question | Choix | Destination. Commencer par la racine, introduire chaque destination une seule fois. Deux choix ou plus par question, six nœuds maximum. Exploration locale sans exécution.",
+  ],
+  wizardForm: [
+    "Formulaire par étapes", 4,
+    { title: "Préparer une séance", lines: "Atelier | Croquis | Gravure\nHoraire | Matin | Après-midi" },
+    "Deux à cinq étapes distinctes. Une ligne par étape, libellé puis deux à huit choix séparés par |. Sélections obligatoires. Récapitulatif local sans envoi ni sauvegarde.",
+  ],
   dataExplorer: [
     "Explorateur de données", 4,
     { title: "Ateliers", lines: "Code | Atelier | Ville\n001 | Gravure | Lille\n002 | Dessin | Lyon\n003 | Reliure | Paris", value: "10" },
@@ -669,7 +679,14 @@ export function problem(x, r, num) {
       return "Somme impossible avec des couples absents. Compléter les mesures sans inventer de zéro.";
     return "";
   }
-  if (k === "splitView" || k === "flowDiagram" || k === "stateMachine") {
+  if (k === "wizardForm") {
+    const distinct = labels => new Set(labels.map(s => s.normalize("NFC").toLowerCase())).size === labels.length;
+    return n >= 2 && n <= 5 && distinct(r.map(row => row[0])) &&
+      r.every(([label, ...choices]) => label.length <= 28 && choices.length >= 2 &&
+        choices.length <= 8 && distinct(choices) && choices.every(s => s.length <= 60))
+      ? "" : invalid();
+  }
+  if (["splitView", "flowDiagram", "stateMachine", "decisionTree"].includes(k)) {
     const fold = s => s.normalize("NFC").toLowerCase();
     if (k === "splitView") {
       if (n !== 2 || r.some(row => row.length !== 2 || row.some(s => s.length > 80)) ||
@@ -684,6 +701,7 @@ export function problem(x, r, num) {
       if (!i) reached.set(fold(from), from);
       if (reached.get(fold(from)) !== from || from === to ||
           (reached.has(fold(to)) && reached.get(fold(to)) !== to)) return invalid();
+      if (k === "decisionTree" && reached.has(fold(to))) return invalid();
       if (k === "flowDiagram" && (reached.has(fold(to)) || (i && r[i-1][2] !== from)))
         return invalid();
       const edges = outgoing.get(from) || [];
@@ -693,6 +711,8 @@ export function problem(x, r, num) {
       outgoing.set(from, edges);
       reached.set(fold(to), to);
     }
+    if (k === "decisionTree" && [...outgoing.values()].some(edges => edges.length < 2))
+      return invalid();
     return reached.size <= 6 ? "" : invalid();
   }
   if (k === "orgChart" || k === "drillDown") {

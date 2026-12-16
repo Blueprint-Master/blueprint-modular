@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
+import { useBpmLocale } from "./i18n";
 
 export type DecisionNode = {
   id: string;
@@ -34,7 +35,8 @@ function NodeBox({
     ? "color-mix(in srgb, var(--bpm-accent) 14%, var(--bpm-surface))"
     : "var(--bpm-surface)";
 
-  if (node.kind === "question") {
+  // Longer questions need the wrapping rectangular layout.
+  if (node.kind === "question" && node.label.length <= 12) {
     const size = 88;
     return (
       <button
@@ -92,6 +94,7 @@ function NodeBox({
       style={{
         minWidth: 120,
         maxWidth: 220,
+        overflowWrap: "anywhere",
         padding: "12px 14px",
         borderRadius: "var(--bpm-radius)",
         border: baseBorder,
@@ -189,7 +192,8 @@ function TreeSubtree({
           }}
         >
           {node.branches.map((b) => (
-            <div key={`${node.id}-${b.label}-${b.targetId}`} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
+            <div className="bpm-decision-branch" role="group" aria-label={node.label + " → " + b.label}
+              key={`${node.id}-${b.label}-${b.targetId}`} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 8 }}>
               <BranchRow
                 branch={b}
                 onBranch={() => onNodeClick(node.id, b)}
@@ -231,13 +235,37 @@ function TreeSubtree({
  * @associated bpm.flowDiagram, bpm.stepper
  */
 export function DecisionTree({ rootId, nodes, currentNodeId, onNodeClick }: DecisionTreeProps) {
+  const locale = useBpmLocale();
   const nodeMap = useMemo(() => {
-    const m = new Map<string, DecisionNode>();
-    for (const n of nodes) {
-      m.set(n.id, n);
+    const m = new Map(nodes.map(node => [node.id, node]));
+    if (m.size !== nodes.length) return null;
+    // Check reachable paths before mounting any controls. A shared leaf
+    // is valid, an edge back to a node on the current path is not.
+    const active = new Set<string>();
+    const checked = new Set<string>();
+    const stack = [{ id: rootId, leaving: false }];
+    while (stack.length) {
+      const { id, leaving } = stack.pop()!;
+      if (leaving) {
+        checked.add(id);
+        active.delete(id);
+        continue;
+      }
+      if (checked.has(id)) continue;
+      const node = m.get(id);
+      if (!node || active.has(id)) return null;
+      active.add(id);
+      stack.push({ id, leaving: true });
+      for (const branch of node.branches ?? []) {
+        stack.push({ id: branch.targetId, leaving: false });
+      }
     }
     return m;
-  }, [nodes]);
+  }, [nodes, rootId]);
+
+  if (!nodeMap) {
+    return <p role="alert">{locale === "fr" ? "Parcours invalide" : "Invalid path"}</p>;
+  }
 
   return (
     <div
