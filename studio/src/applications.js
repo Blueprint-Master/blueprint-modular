@@ -459,10 +459,10 @@ export const applications = {
     "description": "Combine components, test your interface and export a Studio project.",
     "url": "https://app.blueprint-modular.com/studio",
     "icon": "/product-previews/modular-icon.webp",
-    "image": null,
+    "image": "/product-previews/modular-view.webp",
     "iconVersion": "1.0.4",
-    "imageVersion": null,
-    "imageKind": null,
+    "imageVersion": "2.5.0-bc7e36b",
+    "imageKind": "local-server",
     "newerBuildKnown": false,
     "iconKind": "launcher"
   }
