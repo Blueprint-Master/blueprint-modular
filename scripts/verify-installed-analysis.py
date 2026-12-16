@@ -220,6 +220,8 @@ def run():
                 page.get_by_role("button", name="Retirer").click()
                 page.get_by_role("button", name="Ajouter", exact=True).wait_for()
                 assert checked(http.get(dashboard_url)).json() == {"revision": 2, "widgets": []}
+                from module_inventory_browser import check_inventory
+                check_inventory(browser, http, origin)
                 page.goto(origin + "/modules/rapports/espace")
                 page.get_by_text("done · 1", exact=True).wait_for()
                 page.get_by_role("button", name="Générer le rapport").click()

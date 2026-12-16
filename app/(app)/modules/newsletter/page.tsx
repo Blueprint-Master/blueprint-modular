@@ -1,6 +1,8 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import { useState } from "react";
+import { useModuleRead } from "@/hooks/useModuleRead";
+import { z } from "zod";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Table, Spinner, EmptyState, Button, Selectbox } from "@/components/bpm";
@@ -8,59 +10,32 @@ import { ModulePageHeader } from "@/components/site/ModulePageHeader";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { STR } from "./strings";
 
-interface NewsletterArticle {
-  revision: number;
-  id: string;
-  title: string;
-  content: string;
-  excerpt: string | null;
-  publishedAt: string | null;
-  archived: boolean;
-  createdAt: string;
-  updatedAt: string;
-  author?: { name: string | null; email: string | null };
-}
+// These are the fields displayed or sent back by the list. Ignore article bodies.
+const articleRows = z.array(z.object({
+  id: z.string().regex(/^[a-zA-Z0-9_-]+$/),
+  title: z.string().refine(value => value.trim().length > 0),
+  revision: z.number().int().min(0).max(2147483647),
+  archived: z.boolean(),
+  publishedAt: z.string().datetime({ offset: true }).nullable(),
+})).refine(rows => new Set(rows.map(row => row.id)).size === rows.length);
 
 export default function NewsletterPage() {
   const router = useRouter();
   const { locale } = useI18n();
   const str = STR[locale];
-  const [articles, setArticles] = useState<NewsletterArticle[]>([]);
-  const [loading, setLoading] = useState(true);
   const [archivedFilter, setArchivedFilter] = useState("");
   const [archivingId, setArchivingId] = useState<string | null>(null);
-  const [signIn, setSignIn] = useState(false);
   const [error, setError] = useState("");
   const [deletingId, setDeletingId] = useState<string | null>(null);
 
-  const fetchArticles = useCallback(() => {
-    const params = new URLSearchParams();
-    if (archivedFilter !== "") params.set("archived", archivedFilter);
-    fetch(`/api/newsletter/articles?${params}`, { credentials: "include" })
-      .then(r => {
-        setSignIn(r.status === 401);
-        if (r.status === 401) return [];
-        if (!r.ok) throw new Error("load");
-        return r.json();
-      })
-      .then((data) => {
-        setArticles(Array.isArray(data) ? data : []);
-        setLoading(false);
-      })
-      .catch(() => {
-        setError(str.networkError);
-        setArticles([]);
-        setLoading(false);
-      });
-  }, [archivedFilter, str.networkError]);
-
-  useEffect(() => {
-    setLoading(true);
-    fetchArticles();
-  }, [fetchArticles]);
+  const { state, reload } = useModuleRead(
+    "/api/newsletter/articles" + (archivedFilter ? `?archived=${archivedFilter}` : ""),
+    articleRows,
+  );
+  const articles = state.status === "ready" ? state.data : [];
 
   const handleArchive = async (id: string, currentArchived: boolean, revision: number) => {
-    if (archivingId) return;
+    if (archivingId || deletingId) return;
     setError("");
     setArchivingId(id);
     try {
@@ -70,27 +45,33 @@ export default function NewsletterPage() {
         body: JSON.stringify({ archived: !currentArchived, revision }),
         credentials: "include",
       });
-      if (!res.ok) setError((await res.json()).error || str.saveError);
-      fetchArticles();
+      if (!res.ok) {
+        const message = (await res.json().catch(() => null))?.error;
+        setError(typeof message === "string" && message.trim() ? message : str.saveError);
+      }
     } catch {
       setError(str.networkError);
     } finally {
+      reload();
       setArchivingId(null);
     }
   };
 
   const handleDelete = async (id: string, title: string, revision: number) => {
-    if (deletingId) return;
+    if (archivingId || deletingId) return;
     if (!confirm(str.deleteConfirm(title))) return;
     setError("");
     setDeletingId(id);
     try {
       const res = await fetch(`/api/newsletter/articles/${id}?revision=${revision}`, { method: "DELETE", credentials: "include" });
-      if (res.ok) setArticles((prev) => prev.filter((a) => a.id !== id));
-      else { setError((await res.json()).error || str.saveError); fetchArticles(); }
+      if (!res.ok) {
+        const message = (await res.json().catch(() => null))?.error;
+        setError(typeof message === "string" && message.trim() ? message : str.saveError);
+      }
     } catch {
       setError(str.networkError);
     } finally {
+      reload();
       setDeletingId(null);
     }
   };
@@ -147,7 +128,7 @@ export default function NewsletterPage() {
             <Button
               size="small"
               variant="secondary"
-              disabled={!!archivingId}
+              disabled={!!archivingId || !!deletingId}
               onClick={() => handleArchive(id, archived, Number(row.revision))}
             >
               {isArchiving ? str.ellipsis : archived ? str.actionUnarchive : str.actionArchive}
@@ -155,7 +136,7 @@ export default function NewsletterPage() {
             <Button
               size="small"
               variant="secondary"
-              disabled={!!deletingId}
+              disabled={!!archivingId || !!deletingId}
               onClick={() => handleDelete(id, title, Number(row.revision))}
             >
               {isDeleting ? str.ellipsis : str.actionDelete}
@@ -193,18 +174,25 @@ export default function NewsletterPage() {
         <Selectbox
           options={str.filterOptions}
           value={archivedFilter}
-          onChange={(v) => setArchivedFilter(v ?? "")}
+          onChange={(v) => { setError(""); setArchivedFilter(v ?? ""); }}
           placeholder={str.filterPlaceholder}
         />
       </div>
 
-      {error && <p role="alert">{error} <button className="underline" onClick={() => { setError(""); fetchArticles(); }}>{locale === "en" ? "Retry" : "Réessayer"}</button></p>}
-      {signIn ? <Link className="underline" href="/login?callbackUrl=%2Fmodules%2Fnewsletter">
+      {error && state.status === "ready" && <p role="alert">{error}</p>}
+      {state.status === "unavailable" || state.status === "forbidden" ? (
+        <div role="alert">
+          <p className="mb-3">{state.status === "forbidden" ? str.forbidden : str.unavailable}</p>
+          <Button onClick={reload}>{str.retry}</Button>
+        </div>
+      ) : state.status === "signIn" ? <Link className="underline" href="/login?callbackUrl=%2Fmodules%2Fnewsletter">
         {locale === "en" ? "Sign in to manage your newsletter" : "Se connecter pour gérer sa newsletter"}
-      </Link> : loading ? (
+      </Link> : state.status === "loading" ? (
         <div className="flex justify-center py-12">
           <Spinner size="medium" />
         </div>
+      ) : articles.length === 0 && archivedFilter ? (
+        <EmptyState title={str.emptyFilter} />
       ) : articles.length === 0 ? (
         <EmptyState
           title={str.emptyTitle}
