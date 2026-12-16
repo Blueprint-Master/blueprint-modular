@@ -17,6 +17,12 @@ const titleBody = {
   body: "La lumière évolue avec les saisons.",
 };
 const list = {
+  relationGraph: [
+    "Graphe de relations", 4,
+    { title: "Circuit de fabrication", lines: "Atelier | fabrique | Pièce\nPièce | rejoint | Montage\nContrôle | vérifie | Montage\nMontage | livre | Dépôt" },
+    "Une ligne par relation déclarée, Source | Relation | Destination. 8 éléments et 12 liens maximum, 48 caractères par champ. Un seul sens et un seul lien par paire, sans boucle sur soi.",
+    { lines: "Liens orientés" },
+  ],
   moonPhase: [
     "Phase lunaire", 4,
     { title: "Lune", value: "0.25", body: "north" },
@@ -697,6 +703,24 @@ export function problem(x, r, num) {
       return invalid();
     if (k === "filterPanel" && new Set(r.map(([, category]) => category)).size > 12)
       return invalid();
+  }
+  if (k === "relationGraph") {
+    if (!x.title.trim() || n > 12) return invalid();
+    const nodes = new Map(), pairs = new Set();
+    for (const row of r) {
+      if (row.length !== 3 || row.some(s => s.length > 48 || !/[\p{L}\p{N}]/u.test(s))) return invalid();
+      const [from, , to] = row;
+      for (const name of [from, to]) {
+        const id = name.normalize("NFC").toLowerCase().replace(/\s+/g, " ");
+        if (nodes.has(id) && nodes.get(id) !== name) return invalid();
+        nodes.set(id, name);
+      }
+      // Opposite arrows would cover the same segment in this SVG.
+      const key = JSON.stringify([from, to].sort());
+      if (from === to || pairs.has(key) || nodes.size > 8) return invalid();
+      pairs.add(key);
+    }
+    return "";
   }
   if (["moonPhase", "celestialBody", "celestialScene"].includes(k)) {
     if (!x.title.trim()) return invalid();

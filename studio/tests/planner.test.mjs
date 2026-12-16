@@ -5,8 +5,8 @@ import { core, kit, auditProduct } from "../src/engine.js";
 import { names } from "@blueprint-modular/core/selection";
 test("exact links across targets", () => {
   assert.equal(names.length, 188);
-  assert.equal(names.filter((n) => info(n).studio.insertable).length, 126);
-  assert.equal(Object.keys(kit).length, 165);
+  assert.equal(names.filter((n) => info(n).studio.insertable).length, 127);
+  assert.equal(Object.keys(kit).length, 166);
   for (const target of ["site", "app", "desktop", "extension"]) {
     const mapped = Object.values(core);
     for (let i = 0; i < mapped.length; i += 50) {
@@ -114,7 +114,7 @@ import { brief, readPlan } from "../src/assistant.js";
 test("Le fichier pour IA permet de composer sans client MCP", () => {
   for (const t of ["site", "desktop", "app", "extension"]) {
     const b = brief(t);
-    assert.equal(b.controls.length, 126);
+    assert.equal(b.controls.length, 127);
     const raw = JSON.stringify(b.example);
     assert.equal(readPlan(raw).project.target, t);
     assert.equal(readPlan("```json\n" + raw + "\n```").entries.length, 3);
@@ -196,3 +196,18 @@ for (const target of ["app", "site", "desktop", "extension"]) {
     }
   });
 }
+
+test("relationGraph retains declared directions and rejects ambiguous links", () => {
+  const links = Array.from({ length: 8 }, (_, i) => i + "|a|" + ((i + 1) % 8));
+  links.push("0|b|2", "2|b|4", "4|b|6", "6|b|0");
+  const graph = (lines) => compose({
+    title: "Test", target: "site",
+    components: [{ name: "bpm.relationGraph", fields: { lines } }],
+  });
+  const lines = links.join("\n");
+  assert.equal(graph(lines).pages[0].blocks.at(-1).lines, lines);
+  for (const bad of [
+    lines + "\n1|b|3", "A|x|B\nB|y|A", "A|x|A", "A|x|B\na|x|C",
+    "A|x|B\nA|y|B", "A||B", "A|x|B|C", "A|x|" + "B".repeat(49),
+  ]) assert.throws(() => graph(bad), bad);
+});

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T13:13:06.333Z",
+  "generatedAt": "2026-12-16T15:58:43.046Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -4526,7 +4526,7 @@
       "category": "Interaction",
       "status": "uncurated",
       "fullDescription": "Bouton d'export avec menu déroulant pour télécharger en CSV ou JSON avec configuration BOM/délimiteur.",
-      "props": "  data*: T[] | (() => T[])\n  filename*: string\n  formats?: (\"csv\" | \"json\")[]\n  columns?: ExportColumn<T>[]\n  csvDelimiter?: \";\" | \",\"\n  csvBOM?: boolean\n  className?: string",
+      "props": "  data*: T[] | (() => T[])\n  filename*: string\n  formats?: (\"csv\" | \"json\")[]\n  columns?: ExportColumn<T>[]\n  csvDelimiter?: \";\" | \",\"\n  csvBOM?: boolean\n  inline?: boolean  — Show the format choices in the document flow, without a popup.\n  protectCsvText?: boolean  — Prefix formula-like text with an apostrophe in CSV only.\n  className?: string",
       "example": "bpm.exportButton({ data: rows, filename: \"export\", formats: [\"csv\", \"json\"], csvDelimiter: \";\" })",
       "associated": [
         "bpm.table",
@@ -4549,7 +4549,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.exportButton exportbutton Bouton d'export avec menu déroulant pour télécharger en CSV ou JSON avec configuration BOM/délimiteur. Interaction Bouton d'export avec menu déroulant pour télécharger en CSV ou JSON avec configuration BOM/délimiteur.   data*: T[] | (() => T[])\n  filename*: string\n  formats?: (\"csv\" | \"json\")[]\n  columns?: ExportColumn<T>[]\n  csvDelimiter?: \";\" | \",\"\n  csvBOM?: boolean\n  className?: string bpm.table bpm.dataExplorer action entity Télécharger un jeu de données délimité en CSV ou en JSON. bpm.table bpm.filterPanel bpm.dataExplorer Pour une sortie paginée destinée à l’impression, préférer bpm.reportPage. Limiter data aux lignes autorisées et sélectionnées. Vérifier colonnes, séparateur et encodage dans le lecteur cible."
+      "_haystack": "bpm.exportButton exportbutton Bouton d'export avec menu déroulant pour télécharger en CSV ou JSON avec configuration BOM/délimiteur. Interaction Bouton d'export avec menu déroulant pour télécharger en CSV ou JSON avec configuration BOM/délimiteur.   data*: T[] | (() => T[])\n  filename*: string\n  formats?: (\"csv\" | \"json\")[]\n  columns?: ExportColumn<T>[]\n  csvDelimiter?: \";\" | \",\"\n  csvBOM?: boolean\n  inline?: boolean  — Show the format choices in the document flow, without a popup.\n  protectCsvText?: boolean  — Prefix formula-like text with an apostrophe in CSV only.\n  className?: string bpm.table bpm.dataExplorer action entity Télécharger un jeu de données délimité en CSV ou en JSON. bpm.table bpm.filterPanel bpm.dataExplorer Pour une sortie paginée destinée à l’impression, préférer bpm.reportPage. Limiter data aux lignes autorisées et sélectionnées. Vérifier colonnes, séparateur et encodage dans le lecteur cible."
     },
     {
       "slug": "flightinstruments",
@@ -5678,7 +5678,7 @@
       "status": "uncurated",
       "fullDescription": "Graphe relationnel SVG interactif avec layouts force/grille/circulaire, zoom, panoramique et drag-and-drop des nœuds.",
       "props": "  nodes*: GraphNode[]\n  edges*: GraphEdge[]\n  layout?: RelationGraphLayout\n  width?: number\n  height?: number\n  className?: string",
-      "example": "bpm.relationGraph({ nodes: [{ id: \"1\", label: \"A\" }], edges: [{ from: \"1\", to: \"2\" }], layout: \"force\" })",
+      "example": "bpm.relationGraph({ nodes: [{ id: \"1\", label: \"A\" }, { id: \"2\", label: \"B\" }], edges: [{ from: \"1\", to: \"2\" }], layout: \"force\" })",
       "associated": [
         "bpm.orgChart",
         "bpm.treeview"

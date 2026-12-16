@@ -46,6 +46,43 @@ function LocalSteps({ rows, linear, t }) {
   );
 }
 
+function LocalGraph({ rows, t }) {
+  const names = [...new Set(rows.flatMap(([from, , to]) => [from, to]))];
+  const id = name => String(names.indexOf(name) + 1);
+  const [focus, select] = useState("");
+  const [revision, reset] = useState(0);
+  const links = rows.filter(([from, , to]) => !focus || id(from) === focus || id(to) === focus);
+  const visible = new Set(links.flatMap(([from, , to]) => [from, to]));
+  return <div className="relations">
+    <div className="relations-controls">
+      <label>{t("Liens de", "Links for")}
+        <select value={focus} onChange={event => select(event.target.value)}>
+          <option value="">{t("Tous les éléments", "All items")}</option>
+          {names.map(name => <option key={name} value={id(name)}>{id(name)} · {name}</option>)}
+        </select>
+      </label>
+      <button type="button" onClick={() => { select(""); reset(v => v + 1); }}>
+        {t("Rétablir la vue", "Reset view")}
+      </button>
+    </div>
+    <div aria-hidden="true" key={revision + ":" + focus}>
+      {bpm.relationGraph({
+        layout: "circular", width: 280, height: 280,
+        nodes: names.filter(name => visible.has(name)).map(name => ({
+          id: id(name), label: id(name), width: 32, height: 32,
+        })),
+        edges: links.map(([from, , to]) => ({ from: id(from), to: id(to) })),
+      })}
+    </div>
+    <p role="status">{t("Liens déclarés", "Declared links")} · {links.length} / {rows.length}</p>
+    <ul>
+      {links.map(([from, relation, to]) => <li key={JSON.stringify([from, to])}>
+        <strong>{id(from)} · {from}</strong> {relation} → <strong>{id(to)} · {to}</strong>
+      </li>)}
+    </ul>
+  </div>;
+}
+
 function GuidedChoice({ rows, t }) {
   const root = rows[0][0];
   const [current, select] = useState(root);
@@ -210,6 +247,8 @@ export function Essential({ x, p, t }) {
   );
   function view() {
     switch (k) {
+      case "relationGraph":
+        return wrap(<LocalGraph key={x.lines} rows={r} t={t} />);
       case "moonPhase":
         return wrap(<div className="phase-disc">
           {bpm.moonPhase({ label, phase: v, hemisphere: body, size: 184 })}

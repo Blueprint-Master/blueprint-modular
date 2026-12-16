@@ -7,7 +7,7 @@ import { seededRandom } from "./spatial";
  * @component bpm.relationGraph
  * @description Graphe relationnel SVG interactif avec layouts force/grille/circulaire, zoom, panoramique et drag-and-drop des nœuds.
  * @example
- * bpm.relationGraph({ nodes: [{ id: "1", label: "A" }], edges: [{ from: "1", to: "2" }], layout: "force" })
+ * bpm.relationGraph({ nodes: [{ id: "1", label: "A" }, { id: "2", label: "B" }], edges: [{ from: "1", to: "2" }], layout: "force" })
  *
  * @param {object} props
  * @param {GraphNode[]} props.nodes - Liste des nœuds (id, label, width?, height?). Obligatoire.

@@ -1,5 +1,6 @@
 /** Studio subset. Always instantiate the original React components. */
 import { wrap } from "../wrap";
+import { RelationGraph } from "../../../../components/bpm/RelationGraph";
 import { MoonPhase } from "../../../../components/bpm/MoonPhase";
 import { CelestialBody } from "../../../../components/bpm/CelestialBody";
 import { CelestialScene } from "../../../../components/bpm/CelestialScene";
@@ -107,6 +108,7 @@ import { Title as StudioTitle } from "../StudioTitle";
 
 export const bpm = {
   decisionTree: wrap(DecisionTree),
+  relationGraph: wrap(RelationGraph),
   moonPhase: wrap(MoonPhase),
   celestialBody: wrap(CelestialBody),
   celestialScene: wrap(CelestialScene),

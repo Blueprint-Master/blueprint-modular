@@ -1200,7 +1200,8 @@ fieldset button {
 .local-export table { width: 100%; text-align: start; border-collapse: collapse; }
 .local-export :is(th, td) { padding: 8px; text-align: start; white-space: nowrap; border-bottom: 1px solid var(--bpm-border); }
 .local-export [role="group"] { display: flex; flex-wrap: wrap; gap: 8px; }
-.essential .local-export button {
+.essential .local-export button,
+.essential .relations-controls button {
   min-height: 44px;
   padding: 10px 14px;
   border: 1px solid var(--bpm-border);
@@ -1235,3 +1236,18 @@ fieldset button {
 .essential .sky-frame button { min-width: 44px; }
 .essential .sky-frame label { min-width: 0; }
 .essential .sky-frame svg text { fill: #e5edff; }
+
+.essential .relations { overflow-wrap: anywhere; }
+.essential .relations-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.essential .relations-controls label { display: grid; min-width: 0; gap: 4px; flex: 1 1 12rem; }
+.essential .relations-controls :is(select, button) { min-width: 0; width: 100%; min-height: 44px; }
+.essential .relations-controls button { width: auto; }
+.essential .relations [aria-hidden="true"] { max-width: 280px; margin: auto; }
+.essential .relations ul { padding-inline-start: 1.15em; }
+.essential .relations li + li { margin-top: 6px; }

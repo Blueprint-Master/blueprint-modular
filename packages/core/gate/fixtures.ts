@@ -212,7 +212,7 @@ export const FIXTURES: Record<string, Record<string, unknown>> = {
   promptInput: { value: "", onChange: () => {}, onSubmit: () => {} },
   qrCode: { value: "https://example.com" },
   radarChart: { axes: ["A", "B", "C"], values: [1, 2, 3] },
-  relationGraph: { nodes: [], edges: [] },
+  relationGraph: { nodes: [{ id: "1", label: "A" }, { id: "2", label: "B" }], edges: [{ from: "1", to: "2" }], layout: "circular" },
   reportPage: { title: "Report", sections: [] },
   routePlanner: { stops: [] },
   scatterChart: { data: [] },
