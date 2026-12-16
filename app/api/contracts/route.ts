@@ -4,7 +4,8 @@ import { prisma } from "@/lib/prisma";
 import { writeFile, mkdir, unlink } from "fs/promises";
 import path from "path";
 import { extractTextFromBuffer, computeFileHash } from "@/lib/contract-extract";
-import { analyzeContract, type ContractType } from "@/lib/ai/contract-analyzer";
+import { analyzeContract } from "@/lib/ai/contract-analyzer";
+import { isImportType, repositoryTypes } from "@/lib/contracts/types";
 
 export const dynamic = "force-dynamic";
 
@@ -33,7 +34,12 @@ export async function GET(request: Request) {
     uploadedById: user.id,
   };
   if (workspace && ["service1", "service2"].includes(workspace)) where.workspace = workspace;
-  if (contractType && ["supplier", "cgv", "other"].includes(contractType)) where.contractType = contractType;
+  if (contractType) {
+    if (!repositoryTypes.some(type => type === contractType)) {
+      return NextResponse.json({ error: "Type de contrat inconnu" }, { status: 400 });
+    }
+    where.contractType = contractType;
+  }
   if (status && ["pending", "analyzing", "done", "error"].includes(status)) where.status = status;
 
   const contracts = await prisma.contract.findMany({
@@ -86,8 +92,8 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Seuls PDF, DOCX et TXT sont acceptés" }, { status: 400 });
   if (!["service1", "service2"].includes(workspace))
     return NextResponse.json({ error: "Workspace invalide (service1 ou service2)" }, { status: 400 });
-  const ct = contractType as ContractType;
-  if (!["supplier", "cgv", "other"].includes(ct))
+  const ct = contractType;
+  if (!isImportType(ct))
     return NextResponse.json({ error: "Type de contrat invalide (supplier, cgv, other)" }, { status: 400 });
 
   let buf: Buffer;

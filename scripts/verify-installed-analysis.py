@@ -17,6 +17,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from playwright.sync_api import expect, sync_playwright
 import requests
 
+from analysis_lists_browser import check_analysis_lists
 from module_team_fixture import seed_team, open_task, finish_task, check_audit, clear_team
 
 APP = Path(sys.argv[1]).resolve()
@@ -147,6 +148,7 @@ def run():
             pdf = page.pdf()
             with server():
                 checked(http.get(origin + "/api/contracts"), 401)
+                checked(http.get(origin + "/api/documents"), 401)
                 login()
                 task_id = open_task(http, origin, team)
                 def upload_contract(_):
@@ -209,6 +211,9 @@ def run():
                 page.goto(origin + "/modules/contracts/" + contract["id"])
                 page.get_by_text("Livraison de capteurs.", exact=True).first.wait_for()
                 assert not errors, errors
+                checked(http.get(origin + "/api/contracts?contractType=unknown"), 400)
+                assert not checked(http.get(origin + "/api/contracts?contractType=licence")).json()
+                check_analysis_lists(browser, http, origin, doc["id"], contract["id"])
                 checked(http.delete(contract_url))
                 checked(http.delete(origin + "/api/documents/" + doc["id"]), 204)
                 snapshot = checked(http.get(reports_url + "/" + report["id"])).json()

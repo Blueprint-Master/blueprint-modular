@@ -1204,6 +1204,18 @@ textarea.bpm-textarea:focus {
 /* Documents — responsive PWA */
 .documents-page { max-width: 1200px; width: 100%; min-width: 0; box-sizing: border-box; overflow-x: hidden; }
 .documents-page .doc-page-header .doc-description { word-wrap: break-word; overflow-wrap: break-word; max-width: 100%; }
+.documents-page .contracts-dropzone {
+  display: grid;
+  justify-items: center;
+  gap: 8px;
+  padding: 24px 12px;
+  border: 1px dashed var(--bpm-border);
+  border-radius: var(--bpm-radius);
+  cursor: pointer;
+}
+.documents-page .contracts-dropzone.drag-over { border-color: var(--bpm-accent); }
+.documents-page .drop-icon { width: 32px; height: 32px; }
+.documents-page .drop-formats { display: flex; gap: 12px; font-size: 12px; }
 .documents-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; flex-wrap: wrap; gap: 8px; }
 .documents-filters { margin-bottom: 16px; flex-wrap: wrap; display: flex; gap: 8px; }
 .documents-filters input { padding: 8px 12px; border: 1px solid var(--bpm-border); border-radius: 8px; width: 300px; max-width: 100%; font-size: 14px; background: var(--bpm-surface); color: var(--bpm-text-primary); box-sizing: border-box; }
@@ -1304,7 +1316,7 @@ textarea.bpm-textarea:focus {
 
 .contracts-stats {
   display: grid !important;
-  grid-template-columns: repeat(4, auto) !important;
+  grid-template-columns: repeat(4, auto);
   gap: 12px;
   margin-bottom: 20px;
   justify-content: start;
@@ -2004,6 +2016,18 @@ textarea.bpm-textarea:focus {
 
 .modal-close-btn:hover {
   background: var(--bpm-bg-secondary);
+  color: var(--bpm-text-primary);
+}
+
+.import-modal-body select.detail-field-input {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  min-height: 40px;
+  padding: 8px 12px;
+  border: 1px solid var(--bpm-border);
+  border-radius: var(--bpm-radius);
+  background: var(--bpm-surface);
   color: var(--bpm-text-primary);
 }
 

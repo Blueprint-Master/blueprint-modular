@@ -55,7 +55,8 @@ const fr = {
     bail: "Bail / Location",
     partenariat: "Partenariat",
     emploi: "Contrat d'emploi",
-    achat: "Achat / Fournisseur",
+    achat: "Achat",
+    supplier: "Fournisseur",
     other: "Autre",
   },
   table: {
@@ -447,7 +448,8 @@ const en: ContractsStrings = {
     bail: "Lease / Rental",
     partenariat: "Partnership",
     emploi: "Employment contract",
-    achat: "Purchase / Supplier",
+    achat: "Purchase",
+    supplier: "Supplier",
     other: "Other",
   },
   table: {
@@ -833,6 +835,7 @@ export const fn = {
     analyzingProgress: (label: string, progress: number) =>
       `${label} (${progress}%)`,
     noResultsBody: (query: string) =>
+      !query.trim() ? "Aucun contrat ne correspond aux filtres." :
       `Aucun contrat ne correspond à « ${query} ». Modifiez la recherche ou les filtres.`,
     deleteConfirmMessage: (filename: string) =>
       `« ${filename} » sera définitivement supprimé. Cette action est irréversible.`,
@@ -862,6 +865,7 @@ export const fn = {
     analyzingProgress: (label: string, progress: number) =>
       `${label} (${progress}%)`,
     noResultsBody: (query: string) =>
+      !query.trim() ? "No contracts match the filters." :
       `No contract matches “${query}”. Adjust your search or filters.`,
     deleteConfirmMessage: (filename: string) =>
       `“${filename}” will be permanently deleted. This action cannot be undone.`,
@@ -890,7 +894,7 @@ export function typeLabel(t: ContractsStrings, key: string): string {
     achat: "achat",
     other: "other",
     // Valeurs techniques héritées de l'API (lib/contracts/labels)
-    supplier: "achat",
+    supplier: "supplier",
   };
   const k = map[key];
   return k ? t.types[k] : key;

@@ -2,7 +2,8 @@
 
 import { documentAccept, documentMime } from "@/lib/documents/formats";
 
-import { useState, useEffect } from "react";
+import { hasIdentity, ListFailure, useAnalysisList } from "@/lib/documents/analysis-list";
+import { useState } from "react";
 import Link from "next/link";
 import { Table, Message, Spinner } from "@/components/bpm";
 import { DocumentAnalysisImport } from "@/components/DocumentAnalysisImport";
@@ -32,39 +33,26 @@ function daysUntil(dateStr: string): number {
   return Math.ceil(diff / (1000 * 60 * 60 * 24));
 }
 
+function readDocument(row: unknown): Document {
+  const d = row as Document;
+  if (!hasIdentity(row, "filename", "analysisStatus", ["pending", "processing", "done", "error"]) ||
+      [d.supplier, d.client].some(v => v != null && typeof v !== "string") ||
+      [d.contractDate, d.terminationDate].some(v => v != null && (typeof v !== "string" || !Number.isFinite(Date.parse(v))))) {
+    throw new Error("Invalid document row");
+  }
+  return d;
+}
+
+function isProcessing(d: Document) {
+  return d.analysisStatus === "processing" || d.analysisStatus === "pending";
+}
+
 export default function DocumentsPage() {
   const { locale } = useI18n();
   const t = strings(locale).list;
-  const [documents, setDocuments] = useState<Document[]>([]);
-  const [loading, setLoading] = useState(true);
+  const { rows: documents, loading, failure, refresh } = useAnalysisList("/api/documents", readDocument, isProcessing);
   const [uploading, setUploading] = useState(false);
   const [search, setSearch] = useState("");
-
-  const fetchDocuments = () => {
-    fetch("/api/documents", { credentials: "include" })
-      .then((r) => (r.ok ? r.json() : []))
-      .then((data) => {
-        setDocuments(Array.isArray(data) ? data : []);
-        setLoading(false);
-      })
-      .catch(() => {
-        setDocuments([]);
-        setLoading(false);
-      });
-  };
-
-  useEffect(() => {
-    fetchDocuments();
-  }, []);
-
-  useEffect(() => {
-    const hasProcessing = documents.some(
-      (d) => d.analysisStatus === "processing" || d.analysisStatus === "pending"
-    );
-    if (!hasProcessing) return;
-    const interval = setInterval(fetchDocuments, 3000);
-    return () => clearInterval(interval);
-  }, [documents]);
 
   const handleAnalyze = async (files: File[]) => {
     if (!files.length || files.some(file => !documentMime(file))) {
@@ -78,8 +66,7 @@ export default function DocumentsPage() {
         formData.append("file", file);
         const res = await fetch("/api/documents", { method: "POST", body: formData, credentials: "include" });
         if (res.ok) {
-          const newDoc = await res.json();
-          setDocuments((prev) => [newDoc, ...prev]);
+          refresh();
         } else {
           const err = await res.json().catch(() => ({}));
           const msg = (err && typeof err === "object" && "error" in err && typeof err.error === "string")
@@ -176,13 +163,16 @@ export default function DocumentsPage() {
       <div className="documents-filters">
         <input
           type="search"
+          aria-label={t.searchPlaceholder}
           placeholder={t.searchPlaceholder}
           value={search}
           onChange={(e) => setSearch(e.target.value)}
         />
       </div>
 
-      {loading ? (
+      {failure ? (
+        <ListFailure failure={failure} retry={refresh} />
+      ) : loading ? (
         <Spinner text={t.loading} />
       ) : documents.length === 0 ? (
         <div className="documents-empty py-6">
@@ -191,6 +181,8 @@ export default function DocumentsPage() {
             {t.emptyCta}
           </Link>
         </div>
+      ) : filtered.length === 0 ? (
+        <p role="status" className="py-4">{locale === "en" ? "No results" : "Aucun résultat"}</p>
       ) : (
         <div className="documents-table-scroll" style={{ marginBottom: 24 }}>
           <Table
