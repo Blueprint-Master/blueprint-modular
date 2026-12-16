@@ -247,6 +247,8 @@ export function Essential({ x, p, t }) {
   );
   function view() {
     switch (k) {
+      case "image":
+        return wrap(<LocalImage key={x.image} x={x} width={v} t={t} />);
       case "fileUploader":
         return wrap(<LocalTextFile key={JSON.stringify([label, body, v])} extension={body} limit={v} t={t} />);
       case "relationGraph":
@@ -977,6 +979,17 @@ export function Essential({ x, p, t }) {
   return (
     <div className="essential" data-core={"bpm." + k}>
       <BpmI18nProvider locale={p.lang}>{view()}</BpmI18nProvider>
+    </div>
+  );
+}
+
+function LocalImage({ x, width, t }) {
+  const [failed, setFailed] = useState(false);
+  return failed ? (
+    <aside role="status">{t("Image illisible. Remplacez le fichier.", "Cannot decode image. Replace the file.")}</aside>
+  ) : (
+    <div onErrorCapture={() => setFailed(true)}>
+      {bpm.image({ src: x.image, alt: x.alt, width, fit: "contain" })}
     </div>
   );
 }

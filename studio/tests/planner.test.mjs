@@ -5,8 +5,8 @@ import { core, kit, auditProduct } from "../src/engine.js";
 import { names } from "@blueprint-modular/core/selection";
 test("exact links across targets", () => {
   assert.equal(names.length, 188);
-  assert.equal(names.filter((n) => info(n).studio.insertable).length, 128);
-  assert.equal(Object.keys(kit).length, 167);
+  assert.equal(names.filter((n) => info(n).studio.insertable).length, 129);
+  assert.equal(Object.keys(kit).length, 168);
   for (const target of ["site", "app", "desktop", "extension"]) {
     const mapped = Object.values(core);
     for (let i = 0; i < mapped.length; i += 50) {
@@ -114,7 +114,7 @@ import { brief, readPlan } from "../src/assistant.js";
 test("Le fichier pour IA permet de composer sans client MCP", () => {
   for (const t of ["site", "desktop", "app", "extension"]) {
     const b = brief(t);
-    assert.equal(b.controls.length, 128);
+    assert.equal(b.controls.length, 129);
     const raw = JSON.stringify(b.example);
     assert.equal(readPlan(raw).project.target, t);
     assert.equal(readPlan("```json\n" + raw + "\n```").entries.length, 3);
@@ -220,4 +220,17 @@ test("fileUploader accepts only bounded local text plans", () => {
   for (const fields of [{body:"html"}, {body:"txt,md"}, {title:" "}, {value:"65"},
     {value:"0"}, {value:"1.2"}, {value:"1e1"}, {url:"https://example.invalid"}])
     assert.throws(() => read(fields));
+});
+
+test("bpm.image requires a local raster, independent alt and a bounded width", () => {
+  const image = kit.ui_image[2].image;
+  for (const target of ["site", "app", "desktop", "extension"]) {
+    const run = fields => compose({target, title:"Album", components:[{name:"bpm.image", fields}]});
+    assert.equal(run({image, alt:"Deux formes", value:"32"}).pages[0].blocks.at(-1).image, image);
+    for (const invalid of [{image}, {alt:"  "}, {image:""}, {value:"31"}, {value:"1601"},
+      {value:"3e2"}, {image:"https://example.invalid/x.png", alt:"Photo"},
+      {image:image.replace("png","jpeg"),alt:"Faux JPEG"},
+      {image:"data:image/png;base64,AAAA",alt:"Vide"}])
+      assert.throws(() => run(invalid));
+  }
 });

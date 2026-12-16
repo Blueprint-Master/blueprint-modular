@@ -26,7 +26,6 @@ import {
   SunMoon,
   SlidersHorizontal,
   Grid2X2,
-  Image,
   BookOpen,
   Palette,
   Search,
@@ -73,7 +72,7 @@ import {
   families,
 } from "./engine.js";
 import { syncStates } from "./portableKit.js";
-import { essentials } from "./essentials.js";
+import { essentials, isLocalRaster } from "./essentials.js";
 import utilities from "./core-utilities.css?raw";
 import { brief } from "./assistant.js";
 import { catalogue } from "./bridge.js";
@@ -784,8 +783,14 @@ export default function Workshop() {
       open("page");
     }
   }
+  // A delayed decode must never restore a stale project or another block.
+  const pictureVersion = useRef(0);
+  useLayoutEffect(() => {
+    pictureVersion.current++;
+  }, [all, page, x]);
   async function read(f, kind) {
     if (!f) return;
+    const version = kind === "picture" ? ++pictureVersion.current : null;
     try {
       if (kind === "project") {
         if (f.size > 8000000) throw Error("Fichier trop lourd.");
@@ -837,12 +842,19 @@ export default function Workshop() {
         )
           throw Error("PNG, JPEG ou WebP de 2 Mo maximum.");
         const image = "data:" + f.type + ";base64," + (await fileData(f));
-        let img = new Image();
+        if (!isLocalRaster(image)) throw Error("Image invalide ou type incompatible.");
+        const img = new window.Image();
         img.src = image;
         await img.decode();
-        modify("image", image);
+        if (version !== pictureVersion.current) return;
+        if (x.type === "ui_image" && image !== x.image) {
+          blocks(page.blocks.map(a => a === x ? { ...a, image, alt: "" } : a));
+        } else {
+          modify("image", image);
+        }
       }
     } catch (e) {
+      if (version !== null && version !== pictureVersion.current) return;
       info("Import refusé · " + e.message);
     }
   }
@@ -1187,7 +1199,10 @@ export default function Workshop() {
             <input
               type="file"
               accept="image/png,image/webp,image/jpeg"
-              onChange={(e) => read(e.target.files[0], "picture")}
+              onChange={(e) => {
+                read(e.target.files[0], "picture");
+                e.target.value = "";
+              }}
             />
           </label>
         ) : (

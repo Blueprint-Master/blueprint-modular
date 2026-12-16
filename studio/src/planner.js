@@ -167,6 +167,8 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
+    if (name === "bpm.image" && Object.hasOwn(fields, "image") && !fields.alt?.trim())
+      throw Error("bpm.image · décrire la nouvelle image dans alt.");
     p.pages[0].blocks.push(block(b.type, fields));
   }
   const errors = auditProduct(validate(p));

@@ -1,5 +1,5 @@
 import {
-  FileUp, Share2, Moon, Orbit, Telescope, Download, Plane, Armchair, ChartGantt, Stamp, GitFork, ClipboardList,
+  ImagePlus, FileUp, Share2, Moon, Orbit, Telescope, Download, Plane, Armchair, ChartGantt, Stamp, GitFork, ClipboardList,
   FileSearch, TableColumnsSplit,
   Waypoints, Workflow, SeparatorVertical, RectangleHorizontal,
   Network, ListEnd, Factory, Thermometer, MapPinned, LayoutDashboard,
@@ -178,6 +178,7 @@ export const blockIcons = Object.freeze({
   ui_sensorGrid: Thermometer,
   ui_mapLegend: MapPinned,
   ui_decisionTree: GitFork,
+  ui_image: ImagePlus,
   ui_fileUploader: FileUp,
   ui_relationGraph: Share2,
   ui_moonPhase: Moon,

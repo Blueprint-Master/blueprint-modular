@@ -16,7 +16,15 @@ const titleBody = {
   title: "Au fil du jour",
   body: "La lumière évolue avec les saisons.",
 };
+// Local RGB test pattern, 144 × 72. Do not fetch external assets in exports.
+const pattern = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAABICAIAAACWSeutAAAA7klEQVR42u3cwQ2DMBBFQfpICemDOtICFaeEXCNxoYLAgiWv2Yz0KmBu2N/T+v3oRk0+ATABEzBgAiZgwARMwIAJmIABE7Dm3sszsWpgj/kVCVg+WJCqnQ1YAlULG7A0qmtswPK1TpkBG0IrbgZsFK2gGbCBtCJmwMbSOjQDBqwoWDetfTNgwCqCddbaMQMGrBxYitYvM2DAgAEDBgwYMGDAgAEDBgwYMGDAgAED5m89MGBOnJ04AwPm1hQwYG7+AnO33nrFesU+DJgFpo2zjbNXBIB5p+PfwAQMmIAJmIABEzABAyZgAgZMwASsVhs0YbpdbXdI8gAAAABJRU5ErkJggg==";
 const list = {
+  image: [
+    "Image intégrée", 1,
+    { title: "Formes", image: pattern, alt: "Disque bleu et carré orange", value: "288" },
+    "PNG, JPEG ou WebP local. Décrire le visuel après chaque remplacement. Largeur entière de 32 à 1600 px, limitée à l’espace disponible. Le fichier et ses métadonnées sont inclus dans le projet et les exports.",
+    { alt: "Texte alternatif", value: "Largeur (px)" },
+  ],
   fileUploader: [
     "Lecture de fichier local", 1,
     { title: "Lire une note", body: "txt", value: "16" },
@@ -658,6 +666,21 @@ const date = (s) =>
   /^\d{4}-\d{2}-\d{2}$/.test(s) &&
   Number.isFinite(Date.parse(s)) &&
   new Date(s).toISOString().slice(0, 10) === s;
+// Screen the container, not the pixels. Browser decoding remains authoritative.
+export function isLocalRaster(uri) {
+  const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(uri);
+  if (!match || match[2].length % 4 || match[2].length > 2800000) return false;
+  const bytes = atob(match[2]);
+  if (match[1] === "png")
+    return bytes.length >= 57 && bytes.startsWith("\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR") &&
+      bytes.endsWith("IEND\xaeB\x60\x82") && bytes.includes("IDAT");
+  if (match[1] === "jpeg")
+    return bytes.startsWith("\xff\xd8\xff") && bytes.includes("\xff\xda") && bytes.endsWith("\xff\xd9");
+  return bytes.startsWith("RIFF") && bytes.slice(8, 15) === "WEBPVP8" &&
+    new DataView(Uint8Array.from(bytes.slice(4, 8), c => c.charCodeAt(0)).buffer)
+      .getUint32(0, true) === bytes.length - 8;
+}
+
 export function problem(x, r, num) {
   const d = essentials[x.type];
   if (!d) return "";
@@ -709,6 +732,12 @@ export function problem(x, r, num) {
       return invalid();
     if (k === "filterPanel" && new Set(r.map(([, category]) => category)).size > 12)
       return invalid();
+  }
+  if (k === "image") {
+    if (!x.title.trim() || !x.alt.trim() || !/^[1-9]\d{1,3}$/.test(x.value) || v < 32 || v > 1600)
+      return invalid();
+    if (!isLocalRaster(x.image)) return "Image PNG, JPEG ou WebP intégrée requise.";
+    return "";
   }
   if (k === "fileUploader")
     return x.title.trim() && ["txt", "md", "csv"].includes(x.body) &&
