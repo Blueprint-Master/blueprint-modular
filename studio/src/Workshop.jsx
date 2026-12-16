@@ -70,6 +70,8 @@ import {
   sheet,
   faces,
   families,
+  metricHint,
+  metricDirections,
 } from "./engine.js";
 import { syncStates } from "./portableKit.js";
 import { essentials, isLocalRaster } from "./essentials.js";
@@ -427,7 +429,7 @@ const forms = {
   faq: "Question | Réponse",
   tabs: "Onglet | Texte",
   cards: "Titre | Description",
-  metric: "Un résultat supérieur au repère est ici favorable.",
+  metric: metricHint,
   dial: "Fuseau IANA, par exemple Europe/Paris.",
 };
 export function Showcase({ name, en }) {
@@ -1181,7 +1183,9 @@ export default function Workshop() {
       {core[x.type] && <code>bpm.{core[x.type]}</code>}
       {forms[x.type] && <p>{forms[x.type]}</p>}
       {Object.keys(kit[x.type][2]).map((k) =>
-        x.type === "syncStatus" && k === "state" ? (
+        x.type === "metric" && k === "direction" ? (
+          select("Sens de comparaison", metricDirections, x.direction ?? "none", v => modify(k, v))
+        ) : x.type === "syncStatus" && k === "state" ? (
           select("État simulé", syncStates, x.state ?? "local", (v) => modify(k, v))
         ) : k === "to" ? (
           select(

@@ -8,6 +8,7 @@ import {
   validate,
   targets,
   auditProduct,
+  metricHint,
 } from "./engine.js";
 import { portableKit, syncHint } from "./portableKit.js";
 import { essentials } from "./essentials.js";
@@ -55,6 +56,7 @@ function binding(name) {
       ? { guidance: detailed.hint, fieldLabels: detailed.labels }
       : {}),
     ...(type === "syncStatus" ? { guidance: syncHint } : {}),
+    ...(type === "metric" ? { guidance: metricHint } : {}),
     type,
     insertable: true,
     label: kit[type][0],
@@ -167,6 +169,9 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
+    if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&
+        ["title", "value", "reference", "unit"].some(k => !fields[k]?.trim()))
+      throw Error(metricHint);
     if (name === "bpm.image" && Object.hasOwn(fields, "image") && !fields.alt?.trim())
       throw Error("bpm.image · décrire la nouvelle image dans alt.");
     p.pages[0].blocks.push(block(b.type, fields));

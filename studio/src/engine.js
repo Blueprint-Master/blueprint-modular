@@ -6,6 +6,23 @@ import {
 import { contrast } from "./model.js";
 import fonts from "./fonts.json" with { type: "json" };
 export const families = [...Object.keys(fonts), "Georgia", "Système"];
+export const metricDirections = Object.freeze({
+  none: "Sans jugement",
+  higher_is_better: "Une valeur plus élevée est préférable",
+  lower_is_better: "Une valeur plus basse est préférable",
+});
+export const metricHint =
+  "direction = none (sans jugement), higher_is_better ou lower_is_better. Pour comparer, préciser title, value, reference et unit. Vérifier la même unité et la même période. Comparaison stricte sans marge.";
+export function metricProblem(x) {
+  // Existing projects did not store a direction. Do not infer one from the label.
+  if (Object.hasOwn(x, "direction") &&
+      (typeof x.direction !== "string" || !Object.hasOwn(metricDirections, x.direction)))
+    return "Choisir un sens de comparaison valide.";
+  if (!x.title.trim() || !x.unit.trim()) return "Titre et unité requis.";
+  if (![x.value, x.reference].every(s => /^[+-]?(?:\d+(?:[.,]\d*)?|[.,]\d+)(?:e[+-]?\d+)?$/i.test(s.trim()) && Number.isFinite(number(s))))
+    return "Valeur et repère décimaux requis.";
+  return "";
+}
 export const targets = {
   site: "Site web",
   app: "Application",
@@ -221,7 +238,7 @@ export const kit = {
   metric: [
     "Indicateur",
     4,
-    { title: "Production", value: "123", reference: "100", unit: "kg" },
+    { title: "Production", value: "123", reference: "100", unit: "kg", direction: "none" },
   ],
   metrics: [
     "Indicateurs groupés",
@@ -484,8 +501,11 @@ export function validate(p) {
       // Older v2 projects had no state field. Preserve their bytes on import.
       if (x.type === "syncStatus" && Object.hasOwn(x, "state"))
         need(str(x.state) && Object.hasOwn(syncStates, x.state), syncHint);
+      if (x.type === "metric" && Object.hasOwn(x, "direction"))
+        need(str(x.direction) && Object.hasOwn(metricDirections, x.direction), metricHint);
       for (const prop of Object.keys(kit[x.type][2])) {
         if (x.type === "syncStatus" && prop === "state") continue;
+        if (x.type === "metric" && prop === "direction") continue;
         need(
           str(
             x[prop],
@@ -582,11 +602,12 @@ export function auditProduct(p) {
     for (const x of page.blocks) {
       const err = (m) => fail(kit[x.type][0] + " · " + m, page, x),
         r = rows(x.lines || "");
-      const fault = problem(x, r, number);
+      const fault = x.type === "metric" ? metricProblem(x) : problem(x, r, number);
       if (fault) err(fault);
       for (const k of Object.keys(kit[x.type][2]))
         if (
           !(x.type === "syncStatus" && k === "state") &&
+          x.type !== "metric" &&
           !x[k].trim() &&
           !["over", "to", "image", "alt", "lines", "zone"].includes(k) &&
           !(x.type === "picture" && k === "body")
@@ -658,10 +679,10 @@ export function auditProduct(p) {
         (r.length < 2 || r.some((l) => l.length !== r[0].length))
       )
         err("En-têtes et lignes de même largeur requis");
-      if (
+      if (x.type !== "metric" && (
         ("value" in x && !Number.isFinite(number(x.value))) ||
         ("reference" in x && !Number.isFinite(number(x.reference)))
-      )
+      ))
         err("Nombre attendu");
       if (
         (x.type === "range" &&

@@ -24,7 +24,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { Dial, Landscape, parts } from "./Dial.jsx";
-import { rows, number, validUrl, zoneOk } from "./engine.js";
+import { rows, number, validUrl, zoneOk, metricProblem } from "./engine.js";
 function useTime() {
   const [now, set] = useState(() => new Date());
   useEffect(() => {
@@ -568,21 +568,34 @@ function Piece({ x, p, move, page, t, store, prefs, change }) {
       return bpm.badge({ children: x.title });
     case "table":
       return <Grid x={x} t={t} />;
-    case "metric":
-      if (
-        !Number.isFinite(number(x.value)) ||
-        !Number.isFinite(number(x.reference))
-      )
-        return <aside>—</aside>;
+    case "metric": {
+      if (metricProblem(x))
+        return <aside role="status">{t("Indicateur à corriger", "Check metric inputs")}</aside>;
+      const compare = x.direction && x.direction !== "none";
+      const locale = p.lang === "en" ? "en-US" : "fr-FR";
+      const format = s => number(s).toLocaleString(locale, { maximumSignificantDigits: 17 });
+      const reference = t("Repère", "Reference") + " · " + format(x.reference) + " " + x.unit;
+      const label = x.title + " · " + x.unit;
+      if (!compare)
+        return (
+          <div data-judgment="abstain">
+            {bpm.metric({
+              label, value: format(x.value), currency: "",
+              subtext: reference + " · " + t("Sans jugement", "No judgment"),
+            })}
+          </div>
+        );
       return bpm.metric({
-        label: x.title + " · " + x.unit,
+        label,
         value: number(x.value),
-        context: {
-          reference: number(x.reference),
-          direction: "higher_is_better",
-        },
-        judgmentUnit: x.unit,
+        valueLocale: locale,
+        context: { reference: number(x.reference), direction: x.direction, neutralBand: 0 },
+        judgmentUnit: x.unit.trim() === "%" ? "pt" : x.unit,
+        subtext: reference + " · " + (x.direction === "lower_is_better"
+          ? t("Plus bas est préférable", "Lower is better")
+          : t("Plus haut est préférable", "Higher is better")),
       });
+    }
     case "metrics":
       return bpm.metricRow({
         children: r.map(([label, n, u], i) => (
