@@ -89,6 +89,29 @@ export function Essential({ x, p, t }) {
   );
   function view() {
     switch (k) {
+      case "dataExplorer": {
+        const columns = r[0].map((label, i) => ({ key: columnKey(i), label, type: "text", sortable: true }));
+        return wrap(<React.Fragment key={JSON.stringify([x.lines, v])}>
+          {bpm.dataExplorer({
+            columns, pageSize: v, searchable: true, exportable: true,
+            data: r.slice(1).map(row => Object.fromEntries(row.map((s, i) => [columnKey(i), s]))),
+          })}
+        </React.Fragment>);
+      }
+      case "pivotTable": {
+        const [rowKey, colKey, valueKey] = r[0];
+        const operation = { sum: t("Somme", "Sum"), avg: t("Moyenne", "Mean"),
+          min: "Minimum", max: "Maximum" }[body];
+        return wrap(<React.Fragment key={JSON.stringify([x.lines, body])}>
+          <p>{operation} · {valueKey} · {t("par", "by")} {colKey}</p>
+          {bpm.pivotTable({
+            rowKey, colKey, valueKey, agg: body,
+            data: r.slice(1).map(([row, col, value]) => ({
+              [rowKey]: row, [colKey]: col, [valueKey]: Number(value),
+            })),
+          })}
+        </React.Fragment>);
+      }
       case "empty":
         return bpm.empty({ children: label });
       case "splitView": {

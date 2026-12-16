@@ -414,6 +414,7 @@ th button {
   font-weight: inherit;
 }
 main.extension {
+  --pad: clamp(16px, 5vw, 20px);
   max-width: 520px;
 }
 .desktop {
@@ -1053,4 +1054,26 @@ fieldset button {
 .ui_stateMachine .local-steps .steps-actions > button {
   background: transparent;
   color: var(--text);
+}
+
+.ui_dataExplorer .essential,
+.ui_pivotTable .essential {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  --bpm-border-strong: var(--bpm-border);
+  --bpm-accent-light: color-mix(in srgb, var(--accent) 12%, var(--paper));
+}
+.ui_dataExplorer .bpm-input-wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+.ui_dataExplorer .bpm-data-explorer-toolbar button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--bpm-border);
+  border-radius: var(--bpm-radius-sm);
+}
+.ui_dataExplorer .essential :is(td, th) { min-width: 5rem; }
+.ui_pivotTable .essential :is(td, th) {
+  min-width: 4rem;
 }

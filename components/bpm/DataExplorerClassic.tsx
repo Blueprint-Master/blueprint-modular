@@ -9,10 +9,12 @@ import { useBpmLocale } from "./i18n";
 const STRINGS = {
   fr: {
     searchPlaceholder: "Rechercher...",
+    noResults: "Aucun résultat",
     exportCsv: "Exporter CSV",
   },
   en: {
     searchPlaceholder: "Search...",
+    noResults: "No results",
     exportCsv: "Export CSV",
   },
 } as const;
@@ -110,8 +112,8 @@ export function DataExplorerClassic({
   const filtered = useMemo(() => {
     let list = data;
     if (search.trim()) {
-      const s = search.toLowerCase();
-      list = list.filter((row) => Object.values(row).some((v) => String(v ?? "").toLowerCase().includes(s)));
+      const s = search.trim().toLowerCase();
+      list = list.filter((row) => columns.some(({ key }) => String(row[key] ?? "").toLowerCase().includes(s)));
     }
     if (sortKey) {
       list = [...list].sort((a, b) => {
@@ -125,7 +127,7 @@ export function DataExplorerClassic({
       });
     }
     return list;
-  }, [data, search, sortKey, sortDir]);
+  }, [data, columns, search, sortKey, sortDir]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
   const paginated = useMemo(() => {
@@ -182,7 +184,7 @@ export function DataExplorerClassic({
             </h3>
           )}
           {searchable && (
-            <Input value={search} onChange={value => { setSearch(value); setPage(1); }} placeholder={t.searchPlaceholder} type="search" />
+            <Input value={search} onChange={value => { setSearch(value); setPage(1); }} aria-label={t.searchPlaceholder} placeholder={t.searchPlaceholder} type="search" />
           )}
           {exportable && (
             <Button type="button" variant="outline" size="small" onClick={handleExportCsv}>
@@ -205,6 +207,7 @@ export function DataExplorerClassic({
               {columns.map((col, colIndex) => (
                 <th
                   key={col.key}
+                  aria-sort={sortKey === col.key ? (sortDir === "asc" ? "ascending" : "descending") : undefined}
                   style={{
                     padding: "10px 12px",
                     paddingLeft: colIndex === 0 ? 0 : 12,
@@ -250,6 +253,7 @@ export function DataExplorerClassic({
           </tbody>
         </table>
       </div>
+      {search.trim() && !filtered.length && <p role="status" style={{ padding: 12 }}>{t.noResults}</p>}
       {totalPages > 1 && (
         <div style={{ padding: 12, borderTop: "1px solid var(--bpm-border)" }}>
           <Pagination

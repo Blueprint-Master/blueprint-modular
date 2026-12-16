@@ -1,5 +1,7 @@
 /** Studio subset. Always instantiate the original React components. */
 import { wrap } from "../wrap";
+import { DataExplorer } from "../../../../components/bpm/DataExplorer";
+import { PivotTable } from "../../../../components/bpm/PivotTable";
 import { Empty } from "../../../../components/bpm/Empty";
 import { SplitView } from "../../../../components/bpm/SplitView";
 import { StateMachine } from "../../../../components/bpm/StateMachine";
@@ -94,6 +96,8 @@ import { ConfirmModal } from "../../../../components/bpm/ConfirmModal";
 import { Title as StudioTitle } from "../StudioTitle";
 
 export const bpm = {
+  dataExplorer: wrap(DataExplorer),
+  pivotTable: wrap(PivotTable),
   empty: wrap(Empty),
   splitView: wrap(SplitView),
   stateMachine: wrap(StateMachine),

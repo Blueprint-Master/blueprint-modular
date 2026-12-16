@@ -17,6 +17,18 @@ const titleBody = {
   body: "La lumière évolue avec les saisons.",
 };
 const list = {
+  dataExplorer: [
+    "Explorateur de données", 4,
+    { title: "Ateliers", lines: "Code | Atelier | Ville\n001 | Gravure | Lille\n002 | Dessin | Lyon\n003 | Reliure | Paris", value: "10" },
+    "En-têtes uniques puis 1 à 200 lignes. De 2 à 12 colonnes de texte séparées par |. Tri textuel et CSV de la sélection filtrée. De 1 à 50 lignes par page.",
+    { value: "Lignes par page" },
+  ],
+  pivotTable: [
+    "Tableau croisé dynamique", 4,
+    { title: "Production", lines: "Atelier | Mois | Pièces\nNord | Mai | 12\nNord | Juin | 8\nSud | Mai | 10\nSud | Juin | 15", body: "sum" },
+    "Trois en-têtes distincts puis 1 à 200 lignes au format Groupe | Colonne | Entier de même unité (±1 milliard). 30 groupes et 12 colonnes au plus. Total est réservé. sum exige toutes les combinaisons. avg, min et max acceptent des absences.",
+    { body: "Calcul (sum, avg, min, max)" },
+  ],
   empty: [
     "Espace réservé", 1, { title: "Zone disponible" },
     "Message de remplacement.",
@@ -627,6 +639,35 @@ export function problem(x, r, num) {
       return invalid();
     if (k === "filterPanel" && new Set(r.map(([, category]) => category)).size > 12)
       return invalid();
+  }
+  if (k === "pivotTable" || k === "dataExplorer") {
+    const fold = s => s.normalize("NFC").toLowerCase();
+    const headers = r[0];
+    const width = headers.length;
+    if (n < 2 || n > 201 || r.some(row => row.length !== width) ||
+        new Set(headers.map(fold)).size !== width) return invalid();
+    if (k === "dataExplorer") {
+      return width >= 2 && width <= 12 && /^[1-9]\d?$/.test(x.value) && v <= 50 ? "" : invalid();
+    }
+    if (width !== 3 || !["sum", "avg", "min", "max"].includes(x.body) ||
+        headers.some(h => fold(h) === "total")) return invalid();
+    const groups = new Map(), columns = new Map(), pairs = new Set();
+    function register(axis, label) {
+      const key = fold(label);
+      if (key === "total" || (axis.has(key) && axis.get(key) !== label)) return false;
+      axis.set(key, label);
+      return true;
+    }
+    for (const [group, column, value] of r.slice(1)) {
+      if (!register(groups, group) || !register(columns, column) ||
+          !/^[+-]?\d+$/.test(value) || Math.abs(Number(value)) > 1e9) return invalid();
+      pairs.add(JSON.stringify([group, column]));
+    }
+    if (groups.size > 30 || columns.size > 12) return invalid();
+    // Core's sum displays zero for absent cells. Never infer a zero observation.
+    if (x.body === "sum" && groups.size * columns.size !== pairs.size)
+      return "Somme impossible avec des couples absents. Compléter les mesures sans inventer de zéro.";
+    return "";
   }
   if (k === "splitView" || k === "flowDiagram" || k === "stateMachine") {
     const fold = s => s.normalize("NFC").toLowerCase();
