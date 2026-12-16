@@ -135,6 +135,9 @@ def check_interactions(page, base):
         page.get_by_placeholder('Matériel demandé, quantité, usage prévu…').fill('Deux bureaux')
         button('Soumettre la demande').click()
         assert page.get_by_text(re.compile('Validation directeur')).count() >= 1
+    from module_local_browser import verify_local_modules
+    verify_local_modules(page.context.browser, base)
+
     scenarios = (
         reports, references, dashboard, watch_source, audit, targeted_notifications,
         tasks, connectors, languages, themes, products, quotes, forms,
@@ -152,7 +155,5 @@ def verify(origin):
             page = context.new_page()
             page.set_default_timeout(10000)
             check_interactions(page, origin)
-            from module_local_browser import verify_local_modules
-            verify_local_modules(browser, origin)
         finally:
             browser.close()
