@@ -26,7 +26,7 @@ function SimuContent() {
   const s = STR[locale];
   const [selectedModel, setSelectedModel] = useState<string | null>(null);
   const [documentName, setDocumentName] = useState("");
-  const { formError, setFormError, busy, download } = useTemplateDownload();
+  const { formError, notice, clearFeedback, busy, download } = useTemplateDownload();
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
   const canCreate = Boolean(selectedModel && documentName.trim());
 
@@ -37,9 +37,10 @@ function SimuContent() {
       <h2 className="text-lg font-semibold mt-0 mb-2" style={{ color: "var(--bpm-text-primary)" }}>{s.simuHeading}</h2>
       <div className="rounded-lg border p-6 mt-4" style={{ borderColor: "var(--bpm-border)", background: "var(--bpm-bg-primary)" }}>
         <Selectbox
+          disabled={busy}
           options={s.templateOptions}
           value={selectedModel}
-          onChange={(v) => { setSelectedModel(v); setFieldValues({}); setFormError(null); }}
+          onChange={(v) => { setSelectedModel(v); setFieldValues({}); clearFeedback(); }}
           placeholder={s.selectboxPlaceholder}
           label={s.selectboxLabel}
         />
@@ -51,6 +52,7 @@ function SimuContent() {
                 onChange={v => setFieldValues(prev => ({ ...prev, [f.key]: v }))} className="mt-4" /> :
               <Input key={f.key} label={f.label} placeholder={f.placeholder} value={fieldValues[f.key] ?? ""} onChange={(v) => setFieldValues((prev) => ({ ...prev, [f.key]: v }))} className="mt-4" />
             ))}
+            {notice && <p role="status" className="text-sm mt-3 break-words">{notice}</p>}
             {formError && <p role="alert" className="text-sm mt-3" style={{ color: "#e74c3c" }}>{formError}</p>}
             <Button className="mt-4" onClick={handleCreate} disabled={!canCreate || busy}>{s.createButton}</Button>
           </>

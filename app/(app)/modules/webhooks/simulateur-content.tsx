@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
-import { Badge, Button, Card, ConfirmModal, Input, Metric, MetricRow, Selectbox, Table, useToast } from "@/components/bpm";
+import { Badge, Button, Card, ConfirmModal, Input, Metric, MetricRow, Selectbox, Table } from "@/components/bpm";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { STR, type ModuleStrings } from "./strings";
 
@@ -147,7 +147,8 @@ function formatLastSent(last: LastSent, S: ModuleStrings): string {
 }
 
 export default function WebhooksSimulateur() {
-  const { showToast } = useToast();
+  // Simulator input stays out of the application notification history.
+  const [notice, setNotice] = useState("");
   const { locale } = useI18n();
   const S = STR[locale];
   const [webhooks, setWebhooks] = useState<Webhook[]>(INITIAL_WEBHOOKS);
@@ -209,25 +210,7 @@ export default function WebhooksSimulateur() {
         )
       );
       setTestingId(null);
-      if (fails) {
-        showToast(
-          S.toastFailMsg(wh.url, duree),
-          "error",
-          6000,
-          S.toastFailTitle,
-          S.toastSource,
-          null
-        );
-      } else {
-        showToast(
-          S.toastOkMsg(wh.url, duree),
-          "success",
-          5000,
-          S.toastOkTitle,
-          S.toastSource,
-          null
-        );
-      }
+      setNotice(fails ? S.toastFailMsg(wh.url, duree) : S.toastOkMsg(wh.url, duree));
     }, 600);
   };
 
@@ -236,41 +219,43 @@ export default function WebhooksSimulateur() {
     setWebhooks((prev) =>
       prev.map((w) => (w.id === wh.id ? { ...w, statut: actif ? "active" : "paused" } : w))
     );
-    showToast(
-      actif ? S.toastResumedMsg(wh.evenement) : S.toastSuspendedMsg(wh.evenement),
-      actif ? "success" : "warning",
-      4000,
-      actif ? S.toastResumedTitle : S.toastSuspendedTitle,
-      S.toastSource,
-      null
-    );
+    setNotice(actif ? S.toastResumedMsg(wh.evenement) : S.toastSuspendedMsg(wh.evenement));
   };
 
   const confirmDelete = () => {
     if (!toDelete) return;
     setWebhooks((prev) => prev.filter((w) => w.id !== toDelete.id));
-    showToast(
-      S.toastDeletedMsg(toDelete.evenement, toDelete.url),
-      "info",
-      4000,
-      S.toastDeletedTitle,
-      S.toastSource,
-      null
-    );
+    setNotice(S.toastDeletedMsg(toDelete.evenement, toDelete.url));
     setToDelete(null);
   };
 
   const handleCreate = () => {
+    setNotice("");
     if (!evenement) {
       setFormError(S.errorChooseEvent);
       return;
     }
     const cible = url.trim();
-    if (!cible.startsWith("https://")) {
+    if (!/^https:\/\//i.test(cible)) {
       setFormError(S.errorUrlHttps);
       return;
     }
-    if (cible.length < 12 || !cible.slice(8).includes(".")) {
+    // A dot in a path or query does not qualify the destination host.
+    let target: URL;
+    try {
+      target = new URL(cible);
+    } catch {
+      setFormError(S.errorUrlComplete);
+      return;
+    }
+    // URL normalizes international names. Allow one final DNS root dot.
+    const host = target.hostname.replace(/\.$/, "");
+    const labels = host.split(".");
+    const validLabel = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/i;
+    if (
+      /[\s\\]/.test(cible) || cible[8] === "/" || target.username || target.password ||
+      host.length > 253 || labels.length < 2 || labels.some((label) => !validLabel.test(label))
+    ) {
       setFormError(S.errorUrlComplete);
       return;
     }
@@ -293,14 +278,7 @@ export default function WebhooksSimulateur() {
       ...prev,
     ]);
     pushDelivery(evenement, cible, 200, duree);
-    showToast(
-      S.toastCreatedMsg(evenement, cible, maskSecret(secret)),
-      "success",
-      6000,
-      S.toastCreatedTitle,
-      S.toastSource,
-      null
-    );
+    setNotice(S.toastCreatedMsg(evenement, cible, maskSecret(secret)));
     setEvenement(null);
     setUrl("");
   };
@@ -362,7 +340,7 @@ export default function WebhooksSimulateur() {
             <Button size="small" variant="secondary" onClick={() => toggleStatus(wh)}>
               {wh.statut === "active" ? S.btnSuspend : S.btnResume}
             </Button>
-            <Button size="small" variant="destructive" onClick={() => setToDelete(wh)}>
+            <Button size="small" variant="destructive" disabled={sending} onClick={() => setToDelete(wh)}>
               {S.btnDelete}
             </Button>
           </div>
@@ -411,6 +389,9 @@ export default function WebhooksSimulateur() {
       </MetricRow>
 
       <Card variant="outlined" title={S.panelConfigured}>
+        <p role="status" className="text-sm break-words" style={{ color: "var(--bpm-text-secondary)" }}>
+          {notice && <><strong>{S.toastSource}</strong> · {notice}</>}
+        </p>
         <Table columns={webhookColumns} data={webhooks as unknown as Record<string, unknown>[]} striped hover />
       </Card>
 
@@ -431,7 +412,7 @@ export default function WebhooksSimulateur() {
           />
         </div>
         {formError && (
-          <p className="mt-2 text-sm" style={{ color: "var(--bpm-accent-red, #dc2626)" }}>
+          <p role="alert" className="mt-2 text-sm" style={{ color: "var(--bpm-accent-red, #dc2626)" }}>
             {formError}
           </p>
         )}

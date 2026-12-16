@@ -1,0 +1,22 @@
+[
+  ["empty", "", false],
+  ["spaces", "   ", false],
+  ["indent", " \t\n", false],
+  ["unfinished", "{\"clé\":", false],
+  ["leading zero", "01", false],
+  ["nonfinite literal", "NaN", false],
+  ["zero", "0", true],
+  ["boolean", "false", true],
+  ["null", "null", true],
+  ["empty list", "[]", true],
+  ["empty string", "\"\"", true],
+  ["string with spaces", "\" a   b \"", true],
+  ["object", "{\"trajets\":0}", true, "{\n  \"trajets\": 0\n}"],
+  ["integer", "9007199254740993", true],
+  ["fraction", "0.1234567890123456789", true],
+  ["exponent", "1e400", true],
+  ["signed zero", "-0", true],
+  ["duplicate", "{\"a\":1,\"a\":2}", true],
+  ["key order", "{\"2\":1,\"1\":2}", true],
+  ["correction", "{\"actif\":false}", true, "{\n  \"actif\": false\n}"]
+]

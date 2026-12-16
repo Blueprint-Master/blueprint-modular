@@ -1,4 +1,5 @@
 import {
+  Factory, Thermometer, MapPinned, LayoutDashboard,
   Type,
   FileJson,
   FileCode2,
@@ -170,6 +171,10 @@ export const blockIcons = Object.freeze({
   creationMenu: FilePlus2,
   fontSpecimen: CaseSensitive,
   ui_title: Type,
+  ui_machineStatus: Factory,
+  ui_sensorGrid: Thermometer,
+  ui_mapLegend: MapPinned,
+  ui_treemap: LayoutDashboard,
   ui_jsonEditor: FileJson,
   ui_codeEditor: FileCode2,
   ui_masterDetail: PanelRight,

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { ActivityFeed, Badge, Button, Card, ConfirmModal, Input, Metric, MetricRow, Selectbox, Table, type ActivityItem, useToast } from "@/components/bpm";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import {
@@ -12,6 +12,8 @@ import {
   type L,
   type ReportKey,
 } from "./strings";
+import { useIsMobile } from "@/hooks/useIsMobile";
+import { nextRun } from "./schedule";
 
 type Format = "PDF" | "CSV";
 
@@ -24,7 +26,6 @@ interface PlannedExport {
   destinataires: string[];
   actif: boolean;
   dernierEnvoi: L;
-  prochainEnvoi: L;
   envois30j: number;
 }
 
@@ -44,8 +45,6 @@ const FORMAT_OPTIONS: { value: Format; label: string }[] = [
   { value: "CSV", label: "CSV" },
 ];
 
-const DASH: L = { fr: "—", en: "—" };
-
 /**
  * Jeu de démonstration déterministe (libellés relatifs figés : pas de Date.now()
  * au render, donc rendu identique serveur/client).
@@ -60,31 +59,28 @@ const INITIAL_EXPORTS: PlannedExport[] = [
     destinataires: ["dir.commerciale@acme.fr", "ventes@acme.fr"],
     actif: true,
     dernierEnvoi: { fr: "lundi 08:00", en: "Monday 08:00" },
-    prochainEnvoi: { fr: "lundi prochain 08:00", en: "next Monday 08:00" },
     envois30j: 4,
   },
   {
     id: "exp-2",
     rapportKey: "tresorerie",
     format: "CSV",
-    frequence: "daily",
+    frequence: "weekdays",
     heure: "06:30",
     destinataires: ["daf@acme.fr"],
     actif: true,
     dernierEnvoi: { fr: "ce matin 06:30", en: "this morning 06:30" },
-    prochainEnvoi: { fr: "demain 06:30", en: "tomorrow 06:30" },
     envois30j: 22,
   },
   {
     id: "exp-3",
     rapportKey: "stocks",
     format: "PDF",
-    frequence: "daily",
+    frequence: "weekdays",
     heure: "07:00",
     destinataires: ["logistique@acme.fr", "achats@acme.fr", "supply@acme.fr"],
     actif: true,
     dernierEnvoi: { fr: "ce matin 07:00", en: "this morning 07:00" },
-    prochainEnvoi: { fr: "demain 07:00", en: "tomorrow 07:00" },
     envois30j: 22,
   },
   {
@@ -96,7 +92,6 @@ const INITIAL_EXPORTS: PlannedExport[] = [
     destinataires: ["rh@acme.fr", "paie@acme.fr"],
     actif: false,
     dernierEnvoi: { fr: "le 1ᵉʳ du mois 08:00", en: "on the 1st of the month 08:00" },
-    prochainEnvoi: DASH,
     envois30j: 1,
   },
 ];
@@ -149,33 +144,34 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const NEVER: L = { fr: "jamais", en: "never" };
 const JUST_NOW: L = { fr: "à l'instant", en: "just now" };
 
-/**
- * Prochaine occurrence calculée côté client (appelé uniquement dans un handler).
- * Retourne la paire FR/EN pour que le libellé suive la locale courante.
- */
-function computeNextRun(frequence: Frequence, heure: string): L {
-  const now = new Date();
-  const next = new Date(now);
-  const [h, m] = heure.split(":").map(Number);
-  next.setHours(h, m, 0, 0);
-  if (frequence === "daily") {
-    if (next <= now) next.setDate(next.getDate() + 1);
-  } else if (frequence === "weekly") {
-    const delta = (8 - next.getDay()) % 7 || 7;
-    next.setDate(next.getDate() + delta);
-  } else {
-    next.setMonth(next.getMonth() + 1, 1);
-  }
-  const opts = { weekday: "short", day: "2-digit", month: "2-digit" } as const;
-  return {
-    fr: `${next.toLocaleDateString("fr-FR", opts)} ${heure}`,
-    en: `${next.toLocaleDateString("en-GB", opts)} ${heure}`,
-  };
+function formatRun(next: Date, locale: "fr" | "en") {
+  const language = locale === "fr" ? "fr-FR" : "en-GB";
+  const day = next.toLocaleDateString(language, { weekday: "short", day: "2-digit", month: "2-digit" });
+  const hour = next.toLocaleTimeString(language, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+  return day + " " + hour;
 }
 
 export default function ExportPlanifieSimulateur() {
   const { locale } = useI18n();
   const t = STR[locale];
+  const mobile = useIsMobile(768);
+  // A deterministic first render keeps the server's clock and zone out of the preview.
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    let timer: ReturnType<typeof setTimeout>;
+    function refresh() {
+      clearTimeout(timer);
+      const current = new Date();
+      setNow(current);
+      timer = setTimeout(refresh, 60000 - (current.getTime() % 60000));
+    }
+    refresh();
+    document.addEventListener("visibilitychange", refresh);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", refresh);
+    };
+  }, []);
   const { showToast } = useToast();
   const [exports, setExports] = useState<PlannedExport[]>(INITIAL_EXPORTS);
   const [activity, setActivity] = useState<LocalizedActivity[]>(INITIAL_ACTIVITY);
@@ -199,7 +195,7 @@ export default function ExportPlanifieSimulateur() {
 
   const freqOptions = useMemo(
     () => [
-      { value: "daily", label: t.freqOptDaily },
+      { value: "weekdays", label: t.freqOptDaily },
       { value: "weekly", label: t.freqOptWeekly },
       { value: "monthly", label: t.freqOptMonthly },
     ],
@@ -261,10 +257,11 @@ export default function ExportPlanifieSimulateur() {
   const toggleActive = (exp: PlannedExport) => {
     const label = REPORT_LABELS[exp.rapportKey];
     const actif = !exp.actif;
+    setNow(new Date());
     setExports((prev) =>
       prev.map((e) =>
         e.id === exp.id
-          ? { ...e, actif, prochainEnvoi: actif ? computeNextRun(e.frequence, e.heure) : DASH }
+          ? { ...e, actif }
           : e
       )
     );
@@ -310,7 +307,13 @@ export default function ExportPlanifieSimulateur() {
     const key = rapport as ReportKey;
     const label = REPORT_LABELS[key];
     const freq = frequence as Frequence;
-    const next = computeNextRun(freq, heure);
+    const current = new Date();
+    const next = nextRun(current, freq, heure);
+    if (!next) {
+      setFormError(t.errCalendar);
+      return;
+    }
+    setNow(current);
     setExports((prev) => [
       {
         id: `exp-${Date.now()}`,
@@ -321,7 +324,6 @@ export default function ExportPlanifieSimulateur() {
         destinataires: list,
         actif: true,
         dernierEnvoi: NEVER,
-        prochainEnvoi: next,
         envois30j: 0,
       },
       ...prev,
@@ -335,7 +337,7 @@ export default function ExportPlanifieSimulateur() {
       "success"
     );
     showToast(
-      t.toastScheduledMsg(label[locale], FREQ_LABEL[freq][locale].toLowerCase(), heure, next[locale]),
+      t.toastScheduledMsg(label[locale], FREQ_LABEL[freq][locale].toLowerCase(), heure, formatRun(next, locale)),
       "success",
       6000,
       t.toastScheduledTitle,
@@ -346,6 +348,10 @@ export default function ExportPlanifieSimulateur() {
     setEmails("");
   };
 
+  const rows = exports.map((item) => ({
+    ...item,
+    prochainEnvoi: item.actif && now ? nextRun(now, item.frequence, item.heure) : null,
+  }));
   const columns = [
     {
       key: "rapportKey",
@@ -378,7 +384,10 @@ export default function ExportPlanifieSimulateur() {
     {
       key: "prochainEnvoi",
       label: t.colNextSend,
-      render: (value: unknown) => <span>{(value as L)[locale]}</span>,
+      render: (value: unknown, row: Record<string, unknown>) =>
+        value instanceof Date
+          ? <time dateTime={value.toISOString()}>{formatRun(value, locale)}</time>
+          : <span>{row.actif && now ? t.errCalendar : "—"}</span>,
     },
     {
       key: "dernierEnvoi",
@@ -398,13 +407,13 @@ export default function ExportPlanifieSimulateur() {
         const exp = row as unknown as PlannedExport;
         return (
           <div className="flex flex-wrap gap-2">
-            <Button size="small" variant="secondary" onClick={() => sendNow(exp)}>
+            <Button size={mobile ? "medium" : "small"} variant="secondary" onClick={() => sendNow(exp)}>
               {t.btnSend}
             </Button>
-            <Button size="small" variant="secondary" onClick={() => toggleActive(exp)}>
+            <Button size={mobile ? "medium" : "small"} variant="secondary" onClick={() => toggleActive(exp)}>
               {exp.actif ? t.btnPause : t.btnResume}
             </Button>
-            <Button size="small" variant="destructive" onClick={() => setToDelete(exp)}>
+            <Button size={mobile ? "medium" : "small"} variant="destructive" onClick={() => setToDelete(exp)}>
               {t.btnDelete}
             </Button>
           </div>
@@ -413,16 +422,37 @@ export default function ExportPlanifieSimulateur() {
     },
   ];
 
+  const metrics = [
+    [t.metricActive, stats.actifs],
+    [t.metricSends30d, stats.envois],
+    [t.metricUniqueRecipients, stats.uniques],
+  ].map(([label, value]) => <Metric key={label} compact={mobile} label={String(label)} value={String(value)} />);
+
   return (
     <div className="space-y-6">
-      <MetricRow>
-        <Metric label={t.metricActive} value={String(stats.actifs)} />
-        <Metric label={t.metricSends30d} value={String(stats.envois)} />
-        <Metric label={t.metricUniqueRecipients} value={String(stats.uniques)} />
-      </MetricRow>
+      {mobile
+        ? <div className="grid gap-2">{metrics}</div>
+        : <MetricRow>{metrics}</MetricRow>}
 
       <Card variant="outlined" title={t.panelScheduled}>
-        <Table columns={columns} data={exports as unknown as Record<string, unknown>[]} striped hover />
+        {mobile ? (
+          <ul className="divide-y" aria-label={t.panelScheduled}>
+            {rows.map((row: Record<string, unknown>) => (
+              <li key={String(row.id)} className="py-4 first:pt-0 last:pb-0 [overflow-wrap:anywhere]">
+                <dl className="grid grid-cols-2 gap-3 text-sm">
+                  {columns.map((col) => (
+                    <div key={col.key} className={col.key === "rapportKey" || col.key === "id" ? "col-span-2" : ""}>
+                      <dt className="text-xs" style={{ color: "var(--bpm-text-secondary)" }}>{col.label}</dt>
+                      <dd>{col.render(row[col.key], row)}</dd>
+                    </div>
+                  ))}
+                </dl>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <Table columns={columns} data={rows} striped hover />
+        )}
       </Card>
 
       <Card variant="outlined" title={t.panelNew}>
@@ -441,7 +471,7 @@ export default function ExportPlanifieSimulateur() {
           />
         </div>
         {formError && (
-          <p className="mt-2 text-sm" style={{ color: "var(--bpm-accent-red, #dc2626)" }}>
+          <p role="alert" className="mt-2 text-sm [overflow-wrap:anywhere]" style={{ color: "var(--bpm-accent-red, #dc2626)" }}>
             {formError}
           </p>
         )}

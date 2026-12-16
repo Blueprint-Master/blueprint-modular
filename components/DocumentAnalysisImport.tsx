@@ -84,6 +84,7 @@ export function DocumentAnalysisImport({
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault();
     setIsDragging(false);
+    if (disabled) return;
     handleFiles(e.dataTransfer.files);
   };
 
@@ -100,7 +101,7 @@ export function DocumentAnalysisImport({
   };
 
   const handleClick = () => {
-    inputRef.current?.click();
+    if (!disabled) inputRef.current?.click();
   };
 
   const handleInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -134,7 +135,12 @@ export function DocumentAnalysisImport({
           onDrop={handleDrop}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
-          onKeyDown={(e) => (e.key === "Enter" || e.key === " ") && handleClick()}
+          onKeyDown={(e) => {
+            if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) {
+              e.preventDefault();
+              handleClick();
+            }
+          }}
           className={`contracts-dropzone ${isDragging ? "drag-over" : ""}`}
           aria-label={dropLabel}
         >
@@ -148,10 +154,10 @@ export function DocumentAnalysisImport({
           <Button
             type="button"
             variant="primary"
-            onClick={() => handleClick()}
+            disabled={disabled}
             aria-label={t.browseAria}
           >
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 mr-2" aria-hidden="true">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 mr-2 inline-block" aria-hidden="true">
               <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
             </svg>
             {t.browse}
@@ -186,7 +192,7 @@ export function DocumentAnalysisImport({
               </>
             ) : (
               <>
-                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 mr-2" aria-hidden="true">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 mr-2 inline-block" aria-hidden="true">
                   <polyline points="22 12 18 12 15 21 9 3 6 12 2 12" />
                 </svg>
                 {buttonLabel}

@@ -1,0 +1,134 @@
+[
+ [
+  "machineStatus",
+  "body",
+  "idle",
+  true
+ ],
+ [
+  "machineStatus",
+  "body",
+  "unknown",
+  true
+ ],
+ [
+  "machineStatus",
+  "body",
+  "ok",
+  false
+ ],
+ [
+  "machineStatus",
+  "body",
+  "running | fault",
+  false
+ ],
+ [
+  "sensorGrid",
+  "lines",
+  "Atelier | 0 | °C | ok\nRéserve | -1,5 | °C | warning",
+  true
+ ],
+ [
+  "sensorGrid",
+  "lines",
+  "Nord | — | °C | offline",
+  true
+ ],
+ [
+  "sensorGrid",
+  "lines",
+  "Nord | 0 | °C | offline",
+  false
+ ],
+ [
+  "sensorGrid",
+  "lines",
+  "Nord | — | °C | ok",
+  false
+ ],
+ [
+  "sensorGrid",
+  "lines",
+  "Nord | NaN | °C | warning",
+  false
+ ],
+ [
+  "sensorGrid",
+  "lines",
+  "Nord | 0xA | °C | ok",
+  false
+ ],
+ [
+  "sensorGrid",
+  "lines",
+  "Nord | 4 | °C | bon",
+  false
+ ],
+ [
+  "sensorGrid",
+  "lines",
+  "Nord | 4 | °C | ok\nnord | 3 | °C | ok",
+  false
+ ],
+ [
+  "mapLegend",
+  "lines",
+  "Port | #123456 | point\nPiste | #5a678b | line\nParc | #88CC00 | area",
+  true
+ ],
+ [
+  "mapLegend",
+  "lines",
+  "Port | red | point",
+  false
+ ],
+ [
+  "mapLegend",
+  "lines",
+  "Port | #CCCCCC | path",
+  false
+ ],
+ [
+  "mapLegend",
+  "lines",
+  "Parc | #AABBCC | area\nparc | #CCCCCC | area",
+  false
+ ],
+ [
+  "treemap",
+  "lines",
+  "Pont | 2\nParc | 3\nBois | 5",
+  true
+ ],
+ [
+  "treemap",
+  "lines",
+  "A | 0\nB | 2",
+  false
+ ],
+ [
+  "treemap",
+  "lines",
+  "A | -1\nB | 2",
+  false
+ ],
+ [
+  "treemap",
+  "lines",
+  "A | 1\nB | 99999",
+  false
+ ],
+ [
+  "treemap",
+  "lines",
+  "A | Infinity\nB | 1",
+  false
+ ],
+ [
+  "treemap",
+  "lines",
+  "A | 1\na | 2",
+  false
+ ]
+]

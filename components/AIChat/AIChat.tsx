@@ -1,5 +1,6 @@
 "use client";
 
+import { readChatStream } from "./readChatStream";
 import React, { useState, useEffect, useRef, useCallback } from "react";
 import { useSession } from "next-auth/react";
 import ReactMarkdown from "react-markdown";
@@ -46,6 +47,7 @@ const CONTENT = {
     attachTitle: "Pièce jointe",
     send: "Envoyer",
     serviceResponded: (status: number) => `Le service a répondu ${status}`,
+    signInRequired: "Connexion requise. Reconnectez-vous avant de réessayer.",
     modelCallError: "Erreur lors de l'appel au modèle.",
     networkError:
       "Impossible de joindre le service IA. Vérifiez votre connexion et qu'Ollama est démarré (ex. http://localhost:11434), ou définissez AI_MOCK=true pour le mode démo.",
@@ -80,6 +82,7 @@ const CONTENT = {
     attachTitle: "Attachment",
     send: "Send",
     serviceResponded: (status: number) => `The service responded ${status}`,
+    signInRequired: "Sign in before trying again.",
     modelCallError: "Error while calling the model.",
     networkError:
       "Unable to reach the AI service. Check your connection and that Ollama is running (e.g. http://localhost:11434), or set AI_MOCK=true for demo mode.",
@@ -146,6 +149,12 @@ function highlightAtAndDollar(text: string): React.ReactNode {
 }
 
 type ChatMsg = { role: "user" | "assistant"; content: string; provider?: string; error?: boolean; createdAt?: number };
+
+function chatHistory(messages: ChatMsg[]) {
+  return messages.filter((m, i) => !m.error && !messages[i + 1]?.error)
+    .slice(-10).map(({ role, content }) => ({ role, content }));
+}
+
 
 function MessageBubble({
   message,
@@ -280,7 +289,7 @@ export function AIChat({
   const [historyOpenAnimationActive, setHistoryOpenAnimationActive] = useState(false);
   const [attachedFiles, setAttachedFiles] = useState<File[]>([]);
   const [selectedContextModuleIds, setSelectedContextModuleIds] = useState<string[]>([]);
-  const [streamProgress, setStreamProgress] = useState<{ startTime: number; tokenCount: number } | null>(null);
+  useEffect(() => () => abortRef.current?.abort(), []);
   const [expandedBubbleIndex, setExpandedBubbleIndex] = useState<number | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
@@ -312,6 +321,8 @@ export function AIChat({
 
   useEffect(() => {
     if (newDiscussionTrigger > 0) {
+      abortRef.current?.abort();
+      setIsStreaming(false);
       setMessages([]);
       setCurrentDiscussionId(null);
       try {
@@ -411,17 +422,23 @@ export function AIChat({
     const now = Date.now();
     const userMsg: ChatMsg = { role: "user", content: text, createdAt: now };
     setMessages((prev) => [...prev, userMsg, { role: "assistant", content: "", provider, createdAt: now }]);
-    const baseHistory = messages.slice(-10).map((m) => ({ role: m.role, content: m.content }));
+    const baseHistory = chatHistory(messages);
     performSend(text, baseHistory);
   };
 
   const performSend = useCallback(async (text: string, baseHistory: { role: string; content: string }[]) => {
     const provider = configuredProviders.some((p) => p.provider_name === activeProvider) ? activeProvider : "vllm";
     setIsStreaming(true);
-    setStreamProgress(null);
-    abortRef.current = new AbortController();
-    const removeLastAssistant = () =>
-      setMessages((prev) => (prev.length >= 2 && prev[prev.length - 1].role === "assistant" ? prev.slice(0, -1) : prev));
+    const controller = new AbortController();
+    abortRef.current = controller;
+    const update = (content: string, error = false) => {
+      if (controller.signal.aborted) return;
+      setMessages((prev) => {
+        const last = prev[prev.length - 1];
+        if (last?.role !== "assistant") return prev;
+        return [...prev.slice(0, -1), { ...last, content, error }];
+      });
+    };
     let contextFromModules: string | undefined;
     const moduleIds = selectedContextModuleIds.length > 0 ? selectedContextModuleIds : moduleRegistry.getAllModules().map((m) => m.moduleId);
     try {
@@ -432,147 +449,47 @@ export function AIChat({
     } catch {
       /* ignore */
     }
-    const maxAttempts = 3;
-    const backoffMs = 2000;
-    let lastRes: Response | null = null;
-    let lastErr: unknown = null;
-    for (let attempt = 0; attempt < maxAttempts; attempt++) {
-      try {
-        lastErr = null;
-        const res = await fetch("/api/ai/chat", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            message: text,
-            provider_name: provider,
-            conversation_history: [...baseHistory, { role: "user", content: text }],
-            discussion_id: currentDiscussionId ?? undefined,
-            context_from_modules: contextFromModules,
-          }),
-          signal: abortRef.current.signal,
-          credentials: "include",
-        });
-        lastRes = res;
-        if (res.status === 401) {
-          removeLastAssistant();
-          setIsStreaming(false);
-          setStreamProgress(null);
-          return;
-        }
-        if (!res.ok && res.status >= 500 && attempt < maxAttempts - 1) {
-          await new Promise((r) => setTimeout(r, backoffMs));
-          continue;
-        }
-        if (!res.ok) {
-          const errBody = await res.text();
-          let errMsg = t.serviceResponded(res.status);
-          try {
-            const j = JSON.parse(errBody);
-            if (typeof j?.error === "string") errMsg = j.error;
-          } catch {
-            if (errBody.slice(0, 100)) errMsg += ` — ${errBody.slice(0, 100)}`;
-          }
-          setMessages((prev) => {
-            const next = [...prev];
-            const last = next[next.length - 1];
-            if (last?.role === "assistant") next[next.length - 1] = { ...last, content: t.errorPrefix(errMsg), error: true };
-            return next;
-          });
-          break;
-        }
-        const reader = res.body?.getReader();
-        const decoder = new TextDecoder();
-        let full = "";
-        let tokenCount = 0;
-        if (reader) {
-          while (true) {
-            const { done, value } = await reader.read();
-            if (done) break;
-            const chunk = decoder.decode(value, { stream: true });
-            const lines = chunk.split("\n");
-            for (const line of lines) {
-              if (!line.startsWith("data: ")) continue;
-              try {
-                const data = JSON.parse(line.slice(6)) as { type: string; t?: string; discussion_id?: string; message?: string };
-                if (data.type === "chunk" && data.t) {
-                  full += data.t;
-                  tokenCount += 1;
-                  setStreamProgress((prev) =>
-                    prev ? { ...prev, tokenCount } : { startTime: Date.now(), tokenCount: 1 }
-                  );
-                  setMessages((prev) => {
-                    const next = [...prev];
-                    const last = next[next.length - 1];
-                    if (last?.role === "assistant") next[next.length - 1] = { ...last, content: full };
-                    return next;
-                  });
-                }
-                if (data.type === "done" && data.discussion_id) setCurrentDiscussionId(data.discussion_id);
-                if (data.type === "error") {
-                  let errMsg = typeof data.message === "string" ? data.message : t.modelCallError;
-                  if (/network error|failed to fetch|fetch failed|econnrefused|econnreset/i.test(errMsg)) {
-                    errMsg = t.networkError;
-                  }
-                  setMessages((prev) => {
-                    const next = [...prev];
-                    const last = next[next.length - 1];
-                    if (last?.role === "assistant") next[next.length - 1] = { ...last, content: t.errorPrefix(errMsg), error: true };
-                    return next;
-                  });
-                }
-              } catch {
-                /* ignore */
-              }
-            }
-          }
-        }
-        setMessages((prev) => {
-          const next = [...prev];
-          const last = next[next.length - 1];
-          if (last?.role === "assistant") next[next.length - 1] = { ...last, content: full || last.content };
-          return next;
-        });
-        break;
-      } catch (err) {
-        lastRes = null;
-        lastErr = err;
-        if ((err as Error).name === "AbortError") {
-          removeLastAssistant();
-          break;
-        }
-        const isNetwork = /network error|failed to fetch|fetch failed|econnrefused|econnreset|network request failed|load failed/i.test(
-          err instanceof Error ? err.message : String(err)
-        );
-        if (isNetwork && attempt < maxAttempts - 1) {
-          await new Promise((r) => setTimeout(r, backoffMs));
-          continue;
-        }
-        const raw = err instanceof Error ? err.message : String(err);
-        const errMsg = isNetwork ? t.networkError : raw;
-        setMessages((prev) => {
-          const next = [...prev];
-          const last = next[next.length - 1];
-          if (last?.role === "assistant") next[next.length - 1] = { ...last, content: t.errorPrefix(errMsg), error: true };
-          return next;
-        });
-        break;
+    // A failed POST may already have incurred work. Only replay on user request.
+    try {
+      const res = await fetch("/api/ai/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: text,
+          provider_name: provider,
+          conversation_history: [...baseHistory, { role: "user", content: text }],
+          discussion_id: currentDiscussionId ?? undefined,
+          context_from_modules: contextFromModules,
+        }),
+        signal: controller.signal,
+        credentials: "include",
+      });
+      if (!res.ok) {
+        update(t.errorPrefix(res.status === 401 ? t.signInRequired : t.serviceResponded(res.status)), true);
+        return;
+      }
+      const id = await readChatStream(res.body, update);
+      if (!controller.signal.aborted) setCurrentDiscussionId(id);
+    } catch (err) {
+      update(t.errorPrefix(err instanceof TypeError ? t.networkError : t.modelCallError), true);
+    } finally {
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        if (!controller.signal.aborted) setIsStreaming(false);
       }
     }
-    setStreamProgress(null);
-    setIsStreaming(false);
-    abortRef.current = null;
   }, [activeProvider, configuredProviders, currentDiscussionId, selectedContextModuleIds, t]);
 
   const handleRetry = useCallback((userContent: string) => {
     if (isStreaming) return;
-    const i = messages.findIndex((m) => m.role === "assistant" && (m as ChatMsg & { error?: boolean }).error);
-    if (i < 0) return;
+    const i = messages.length - 1;
+    if (!messages[i]?.error || messages[i - 1]?.content !== userContent) return;
     const next = [...messages];
     const provider = configuredProviders.some((p) => p.provider_name === activeProvider) ? activeProvider : "vllm";
     next[i] = { role: "assistant", content: "", provider };
     setMessages(next);
-    const baseHistory = next.slice(0, -2).map((m) => ({ role: m.role, content: m.content })).slice(-10);
-    setTimeout(() => performSend(userContent, baseHistory), 0);
+    const baseHistory = chatHistory(next.slice(0, -2));
+    void performSend(userContent, baseHistory);
   }, [messages, isStreaming, activeProvider, configuredProviders, performSend]);
 
   const selectedConversation = selectedHistoryId ? historyConversations.find((c) => c.id === selectedHistoryId) : null;
@@ -691,6 +608,8 @@ export function AIChat({
                                 provider: m.provider_name,
                               },
                             ]);
+                            abortRef.current?.abort();
+                            setIsStreaming(false);
                             setMessages(msgs);
                             setCurrentDiscussionId(d.id);
                             setSelectedHistoryId(null);
@@ -814,7 +733,7 @@ export function AIChat({
               key={i}
               message={msg}
               assistantName={assistantName}
-              onRetry={msg.role === "assistant" && (msg as ChatMsg & { error?: boolean }).error ? handleRetry : undefined}
+              onRetry={!isStreaming && i === messages.length - 1 && msg.error ? handleRetry : undefined}
               previousUserContent={msg.role === "assistant" ? prevUser : undefined}
               isExpanded={expandedBubbleIndex === i}
               onToggle={() => setExpandedBubbleIndex((prev) => (prev === i ? null : i))}

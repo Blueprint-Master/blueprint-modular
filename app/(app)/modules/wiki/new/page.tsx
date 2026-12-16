@@ -14,6 +14,7 @@ import { normalizeSlug } from "@/lib/slug";
 import { VoiceRecorder } from "@/components/ai/VoiceRecorder";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { STR } from "../strings";
+import { SANDBOX_KEY } from "../sandbox";
 
 function slugFromTitle(title: string): string {
   return normalizeSlug(title);
@@ -51,26 +52,35 @@ export default function WikiNewPage() {
     if (pid) setParentId(pid);
   }, [searchParams]);
 
-  /** Pré-remplir depuis le bac à sable (Simulateur) si l'utilisateur a cliqué sur "Créer un article depuis ce contenu". */
+  // Ordinary drafts must never inherit a pending simulator transfer.
+  const fromSandbox = searchParams.get("source") === "sandbox";
+  const consumed = useRef(false);
+  const [cleanupFailed, setCleanupFailed] = useState(false);
+  const [readFailed, setReadFailed] = useState(false);
   useEffect(() => {
+    if (!fromSandbox || consumed.current) return;
+    consumed.current = true;
     try {
-      const fromSandbox = typeof window !== "undefined" && sessionStorage.getItem("wiki-sandbox-content");
-      if (fromSandbox) {
-        sessionStorage.removeItem("wiki-sandbox-content");
-        setContent(fromSandbox);
-        const firstH1 = fromSandbox.split("\n").find((l) => l.startsWith("# "));
-        if (firstH1 && !title) {
-          const t = firstH1.replace(/^#+\s*/, "").trim();
-          if (t) {
-            setTitle(t);
-            setSlug(slugFromTitle(t));
-          }
-        }
+      const draft = sessionStorage.getItem(SANDBOX_KEY);
+      if (!draft?.trim()) {
+        setReadFailed(true);
+        return;
+      }
+      setContent(draft);
+      const heading = draft.split("\n").find((line) => line.startsWith("# "))?.slice(2).trim();
+      if (heading) {
+        setTitle(heading);
+        setSlug(slugFromTitle(heading));
+      }
+      try {
+        sessionStorage.removeItem(SANDBOX_KEY);
+      } catch {
+        setCleanupFailed(true);
       }
     } catch {
-      // ignore
+      setReadFailed(true);
     }
-  }, []);
+  }, [fromSandbox]);
 
   useEffect(() => {
     if (session) {
@@ -185,6 +195,8 @@ export default function WikiNewPage() {
         {tr.new.title}
       </h1>
 
+      {cleanupFailed && <p role="alert" className="mb-4">{tr.sandbox.cleanupFailed}</p>}
+      {readFailed && <p role="alert" className="mb-4">{tr.sandbox.readFailed}</p>}
       {error && (
         <Panel variant="error" title={tr.common.error} className="mb-4">
           {error}

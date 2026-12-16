@@ -1,6 +1,6 @@
 "use client";
 
-import React, { createContext, useContext, useState, useEffect, useCallback } from "react";
+import React, { createContext, useContext, useState, useRef, useEffect, useCallback } from "react";
 
 export type StoredNotification = {
   id: number;
@@ -52,8 +52,12 @@ export function NotificationHistoryProvider({ children }: { children: React.Reac
   const [history, setNotifications] = useState<StoredNotification[] | null>(null);
   const notifications = history ?? EMPTY_HISTORY;
 
+  // Event handlers can run before hydration or several times in one batch.
+  // Never perform storage writes or dispatch events inside a React updater.
+  const latest = useRef<StoredNotification[] | null>(null);
   useEffect(() => {
-    setNotifications((current) => current ?? readHistory());
+    latest.current ??= readHistory();
+    setNotifications(latest.current);
   }, []);
 
   const saveToStorage = useCallback((list: StoredNotification[]) => {
@@ -67,67 +71,68 @@ export function NotificationHistoryProvider({ children }: { children: React.Reac
 
   const addNotification = useCallback(
     (notification: Partial<StoredNotification> & { message: string }) => {
-      setNotifications((current) => {
-        const prev = current ?? readHistory();
-        const now = Date.now();
-        const type = notification.type ?? "info";
-        const title = notification.title ?? null;
-        const pageName = notification.pageName ?? null;
-        const isDuplicate = prev.some((notif) => {
-          const timeDiff = now - new Date(notif.timestamp).getTime();
-          const isParamSave =
-            type === "success" && title === "Paramètre sauvegardé" && pageName === "Paramètres";
-          if (isParamSave && timeDiff < 3000) {
-            return (
-              notif.type === "success" &&
-              notif.title === "Paramètre sauvegardé" &&
-              notif.pageName === "Paramètres"
-            );
-          }
+      const prev = latest.current ?? readHistory();
+      const now = Date.now();
+      const type = notification.type ?? "info";
+      const title = notification.title ?? null;
+      const pageName = notification.pageName ?? null;
+      const isDuplicate = prev.some((notif) => {
+        const timeDiff = now - new Date(notif.timestamp).getTime();
+        if (timeDiff < 0) return false;
+        const isParamSave =
+          type === "success" && title === "Paramètre sauvegardé" && pageName === "Paramètres";
+        if (isParamSave && timeDiff < 3000) {
           return (
-            notif.message === notification.message &&
-            notif.type === type &&
-            notif.title === title &&
-            notif.pageName === pageName &&
-            timeDiff < 5000
-          );
-        });
-        if (isDuplicate) return prev;
-
-        const newNotif: StoredNotification = {
-          id: now + Math.random(),
-          timestamp: new Date().toISOString(),
-          message: notification.message,
-          type,
-          title: notification.title ?? null,
-          pageName: notification.pageName ?? null,
-          pageIcon: notification.pageIcon ?? null,
-          level: notification.level ?? 3,
-        };
-        const updated = [newNotif, ...prev].slice(0, 100);
-        saveToStorage(updated);
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(
-            new CustomEvent("bpm-notification-toast", {
-              detail: {
-                id: newNotif.id,
-                message: newNotif.message,
-                type: newNotif.type,
-                title: newNotif.title,
-                pageName: newNotif.pageName,
-                pageIcon: newNotif.pageIcon,
-              },
-            })
+            notif.type === "success" &&
+            notif.title === "Paramètre sauvegardé" &&
+            notif.pageName === "Paramètres"
           );
         }
-        return updated;
+        return (
+          notif.message === notification.message &&
+          notif.type === type &&
+          notif.title === title &&
+          notif.pageName === pageName &&
+          timeDiff < 5000
+        );
       });
+      if (isDuplicate) return;
+
+      const newNotif: StoredNotification = {
+        id: now + Math.random(),
+        timestamp: new Date().toISOString(),
+        message: notification.message,
+        type,
+        title: notification.title ?? null,
+        pageName: notification.pageName ?? null,
+        pageIcon: notification.pageIcon ?? null,
+        level: notification.level ?? 3,
+      };
+      const updated = [newNotif, ...prev].slice(0, 100);
+      latest.current = updated;
+      setNotifications(updated);
+      saveToStorage(updated);
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(
+          new CustomEvent("bpm-notification-toast", {
+            detail: {
+              id: newNotif.id,
+              message: newNotif.message,
+              type: newNotif.type,
+              title: newNotif.title,
+              pageName: newNotif.pageName,
+              pageIcon: newNotif.pageIcon,
+            },
+          })
+        );
+      }
     },
     [saveToStorage]
   );
 
   const clearHistory = useCallback(() => {
-    setNotifications([]);
+    latest.current = [];
+    setNotifications(latest.current);
     saveToStorage([]);
   }, [saveToStorage]);
 

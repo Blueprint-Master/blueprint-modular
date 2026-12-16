@@ -159,7 +159,7 @@ export function Portable({ x, p, t }) {
         return (
           <>
             <small>{note}</small>
-            {bpm.syncStatus({ state: "local" })}
+            {bpm.syncStatus({ state: x.state ?? "local" })}
           </>
         );
       case "conflictResolver":

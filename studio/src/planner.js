@@ -9,13 +9,15 @@ import {
   targets,
   auditProduct,
 } from "./engine.js";
-import { portableKit } from "./portableKit.js";
+import { portableKit, syncHint } from "./portableKit.js";
 import { essentials } from "./essentials.js";
 const links = new Map(Object.entries(core).map(([k, v]) => ["bpm." + v, k]));
 for (const name of links.keys())
   if (!describe(name)) throw Error("Référence Core absente · " + name);
 const object = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const simulated = new Set([
+  "ui_machineStatus",
+  "ui_sensorGrid",
   "ui_confirmModal",
   "ui_spinner",
   "ui_spinnerDot",
@@ -47,6 +49,7 @@ function binding(name) {
     ...(detailed
       ? { guidance: detailed.hint, fieldLabels: detailed.labels }
       : {}),
+    ...(type === "syncStatus" ? { guidance: syncHint } : {}),
     type,
     insertable: true,
     label: kit[type][0],

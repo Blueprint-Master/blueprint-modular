@@ -99,3 +99,22 @@ for (const [query, name] of [
     assert.ok(prepare("app", [name]).example);
   });
 }
+
+test("syncStatus · le choix modifie la simulation sans promettre de synchronisation", () => {
+  const name = "bpm.syncStatus";
+  for (const target of catalogue().targets) {
+    const prepareResult = prepare(target, [name]);
+    assert.equal(prepareResult.steps[0].action, "sample");
+    assert.equal(prepareResult.example, null);
+    const item = (fields) => check({ target, title: "Test", components: [{name, fields}] }).items[0];
+    assert.deepEqual(item({}).defaults, ["state"]);
+    for (const state of ["local", "queued", "syncing", "synced", "failed"]) {
+      const row = item({ state });
+      assert.equal(row.sampleOnly, true);
+      assert.deepEqual(row.defaults, []);
+    }
+    for (const state of ["", "synced ", "SYNCED", "other", null, 1, false])
+      assert.throws(() => item({ state }));
+    assert.throws(() => item({ onRetry: "reload" }));
+  }
+});

@@ -3,6 +3,10 @@ import { wrap } from "../wrap";
 import { JsonEditor } from "../../../../components/bpm/JsonEditor";
 import { CodeEditor } from "../../../../components/bpm/CodeEditor";
 import { MasterDetail } from "../../../../components/bpm/MasterDetail";
+import { MachineStatus } from "../../../../components/bpm/MachineStatus";
+import { SensorGrid } from "../../../../components/bpm/SensorGrid";
+import { MapLegend } from "../../../../components/bpm/MapLegend";
+import { Treemap } from "../../../../components/bpm/Treemap";
 import { FilterPanel } from "../../../../components/bpm/FilterPanel";
 export { BpmI18nProvider } from "../../../../components/bpm/i18n";
 import { Accordion } from "../../../../components/bpm/Accordion";
@@ -87,6 +91,10 @@ export const bpm = {
   jsonEditor: wrap(JsonEditor),
   codeEditor: wrap(CodeEditor),
   masterDetail: wrap(MasterDetail),
+  machineStatus: wrap(MachineStatus),
+  sensorGrid: wrap(SensorGrid),
+  mapLegend: wrap(MapLegend),
+  treemap: wrap(Treemap),
   filterPanel: wrap(FilterPanel),
   title: wrap(StudioTitle),
   button: wrap(Button),

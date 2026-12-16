@@ -1,5 +1,7 @@
 "use client";
 
+import { useBpmLocale } from "./i18n";
+
 import React, { useEffect, useState } from "react";
 import {
   interpret,
@@ -38,6 +40,8 @@ export interface MachineStatusProps {
   context?: InterpretContext;
 }
 
+const STATE_EN: Record<MachineStatusState, string> = { running: "Running", idle: "Idle", fault: "Fault", unknown: "Unknown" };
+
 const STATE_LABEL: Record<MachineStatusState, string> = {
   running: "En production",
   idle: "À l’arrêt",
@@ -53,6 +57,7 @@ export function MachineStatus({
   value,
   context,
 }: MachineStatusProps) {
+  const labels = useBpmLocale() === "en" ? STATE_EN : STATE_LABEL;
   const judgment = context && value != null ? interpret(value, context) : null;
   const color =
     state === "running"
@@ -112,7 +117,7 @@ export function MachineStatus({
             {title}
           </div>
           <div style={{ fontSize: 13, color: "var(--bpm-text-secondary)", marginTop: 4 }}>
-            {STATE_LABEL[state]}
+            {labels[state]}
           </div>
           {detail && (
             <div style={{ fontSize: 12, color: "var(--bpm-text-muted)", marginTop: 6 }}>{detail}</div>

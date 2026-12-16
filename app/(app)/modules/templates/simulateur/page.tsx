@@ -12,7 +12,7 @@ export default function TemplatesSimulateurPage() {
   const s = STR[locale];
   const [selectedModel, setSelectedModel] = useState<string | null>(null);
   const [documentName, setDocumentName] = useState("");
-  const { formError, setFormError, busy, download } = useTemplateDownload();
+  const { formError, notice, clearFeedback, busy, download } = useTemplateDownload();
   const [fieldValues, setFieldValues] = useState<Record<string, string>>({});
 
   const canCreate = Boolean(selectedModel && documentName.trim());
@@ -45,12 +45,13 @@ export default function TemplatesSimulateurPage() {
           {s.step1}
         </p>
         <Selectbox
+          disabled={busy}
           options={s.templateOptions}
           value={selectedModel}
           onChange={(v) => {
             setSelectedModel(v);
             setFieldValues({});
-            setFormError(null);
+            clearFeedback();
           }}
           placeholder={s.selectboxPlaceholder}
           label={s.selectboxLabel}
@@ -84,6 +85,7 @@ export default function TemplatesSimulateurPage() {
               </div>
             )}
 
+            {notice && <p role="status" className="text-sm mt-3 break-words">{notice}</p>}
             {formError && (
               <p role="alert" className="text-sm mt-3" style={{ color: "#e74c3c" }}>
                 {formError}

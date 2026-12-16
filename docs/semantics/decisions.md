@@ -23,3 +23,9 @@ Une métrique de la wheel passait par un rendu local distinct. Pour les comparai
 ## D52 · 15 décembre 2026 · Lier les effets à la session active
 
 Revenir à la valeur A après B faisait réapparaître une ancienne confirmation de copie et une réponse déjà révélée. Réinitialiser la session au changement de contenu. Exiger une promesse résolue de l’adaptateur avant confirmation et réserver l’évaluation de la fiche à un geste après révélation. Le test différentiel de ces trois défauts est exploratoire. La doublure vérifie les événements, pas les permissions du système.
+
+## D53 · 15 décembre 2026 · Ne proposer une action de validation que lorsque son étape est éligible
+
+Le composant de circuit successif ne fait pas qu'afficher des statuts : il refuse désormais les demandes dont l'identité ou l'ordre est incohérent et n'avance pas au-delà d'un rejet. Une dispense doit être déclarée explicitement. Les 30 cas synthétiques préenregistrés (85857d1) produisaient 16 propositions indues et quatre exceptions ; baseline simple 12 et une ; le contrat conserve les huit décisions utiles, élimine les deux catégories de défauts. La génération du texte reflète le contrat éprouvé sans modifier les poids, ni les statuts de curation. Pas de preuve d'une autorisation, de persistance, ni de politique parallèle ; les effets restent sous responsabilité du service métier. Vérifier la compatibilité des consommateurs qui poursuivaient volontairement après rejet. Voir [rapport](approval-flow-results.md), [preuves](approval-flow-report.json) et script de comparaison.
+
+Contrôle exploratoire post-protocole : si un appelant fait muter la séquence avant que React ne rende les nouveaux éléments, la cible de l'ancien bouton n'est plus utilisée. Le composant revérifie l'éligibilité et la séquence au clic ; aucune garantie de concurrence distribuée. Le corpus préenregistré reste inchangé et réussit à l'identique.

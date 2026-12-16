@@ -54,6 +54,46 @@ class Exports(unittest.TestCase):
         self.schedule = exports.add(self.db, "ventes", "csv", "daily", "07:00", "Europe/Paris", self.recipients, self.now)
         self.source = lambda report, fmt: exports.report_file(self.root, report, fmt)
 
+    def test_calendar_contract_in_local_time(self):
+        import json
+        from zoneinfo import ZoneInfo
+        cases = Path(__file__).resolve().parents[2] / "docs/export-planifie/cases.json"
+        rows = json.loads(cases.read_text(encoding="utf-8"))
+        self.assertEqual(len(rows), 22)
+        for zone in ("Europe/Paris", "America/New_York", "UTC"):
+            tz = ZoneInfo(zone)
+            for choice, local, expected in rows:
+                frequency = "weekdays" if choice == "daily" else choice
+                now = datetime.fromisoformat(local).replace(tzinfo=tz)
+                due = exports.next_due(now.timestamp(), frequency, "08:00", zone)
+                self.assertEqual(datetime.fromtimestamp(due, tz).isoformat(timespec="minutes")[:16],
+                                 expected + "T08:00", (zone, choice, local))
+
+    def test_weekdays_do_not_change_daily_and_survive_restart(self):
+        friday = instant("2026-03-27T09:00:00+01:00")
+        monday = instant("2026-03-30T08:00:00+02:00")
+        self.assertEqual(exports.next_due(friday, "daily", "08:00", "Europe/Paris"),
+                         instant("2026-03-28T08:00:00+01:00"))
+        schedule = exports.add(self.db, "sales", "pdf", "weekdays", "08:00",
+                               "Europe/Paris", self.recipients, friday)
+        self.db.close()
+        self.db = exports.open_store(self.path)
+
+        def due():
+            return self.db.execute("SELECT due FROM schedule WHERE id=?", (schedule,)).fetchone()[0]
+
+        self.assertEqual(due(), monday)
+        exports.control(self.db, "pause", schedule, friday)
+        exports.collect_due(self.db, monday)
+        self.assertEqual(self.db.execute("SELECT count(*) FROM run WHERE schedule_id=?", (schedule,)).fetchone()[0], 0)
+        exports.control(self.db, "resume", schedule, monday)
+        self.assertEqual(due(), monday + 86400)
+        exports.control(self.db, "send", schedule, monday + 1)
+        self.assertEqual(due(), monday + 86400)
+        exports.collect_due(self.db, monday + 86400)
+        exports.collect_due(self.db, monday + 86400)
+        self.assertEqual(self.db.execute("SELECT count(*) FROM run WHERE schedule_id=?", (schedule,)).fetchone()[0], 2)
+
     def state(self):
         return [row[0] for row in self.db.execute("SELECT status FROM delivery ORDER BY recipient")]
 

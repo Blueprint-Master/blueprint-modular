@@ -67,7 +67,7 @@ export const groups = [
   "Interactions",
   "Données",
 ];
-import { portableKit } from "./portableKit.js";
+import { portableKit, syncStates, syncHint } from "./portableKit.js";
 import { addedCore, addedKit, problem } from "./essentials.js";
 export const kit = {
   ...portableKit,
@@ -481,13 +481,18 @@ export function validate(p) {
     for (const x of page.blocks) {
       key(x);
       need(str(x.type) && Object.hasOwn(kit, x.type));
-      for (const prop of Object.keys(kit[x.type][2]))
+      // Older v2 projects had no state field. Preserve their bytes on import.
+      if (x.type === "syncStatus" && Object.hasOwn(x, "state"))
+        need(str(x.state) && Object.hasOwn(syncStates, x.state), syncHint);
+      for (const prop of Object.keys(kit[x.type][2])) {
+        if (x.type === "syncStatus" && prop === "state") continue;
         need(
           str(
             x[prop],
             prop === "image" ? 3000000 : prop === "lines" ? 30000 : 2000,
           ),
         );
+      }
       for (const k of Object.keys(x))
         need(["type", "id"].includes(k) || Object.hasOwn(kit[x.type][2], k));
       if (x.image)
@@ -581,6 +586,7 @@ export function auditProduct(p) {
       if (fault) err(fault);
       for (const k of Object.keys(kit[x.type][2]))
         if (
+          !(x.type === "syncStatus" && k === "state") &&
           !x[k].trim() &&
           !["over", "to", "image", "alt", "lines", "zone"].includes(k) &&
           !(x.type === "picture" && k === "body")

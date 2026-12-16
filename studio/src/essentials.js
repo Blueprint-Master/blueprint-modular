@@ -17,6 +17,27 @@ const titleBody = {
   body: "La lumière évolue avec les saisons.",
 };
 const list = {
+  machineStatus: [
+    "État machine déclaré", 2,
+    { title: "Ligne de conditionnement", body: "idle" },
+    "État saisi manuellement. Choisir running, idle, fault ou unknown. Aucune connexion à la machine.",
+    { body: "État déclaré" },
+  ],
+  sensorGrid: [
+    "Relevés de capteurs", 2,
+    { title: "Relevés de l’atelier", lines: "Salle | 19,5 | °C | ok\nRéserve | — | °C | offline" },
+    "1 à 12 noms uniques. Nom | Valeur décimale | Unité | État (ok, warning, error ou offline). Pour offline saisir — à la place du nombre. États déclarés, sans mesure en direct.",
+  ],
+  mapLegend: [
+    "Légende cartographique", 2,
+    { title: "Sur le sentier", lines: "Refuge | #A34728 | point\nRivière | #286CA5 | line\nForêt | #497654 | area" },
+    "1 à 20 noms uniques. Nom | Couleur #RRGGBB | Forme (point, line ou area). Légende indépendante des cartes.",
+  ],
+  treemap: [
+    "Répartition en rectangles", 2,
+    { title: "Répartition des étapes", lines: "Vallée | 5\nForêt | 3\nSommet | 2" },
+    "2 à 10 noms uniques. Nom | Quantité entière positive (jusqu’à 1 000 000). Chaque part doit représenter au moins 5 % pour rester visible.",
+  ],
   jsonEditor: [
     "Éditeur JSON",
     3,
@@ -577,6 +598,28 @@ export function problem(x, r, num) {
       return invalid();
     if (k === "filterPanel" && new Set(r.map(([, category]) => category)).size > 12)
       return invalid();
+  }
+  if (k === "machineStatus" && !["running", "idle", "fault", "unknown"].includes(x.body))
+    return invalid();
+  if (["mapLegend", "sensorGrid", "treemap"].includes(k)) {
+    if (r.some(([name]) => name.length > 64) ||
+        new Set(r.map(([name]) => name.normalize("NFC").toLowerCase())).size !== n)
+      return invalid();
+    if (k === "mapLegend" && (n > 20 || r.some(row =>
+      row.length !== 3 || !/^#[a-fA-F0-9]{6}$/.test(row[1]) ||
+      !["point", "line", "area"].includes(row[2])))) return invalid();
+    if (k === "sensorGrid" && (n > 12 || r.some(row =>
+      row.length !== 4 || row[2].length > 24 ||
+      (row[3] === "offline" ? row[1] !== "—" :
+        !["ok", "warning", "error"].includes(row[3]) ||
+        !/^[+-]?\d{1,12}([.,]\d{1,8})?$/.test(row[1]))))) return invalid();
+    if (k === "treemap") {
+      if (n < 2 || n > 10 || r.some(row =>
+        row.length !== 2 || !/^[1-9]\d{0,6}$/.test(row[1]) || num(row[1]) > 1e6))
+        return invalid();
+      const total = r.reduce((sum, row) => sum + num(row[1]), 0);
+      if (r.some(row => num(row[1]) * 20 < total)) return invalid();
+    }
   }
   if (k === "jsonEditor") {
     try { JSON.parse(x.body); } catch { return invalid(); }

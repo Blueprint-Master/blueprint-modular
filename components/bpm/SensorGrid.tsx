@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useBpmLocale } from "./i18n";
 import {
   interpret,
   judgmentColor,
@@ -58,6 +59,9 @@ const statusStyle: Record<SensorStatus, { border: string; accent: string }> = {
  * Grille de cartes capteur avec code couleur de statut.
  */
 export function SensorGrid({ sensors, columns = 3, className = "" }: SensorGridProps) {
+  const labels = useBpmLocale() === "en"
+    ? { ok: "OK", warning: "Warning", error: "Error", offline: "Offline" }
+    : { ok: "OK", warning: "Avertissement", error: "Erreur", offline: "Hors ligne" };
   return (
     <div
       className={className}
@@ -107,7 +111,7 @@ export function SensorGrid({ sensors, columns = 3, className = "" }: SensorGridP
                 {judgmentLabel(judgment)}
               </div>
             ) : null}
-            <div style={{ fontSize: 10, textTransform: "uppercase", letterSpacing: "0.04em", color: st.border }}>{s.status}</div>
+            <div style={{ fontSize: 13, color: "var(--bpm-text-primary)" }} data-sensor-status={s.status}>{labels[s.status]}</div>
           </div>
         );
       })}

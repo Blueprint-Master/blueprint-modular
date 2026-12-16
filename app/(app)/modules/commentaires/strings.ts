@@ -44,7 +44,7 @@ const fr = {
   // Simulateur — en-tête
   simulatorTitle: "Simulateur — Commentaires",
   simulatorDescription:
-    "Fil de commentaires avec avatars, types, résolution, actions au survol et zone de saisie multi-lignes.",
+    "Fil de commentaires avec avatars, types, résolution, actions visibles et zone de saisie multi-lignes.",
   entityContextLabel: "Document :",
   entityName: "Rapport Q4 — Synthèse",
 
@@ -72,7 +72,7 @@ const fr = {
   save: "Enregistrer",
   cancel: "Annuler",
 
-  // Actions au survol
+  // Actions
   actionEdit: "Modifier",
   actionDelete: "Supprimer",
   actionResolve: "Marquer résolu",
@@ -152,7 +152,7 @@ const comment = await response.json();`,
   docSimBody: (
     "Le simulateur propose un fil long (20+ commentaires) avec types variés (commentaire, annotation, " +
     "décision, blocage), réponses imbriquées, commentaires résolus, contexte d’entité, avatars colorés, " +
-    "actions au survol (modifier, supprimer, marquer résolu), zone multi-lignes (Ctrl+Entrée pour " +
+    "actions visibles (modifier, supprimer, marquer résolu), zone multi-lignes (Ctrl+Entrée pour " +
     "envoyer), validation, chargement et pagination."
   ),
   docOpenSimulator: "Ouvrir le simulateur Commentaires",
@@ -194,7 +194,7 @@ const en: Strings = {
 
   simulatorTitle: "Simulator — Comments",
   simulatorDescription:
-    "Comment thread with avatars, types, resolution, hover actions and a multi-line input area.",
+    "Comment thread with avatars, types, resolution, visible actions and a multi-line input area.",
   entityContextLabel: "Document:",
   entityName: "Q4 Report — Summary",
 
@@ -291,7 +291,7 @@ const comment = await response.json();`,
   docSimHeading: "Simulator",
   docSimBody: (
     "The simulator provides a long thread (20+ comments) with varied types (comment, annotation, " +
-    "decision, blocker), nested replies, resolved comments, entity context, colored avatars, hover " +
+    "decision, blocker), nested replies, resolved comments, entity context, colored avatars, visible " +
     "actions (edit, delete, mark resolved), multi-line input area (Ctrl+Enter to send), validation, " +
     "loading and pagination."
   ),

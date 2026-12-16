@@ -6,9 +6,9 @@ import { bpm, BpmI18nProvider } from "../src/essentials";
 import { FIXTURES } from "./fixtures";
 describe("Studio and Core share renderers", () => {
   const keys = Object.keys(bpm) as (keyof typeof bpm)[];
-  it("has exactly 83 verified mappings in the essentials entry point", () => {
-    expect(keys).toHaveLength(83);
-    for (const key of ["jsonEditor", "codeEditor", "masterDetail", "filterPanel"] as const) {
+  it("has exactly 87 verified mappings in the essentials entry point", () => {
+    expect(keys).toHaveLength(87);
+    for (const key of ["jsonEditor", "codeEditor", "masterDetail", "filterPanel", "machineStatus", "sensorGrid", "mapLegend", "treemap"] as const) {
       expect(keys).toContain(key);
       expect(FIXTURES).toHaveProperty(key);
     }
@@ -78,4 +78,13 @@ it("keeps closed answers mounted, hidden and uniquely associated", () => {
   fireEvent.click(b);
   expect(screen.getByRole("region").id).toBe(b.getAttribute("aria-controls"));
   expect(screen.getAllByText("Texte")).toHaveLength(2);
+});
+it.each(["fr", "en"] as const)("keeps declared states separate from judgments in %s", (locale) => {
+  const view = render(<BpmI18nProvider locale={locale}>
+    {bpm.machineStatus({title:"Presse", state:"unknown"})}
+    {bpm.sensorGrid({sensors:[{id:"north",label:"Nord",value:"—",status:"offline"}]})}
+  </BpmI18nProvider>);
+  expect(view.getByText(locale === "fr" ? "Inconnu" : "Unknown")).toBeTruthy();
+  expect(view.getByText(locale === "fr" ? "Hors ligne" : "Offline").getAttribute("data-sensor-status")).toBe("offline");
+  expect(view.container.querySelector("[data-judgment]")).toBeNull();
 });

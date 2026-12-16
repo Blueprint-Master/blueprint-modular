@@ -1,0 +1,64 @@
+.metrics {
+  flex-wrap: wrap;
+}
+
+.metrics > div {
+  flex: 1 1 230px !important;
+  min-width: 0 !important;
+}
+
+.metrics > div > div {
+  width: 100%;
+  min-width: 0;
+}
+
+.schedule {
+  container-type: inline-size;
+}
+
+.week {
+  display: grid;
+  grid-template-columns: 100px repeat(5, minmax(0, 1fr));
+}
+
+.dayPicker {
+  display: none;
+}
+
+.picker {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--bpm-radius);
+  border: 1px solid var(--bpm-border);
+  color: var(--bpm-text-primary);
+  background-color: var(--bpm-bg-secondary);
+}
+
+@container (max-width: 759px) {
+  .dayPicker {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    font-size: 0.875rem;
+  }
+
+  .dayPicker select {
+    flex: 1;
+  }
+
+  .week {
+    grid-template-columns: 100px minmax(0, 1fr);
+  }
+
+  .week [data-other-day] {
+    display: none;
+  }
+
+  .week .book {
+    display: inline;
+    color: var(--bpm-text-primary) !important;
+  }
+}

@@ -7,7 +7,7 @@
 /** Paire de libellés résolue selon la locale courante. */
 export type L = { fr: string; en: string };
 
-export type Frequence = "daily" | "weekly" | "monthly";
+export type Frequence = "weekdays" | "weekly" | "monthly";
 
 export type ReportKey = "ventes" | "tresorerie" | "stocks" | "rh" | "qualite";
 
@@ -22,7 +22,7 @@ export const REPORT_LABELS: Record<ReportKey, L> = {
 
 /** Libellé court de fréquence (bilingue). */
 export const FREQ_LABEL: Record<Frequence, L> = {
-  daily: { fr: "Quotidien", en: "Daily" },
+  weekdays: { fr: "Du lundi au vendredi", en: "Weekdays" },
   weekly: { fr: "Hebdomadaire", en: "Weekly" },
   monthly: { fr: "Mensuel", en: "Monthly" },
 };
@@ -65,7 +65,7 @@ const fr = {
   /* Page simulateur (simulateur/page.tsx) */
   simPageTitle: "Simulateur — Export planifié",
   simPageDescription:
-    "Quatre exports déjà planifiés (ventes, trésorerie, stocks, RH). Planifiez-en un nouveau, déclenchez un envoi manuel, suspendez ou supprimez : chaque action met à jour le tableau, les métriques et l'historique.",
+    "Les échéances suivent l’heure de votre appareil. Toutes les actions sont simulées. Aucun e-mail ne sera envoyé.",
 
   /* Page documentation (documentation/page.tsx) */
   docPageTitle: "Documentation — Export planifié",
@@ -128,6 +128,8 @@ const fr = {
   phFormat: "Format",
   phFrequency: "Fréquence",
   phTime: "Heure",
+  calendarRule: "Le simulateur utilise l’heure locale de votre appareil. Dans la console, choisissez le fuseau horaire. weekdays couvre le lundi au vendredi, jours fériés compris. daily inclut aussi le week-end. weekly correspond au lundi et monthly au premier jour du mois, même le week-end.",
+  errCalendar: "Échéance indisponible",
   freqOptDaily: "Quotidien (jours ouvrés)",
   freqOptWeekly: "Hebdomadaire (lundi)",
   freqOptMonthly: "Mensuel (le 1ᵉʳ)",
@@ -139,17 +141,17 @@ const fr = {
 
   /* Simulateur — toasts */
   toastSource: "Export planifié",
-  toastSentTitle: "Export envoyé",
-  toastSentMsg: (name: string, recipients: string) => `« ${name} » envoyé à ${recipients}.`,
+  toastSentTitle: "Envoi simulé",
+  toastSentMsg: (name: string, recipients: string) => `« ${name} » · simulation pour ${recipients}.`,
   toastResumedTitle: "Export réactivé",
   toastResumedMsg: (name: string) => `Planification « ${name} » réactivée.`,
   toastPausedTitle: "Export suspendu",
   toastPausedMsg: (name: string) => `Planification « ${name} » suspendue.`,
   toastDeletedTitle: "Export supprimé",
   toastDeletedMsg: (name: string) => `Planification « ${name} » supprimée.`,
-  toastScheduledTitle: "Export planifié",
+  toastScheduledTitle: "Planification simulée",
   toastScheduledMsg: (name: string, freqLower: string, heure: string, next: string) =>
-    `« ${name} » sera envoyé ${freqLower} à ${heure} (prochain envoi : ${next}).`,
+    `« ${name} » · ${freqLower} à ${heure}. Prochaine échéance le ${next}.`,
 
   /* Simulateur — modale de confirmation */
   confirmTitle: "Supprimer la planification",
@@ -192,7 +194,7 @@ const en = {
   /* Simulator page (simulateur/page.tsx) */
   simPageTitle: "Simulator — Scheduled export",
   simPageDescription:
-    "Four exports already scheduled (sales, treasury, inventory, HR). Schedule a new one, trigger a manual send, pause or delete: every action updates the table, the metrics and the history.",
+    "Next runs use your device’s local time. All actions are simulated. No email will be sent.",
 
   /* Documentation page (documentation/page.tsx) */
   docPageTitle: "Documentation — Scheduled export",
@@ -255,6 +257,8 @@ const en = {
   phFormat: "Format",
   phFrequency: "Frequency",
   phTime: "Time",
+  calendarRule: "The simulator uses your device’s local time. In the console, choose a time zone. weekdays runs Monday through Friday including public holidays. daily also includes weekends. weekly runs on Mondays and monthly on the first of each month, even on weekends.",
+  errCalendar: "Next run unavailable",
   freqOptDaily: "Daily (weekdays)",
   freqOptWeekly: "Weekly (Monday)",
   freqOptMonthly: "Monthly (on the 1st)",
@@ -266,8 +270,8 @@ const en = {
 
   /* Simulator — toasts */
   toastSource: "Scheduled export",
-  toastSentTitle: "Export sent",
-  toastSentMsg: (name: string, recipients: string) => `“${name}” sent to ${recipients}.`,
+  toastSentTitle: "Simulated send",
+  toastSentMsg: (name: string, recipients: string) => `“${name}” · simulation for ${recipients}.`,
   toastResumedTitle: "Export resumed",
   toastResumedMsg: (name: string) => `Schedule “${name}” resumed.`,
   toastPausedTitle: "Export paused",
@@ -276,7 +280,7 @@ const en = {
   toastDeletedMsg: (name: string) => `Schedule “${name}” deleted.`,
   toastScheduledTitle: "Export scheduled",
   toastScheduledMsg: (name: string, freqLower: string, heure: string, next: string) =>
-    `“${name}” will be sent ${freqLower} at ${heure} (next send: ${next}).`,
+    `“${name}” · ${freqLower} at ${heure}. Next run on ${next}.`,
 
   /* Simulator — confirm modal */
   confirmTitle: "Delete schedule",

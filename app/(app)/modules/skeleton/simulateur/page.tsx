@@ -12,11 +12,12 @@ export default function SkeletonSimulateurPage() {
   const str = STR[locale];
   const [assembly, setAssembly] = useState("dashboard");
   const [metrics, setMetrics] = useState(3);
-  const [rows, setRows] = useState(5);
+  const [dashboardRows, setDashboardRows] = useState(5);
+  const [listRows, setListRows] = useState(5);
   const [columns, setColumns] = useState(4);
   const [formFields, setFormFields] = useState(5);
 
-  const preview = <SkeletonLayout assembly={assembly as SkeletonAssembly} metrics={metrics} rows={rows} columns={columns} fields={formFields} />;
+  const preview = <SkeletonLayout assembly={assembly as SkeletonAssembly} metrics={metrics} rows={assembly === "list" ? listRows : dashboardRows} columns={columns} fields={formFields} />;
 
   return (
     <div className="doc-page">
@@ -52,24 +53,20 @@ export default function SkeletonSimulateurPage() {
               {assembly === "dashboard" && (
                 <>
                   <div>
-                    <label className="block text-xs font-medium mb-1" style={{ color: "var(--bpm-text-secondary)" }}>{str.metricsLabel}</label>
-                    <Slider value={metrics} min={1} max={6} onChange={setMetrics} />
+                    <Slider label={str.metricsLabel} value={metrics} min={1} max={6} onChange={setMetrics} />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium mb-1" style={{ color: "var(--bpm-text-secondary)" }}>{str.tableRowsLabel}</label>
-                    <Slider value={rows} min={1} max={15} onChange={setRows} />
+                    <Slider label={str.tableRowsLabel} value={dashboardRows} min={1} max={15} onChange={setDashboardRows} />
                   </div>
                 </>
               )}
               {assembly === "list" && (
                 <>
                   <div>
-                    <label className="block text-xs font-medium mb-1" style={{ color: "var(--bpm-text-secondary)" }}>{str.rowsLabel}</label>
-                    <Slider value={rows} min={1} max={20} onChange={setRows} />
+                    <Slider label={str.rowsLabel} value={listRows} min={1} max={20} onChange={setListRows} />
                   </div>
                   <div>
-                    <label className="block text-xs font-medium mb-1" style={{ color: "var(--bpm-text-secondary)" }}>{str.columnsLabel}</label>
-                    <Slider value={columns} min={1} max={6} onChange={setColumns} />
+                    <Slider label={str.columnsLabel} value={columns} min={1} max={6} onChange={setColumns} />
                   </div>
                 </>
               )}
@@ -77,8 +74,7 @@ export default function SkeletonSimulateurPage() {
           )}
           {assembly === "form" && (
             <div className="mt-4">
-              <label className="block text-xs font-medium mb-1" style={{ color: "var(--bpm-text-secondary)" }}>{str.fieldsLabel}</label>
-              <Slider value={formFields} min={1} max={10} onChange={setFormFields} />
+              <Slider label={str.fieldsLabel} value={formFields} min={1} max={10} onChange={setFormFields} />
             </div>
           )}
         </div>
