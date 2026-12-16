@@ -17,6 +17,16 @@ const titleBody = {
   body: "La lumière évolue avec les saisons.",
 };
 const list = {
+  orgChart: [
+    "Organigramme", 2,
+    { title: "Organisation de l’atelier", lines: "Atelier | Coordination | —\nConception | Dessin | Atelier\nFaçonnage | Production | Atelier" },
+    "2 à 30 lignes au format Nom | Rôle | Parent. Noms uniques. Saisir — pour la racine en première ligne, puis le nom exact d’un parent déjà présent. 5 niveaux maximum, 48 caractères par champ.",
+  ],
+  drillDown: [
+    "Exploration par groupe", 2,
+    { title: "Points de passage", lines: "Nord | Pont | 3 km\nNord | Lac | 6 km\nSud | Col | 8 km" },
+    "1 à 100 lignes au format Groupe | Élément | Détail. Un élément unique par groupe. Respecter la casse des groupes. 80 caractères par champ.",
+  ],
   machineStatus: [
     "État machine déclaré", 2,
     { title: "Ligne de conditionnement", body: "idle" },
@@ -598,6 +608,35 @@ export function problem(x, r, num) {
       return invalid();
     if (k === "filterPanel" && new Set(r.map(([, category]) => category)).size > 12)
       return invalid();
+  }
+  if (k === "orgChart" || k === "drillDown") {
+    const org = k === "orgChart";
+    if (n > (org ? 30 : 100) || (org && n < 2) ||
+        r.some(row => row.length !== 3 || row.some(s => s.length > (org ? 48 : 80))))
+      return invalid();
+    const fold = s => s.normalize("NFC").toLowerCase();
+    const names = new Set();
+    if (org) {
+      // Requiring the parent first rules out orphans and cycles without recursion.
+      const depths = new Map([["—", 0]]);
+      for (const [name, , parent] of r) {
+        if (name === "—" || names.has(fold(name)) || !depths.has(parent) ||
+            (parent === "—" && names.size) || depths.get(parent) >= 5)
+          return invalid();
+        depths.set(name, depths.get(parent) + 1);
+        names.add(fold(name));
+      }
+    } else {
+      const groups = new Map();
+      for (const [group, item] of r) {
+        const key = JSON.stringify([group, fold(item)]);
+        const canonical = fold(group);
+        if (names.has(key) || (groups.has(canonical) && groups.get(canonical) !== group))
+          return invalid();
+        groups.set(canonical, group);
+        names.add(key);
+      }
+    }
   }
   if (k === "machineStatus" && !["running", "idle", "fault", "unknown"].includes(x.body))
     return invalid();

@@ -986,3 +986,17 @@ fieldset button {
   font-size: 1.35em;
   font-weight: 500;
 }
+
+.ui_drillDown .essential,
+.ui_orgChart .essential {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ui_drillDown .bpm-drilldown-panel tr[role="button"]:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--bpm-accent) 10%, transparent);
+  outline: 2px solid var(--bpm-accent);
+  outline-offset: -2px;
+}
+.ui_orgChart .bpm-org-node {
+  width: min(210px, 100%);
+}

@@ -2,6 +2,8 @@
 
 import React, { useMemo, useState } from "react";
 
+import { useBpmLocale } from "./i18n";
+
 export interface OrgChartNode {
   id: string;
   name: string;
@@ -61,6 +63,7 @@ interface NodeCardProps {
 }
 
 function NodeCard({ node, onNodeClick, expandable, expanded, toggle }: NodeCardProps) {
+  const en = useBpmLocale() === "en";
   const hasKids = (node.children?.length ?? 0) > 0;
   const isOpen = expanded.has(node.id);
   const name = node.name || (node as OrgChartNode & {label?:string}).label || node.id;
@@ -134,7 +137,7 @@ function NodeCard({ node, onNodeClick, expandable, expanded, toggle }: NodeCardP
         </div>
       </button>
       {expandable && hasKids && (
-        <button type="button" aria-expanded={isOpen} aria-label={(isOpen?"Replier ":"Déplier ")+name} onClick={()=>toggle(node.id)}
+        <button type="button" aria-expanded={isOpen} aria-label={(en ? (isOpen ? "Collapse " : "Expand ") : (isOpen ? "Replier " : "Déplier ")) + name} onClick={()=>toggle(node.id)}
           style={{minWidth:44,minHeight:44,color:"var(--bpm-text-primary)",background:"var(--bpm-surface)",border:"1px solid var(--bpm-border)",borderRadius:"50%",fontSize:20,cursor:"pointer"}}>
           {isOpen?"−":"+"}
         </button>
@@ -161,8 +164,9 @@ function Subtree({
   toggle: (id: string) => void;
 }) {
   const kids = node.children ?? [];
-  const showKids = !expandable || expanded.has(node.id) || depth === 0;
+  const showKids = !expandable || expanded.has(node.id);
 
+  const en = useBpmLocale() === "en";
   const childrenClass = direction === "vertical" ? "bpm-org-children-vertical" : "bpm-org-children-horizontal";
 
   return (
@@ -219,7 +223,7 @@ function Subtree({
         <NodeCard node={node} onNodeClick={onNodeClick} expandable={expandable} expanded={expanded} toggle={toggle} />
       </div>
       {showKids && kids.length > 0 && (
-        <div className={childrenClass} role="group" aria-label={`Équipe de ${node.name}`}>
+        <div className={childrenClass} role="group" aria-label={en ? `${node.name} team` : `Équipe de ${node.name}`}>
           {kids.map((c) => (
             <Subtree
               key={c.id}
@@ -275,7 +279,7 @@ export function OrgChart({
   };
 
   return (
-    <div className={`bpm-org-chart ${className}`.trim()} style={{ overflowX: "auto", padding: 8 }} role="group" aria-label="Organigramme">
+    <div className={`bpm-org-chart ${className}`.trim()} style={{ overflowX: "auto", padding: 8 }} role="group" aria-label={useBpmLocale() === "en" ? "Organization chart" : "Organigramme"}>
       <div style={{ display: "flex", flexDirection: direction === "vertical" ? "row" : "column", gap: 32, justifyContent: "center", flexWrap: "wrap" }}>
         {roots.map((r) => (
           <Subtree

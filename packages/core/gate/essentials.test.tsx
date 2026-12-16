@@ -1,3 +1,4 @@
+import { render, fireEvent } from "@testing-library/react";
 import React from "react";
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -6,9 +7,9 @@ import { bpm, BpmI18nProvider } from "../src/essentials";
 import { FIXTURES } from "./fixtures";
 describe("Studio and Core share renderers", () => {
   const keys = Object.keys(bpm) as (keyof typeof bpm)[];
-  it("has exactly 87 verified mappings in the essentials entry point", () => {
-    expect(keys).toHaveLength(87);
-    for (const key of ["jsonEditor", "codeEditor", "masterDetail", "filterPanel", "machineStatus", "sensorGrid", "mapLegend", "treemap"] as const) {
+  it("has exactly 89 verified mappings in the essentials entry point", () => {
+    expect(keys).toHaveLength(89);
+    for (const key of ["orgChart", "drillDown", "jsonEditor", "codeEditor", "masterDetail", "filterPanel", "machineStatus", "sensorGrid", "mapLegend", "treemap"] as const) {
       expect(keys).toContain(key);
       expect(FIXTURES).toHaveProperty(key);
     }
@@ -87,4 +88,37 @@ it.each(["fr", "en"] as const)("keeps declared states separate from judgments in
   expect(view.getByText(locale === "fr" ? "Inconnu" : "Unknown")).toBeTruthy();
   expect(view.getByText(locale === "fr" ? "Hors ligne" : "Offline").getAttribute("data-sensor-status")).toBe("offline");
   expect(view.container.querySelector("[data-judgment]")).toBeNull();
+});
+
+it("collapses and expands the root with its accessible control", () => {
+  const view = render(bpm.orgChart({
+    nodes: [{ id: "a", name: "Base" }, { id: "b", name: "Bois", parentId: "a" }],
+    expandable: true,
+  }));
+  expect(view.getByText("Bois")).toBeTruthy();
+  fireEvent.click(view.getByRole("button", { name: "Replier Base" }));
+  expect(view.queryByText("Bois")).toBeNull();
+  fireEvent.click(view.getByRole("button", { name: "Déplier Base" }));
+  expect(view.getByText("Bois")).toBeTruthy();
+});
+
+it.each([
+  ["fr", "Organigramme", "Replier Équipe", "Retour"],
+  ["en", "Organization chart", "Collapse Équipe", "Back"],
+] as const)("labels both hierarchies in %s", (locale, title, action, back) => {
+  const view = render(
+    <BpmI18nProvider locale={locale}>
+      {bpm.orgChart({ nodes: [{ id: "a", name: "Équipe" }, { id: "b", name: "Centre", parentId: "a" }], expandable: true })}
+      {bpm.drillDown({
+        onBack: () => {}, onDrill: () => {}, currentLevel: 1,
+        levels: ["a", "b"].map(key => ({
+          key, label: key, columns: [{ key: "place", label: "Lieu" }],
+          items: [{ place: "Centre" }],
+        })),
+      })}
+    </BpmI18nProvider>,
+  );
+  expect(view.getByRole("group", { name: title })).toBeTruthy();
+  expect(view.getByRole("button", { name: action })).toBeTruthy();
+  expect(view.getByRole("button", { name: back })).toBeTruthy();
 });

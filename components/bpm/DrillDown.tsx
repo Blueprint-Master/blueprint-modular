@@ -2,6 +2,8 @@
 
 import React, { useMemo } from "react";
 
+import { useBpmLocale } from "./i18n";
+
 export type DrillDownLevel<T extends Record<string, unknown>> = {
   key: string;
   label: string;
@@ -43,6 +45,7 @@ export function DrillDown<T extends Record<string, unknown>>({
   onBack,
   breadcrumbs = true,
 }: DrillDownProps<T>) {
+  const en = useBpmLocale() === "en";
   const safeLevel = Math.min(Math.max(0, currentLevel), Math.max(0, levels.length - 1));
   const level = levels[safeLevel];
 
@@ -53,7 +56,7 @@ export function DrillDown<T extends Record<string, unknown>>({
 
   if (!level) {
     return (
-      <div style={{ fontSize: 13, color: "var(--bpm-text-secondary)", padding: 16 }}>No levels configured.</div>
+      <div style={{ fontSize: 13, color: "var(--bpm-text-secondary)", padding: 16 }}>{en ? "No levels configured." : "Aucun niveau configuré."}</div>
     );
   }
 
@@ -111,7 +114,7 @@ export function DrillDown<T extends Record<string, unknown>>({
             opacity: canBack ? 1 : 0.65,
           }}
         >
-          Back
+          {en ? "Back" : "Retour"}
         </button>
         {breadcrumbs && (
           <nav style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 6, fontSize: 12 }}>
@@ -138,7 +141,7 @@ export function DrillDown<T extends Record<string, unknown>>({
 
       <div className="bpm-drilldown-panel" key={level.key}>
         <div style={{ padding: "8px 12px", fontSize: 12, color: "var(--bpm-text-secondary)" }}>
-          {level.items.length} {level.items.length === 1 ? "row" : "rows"}
+          {level.items.length} {en ? (level.items.length === 1 ? "row" : "rows") : (level.items.length > 1 ? "lignes" : "ligne")}
         </div>
         <div style={{ overflowX: "auto" }}>
           <table

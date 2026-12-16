@@ -45,6 +45,42 @@ export function Essential({ x, p, t }) {
   );
   function view() {
     switch (k) {
+      case "orgChart":
+        return wrap(<React.Fragment key={x.lines}>
+          {bpm.orgChart({
+            nodes: r.map(([name, role, parent]) => ({
+              id: name, name, role, parentId: parent === "—" ? null : parent,
+            })),
+            expandable: true,
+          })}
+        </React.Fragment>);
+      case "drillDown": {
+        const groups = new Map();
+        for (const [group, item, detail] of r) {
+          if (!groups.has(group)) groups.set(group, []);
+          groups.get(group).push({ item, detail });
+        }
+        const selected = state?.source === x.lines ? state.group : null;
+        return wrap(bpm.drillDown({
+          levels: [
+            {
+              key: "groups", label: t("Groupes", "Groups"),
+              columns: [{ key: "group", label: t("Groupe", "Group") },
+                        { key: "count", label: t("Éléments", "Items") }],
+              items: Array.from(groups, ([group, items]) => ({ group, count: items.length })),
+            },
+            {
+              key: "details", label: selected,
+              columns: [{ key: "item", label: t("Élément", "Item") },
+                        { key: "detail", label: t("Détail", "Detail") }],
+              items: groups.get(selected) ?? [],
+            },
+          ],
+          currentLevel: selected ? 1 : 0,
+          onDrill: ({ group }) => set({ source: x.lines, group }),
+          onBack: () => set(null),
+        }));
+      }
       case "machineStatus":
         return bpm.machineStatus({
           title: label, state: body,

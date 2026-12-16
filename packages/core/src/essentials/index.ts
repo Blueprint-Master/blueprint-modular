@@ -1,5 +1,7 @@
 /** Studio subset. Always instantiate the original React components. */
 import { wrap } from "../wrap";
+import { DrillDown } from "../../../../components/bpm/DrillDown";
+import { OrgChart } from "../../../../components/bpm/OrgChart";
 import { JsonEditor } from "../../../../components/bpm/JsonEditor";
 import { CodeEditor } from "../../../../components/bpm/CodeEditor";
 import { MasterDetail } from "../../../../components/bpm/MasterDetail";
@@ -88,6 +90,8 @@ import { ConfirmModal } from "../../../../components/bpm/ConfirmModal";
 import { Title as StudioTitle } from "../StudioTitle";
 
 export const bpm = {
+  drillDown: wrap(DrillDown),
+  orgChart: wrap(OrgChart),
   jsonEditor: wrap(JsonEditor),
   codeEditor: wrap(CodeEditor),
   masterDetail: wrap(MasterDetail),

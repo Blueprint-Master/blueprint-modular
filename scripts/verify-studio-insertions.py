@@ -29,7 +29,7 @@ def verify(browser, host, names):
         "button", "title", "modal", "confirmModal", "drawer", "column", "grid",
         "masterDetail", "filterPanel", "codeEditor", "jsonEditor",
         "container", "treeview", "scrollContainer",
-        "machineStatus", "sensorGrid", "mapLegend", "treemap",
+        "orgChart", "drillDown", "machineStatus", "sensorGrid", "mapLegend", "treemap",
     )}
     assert changed <= set(names)
     errors, results = [], []
@@ -62,6 +62,12 @@ def verify(browser, host, names):
                 value = "Essai " + name
                 page.locator("input:visible").first.fill(value)
                 component.get_by_text(value, exact=True).first.wait_for()
+            if key in ("orgChart", "drillDown"):
+                lines = ("Base | Pilotage | —\nCuivre | Découpe | Base" if key == "orgChart"
+                         else "Centre | Quai | 7 km\nSud | Rue | 1 km")
+                page.locator("textarea:visible").first.fill(lines)
+                expected = "Cuivre" if key == "orgChart" else "Centre"
+                component.get_by_text(expected, exact=True).first.wait_for()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             results.append(dict(width=width, component=name, block=block.get_attribute("class").split()[0],
                                 edited=name in changed))
@@ -75,7 +81,7 @@ if __name__ == "__main__":
     catalog = json.loads((public / "atelier/catalogue.json").read_text())
     names = [c["name"] for c in catalog["components"] if c["insertable"]]
     release = json.loads((public / "atelier/release.json").read_text())
-    assert len(set(names)) == len(names) == release["insertable"] >= 108
+    assert len(set(names)) == len(names) == release["insertable"] >= 110
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(public))) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:
