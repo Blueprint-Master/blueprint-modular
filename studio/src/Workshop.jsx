@@ -111,6 +111,29 @@ function Tool({ icon: Icon, label, active, ...rest }) {
     </button>
   );
 }
+const compactLayout = "(max-width: 960px)";
+
+function Panel({ side, label, active, close, children }) {
+  return (
+    <aside
+      className={"side " + side + (active ? " opened" : "")}
+      role={active ? "dialog" : undefined}
+      aria-modal={active || undefined}
+      aria-label={label}
+    >
+      {active && (
+        <div className="panelHeading">
+          {label}
+          <button aria-label="Fermer le panneau" onClick={close}>
+            <X aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      {children}
+    </aside>
+  );
+}
+
 function Dialog({ title, close, children, wide = false, library = false }) {
   const ref = useRef();
   useLayoutEffect(() => {
@@ -444,7 +467,7 @@ export default function Workshop() {
     ),
     [mode, deviceTo] = useState(device(p)),
     [full, zoom] = useState(false),
-    [left, drawer] = useState(""),
+    [panel, setPanel] = useState(""),
     [past, history] = useState([]),
     [future, redo] = useState([]),
     [error, say] = useState(""),
@@ -452,7 +475,9 @@ export default function Workshop() {
     [saveStatus, save] = useState(restored.issue || "saved"),
     [busy, wait] = useState(false),
     [width, measure] = useState(0);
-  const canvas = useRef(),
+  const workspace = useRef(),
+    returnTo = useRef(),
+    canvas = useRef(),
     drag = useRef(),
     last = useRef({}),
     file = useRef(),
@@ -471,6 +496,31 @@ export default function Workshop() {
   const [grid, setGrid] = useState(() =>
     location.hash === "#donnees" ? initialGrid() : null,
   );
+  function drawer(side, trigger) {
+    if (side && !window.matchMedia(compactLayout).matches) return;
+    if (side && !panel && trigger) returnTo.current = trigger;
+    setPanel(side);
+  }
+  useEffect(() => {
+    const media = window.matchMedia(compactLayout);
+    const reset = () => setPanel("");
+    media.addEventListener("change", reset);
+    return () => media.removeEventListener("change", reset);
+  }, []);
+  useLayoutEffect(() => {
+    const root = workspace.current;
+    if (panel) {
+      // Keep the original trigger when switching from Structure to Bloc.
+      returnTo.current ??= document.activeElement?.closest(".mobile button") ??
+        root.querySelector(".mobile .settingsTrigger");
+      root.querySelector(".panelHeading button")?.focus({ preventScroll: true });
+    } else if (returnTo.current) {
+      const trigger = returnTo.current;
+      returnTo.current = null;
+      if (trigger.getClientRects().length)
+        trigger.focus({ preventScroll: true });
+    }
+  }, [panel]);
   const [baseline, setBaseline] = useState(grid);
   const dirty = !!grid && JSON.stringify(grid) !== JSON.stringify(baseline);
   const saved = saveStatus === "saved";
@@ -585,7 +635,7 @@ export default function Workshop() {
           leave();
         return;
       }
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !modal) {
         zoom(false);
         drawer("");
       }
@@ -1197,7 +1247,7 @@ export default function Workshop() {
   );
   return (
     <div className={"atelier " + (full ? "playing" : "")}>
-      <header className="bar">
+      <header className="bar" inert={panel ? "" : undefined}>
         <button className="logo" onClick={() => leave(() => open("projects"))}>
           <img src={logo} alt="" />
           .modular
@@ -1275,15 +1325,16 @@ export default function Workshop() {
           Frame={Frame}
         />
       )}
-      <main className="workspace" hidden={!!grid}>
-        {left && (
-          <button
-            className="veil"
-            aria-label="Fermer le panneau"
-            onClick={() => drawer("")}
-          />
+      <main className="workspace" ref={workspace} hidden={!!grid}>
+        {panel && (
+          <div className="veil" aria-hidden="true" onClick={() => drawer("")} />
         )}
-        <aside className={"side left " + (left === "left" ? "opened" : "")}>
+        <Panel
+          side="left"
+          label="Écrans"
+          active={panel === "left"}
+          close={() => drawer("")}
+        >
           <button className="project" onClick={() => open("projects")}>
             <span className="square">
               <FolderOpen />
@@ -1380,8 +1431,8 @@ export default function Workshop() {
               Sauvegarde d’origine (brute)
             </button>
           )}
-        </aside>
-        <section className="stage">
+        </Panel>
+        <section className="stage" inert={panel ? "" : undefined}>
           <div className="toolbar">
             <div className="actions">
               {full ? (
@@ -1445,11 +1496,16 @@ export default function Workshop() {
           </div>
           {!full && (
             <div className="mobile">
-              <button onClick={() => drawer("left")}>
+              <button onClick={(e) => drawer("left", e.currentTarget)}>
                 <Layers3 />
                 Écrans
               </button>
-              <button onClick={() => open("library")}>
+              <button
+                onClick={(e) => {
+                  e.currentTarget.focus({ preventScroll: true });
+                  open("library");
+                }}
+              >
                 <Plus />
                 Ajouter
               </button>
@@ -1460,7 +1516,7 @@ export default function Workshop() {
                 <Braces />
                 IA
               </button>
-              <button onClick={() => drawer("right")}>
+              <button className="settingsTrigger" onClick={(e) => drawer("right", e.currentTarget)}>
                 <SlidersHorizontal />
                 Réglages
               </button>
@@ -1471,7 +1527,12 @@ export default function Workshop() {
             </div>
           )}
         </section>
-        <aside className={"side right " + (left === "right" ? "opened" : "")}>
+        <Panel
+          side="right"
+          label="Réglages"
+          active={panel === "right"}
+          close={() => drawer("")}
+        >
           <div className="tabs">
             {["Style", "Bloc", "Contrôle"].map((l) => (
               <button
@@ -1495,7 +1556,7 @@ export default function Workshop() {
           <div key={tab + selected} className="sidebody">
             {tab === "Style" ? style : tab === "Bloc" ? inspector : control}
           </div>
-        </aside>
+        </Panel>
       </main>
       {modal === "model" && model && (
         <Dialog

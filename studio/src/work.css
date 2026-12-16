@@ -719,8 +719,20 @@ body:has(.atelier) {
   .atelier .opened {
     display: flex;
   }
-  .atelier .veil,
-  .atelier .veil:hover:not(:disabled) {
+  .atelier .panelHeading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: env(safe-area-inset-top, 0px) 8px 0 16px;
+    flex-shrink: 0;
+    font-weight: 600;
+    border-bottom: var(--s);
+  }
+  .atelier .panelHeading button {
+    min-height: 48px;
+    width: 48px;
+  }
+  .atelier .veil {
     display: block;
     position: fixed;
     inset: 0;
