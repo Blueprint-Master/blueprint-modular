@@ -173,3 +173,23 @@ test("seatMap requires explicit local availability and cannot book a seat", () =
       assert.throws(() => item({ ...fields, ...extra }));
   }
 });
+
+test("airportBoard keeps UTC explicit, rejects conflicting flights and never offers live tracking", () => {
+  const name = "bpm.airportBoard";
+  for (const target of catalogue().targets) {
+    const proposal = prepare(target, [name]);
+    assert.equal(proposal.steps[0].action, "sample");
+    assert.equal(proposal.example, null);
+    assert.deepEqual(proposal.controls, []);
+    const item = fields => check({ target, title: "Test", components: [{ name, fields }] }).items[0];
+    const row = "D|EX 12|Oslo|00:00|23:59|-|-";
+    const fields = { title: "Terminal", lines: row, body: "2024-02-29" };
+    assert.equal(item({ ...fields, lines: row + "\n" + row.replace("D|","A|") }).sampleOnly, true);
+    for (const lines of [row.replace("D|","X|"), row.replace("Oslo","-"), row.replace("Oslo",""),
+      row.replace("00:00","24:00"), row.replace("23:59","23:60"), row+"|wrong", row.slice(0,-2),
+      row+"\n"+row.replace("EX 12","ex12"), Array.from({length:21},(_,i)=>row.replace("EX 12","EX "+i)).join("\n")])
+      assert.throws(() => item({ ...fields, lines }));
+    for (const extra of [{body:"2025-02-29"},{body:"0000-01-01"},{onFlightSelect:"book"},{timezone:"local"}])
+      assert.throws(() => item({ ...fields, ...extra }));
+  }
+});

@@ -1165,3 +1165,26 @@ fieldset button {
 .local-schedule { min-width: 0; --bpm-radius-sm: 5px; }
 .local-schedule button:is(:hover, :focus-visible) { background: var(--soft) !important; }
 .local-schedule [role="status"] { background: var(--soft); padding: 12px; margin-top: 10px; }
+
+.essential .local-board {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.local-board > label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.essential .local-board select {
+  width: auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--bpm-radius, 8px);
+  border: 1px solid var(--bpm-border);
+  background: var(--bpm-surface);
+  color: var(--bpm-text-primary);
+  font: inherit;
+}

@@ -100,6 +100,27 @@ function LocalWizard({ rows, t }) {
   </div>;
 }
 
+function LocalBoard({ rows, title, day, t }) {
+  const [direction, setDirection] = useState("all");
+  const optional = value => value === "-" ? undefined : value;
+  const flights = rows.map(([way, flightNumber, destination, scheduledTime, estimate, gate, status]) => ({
+    id: way + flightNumber, flightNumber, destination, scheduledTime,
+    direction: way === "D" ? "departure" : "arrival",
+    expectedTime: optional(estimate), gate: optional(gate), status: optional(status),
+  }));
+  return <div className="local-board">
+    <label>{t("Afficher", "Show")}
+      <select value={direction} onChange={event => setDirection(event.target.value)}>
+        <option value="all">{t("Tous les vols", "All flights")}</option>
+        <option value="departure">{t("Départs", "Departures")}</option>
+        <option value="arrival">{t("Arrivées", "Arrivals")}</option>
+      </select>
+    </label>
+    {bpm.airportBoard({ title, flights, direction,
+      timezoneLabel: day + " UTC · " + t("Exemple statique, sans suivi en direct", "Static example, no live updates") })}
+  </div>;
+}
+
 function LocalApproval({ rows, t }) {
   // Core owns eligibility. Only local outcomes can be recorded in this example.
   const [results, setResults] = useState([]);
@@ -191,6 +212,8 @@ export function Essential({ x, p, t }) {
     switch (k) {
       case "decisionTree":
         return wrap(<GuidedChoice key={x.lines} rows={r} t={t} />);
+      case "airportBoard":
+        return <LocalBoard key={JSON.stringify([label, x.lines, body])} rows={r} title={label} day={body} t={t} />;
       case "seatMap":
         return <div key={JSON.stringify([label, x.lines, body])} className="local-cabin">
           <p>{t("Simulation locale sans réservation.", "Local simulation. No booking.")}</p>

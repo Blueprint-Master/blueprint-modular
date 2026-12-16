@@ -22,6 +22,12 @@ const list = {
     { title: "Choisir un atelier", lines: "Envie ? | Dessiner | Croquis\nEnvie ? | Imprimer | Gravure" },
     "Question | Choix | Destination. Commencer par la racine, introduire chaque destination une seule fois. Deux choix ou plus par question, six nœuds maximum. Exploration locale sans exécution.",
   ],
+  airportBoard: [
+    "Tableau des vols", 4,
+    { title: "Terminal Est", lines: "D | EX 12 | Lisbonne | 08:15 | 08:25 | A3 | Embarquement\nA | EX 34 | Montréal | 09:00 | - | - | -", body: "2026-03-16" },
+    "Exemple statique. 1 à 20 lignes sur une journée UTC. D (départ) ou A (arrivée) | Vol | Ville | Horaire | Estimation | Porte | Statut. Heures HH:MM. Saisir - si l’une des trois dernières valeurs est inconnue. Un seul numéro identique par sens.",
+    { lines: "Vols de la journée", body: "Date UTC (AAAA-MM-JJ)" },
+  ],
   seatMap: [
     "Plan de cabine", 4,
     { title: "Cabine", lines: "1 | A+ | Bx | _ | C-\n2 | A+ | B+ | _ | C+", body: "simple" },
@@ -695,6 +701,22 @@ export function problem(x, r, num) {
     // Core's sum displays zero for absent cells. Never infer a zero observation.
     if (x.body === "sum" && groups.size * columns.size !== pairs.size)
       return "Somme impossible avec des couples absents. Compléter les mesures sans inventer de zéro.";
+    return "";
+  }
+  if (k === "airportBoard") {
+    const clock = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+    const seen = new Set();
+    if (!date(x.body) || x.body.startsWith("0000") || n > 20) return invalid();
+    for (const row of r) {
+      if (row.length !== 7) return invalid();
+      const [way, number, city, time, estimate, gate, status] = row;
+      const key = way + number.toUpperCase().replace(/\s/g, "");
+      if (!["A", "D"].includes(way) || !/^[a-z0-9]+(?: [a-z0-9]+)*$/i.test(number) ||
+          number.length > 12 || seen.has(key) || city === "-" || city.length > 40 ||
+          !clock.test(time) || (estimate !== "-" && !clock.test(estimate)) ||
+          gate.length > 12 || status.length > 40) return invalid();
+      seen.add(key);
+    }
     return "";
   }
   if (k === "seatMap") {
