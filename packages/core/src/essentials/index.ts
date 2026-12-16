@@ -1,5 +1,9 @@
 /** Studio subset. Always instantiate the original React components. */
 import { wrap } from "../wrap";
+import { Empty } from "../../../../components/bpm/Empty";
+import { SplitView } from "../../../../components/bpm/SplitView";
+import { StateMachine } from "../../../../components/bpm/StateMachine";
+import { FlowDiagram } from "../../../../components/bpm/FlowDiagram";
 import { DrillDown } from "../../../../components/bpm/DrillDown";
 import { OrgChart } from "../../../../components/bpm/OrgChart";
 import { JsonEditor } from "../../../../components/bpm/JsonEditor";
@@ -90,6 +94,10 @@ import { ConfirmModal } from "../../../../components/bpm/ConfirmModal";
 import { Title as StudioTitle } from "../StudioTitle";
 
 export const bpm = {
+  empty: wrap(Empty),
+  splitView: wrap(SplitView),
+  stateMachine: wrap(StateMachine),
+  flowDiagram: wrap(FlowDiagram),
   drillDown: wrap(DrillDown),
   orgChart: wrap(OrgChart),
   jsonEditor: wrap(JsonEditor),

@@ -2,6 +2,50 @@ import React, { useState } from "react";
 import { bpm, BpmI18nProvider } from "@blueprint-modular/core/essentials";
 import { essentials, problem } from "./essentials.js";
 import { number, rows } from "./engine.js";
+// A change of rows remounts this local preview, so old selections never
+// acquire a different meaning. IDs keep long names clear of the SVG edges.
+function LocalSteps({ rows, linear, t }) {
+  const names = [...new Set(rows.flatMap(([from, , to]) => [from, to]))];
+  const id = name => String(names.indexOf(name) + 1);
+  const states = names.map(id);
+  const [current, setCurrent] = useState("1");
+  const transitions = rows.map(([from, label, to]) => ({ from: id(from), label, to: id(to) }));
+  const next = transitions.find(edge => edge.from === current);
+  function onTransition(from, to) {
+    if (transitions.some(edge => edge.from === from && edge.to === to))
+      setCurrent(active => active === from ? to : active);
+  }
+  const props = { currentState: current, onTransition };
+  return (
+    <div className="local-steps">
+      <div className="steps-key">
+        <p role="status">{t("Simulation locale", "Local simulation")} · {names[Number(current) - 1]}</p>
+        <ol>
+          {names.map(name => <li key={name} aria-current={id(name) === current ? "step" : undefined}>{name}</li>)}
+        </ol>
+        <details>
+          <summary>{t("Voir les transitions", "View transitions")}</summary>
+          <ul>
+            {rows.map(([from, action, to], i) => <li key={i}>{from} → {to} · {action}</li>)}
+          </ul>
+        </details>
+      </div>
+      <div className="steps-actions">
+        {linear ? <>
+          {bpm.flowDiagram({
+            ...props,
+            direction: "vertical",
+            states: states.map(value => ({ value, label: value, terminal: value === states.at(-1) })),
+            transitions: transitions.map(edge => ({ ...edge, label: "" })),
+          })}
+          {next && <button type="button" onClick={() => onTransition(current, next.to)}>{next.label}</button>}
+        </> : bpm.stateMachine({ ...props, states, transitions, width: 260, height: 260 })}
+        <button type="button" onClick={() => setCurrent("1")}>{t("Recommencer", "Restart")}</button>
+      </div>
+    </div>
+  );
+}
+
 export function Essential({ x, p, t }) {
   const [state, set] = useState(null);
   const d = essentials[x.type],
@@ -45,6 +89,15 @@ export function Essential({ x, p, t }) {
   );
   function view() {
     switch (k) {
+      case "empty":
+        return bpm.empty({ children: label });
+      case "splitView": {
+        const pane = ([title, text]) => <div className="split-pane"><strong>{title}</strong><p>{text}</p></div>;
+        return wrap(bpm.splitView({ left: pane(r[0]), right: pane(r[1]) }));
+      }
+      case "flowDiagram":
+      case "stateMachine":
+        return wrap(<LocalSteps key={x.lines} rows={r} linear={k === "flowDiagram"} t={t} />);
       case "orgChart":
         return wrap(<React.Fragment key={x.lines}>
           {bpm.orgChart({

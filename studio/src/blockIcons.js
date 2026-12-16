@@ -1,4 +1,5 @@
 import {
+  Waypoints, Workflow, SeparatorVertical, RectangleHorizontal,
   Network, ListEnd, Factory, Thermometer, MapPinned, LayoutDashboard,
   Type,
   FileJson,
@@ -174,6 +175,10 @@ export const blockIcons = Object.freeze({
   ui_machineStatus: Factory,
   ui_sensorGrid: Thermometer,
   ui_mapLegend: MapPinned,
+  ui_empty: RectangleHorizontal,
+  ui_splitView: SeparatorVertical,
+  ui_flowDiagram: Workflow,
+  ui_stateMachine: Waypoints,
   ui_orgChart: Network,
   ui_drillDown: ListEnd,
   ui_treemap: LayoutDashboard,

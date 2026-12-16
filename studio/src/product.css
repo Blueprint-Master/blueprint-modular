@@ -1000,3 +1000,57 @@ fieldset button {
 .ui_orgChart .bpm-org-node {
   width: min(210px, 100%);
 }
+
+.essential .split-pane,
+.essential .local-steps {
+  padding: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.ui_splitView [role="separator"]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+.essential .local-steps {
+  --bpm-border-strong: color-mix(in srgb, var(--text) 48%, var(--paper));
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  background: var(--bpm-bg-secondary);
+  border-radius: var(--bpm-radius);
+}
+.local-steps [aria-current="step"] {
+  font-weight: bold;
+}
+.local-steps summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
+.local-steps .steps-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  justify-items: start;
+}
+.local-steps .bpm-flow-diagram svg {
+  max-width: 240px;
+}
+.local-steps svg text {
+  font-size: 15px;
+}
+.local-steps button {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--bpm-border-strong);
+  border-radius: var(--bpm-radius-sm);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.local-steps .steps-actions > button:first-of-type {
+  background: var(--accent);
+  color: var(--on);
+}
+.ui_stateMachine .local-steps .steps-actions > button {
+  background: transparent;
+  color: var(--text);
+}

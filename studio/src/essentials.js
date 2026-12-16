@@ -17,6 +17,25 @@ const titleBody = {
   body: "La lumière évolue avec les saisons.",
 };
 const list = {
+  empty: [
+    "Espace réservé", 1, { title: "Zone disponible" },
+    "Message de remplacement.",
+  ],
+  splitView: [
+    "Deux volets", 1,
+    { title: "Comparaison", lines: "Hier | 12 pièces\nAujourd’hui | 15 pièces" },
+    "Deux lignes au format Titre | Texte. Titres distincts, 80 caractères par champ.",
+  ],
+  flowDiagram: [
+    "Diagramme de flux", 2,
+    { title: "Fabrication", lines: "Plan | Découper | Pièces\nPièces | Assembler | Objet" },
+    "Simulation locale. Recommencer et Restart sont réservés. Départ | Action | Arrivée, une étape par ligne. Suite sans retour, 6 états au plus. 28 caractères par état et 36 par action.",
+  ],
+  stateMachine: [
+    "Machine à états", 2,
+    { title: "Atelier", lines: "Libre | Commencer | En cours\nEn cours | Suspendre | Pause\nPause | Reprendre | En cours\nEn cours | Terminer | Libre" },
+    "Simulation locale. Recommencer et Restart sont réservés. Départ | Action | Arrivée. Départ déjà atteint après la première ligne. Action et destination uniques par départ, sans boucle sur soi. 6 états de 28 caractères, 10 actions de 36 caractères au plus.",
+  ],
   orgChart: [
     "Organigramme", 2,
     { title: "Organisation de l’atelier", lines: "Atelier | Coordination | —\nConception | Dessin | Atelier\nFaçonnage | Production | Atelier" },
@@ -608,6 +627,32 @@ export function problem(x, r, num) {
       return invalid();
     if (k === "filterPanel" && new Set(r.map(([, category]) => category)).size > 12)
       return invalid();
+  }
+  if (k === "splitView" || k === "flowDiagram" || k === "stateMachine") {
+    const fold = s => s.normalize("NFC").toLowerCase();
+    if (k === "splitView") {
+      if (n !== 2 || r.some(row => row.length !== 2 || row.some(s => s.length > 80)) ||
+          fold(r[0][0]) === fold(r[1][0])) return invalid();
+      return "";
+    }
+    if (n > 10 || r.some(row => row.length !== 3)) return invalid();
+    const reached = new Map(), outgoing = new Map();
+    for (const [i, [from, action, to]] of r.entries()) {
+      if (["recommencer", "restart"].includes(fold(action))) return invalid();
+      if (from.length > 28 || to.length > 28 || action.length > 36) return invalid();
+      if (!i) reached.set(fold(from), from);
+      if (reached.get(fold(from)) !== from || from === to ||
+          (reached.has(fold(to)) && reached.get(fold(to)) !== to)) return invalid();
+      if (k === "flowDiagram" && (reached.has(fold(to)) || (i && r[i-1][2] !== from)))
+        return invalid();
+      const edges = outgoing.get(from) || [];
+      if (edges.some(edge => edge.to === to || fold(edge.action) === fold(action)))
+        return invalid();
+      edges.push({ action, to });
+      outgoing.set(from, edges);
+      reached.set(fold(to), to);
+    }
+    return reached.size <= 6 ? "" : invalid();
   }
   if (k === "orgChart" || k === "drillDown") {
     const org = k === "orgChart";
