@@ -16,6 +16,7 @@ for (const name of links.keys())
   if (!describe(name)) throw Error("Référence Core absente · " + name);
 const object = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const simulated = new Set([
+  "ui_approvalFlow",
   "ui_flowDiagram",
   "ui_stateMachine",
   "ui_machineStatus",

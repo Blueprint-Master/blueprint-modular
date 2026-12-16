@@ -118,3 +118,20 @@ test("syncStatus · le choix modifie la simulation sans promettre de synchronisa
     assert.throws(() => item({ onRetry: "reload" }));
   }
 });
+
+test("approvalFlow never offers remote approval or accepts supplied outcomes", () => {
+  const name = "bpm.approvalFlow";
+  for (const target of catalogue().targets) {
+    const proposal = prepare(target, [name]);
+    assert.equal(proposal.steps[0].action, "sample");
+    assert.equal(proposal.example, null);
+    assert.deepEqual(proposal.controls, []);
+    const item = fields => check({ target, title: "Test", components: [{ name, fields }] }).items[0];
+    const fields = { title: "Projet", lines: "Édition\nProduction" };
+    assert.equal(item(fields).sampleOnly, true);
+    for (const lines of ["A", "A\n a ", "É\ne\u0301", "A|approved\nB", "A\nB\nC\nD\nE\nF\nG", "A\n"+"B".repeat(41)])
+      assert.throws(() => item({ ...fields, lines }));
+    for (const key of ["status", "onApprove", "onReject", "steps"])
+      assert.throws(() => item({ ...fields, [key]: "approved" }));
+  }
+});

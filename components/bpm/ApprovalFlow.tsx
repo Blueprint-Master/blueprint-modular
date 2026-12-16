@@ -31,7 +31,7 @@ function initial(s: string): string {
   return s.trim().slice(0, 1).toUpperCase() || "?";
 }
 function stageKey(steps: ApprovalStep[]): string {
-  return JSON.stringify(steps.map(s => [s.id, s.approver, s.status]));
+  return JSON.stringify(steps.map(s => [s.id, s.approver, s.role, s.status]));
 }
 
 /**
@@ -59,6 +59,9 @@ export function ApprovalFlow({
   className = "",
 }: ApprovalFlowProps) {
   const en = useBpmLocale() === "en";
+  const labels = en
+    ? { pending: "Pending", approved: "Approved", rejected: "Rejected", skipped: "Skipped" }
+    : { pending: "En attente", approved: "Approuvé", rejected: "Rejeté", skipped: "Ignoré" };
   const decision = approvalDecision(steps);
   const currentId = decision.stepId;
   // A draft belongs to the stage (not to the whole circuit). Reset it even if
@@ -80,7 +83,7 @@ export function ApprovalFlow({
   const direction = dirProp ?? (steps.length < 5 ? "horizontal" : "vertical");
 
   return (
-    <div className={`bpm-approval-flow ${className}`.trim()} role="list" aria-label="Circuit de validation">
+    <div className={`bpm-approval-flow ${className}`.trim()} role="list" aria-label={en ? "Approval flow" : "Circuit de validation"}>
       {(onApprove || onReject) && (decision.kind === "rejected" || decision.kind === "inconsistent") && (
         <p role="status">{decision.kind === "rejected"
           ? en ? "The circuit is blocked by a rejection." : "Le circuit est bloqué par un rejet."
@@ -128,7 +131,7 @@ export function ApprovalFlow({
               </div>
               <div style={{ fontSize: 12, fontWeight: 600, marginTop: 6, textAlign: "center" }}>{s.approver}</div>
               {s.role && <div style={{ fontSize: 10, color: "var(--bpm-text-secondary)" }}>{s.role}</div>}
-              <div style={{ fontSize: 10, marginTop: 4, color: "var(--bpm-text-secondary)" }}>{s.status}</div>
+              <div style={{ fontSize: 10, marginTop: 4, color: "var(--bpm-text-secondary)" }}>{labels[s.status]}</div>
               {decision.kind === "ready" && s.id === currentId && (onApprove || onReject) && (
                 <div style={{ marginTop: 8, width: "100%" }}>
                   {showCommentInput && (
@@ -136,7 +139,8 @@ export function ApprovalFlow({
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
                       rows={2}
-                      placeholder="Commentaire"
+                      aria-label={en ? "Comment" : "Commentaire"}
+                      placeholder={en ? "Comment" : "Commentaire"}
                       style={{
                         width: "100%",
                         fontSize: 12,
@@ -149,7 +153,7 @@ export function ApprovalFlow({
                       }}
                     />
                   )}
-                  <div style={{ display: "flex", gap: 6, justifyContent: "center" }}>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
                     {onApprove && (
                       <button
                         type="button"
@@ -164,7 +168,7 @@ export function ApprovalFlow({
                           cursor: "pointer",
                         }}
                       >
-                        Approuver
+                        {en ? "Approve" : "Approuver"}
                       </button>
                     )}
                     {onReject && (
@@ -181,7 +185,7 @@ export function ApprovalFlow({
                           cursor: "pointer",
                         }}
                       >
-                        Rejeter
+                        {en ? "Reject" : "Rejeter"}
                       </button>
                     )}
                   </div>

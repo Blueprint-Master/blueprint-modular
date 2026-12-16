@@ -22,6 +22,12 @@ const list = {
     { title: "Choisir un atelier", lines: "Envie ? | Dessiner | Croquis\nEnvie ? | Imprimer | Gravure" },
     "Question | Choix | Destination. Commencer par la racine, introduire chaque destination une seule fois. Deux choix ou plus par question, six nœuds maximum. Exploration locale sans exécution.",
   ],
+  approvalFlow: [
+    "Circuit de validation", 4,
+    { title: "Bon à tirer", lines: "Rédaction\nMaquette\nImpression" },
+    "Simulation locale sans autorisation, envoi ni sauvegarde. Deux à six fonctions distinctes de 40 caractères maximum, une par ligne, sans nom personnel ni statut.",
+    { lines: "Fonctions dans l’ordre" },
+  ],
   wizardForm: [
     "Formulaire par étapes", 4,
     { title: "Préparer une séance", lines: "Atelier | Croquis | Gravure\nHoraire | Matin | Après-midi" },
@@ -678,6 +684,12 @@ export function problem(x, r, num) {
     if (x.body === "sum" && groups.size * columns.size !== pairs.size)
       return "Somme impossible avec des couples absents. Compléter les mesures sans inventer de zéro.";
     return "";
+  }
+  if (k === "approvalFlow") {
+    const roles = r.map(([role]) => role.normalize("NFC").toLowerCase());
+    return n >= 2 && n <= 6 && new Set(roles).size === n &&
+      r.every(row => row.length === 1 && row[0].length <= 40)
+      ? "" : invalid();
   }
   if (k === "wizardForm") {
     const distinct = labels => new Set(labels.map(s => s.normalize("NFC").toLowerCase())).size === labels.length;

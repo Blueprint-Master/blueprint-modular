@@ -1,5 +1,6 @@
 /** Studio subset. Always instantiate the original React components. */
 import { wrap } from "../wrap";
+import { ApprovalFlow } from "../../../../components/bpm/ApprovalFlow";
 import { DecisionTree } from "../../../../components/bpm/DecisionTree";
 import { WizardForm } from "../../../../components/bpm/WizardForm";
 import { DataExplorer } from "../../../../components/bpm/DataExplorer";
@@ -99,6 +100,7 @@ import { Title as StudioTitle } from "../StudioTitle";
 
 export const bpm = {
   decisionTree: wrap(DecisionTree),
+  approvalFlow: wrap(ApprovalFlow),
   wizardForm: wrap(WizardForm),
   dataExplorer: wrap(DataExplorer),
   pivotTable: wrap(PivotTable),

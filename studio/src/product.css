@@ -1146,3 +1146,19 @@ fieldset button {
 }
 .guided .bpm-decision-branch { min-width: 0; }
 .guided .bpm-decision-branch button { max-width: 100%; }
+.local-approval {
+  --bpm-success: var(--accent);
+  --bpm-error: var(--text);
+  --bpm-radius-sm: var(--radius, 8px);
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+.local-approval > p:first-child { padding: 8px; background: var(--soft); }
+.local-approval .bpm-approval-flow [aria-hidden] {
+  margin: 4px auto !important;
+  align-self: center !important;
+}
+.local-approval button { font-size: inherit !important; }
+.local-approval button:disabled { opacity: .55; cursor: default; }
+.local-approval [role="status"]:empty { margin: -6px 0; }

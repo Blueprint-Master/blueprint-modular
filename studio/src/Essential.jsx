@@ -100,6 +100,29 @@ function LocalWizard({ rows, t }) {
   </div>;
 }
 
+function LocalApproval({ rows, t }) {
+  // Core owns eligibility. Only local outcomes can be recorded in this example.
+  const [results, setResults] = useState([]);
+  const steps = rows.map(([approver], i) => ({
+    id: String(i), approver, status: results[i] ?? "pending",
+  }));
+  const decide = status => id => setResults(previous =>
+    id === String(previous.length) && !previous.includes("rejected")
+      ? [...previous, status] : previous);
+  return <div className="local-approval">
+    <p>{t("Simulation locale · aucun envoi ni sauvegarde", "Local simulation · nothing sent or saved")}</p>
+    {bpm.approvalFlow({
+      steps, direction: "vertical", showCommentInput: false,
+      onApprove: decide("approved"), onReject: decide("rejected"),
+    })}
+    <p role="status">{results.length === steps.length && !results.includes("rejected")
+      ? t("Simulation terminée", "Simulation complete") : ""}</p>
+    <button type="button" disabled={!results.length} onClick={() => setResults([])}>
+      {t("Recommencer", "Restart")}
+    </button>
+  </div>;
+}
+
 export function Essential({ x, p, t }) {
   const [state, set] = useState(null);
   const d = essentials[x.type],
@@ -145,6 +168,8 @@ export function Essential({ x, p, t }) {
     switch (k) {
       case "decisionTree":
         return wrap(<GuidedChoice key={x.lines} rows={r} t={t} />);
+      case "approvalFlow":
+        return wrap(<LocalApproval key={JSON.stringify([label, x.lines])} rows={r} t={t} />);
       case "wizardForm":
         return wrap(<LocalWizard key={x.lines} rows={r} t={t} />);
       case "dataExplorer": {

@@ -1,3 +1,4 @@
+import { BpmI18nProvider } from "../../../components/bpm/i18n";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import React from "react";
@@ -54,5 +55,39 @@ describe("sequential approval: declared conditions are not authorisation", () =>
   it("does not offer an action when no adapter is supplied", () => {
     const { queryAllByRole } = render(<ApprovalFlow steps={[{ id: "one", approver: "Marie", status: "pending" }]} />);
     expect(queryAllByRole("button")).toHaveLength(0);
+  });
+});
+
+describe("approval role and locale", () => {
+  const stage = (): ApprovalStep => ({ id: "1", approver: "A", role: "Editor", status: "pending" });
+
+  it("does not submit after an in-place role change before render", () => {
+    const steps = [stage()];
+    const approve = vi.fn();
+    const ui = render(<ApprovalFlow steps={steps} onApprove={approve} />);
+    steps[0].role = "Publisher";
+    fireEvent.click(ui.getByRole("button"));
+    expect(approve).not.toHaveBeenCalled();
+  });
+
+  it("discards a draft when the same person acts in a different role", () => {
+    const steps = [stage()];
+    const view = () => <ApprovalFlow steps={steps} onReject={vi.fn()} />;
+    const ui = render(view());
+    fireEvent.change(ui.getByRole("textbox"), { target: { value: "draft" } });
+    steps[0].role = "Publisher";
+    ui.rerender(view());
+    expect((ui.getByRole("textbox") as HTMLTextAreaElement).value).toBe("");
+  });
+
+  it("names the circuit and actions in the selected language", () => {
+    const ui = render(<BpmI18nProvider locale="en">
+      <ApprovalFlow steps={[stage()]} onApprove={vi.fn()} onReject={vi.fn()} />
+    </BpmI18nProvider>);
+    ui.getByRole("list", { name: "Approval flow" });
+    ui.getByRole("textbox", { name: "Comment" });
+    ui.getByRole("button", { name: "Approve" });
+    ui.getByRole("button", { name: "Reject" });
+    ui.getByText("Pending");
   });
 });

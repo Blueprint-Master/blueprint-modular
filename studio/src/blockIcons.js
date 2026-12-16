@@ -1,5 +1,5 @@
 import {
-  GitFork, ClipboardList,
+  Stamp, GitFork, ClipboardList,
   FileSearch, TableColumnsSplit,
   Waypoints, Workflow, SeparatorVertical, RectangleHorizontal,
   Network, ListEnd, Factory, Thermometer, MapPinned, LayoutDashboard,
@@ -178,6 +178,7 @@ export const blockIcons = Object.freeze({
   ui_sensorGrid: Thermometer,
   ui_mapLegend: MapPinned,
   ui_decisionTree: GitFork,
+  ui_approvalFlow: Stamp,
   ui_wizardForm: ClipboardList,
   ui_dataExplorer: FileSearch,
   ui_pivotTable: TableColumnsSplit,

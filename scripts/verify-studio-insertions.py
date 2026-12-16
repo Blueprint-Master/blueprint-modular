@@ -30,7 +30,7 @@ def verify(browser, host, names):
         "masterDetail", "filterPanel", "codeEditor", "jsonEditor",
         "container", "treeview", "scrollContainer",
         "dataExplorer", "pivotTable",
-        "decisionTree", "wizardForm",
+        "decisionTree", "wizardForm", "approvalFlow",
         "empty", "splitView", "flowDiagram", "stateMachine",
         "orgChart", "drillDown", "machineStatus", "sensorGrid", "mapLegend", "treemap",
     )}
