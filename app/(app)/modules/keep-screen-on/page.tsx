@@ -82,8 +82,8 @@ export default function KeepScreenOnPage() {
               </div>
 
               {error && (
-                <p className="text-sm mb-4" style={{ color: "var(--bpm-status-error, #dc2626)" }}>
-                  {error.message || str.wakeLockErrorFallback}
+                <p role="alert" className="text-sm mb-4" style={{ color: "var(--bpm-status-error, #dc2626)" }}>
+                  {str.wakeLockErrorFallback}
                 </p>
               )}
 

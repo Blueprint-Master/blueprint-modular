@@ -152,5 +152,7 @@ def verify(origin):
             page = context.new_page()
             page.set_default_timeout(10000)
             check_interactions(page, origin)
+            from module_local_browser import verify_local_modules
+            verify_local_modules(browser, origin)
         finally:
             browser.close()

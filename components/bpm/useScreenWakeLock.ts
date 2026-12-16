@@ -17,7 +17,7 @@ export function useScreenWakeLock() {
 
   useEffect(() => {
     let disposed = false;
-    let pending = false;
+    let pending: symbol | null = null;
     let lock: WakeLockSentinel | null = null;
     const end = duration > 0 ? Date.now() + duration * 60_000 : null;
     setActive(false);
@@ -35,15 +35,17 @@ export function useScreenWakeLock() {
 
     async function acquire() {
       if (disposed || !timeRemaining() || document.visibilityState !== "visible" || pending || lock) return;
-      pending = true;
+      const attempt = Symbol();
+      pending = attempt;
       try {
         const acquired = await navigator.wakeLock.request("screen");
-        if (disposed || !timeRemaining() || document.visibilityState !== "visible") {
+        if (disposed || pending !== attempt || !timeRemaining() || document.visibilityState !== "visible") {
           await acquired.release();
           return;
         }
         if (acquired.released) return;
         lock = acquired;
+        setError(null);
         setActive(true);
         acquired.addEventListener("release", () => {
           if (disposed || lock !== acquired) return;
@@ -51,23 +53,40 @@ export function useScreenWakeLock() {
           setActive(false);
         }, { once: true });
       } catch (reason) {
-        if (!disposed) {
+        if (!disposed && pending === attempt) {
           setError(reason instanceof Error ? reason : new Error());
           setActive(false);
         }
       } finally {
-        pending = false;
+        if (pending === attempt) pending = null;
+      }
+    }
+
+    function release() {
+      // Detach first. Late requests and OS release events belong to the old tab state.
+      pending = null;
+      const previous = lock;
+      lock = null;
+      if (previous) void previous.release().catch(() => {});
+    }
+
+    function onVisibilityChange() {
+      if (document.visibilityState === "visible") {
+        void acquire();
+      } else {
+        release();
+        setActive(false);
       }
     }
 
     void acquire();
     const interval = end === null ? undefined : setInterval(timeRemaining, 1000);
-    document.addEventListener("visibilitychange", acquire);
+    document.addEventListener("visibilitychange", onVisibilityChange);
     return () => {
       disposed = true;
       clearInterval(interval);
-      document.removeEventListener("visibilitychange", acquire);
-      if (lock) void lock.release().catch(() => {});
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+      release();
     };
   }, [supported, duration, retry]);
 

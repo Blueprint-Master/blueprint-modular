@@ -51,37 +51,43 @@ type ToastContextValue = {
 const ToastContext = createContext<ToastContextValue | null>(null);
 
 export function ToastProvider({ children }: { children: React.ReactNode }) {
-  const [toasts, setToasts] = useState<ToastItem[]>([]);
+  type TimedToast = ToastItem & { duration: number };
+  const [toasts, setToasts] = useState<TimedToast[]>([]);
   const { addNotification } = useNotificationHistory();
 
+  const visible = React.useRef<TimedToast[]>([]);
+  const nextId = React.useRef(0);
+
+  const removeToast = React.useCallback((id: number) => {
+    visible.current = visible.current.filter(item => item.id !== id);
+    setToasts(visible.current);
+  }, []);
+
+  // The history event can arrive synchronously from showToast. Reserve the
+  // slot before dispatch, so the echo cannot replace the requested duration.
+  const enqueue = React.useCallback((item: Omit<ToastItem, "id">, duration: number) => {
+    if (visible.current.some(t => t.message === item.message && t.type === item.type &&
+        t.title === item.title && t.pageName === item.pageName)) return false;
+    const id = ++nextId.current;
+    visible.current = [...visible.current, { ...item, id, duration }];
+    setToasts(visible.current);
+    return true;
+  }, []);
+
   useEffect(() => {
-    const handler = (e: Event) => {
-      const ev = e as CustomEvent<ToastItem>;
-      const d = ev.detail;
+    const handler = (event: Event) => {
+      const d = (event as CustomEvent<ToastItem>).detail;
       if (!d?.message) return;
-      setToasts((prev) => {
-        const isDuplicate = prev.some(
-          (t) => t.message === d.message && t.type === d.type && t.title === d.title && t.pageName === d.pageName
-        );
-        if (isDuplicate) return prev;
-        const id = typeof d.id === "number" ? d.id : Date.now();
-        const item: ToastItem = {
-          id,
-          message: d.message,
-          type: d.type ?? "info",
-          title: d.title ?? null,
-          pageName: d.pageName ?? null,
-          pageIcon: d.pageIcon ?? null,
-        };
-        setTimeout(() => {
-          setToasts((current) => current.filter((t) => t.id !== id));
-        }, TOAST_DURATION_MS);
-        return [...prev, item];
-      });
+      enqueue({
+        message: d.message, type: d.type ?? "info", title: d.title ?? null,
+        pageName: d.pageName ?? null, pageIcon: d.pageIcon ?? null,
+      }, TOAST_DURATION_MS);
     };
     window.addEventListener("bpm-notification-toast", handler);
-    return () => window.removeEventListener("bpm-notification-toast", handler);
-  }, []);
+    return () => {
+      window.removeEventListener("bpm-notification-toast", handler);
+    };
+  }, [enqueue]);
 
   const showToast = (
     message: string,
@@ -92,26 +98,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     pageIcon: string | null = null,
     level: number | null = null
   ) => {
-    setToasts((prev) => {
-      const isDuplicate = prev.some(
-        (t) => t.message === message && t.type === type && t.title === title && t.pageName === pageName
-      );
-      if (isDuplicate) return prev;
-
-      const id = Date.now();
-      const notificationLevel = level ?? getNotificationLevel({ type, title, pageName, message });
-      addNotification({ message, type, title, pageName, pageIcon, level: notificationLevel });
-
-      setTimeout(() => {
-        setToasts((current) => current.filter((t) => t.id !== id));
-      }, duration);
-
-      return [...prev, { id, message, type, title, pageName, pageIcon }];
-    });
-  };
-
-  const removeToast = (id: number) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
+    if (!enqueue({ message, type, title, pageName, pageIcon }, duration)) return;
+    const notificationLevel = level ?? getNotificationLevel({ type, title, pageName, message });
+    addNotification({ message, type, title, pageName, pageIcon, level: notificationLevel });
   };
 
   return (
@@ -119,11 +108,22 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       {children}
       <div className="bpm-toast-container">
         {toasts.map((toast) => (
-          <Toast key={toast.id} {...toast} onClose={() => removeToast(toast.id)} />
+          <TimedToastView key={toast.id} item={toast} remove={removeToast} />
         ))}
       </div>
     </ToastContext.Provider>
   );
+}
+
+function TimedToastView({ item, remove }: {
+  item: ToastItem & { duration: number };
+  remove: (id: number) => void;
+}) {
+  useEffect(() => {
+    const timer = setTimeout(() => remove(item.id), item.duration);
+    return () => clearTimeout(timer);
+  }, [item, remove]);
+  return <Toast {...item} onClose={() => remove(item.id)} />;
 }
 
 export function useToast(): ToastContextValue {

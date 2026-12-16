@@ -11,14 +11,14 @@ export type NotificationPayload = {
 };
 
 const LEVEL_RULES: { level: 1 | 2 | 3; match: (ctx: NotificationPayload) => boolean }[] = [
+  { level: 1, match: ({ type }) => type === "error" },
+  { level: 2, match: ({ type }) => type === "warning" },
   { level: 3, match: ({ title }) => title === "Paramètre sauvegardé" },
   { level: 3, match: ({ pageName, title }) => pageName === "Paramètres" && (title?.includes?.("sauvegardé") ?? false) },
   { level: 3, match: ({ title }) => title === "Avatar sauvegardé" || title === "Avatar supprimé" },
   { level: 3, match: ({ title }) => title === "Logo sauvegardé" || title === "Logo supprimé" },
   { level: 3, match: ({ type }) => type === "info" },
   { level: 2, match: ({ type }) => type === "success" },
-  { level: 2, match: ({ type }) => type === "warning" },
-  { level: 1, match: ({ type }) => type === "error" },
 ];
 
 export function getNotificationLevel(params: NotificationPayload): 1 | 2 | 3 {

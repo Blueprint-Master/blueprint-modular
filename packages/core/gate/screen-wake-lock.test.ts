@@ -65,3 +65,56 @@ it("starts disabled and detects unavailable browser support", () => {
   expect(result.current.duration).toBe(0);
   expect(request).not.toHaveBeenCalled();
 });
+
+function visibility(state: DocumentVisibilityState) {
+  vi.spyOn(document, "visibilityState", "get").mockReturnValue(state);
+  document.dispatchEvent(new Event("visibilitychange"));
+}
+
+it("clears a past error after a successful foreground grant", async () => {
+  request.mockRejectedValueOnce(new Error("denied")).mockResolvedValueOnce(new Sentinel());
+  const { result } = renderHook(useScreenWakeLock);
+  await act(async () => result.current.chooseDuration(5));
+  expect(result.current.error).toBeTruthy();
+  await act(async () => visibility("hidden"));
+  await act(async () => visibility("visible"));
+  expect(result.current.active).toBe(true);
+  expect(result.current.error).toBeNull();
+});
+
+it("releases on hide even without an OS event and retains the deadline", async () => {
+  const first = new Sentinel();
+  request.mockResolvedValueOnce(first).mockResolvedValueOnce(new Sentinel());
+  const { result } = renderHook(useScreenWakeLock);
+  await act(async () => result.current.chooseDuration(5));
+  await act(async () => visibility("hidden"));
+  expect(result.current.active).toBe(false);
+  expect(first.release).toHaveBeenCalledOnce();
+  await act(async () => { vi.advanceTimersByTime(35_000); visibility("visible"); });
+  expect(result.current.active).toBe(true);
+  expect(result.current.remainingSeconds).toBe(265);
+});
+
+it("ignores an obsolete refusal even when the new grant is already active", async () => {
+  let refuse!: (e: Error) => void;
+  request.mockImplementationOnce(() => new Promise((_, reject) => { refuse = reject; }))
+    .mockResolvedValueOnce(new Sentinel());
+  const { result } = renderHook(useScreenWakeLock);
+  await act(async () => result.current.chooseDuration(-1));
+  await act(async () => visibility("hidden"));
+  await act(async () => visibility("visible"));
+  await act(async () => refuse(new Error("late")));
+  expect(request).toHaveBeenCalledTimes(2);
+  expect(result.current.active).toBe(true);
+  expect(result.current.error).toBeNull();
+});
+
+it("never reacquires a timed session that expired in the background", async () => {
+  request.mockResolvedValueOnce(new Sentinel());
+  const { result } = renderHook(useScreenWakeLock);
+  await act(async () => result.current.chooseDuration(5));
+  await act(async () => visibility("hidden"));
+  await act(async () => { vi.setSystemTime(Date.now() + 301_000); visibility("visible"); });
+  expect(result.current.duration).toBe(0);
+  expect(request).toHaveBeenCalledOnce();
+});
