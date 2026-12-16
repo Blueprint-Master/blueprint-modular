@@ -1263,3 +1263,24 @@ fieldset button {
   text-align: start;
 }
 .essential .local-text-file [role="status"] { margin-block: .6rem; }
+
+.essential .flight-profile {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.essential .flight-profile > section {
+  --bpm-text-primary: #f1f5f9;
+  --bpm-text-secondary: #cbd5e1;
+  --bpm-border: #475569;
+  --bpm-surface: #101b33;
+}
+.essential .flight-profile :is(select, label) { width: 100%; min-width: 0; }
+.essential .flight-profile summary { cursor: pointer; min-height: 44px; padding-block: 12px; }
+.essential .flight-profile svg [role="button"]:focus-visible circle:last-child {
+  stroke: white; stroke-width: 4;
+}
+@container (max-width: 590px) {
+  .essential .flight-profile svg text { font-size: 19px; }
+  .essential .flight-profile svg g[role="button"] circle:last-child { r: 7px; }
+  .essential .flight-profile svg g[aria-pressed="true"] circle:last-child { r: 12px; }
+}

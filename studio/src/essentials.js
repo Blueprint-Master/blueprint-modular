@@ -31,6 +31,12 @@ const list = {
     "Une extension parmi txt, md ou csv. Limite entière de 1 à 64 Kio. Texte brut UTF-8, sans envoi ni sauvegarde.",
     { body: "Extension", value: "Limite (Kio)" },
   ],
+  flightProfile: [
+    "Profil de vol", 4,
+    { title: "Profil de vol", lines: "Départ | 0 | 250\nMontée | 10 | 1800\nPlateau | 24 | 1800\nArrivée | 40 | 450" },
+    "2 à 50 points. Nom unique (40 caractères max.) | Minute entière croissante (0 à 99999) | Altitude entière en mètres (−9999 à 99999). Série locale sans télémétrie.",
+    { lines: "Points du profil" },
+  ],
   relationGraph: [
     "Graphe de relations", 4,
     { title: "Circuit de fabrication", lines: "Atelier | fabrique | Pièce\nPièce | rejoint | Montage\nContrôle | vérifie | Montage\nMontage | livre | Dépôt" },
@@ -767,6 +773,24 @@ export function problem(x, r, num) {
   if (k === "fileUploader")
     return x.title.trim() && ["txt", "md", "csv"].includes(x.body) &&
       /^[1-9]\d?$/.test(x.value) && v <= 64 ? "" : invalid();
+  if (k === "flightProfile") {
+    if (!x.title.trim() || n < 2 || n > 50) return invalid();
+    const seen = new Set();
+    let previous = -1;
+    for (const [i, row] of r.entries()) {
+      const [name, minute, altitude] = row;
+      const key = name.normalize("NFC").replace(/\p{Default_Ignorable_Code_Point}/gu, "")
+        .trim().replace(/\s+/gu, " ").toLowerCase();
+      if (row.length !== 3 || !key || [...name].length > 40 || seen.has(key) ||
+          !/^\d+$/.test(minute) || !/^-?\d+$/.test(altitude) ||
+          num(minute) <= previous || num(minute) > 99999 ||
+          num(altitude) < -9999 || num(altitude) > 99999)
+        return "Point " + (i + 1) + " · " + invalid();
+      seen.add(key);
+      previous = num(minute);
+    }
+    return "";
+  }
   if (k === "relationGraph") {
     if (!x.title.trim() || n > 12) return invalid();
     const nodes = new Map(), pairs = new Set();

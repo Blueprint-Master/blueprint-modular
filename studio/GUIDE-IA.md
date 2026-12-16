@@ -106,3 +106,7 @@ Ici, 85 ms dépassent de 25 ms le repère et le résultat est défavorable. Util
 Pour `bpm.lineChart` et `bpm.barChart`, saisir de 2 à 250 lignes de deux colonnes, par exemple `Lun | 12,5` puis `Mar | 17`. Donner l’unité commune dans `unit`. Dans `bpm.metricRow`, une troisième colonne peut préciser l’unité de chaque mesure. Pour conserver des colonnes supplémentaires, choisir un tableau.
 
 Les champs numériques de Studio attendent des chaînes décimales avec point ou virgule, sans séparateur de milliers. La notation scientifique est possible. Vérifier la précision à la source. Une base non décimale, un dépassement ou un nombre non nul converti en zéro empêchent l’export. Un ancien projet reste ouvrable pour corriger ses données. Ne pas remplacer une observation manquante par zéro.
+
+## Composer un profil de vol local
+
+Pour `bpm.flightProfile`, fournir `title` et `lines`. Chaque point occupe une ligne, par exemple `Départ | 0 | 250` puis `Col | 12 | 1850`. La deuxième cellule est le temps écoulé en minutes entières de 0 à 99999, strictement croissant. La troisième est l’altitude en mètres entiers de −9999 à 99999. Ces bornes limitent le format du graphique. Les noms doivent être distincts, même sans distinction de casse, et contenir de 1 à 40 caractères. Prévoir 2 à 50 points. La sélection est locale. Les lignes relient les observations fournies sans connaître les mesures intermédiaires. Ne pas inventer de points, trier silencieusement, ajouter une colonne d’unité ou présumer une télémétrie.

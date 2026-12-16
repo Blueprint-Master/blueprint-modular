@@ -43,6 +43,10 @@ for (const c of compact.components) {
   );
 }
 assert.equal(byName("skyMap").studio.insertable, false);
+assert.equal(byName("flightProfile").studio.insertable, true);
+assert.equal(byName("flightProfile").studio.sampleOnly, false);
+assert.deepEqual(byName("flightProfile").studio.fields, ["title", "lines"]);
+assert.ok(props("flightProfile").includes("onPointSelect"));
 assert.equal(byName("syncStatus").studio.sampleOnly, true);
 assert.equal(byName("syncStatus").studio.configurable, true);
 assert.deepEqual(byName("syncStatus").studio.fields, ["state"]);

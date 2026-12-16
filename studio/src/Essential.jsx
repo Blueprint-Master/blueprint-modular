@@ -251,6 +251,23 @@ export function Essential({ x, p, t }) {
         return wrap(<LocalImage key={x.image} x={x} width={v} t={t} />);
       case "fileUploader":
         return wrap(<LocalTextFile key={JSON.stringify([label, body, v])} extension={body} limit={v} t={t} />);
+      case "flightProfile":
+        return (
+          <div key={x.lines} className="flight-profile">
+            {bpm.flightProfile({
+              title: label, xUnit: "min", altitudeUnit: "m",
+              xLabel: t("Temps", "Time"),
+              points: r.map(([name, minute, altitude], i) => ({
+                id: String(i), label: name, x: number(minute), altitude: number(altitude),
+              })),
+            })}
+            <details>
+              <summary>{t("Lire les données", "Read the data")}</summary>
+              <ol>{r.map(([name, minute, altitude], i) =>
+                <li key={i}>{name} · {minute} min · {altitude} m</li>)}</ol>
+            </details>
+          </div>
+        );
       case "relationGraph":
         return wrap(<LocalGraph key={x.lines} rows={r} t={t} />);
       case "moonPhase":
