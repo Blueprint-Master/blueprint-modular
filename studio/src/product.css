@@ -530,6 +530,20 @@ hr {
     transition: none !important;
   }
 }
+.storage-warning {
+  padding: 0.75em 1em;
+  margin-bottom: 1em;
+  border-inline-start: 4px solid var(--accent);
+  background: var(--soft);
+  color: var(--text);
+}
+main > .storage-warning {
+  margin: 1em var(--pad);
+}
+.entries button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
 .entries form {
   margin-bottom: 1.3em;
 }
