@@ -27,20 +27,25 @@ def check_inventory(browser, http, origin):
             errors = []
             page.on("pageerror", lambda exc: errors.append(str(exc)))
 
+            # A layout can remount its page during session hydration. Keep the
+            # outage active until the user can actually read the error.
             def outage(route):
+                print("Simulated outage", urlsplit(route.request.url).path, width, flush=True)
                 route.fulfill(status=503, json={})
 
-            page.route(articles + "*", outage, times=1)
+            page.route(articles + "*", outage)
             page.goto(origin + "/modules/newsletter")
             panel = page.locator(".newsletter-page")
             expect(panel.get_by_text("Impossible de charger les articles.", exact=True)).to_be_visible()
             expect(panel.get_by_text("Aucun article", exact=True)).to_have_count(0)
+            page.unroute(articles + "*", outage)
             panel.get_by_role("button", name="Réessayer", exact=True).click()
             row = panel.locator("tbody tr").filter(has_text=title)
             archive = row.get_by_role("button", name="Archiver", exact=True)
             restore = row.get_by_role("button", name="Désarchiver", exact=True)
             archive.click()
             expect(restore).to_be_visible()
+            assert panel.locator(".bpm-table-wrapper").evaluate("el => el.scrollWidth <= el.clientWidth")
             verify_state(True)
             page.reload()
             restore.click()
@@ -49,10 +54,11 @@ def check_inventory(browser, http, origin):
             assert not errors, errors
             print("Inventory journey passed newsletter", width, "fr", flush=True)
 
-            page.route(origin + "/api/asset-manager/config", outage, times=1)
+            page.route(origin + "/api/asset-manager/config", outage)
             hub = origin + "/modules/asset-manager"
             page.goto(hub)
             expect(page.get_by_text("Impossible de charger la configuration du parc.", exact=True)).to_be_visible()
+            page.unroute(origin + "/api/asset-manager/config", outage)
             page.get_by_role("button", name="Réessayer", exact=True).click()
             page.wait_for_url(hub + "/it")
             assets = "/modules/asset-manager/it/assets"

@@ -84,7 +84,12 @@ export default function NewsletterPage() {
       render: (d: unknown) => {
         if (!d) return str.noPublicationDate;
         try {
-          return new Date(String(d)).toLocaleDateString(str.dateLocale, { dateStyle: "short" });
+          return (
+            <>
+              <span className="md:hidden">{str.colPublishedAt} · </span>
+              {new Date(String(d)).toLocaleDateString(str.dateLocale, { dateStyle: "short" })}
+            </>
+          );
         } catch {
           return String(d);
         }
@@ -100,7 +105,7 @@ export default function NewsletterPage() {
             className="rounded px-2 py-0.5 text-xs font-medium"
             style={{
               backgroundColor: archived ? "var(--bpm-text-secondary)" : "var(--bpm-accent-mint)",
-              color: "var(--bpm-bg)",
+              color: archived ? "var(--bpm-bg-primary)" : "#10281f",
             }}
           >
             {archived ? str.statusArchived : str.statusActive}
@@ -118,7 +123,7 @@ export default function NewsletterPage() {
         const isArchiving = archivingId === id;
         const isDeleting = deletingId === id;
         return (
-          <span className="flex items-center gap-2 flex-wrap" onClick={(e) => e.stopPropagation()}>
+          <span className="grid grid-cols-2 gap-2 md:flex md:items-center md:flex-wrap max-md:[&_button]:!min-h-11" onClick={(e) => e.stopPropagation()}>
             <Button size="small" variant="secondary" onClick={() => router.push(`/modules/newsletter/${id}`)}>
               {str.actionView}
             </Button>
@@ -199,7 +204,10 @@ export default function NewsletterPage() {
           description={<>{str.emptyBefore}<strong>{str.emptyStrongNew}</strong>{str.emptyMiddle}<strong>{str.emptyStrongHeader}</strong>{str.emptyAfter}</>}
         />
       ) : (
-        <div className="rounded-lg border overflow-hidden" style={{ borderColor: "var(--bpm-border)" }}>
+        <div className="max-md:[&_table]:block max-md:[&_thead]:sr-only max-md:[&_tbody]:block
+          max-md:[&_tbody_tr]:grid max-md:[&_tbody_tr]:grid-cols-[minmax(0,1fr)_auto]
+          max-md:[&_td:first-child]:col-span-2 max-md:[&_td:first-child]:font-semibold
+          max-md:[&_td:last-child]:col-span-2 [&_td:first-child]:[overflow-wrap:anywhere]">
           <Table
             columns={columns}
             data={data}
