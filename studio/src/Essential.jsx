@@ -247,6 +247,8 @@ export function Essential({ x, p, t }) {
   );
   function view() {
     switch (k) {
+      case "fileUploader":
+        return wrap(<LocalTextFile key={JSON.stringify([label, body, v])} extension={body} limit={v} t={t} />);
       case "relationGraph":
         return wrap(<LocalGraph key={x.lines} rows={r} t={t} />);
       case "moonPhase":
@@ -977,4 +979,40 @@ export function Essential({ x, p, t }) {
       <BpmI18nProvider locale={p.lang}>{view()}</BpmI18nProvider>
     </div>
   );
+}
+
+function LocalTextFile({ extension, limit, t }) {
+  const [result, setResult] = useState(null);
+  const generation = React.useRef(0);
+  function clear() {
+    generation.current++;
+    setResult(null);
+  }
+  async function read(files) {
+    const current = ++generation.current;
+    const file = files[0];
+    if (!file) return setResult({ error: t("Fichier trop volumineux.", "File too large.") });
+    if (!file.name.toLowerCase().endsWith("." + extension))
+      return setResult({ error: t("Extension non acceptée.", "Wrong extension.") });
+    setResult({ pending: true });
+    try {
+      const text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+      if (current !== generation.current) return;
+      if (!text.trim() || /[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(text))
+        return setResult({ error: t("Texte vide ou binaire.", "Empty or binary text.") });
+      setResult({ text, bytes: file.size });
+    } catch {
+      if (current === generation.current)
+        setResult({ error: t("Lecture UTF-8 impossible.", "Cannot read as UTF-8.") });
+    }
+  }
+  return <div className="local-text-file">
+    <p>{t("Lecture locale sans envoi ni sauvegarde", "Read locally without uploading or saving")}
+      {" · ."}{extension} · UTF-8 · {limit} {t("Kio maximum", "KiB maximum")}</p>
+    {bpm.fileUploader({ accept: "." + extension, maxSizeBytes: limit * 1024, onFiles: read })}
+    <div role="status">{result?.pending ? t("Lecture…", "Reading…") :
+      result?.error ?? (result?.text && (result.bytes + t(" octets", " bytes")))}</div>
+    {result?.text && <pre tabIndex={0}>{result.text}</pre>}
+    {result && <button type="button" onClick={clear}>{t("Effacer", "Clear")}</button>}
+  </div>;
 }

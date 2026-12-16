@@ -17,6 +17,12 @@ const titleBody = {
   body: "La lumière évolue avec les saisons.",
 };
 const list = {
+  fileUploader: [
+    "Lecture de fichier local", 1,
+    { title: "Lire une note", body: "txt", value: "16" },
+    "Une extension parmi txt, md ou csv. Limite entière de 1 à 64 Kio. Texte brut UTF-8, sans envoi ni sauvegarde.",
+    { body: "Extension", value: "Limite (Kio)" },
+  ],
   relationGraph: [
     "Graphe de relations", 4,
     { title: "Circuit de fabrication", lines: "Atelier | fabrique | Pièce\nPièce | rejoint | Montage\nContrôle | vérifie | Montage\nMontage | livre | Dépôt" },
@@ -704,6 +710,9 @@ export function problem(x, r, num) {
     if (k === "filterPanel" && new Set(r.map(([, category]) => category)).size > 12)
       return invalid();
   }
+  if (k === "fileUploader")
+    return x.title.trim() && ["txt", "md", "csv"].includes(x.body) &&
+      /^[1-9]\d?$/.test(x.value) && v <= 64 ? "" : invalid();
   if (k === "relationGraph") {
     if (!x.title.trim() || n > 12) return invalid();
     const nodes = new Map(), pairs = new Set();

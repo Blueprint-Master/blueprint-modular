@@ -5,8 +5,8 @@ import { core, kit, auditProduct } from "../src/engine.js";
 import { names } from "@blueprint-modular/core/selection";
 test("exact links across targets", () => {
   assert.equal(names.length, 188);
-  assert.equal(names.filter((n) => info(n).studio.insertable).length, 127);
-  assert.equal(Object.keys(kit).length, 166);
+  assert.equal(names.filter((n) => info(n).studio.insertable).length, 128);
+  assert.equal(Object.keys(kit).length, 167);
   for (const target of ["site", "app", "desktop", "extension"]) {
     const mapped = Object.values(core);
     for (let i = 0; i < mapped.length; i += 50) {
@@ -114,7 +114,7 @@ import { brief, readPlan } from "../src/assistant.js";
 test("Le fichier pour IA permet de composer sans client MCP", () => {
   for (const t of ["site", "desktop", "app", "extension"]) {
     const b = brief(t);
-    assert.equal(b.controls.length, 127);
+    assert.equal(b.controls.length, 128);
     const raw = JSON.stringify(b.example);
     assert.equal(readPlan(raw).project.target, t);
     assert.equal(readPlan("```json\n" + raw + "\n```").entries.length, 3);
@@ -210,4 +210,14 @@ test("relationGraph retains declared directions and rejects ambiguous links", ()
     lines + "\n1|b|3", "A|x|B\nB|y|A", "A|x|A", "A|x|B\na|x|C",
     "A|x|B\nA|y|B", "A||B", "A|x|B|C", "A|x|" + "B".repeat(49),
   ]) assert.throws(() => graph(bad), bad);
+});
+
+test("fileUploader accepts only bounded local text plans", () => {
+  const read = fields => compose({ title: "Test", target: "site",
+    components: [{ name: "bpm.fileUploader", fields }] });
+  for (const body of ["md", "txt", "csv"])
+    assert.equal(read({body, value:"64"}).pages[0].blocks.at(-1).body, body);
+  for (const fields of [{body:"html"}, {body:"txt,md"}, {title:" "}, {value:"65"},
+    {value:"0"}, {value:"1.2"}, {value:"1e1"}, {url:"https://example.invalid"}])
+    assert.throws(() => read(fields));
 });

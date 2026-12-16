@@ -1251,3 +1251,15 @@ fieldset button {
 .essential .relations [aria-hidden="true"] { max-width: 280px; margin: auto; }
 .essential .relations ul { padding-inline-start: 1.15em; }
 .essential .relations li + li { margin-top: 6px; }
+
+.essential .local-text-file pre {
+  max-height: 18rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 1rem;
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+  text-align: start;
+}
+.essential .local-text-file [role="status"] { margin-block: .6rem; }
