@@ -145,9 +145,22 @@ def check_interactions(page, base):
         reports, references, dashboard, watch_source, audit, targeted_notifications,
         tasks, connectors, languages, themes, products, quotes, forms,
     )
-    for scenario in scenarios:
-        scenario()
-        print(f"Browser interaction passed: {scenario.__name__}", flush=True)
+    def run_samples():
+        for scenario in scenarios:
+            scenario()
+            print(f"Browser interaction passed: {scenario.__name__} {page.viewport_size['width']}", flush=True)
+
+    run_samples()
+    original = page
+    # Keep browser storage isolated between repetitions of the same scenarios.
+    for width in (390, 1440):
+        with original.context.browser.new_context(
+            locale="fr-FR", timezone_id="Europe/Paris", viewport={"width": width, "height": 900}
+        ) as samples:
+            page = samples.new_page()
+            page.set_default_timeout(10000)
+            run_samples()
+    page = original
     from simulator_browser import check_simulators
     check_simulators(page.context, base)
 

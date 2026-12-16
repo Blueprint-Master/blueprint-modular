@@ -48,7 +48,7 @@ const CONTENT = {
     send: "Envoyer",
     serviceResponded: (status: number) => `Le service a répondu ${status}`,
     signInRequired: "Connexion requise. Reconnectez-vous avant de réessayer.",
-    modelCallError: "Erreur lors de l'appel au modèle.",
+    modelCallError: "La réponse n’a pas pu être confirmée.",
     networkError:
       "Impossible de joindre le service IA. Vérifiez votre connexion et qu'Ollama est démarré (ex. http://localhost:11434), ou définissez AI_MOCK=true pour le mode démo.",
     errorPrefix: (msg: string) => `*Erreur :* ${msg}`,
@@ -83,7 +83,7 @@ const CONTENT = {
     send: "Send",
     serviceResponded: (status: number) => `The service responded ${status}`,
     signInRequired: "Sign in before trying again.",
-    modelCallError: "Error while calling the model.",
+    modelCallError: "The response could not be confirmed.",
     networkError:
       "Unable to reach the AI service. Check your connection and that Ollama is running (e.g. http://localhost:11434), or set AI_MOCK=true for demo mode.",
     errorPrefix: (msg: string) => `*Error:* ${msg}`,
@@ -457,7 +457,8 @@ export function AIChat({
         body: JSON.stringify({
           message: text,
           provider_name: provider,
-          conversation_history: [...baseHistory, { role: "user", content: text }],
+          // The route appends message once, after the completed turns.
+          conversation_history: baseHistory,
           discussion_id: currentDiscussionId ?? undefined,
           context_from_modules: contextFromModules,
         }),

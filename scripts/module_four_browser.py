@@ -37,7 +37,9 @@ def check_four(browser, http, origin, team):
             requests = []
 
             def chat(route):
-                requests.append(route.request.post_data_json["message"])
+                payload = route.request.post_data_json
+                assert payload["conversation_history"] == []
+                requests.append(payload["message"])
                 if len(requests) == 1:
                     route.fulfill(status=401, json={})
                 else:
