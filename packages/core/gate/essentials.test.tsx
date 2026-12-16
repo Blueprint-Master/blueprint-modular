@@ -7,12 +7,29 @@ import { bpm, BpmI18nProvider } from "../src/essentials";
 import { FIXTURES } from "./fixtures";
 describe("Studio and Core share renderers", () => {
   const keys = Object.keys(bpm) as (keyof typeof bpm)[];
-  it("has exactly 108 verified mappings in the essentials entry point", () => {
-    expect(keys).toHaveLength(108);
-    for (const key of ["image", "fileUploader", "relationGraph", "moonPhase", "celestialBody", "celestialScene", "exportButton", "airportBoard", "seatMap", "gantt", "approvalFlow", "decisionTree", "wizardForm", "dataExplorer", "pivotTable", "empty", "splitView", "flowDiagram", "stateMachine", "orgChart", "drillDown", "jsonEditor", "codeEditor", "masterDetail", "filterPanel", "machineStatus", "sensorGrid", "mapLegend", "treemap"] as const) {
+  it("has exactly 109 verified mappings in the essentials entry point", () => {
+    expect(keys).toHaveLength(109);
+    for (const key of ["flightProfile", "image", "fileUploader", "relationGraph", "moonPhase", "celestialBody", "celestialScene", "exportButton", "airportBoard", "seatMap", "gantt", "approvalFlow", "decisionTree", "wizardForm", "dataExplorer", "pivotTable", "empty", "splitView", "flowDiagram", "stateMachine", "orgChart", "drillDown", "jsonEditor", "codeEditor", "masterDetail", "filterPanel", "machineStatus", "sensorGrid", "mapLegend", "treemap"] as const) {
       expect(keys).toContain(key);
       expect(FIXTURES).toHaveProperty(key);
     }
+  });
+  it.each(["fr", "en"] as const)("exposes a selectable altitude profile in %s", (locale) => {
+    const view = render(<BpmI18nProvider locale={locale}>
+      {bpm.flightProfile({
+        altitudeUnit: "m",
+        points: [
+          { id: "a", label: "A", x: 0, altitude: -1 },
+          { id: "b", label: "B", x: 5, altitude: 250 },
+        ],
+      })}
+    </BpmI18nProvider>);
+    const menu = view.getByRole("combobox", {
+      name: locale === "fr" ? "Explorer le profil" : "Explore the profile",
+    });
+    fireEvent.change(menu, { target: { value: "b" } });
+    expect(view.getByRole("status").textContent).toBe("B · 5 min · 250 m");
+    expect(view.getByRole("button", { pressed: true }).getAttribute("aria-label")).toBe("B, 250 m");
   });
   it.each(keys)("%s uses the root component in both locales", (key) => {
     const props = FIXTURES[key] as never;
