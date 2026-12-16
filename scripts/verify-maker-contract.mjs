@@ -44,7 +44,8 @@ for (const c of compact.components) {
 }
 assert.equal(byName("skyMap").studio.insertable, false);
 assert.equal(byName("syncStatus").studio.sampleOnly, true);
-assert.equal(byName("syncStatus").studio.configurable, false);
+assert.equal(byName("syncStatus").studio.configurable, true);
+assert.deepEqual(byName("syncStatus").studio.fields, ["state"]);
 assert.equal(
   byName("syncStatus").props.find((p) => p.name === "state").required,
   true,
