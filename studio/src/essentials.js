@@ -51,6 +51,12 @@ const list = {
     { title: "Préparer une séance", lines: "Atelier | Croquis | Gravure\nHoraire | Matin | Après-midi" },
     "Deux à cinq étapes distinctes. Une ligne par étape, libellé puis deux à huit choix séparés par |. Sélections obligatoires. Récapitulatif local sans envoi ni sauvegarde.",
   ],
+  exportButton: [
+    "Export de données", 4,
+    { title: "Liste des ateliers", body: "ateliers", lines: "Code | Atelier | Ville\n001 | Gravure | Lille\n002 | Dessin | Lyon" },
+    "Télécharge uniquement ce tableau en CSV ou JSON. En-têtes uniques puis 1 à 200 lignes de 1 à 12 champs texte séparés par |. Nom sans extension, 1 à 48 lettres latines non accentuées, chiffres, tirets ou soulignés. Commencer par une lettre ou un chiffre.",
+    { body: "Nom du fichier sans extension", lines: "Tableau à télécharger" },
+  ],
   dataExplorer: [
     "Explorateur de données", 4,
     { title: "Ateliers", lines: "Code | Atelier | Ville\n001 | Gravure | Lille\n002 | Dessin | Lyon\n003 | Reliure | Paris", value: "10" },
@@ -674,12 +680,19 @@ export function problem(x, r, num) {
     if (k === "filterPanel" && new Set(r.map(([, category]) => category)).size > 12)
       return invalid();
   }
-  if (k === "pivotTable" || k === "dataExplorer") {
+  if (k === "pivotTable" || k === "dataExplorer" || k === "exportButton") {
     const fold = s => s.normalize("NFC").toLowerCase();
     const headers = r[0];
     const width = headers.length;
     if (n < 2 || n > 201 || r.some(row => row.length !== width) ||
         new Set(headers.map(fold)).size !== width) return invalid();
+    if (k === "exportButton") {
+      if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/.test(x.body) ||
+          /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(x.body)) return invalid();
+      if (width > 12 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(x.lines) ||
+          headers.some(h => ["__proto__", "constructor", "prototype"].includes(fold(h)))) return invalid();
+      return "";
+    }
     if (k === "dataExplorer") {
       return width >= 2 && width <= 12 && /^[1-9]\d?$/.test(x.value) && v <= 50 ? "" : invalid();
     }

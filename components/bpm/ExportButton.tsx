@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useMemo, useRef, useState } from "react";
+import React, { useRef, useState } from "react";
+import { useBpmLocale } from "./i18n";
 
 export interface ExportColumn<T> {
   key: keyof T & string;
@@ -18,6 +19,10 @@ export interface ExportButtonProps<T extends Record<string, unknown>> {
   columns?: ExportColumn<T>[];
   csvDelimiter?: ";" | ",";
   csvBOM?: boolean;
+  /** Show the format choices in the document flow, without a popup. */
+  inline?: boolean;
+  /** Prefix formula-like text with an apostrophe in CSV only. */
+  protectCsvText?: boolean;
   className?: string;
 }
 
@@ -31,9 +36,14 @@ function rowsToCsv<T extends Record<string, unknown>>(
   rows: T[],
   cols: ExportColumn<T>[],
   delimiter: string,
-  bom: boolean
+  bom: boolean,
+  protect: boolean
 ): string {
-  const headers = cols.map((c) => escapeCsvCell(c.header, delimiter));
+  const cell = (text: string) => escapeCsvCell(
+    protect && /^[\s\u0000-\u001f]*[=+@\-＝＋＠－]/u.test(text) ? "'" + text : text,
+    delimiter
+  );
+  const headers = cols.map((c) => cell(c.header));
   const lines = [headers.join(delimiter)];
   for (const row of rows) {
     lines.push(
@@ -41,7 +51,7 @@ function rowsToCsv<T extends Record<string, unknown>>(
         .map((c) => {
           const raw = row[c.key];
           const s = raw == null ? "" : typeof raw === "object" ? JSON.stringify(raw) : String(raw);
-          return escapeCsvCell(s, delimiter);
+          return cell(s);
         })
         .join(delimiter)
     );
@@ -74,42 +84,61 @@ export function ExportButton<T extends Record<string, unknown>>({
   columns,
   csvDelimiter = ";",
   csvBOM = true,
+  inline = false,
+  protectCsvText = false,
   className = "",
 }: ExportButtonProps<T>) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
 
-  const resolved = useCallback((): T[] => (typeof data === "function" ? data() : data), [data]);
+  const en = useBpmLocale() === "en";
+  const [failed, setFailed] = useState(false);
+  const csvLabel = csvDelimiter === ";" ? (en ? "semicolon" : "point-virgule") : (en ? "comma" : "virgule");
+  const error = failed && <span role="alert">{en
+    ? "Export unavailable. Check the data and try again."
+    : "Export indisponible. Vérifiez les données et réessayez."}</span>;
 
-  const inferredColumns = useMemo((): ExportColumn<T>[] => {
-    const rows = resolved();
-    if (columns?.length) return columns;
-    if (!rows.length) return [];
-    return Object.keys(rows[0]).map((k) => ({ key: k as keyof T & string, header: k }));
-  }, [columns, resolved]);
-
-  const download = useCallback(
-    (kind: "csv" | "json") => {
-      const rows = resolved();
+  function download(kind: "csv" | "json") {
+    try {
+      // Resolve once, at the user's request. The schema must match this snapshot.
+      const rows = typeof data === "function" ? data() : data;
+      if (!Array.isArray(rows)) throw Error("Expected rows");
       let blob: Blob;
-      let ext: string;
       if (kind === "json") {
-        ext = "json";
         blob = new Blob([JSON.stringify(rows, null, 2)], { type: "application/json;charset=utf-8" });
       } else {
-        ext = "csv";
-        const text = rowsToCsv(rows, inferredColumns, csvDelimiter, csvBOM);
+        const cols = columns?.length ? columns : Object.keys(rows[0] ?? {}).map(
+          key => ({ key: key as keyof T & string, header: key })
+        );
+        const text = rowsToCsv(rows, cols, csvDelimiter, csvBOM, protectCsvText);
         blob = new Blob([text], { type: "text/csv;charset=utf-8" });
       }
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = `${filename.replace(/\.[^.]+$/, "")}.${ext}`;
-      a.click();
-      URL.revokeObjectURL(url);
+      try {
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename.replace(/\.[^.]+$/, "") + "." + kind;
+        a.click();
+      } finally {
+        setTimeout(URL.revokeObjectURL.bind(URL, url), 0);
+      }
       setOpen(false);
-    },
-    [csvBOM, csvDelimiter, filename, inferredColumns, resolved]
+      setFailed(false);
+    } catch {
+      setFailed(true);
+    }
+  }
+
+  if (inline) return (
+    <div className={className} role="group" aria-label={en ? "Export" : "Exporter"}>
+      {formats.includes("csv") && <button type="button" onClick={() => download("csv")}>
+        {en ? "Download CSV" : "Télécharger CSV"}
+      </button>}
+      {formats.includes("json") && <button type="button" onClick={() => download("json")}>
+        {en ? "Download JSON" : "Télécharger JSON"}
+      </button>}
+      {error}
+    </div>
   );
 
   return (
@@ -127,7 +156,7 @@ export function ExportButton<T extends Record<string, unknown>>({
           fontSize: 13,
         }}
       >
-        Exporter ▾
+        {en ? "Export" : "Exporter"} ▾
       </button>
       {open ? (
         <ul
@@ -165,7 +194,7 @@ export function ExportButton<T extends Record<string, unknown>>({
                   borderRadius: "var(--bpm-radius-sm)",
                 }}
               >
-                CSV ({csvDelimiter === ";" ? "point-virgule" : "virgule"}
+                CSV ({csvLabel}
                 {csvBOM ? ", BOM" : ""})
               </button>
             </li>
@@ -194,6 +223,7 @@ export function ExportButton<T extends Record<string, unknown>>({
           ) : null}
         </ul>
       ) : null}
+      {error}
     </div>
   );
 }

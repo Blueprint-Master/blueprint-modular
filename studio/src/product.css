@@ -1188,3 +1188,26 @@ fieldset button {
   color: var(--bpm-text-primary);
   font: inherit;
 }
+
+.essential .local-export {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.local-export p { margin: 0; }
+.local-export details > div { max-height: 18rem; overflow: auto; }
+.local-export table { width: 100%; text-align: start; border-collapse: collapse; }
+.local-export :is(th, td) { padding: 8px; text-align: start; white-space: nowrap; border-bottom: 1px solid var(--bpm-border); }
+.local-export [role="group"] { display: flex; flex-wrap: wrap; gap: 8px; }
+.essential .local-export button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--bpm-border);
+  border-radius: var(--bpm-radius, 8px);
+  background: var(--bpm-surface);
+  color: var(--bpm-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.local-export summary { cursor: pointer; min-height: 44px; padding-block: 10px; }

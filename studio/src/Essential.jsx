@@ -235,6 +235,28 @@ export function Essential({ x, p, t }) {
         return wrap(<LocalApproval key={JSON.stringify([label, x.lines])} rows={r} t={t} />);
       case "wizardForm":
         return wrap(<LocalWizard key={x.lines} rows={r} t={t} />);
+      case "exportButton": {
+        const [headers, ...rows] = r;
+        const data = rows.map(row => Object.fromEntries(headers.map((h, i) => [h, row[i]])));
+        return wrap(<div className="local-export" key={JSON.stringify([body, x.lines])}>
+          <p>{t("Tableau inclus uniquement", "Included table only")} · {rows.length} × {headers.length} · {body}</p>
+          <details>
+            <summary>{t("Vérifier les données", "Review data")}</summary>
+            <div role="region" aria-label={label} tabIndex={0}>
+              <table>
+                <thead><tr>{headers.map(h => <th scope="col" key={h}>{h}</th>)}</tr></thead>
+                <tbody>{rows.map((row, i) => <tr key={i}>
+                  {row.map((cell, j) => <td key={headers[j]}>{cell}</td>)}
+                </tr>)}</tbody>
+              </table>
+            </div>
+          </details>
+          <p>{t("CSV avec point-virgule et BOM. Une apostrophe précède les formules potentielles. JSON conserve le texte.",
+            "CSV uses semicolons and a BOM. Potential formulas receive a leading apostrophe. JSON preserves text.")}</p>
+          {bpm.exportButton({ data, filename: body, inline: true, protectCsvText: true,
+            columns: headers.map(header => ({ key: header, header })) })}
+        </div>);
+      }
       case "dataExplorer": {
         const columns = r[0].map((label, i) => ({ key: columnKey(i), label, type: "text", sortable: true }));
         return wrap(<React.Fragment key={JSON.stringify([x.lines, v])}>

@@ -7,6 +7,7 @@ const make = (name, fields, target = "site") => compose({
 });
 const matrix = "Zone|Mois|Pièces\nA|I|0\nA|I|+2\nB|II|-10";
 for (const [name, fields] of [
+  ["exportButton", { lines: "Code|Lieu\n001|Lille", body: "quartiers-2" }],
   ["dataExplorer", { lines: "Code|Lieu\n001|Lille", value: "2" }],
   ["pivotTable", { lines: matrix + "\nA|II|4\nB|I|2", body: "sum" }],
 ]) {
@@ -41,4 +42,13 @@ test("pivot keeps repeated observations and distinguishes missing from measured 
     "A|I|1.2", "A|I|1,000", "A|I|2e2", "A|I|-1000000001"]) {
     assert.throws(() => make("pivotTable", { lines: matrix + "\n" + row, body: "avg" }));
   }
+});
+
+test("exportButton accepts a local table only and requires a portable basename", () => {
+  for (const body of ["../out", "a.txt", "a/b", "LPT1", "nul", "x".repeat(49)])
+    assert.throws(() => make("exportButton", { body }));
+  for (const lines of ["__proto__\na", "X\na\u0000b", "A|B\nC|", "a|A\n1|2"])
+    assert.throws(() => make("exportButton", { lines }));
+  assert.throws(() => make("exportButton", { url: "https://example.invalid" }));
+  make("exportButton", { body: "A", lines: "Code\n001" });
 });

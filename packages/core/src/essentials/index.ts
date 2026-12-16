@@ -1,5 +1,6 @@
 /** Studio subset. Always instantiate the original React components. */
 import { wrap } from "../wrap";
+import { ExportButton } from "../../../../components/bpm/ExportButton";
 import { AirportBoard } from "../../../../components/bpm/AirportBoard";
 import { SeatMap } from "../../../../components/bpm/SeatMap";
 import { Gantt } from "../../../../components/bpm/Gantt";
@@ -103,6 +104,7 @@ import { Title as StudioTitle } from "../StudioTitle";
 
 export const bpm = {
   decisionTree: wrap(DecisionTree),
+  exportButton: wrap(ExportButton),
   airportBoard: wrap(AirportBoard),
   seatMap: wrap(SeatMap),
   gantt: wrap(Gantt),
