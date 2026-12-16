@@ -253,7 +253,15 @@ interface Scored {
   matched: string[];
 }
 
-function scoreComponents(query: string): Scored[] {
+// A single qualified reference is a lookup. Tokenizing "bpm" matches every
+// component, even when the requested name is absent or not portable.
+const qualifiedReference = /^bpm\.[a-z0-9_-]+$/i;
+
+function scoreComponents(query: string): Pick<Scored, "c" | "matched">[] {
+  if (qualifiedReference.test(query)) {
+    const c = getComponent(query);
+    return c ? [{ c, matched: [c.name] }] : [];
+  }
   const tokens = tokenize(query);
   if (tokens.length === 0) return [];
 
@@ -460,7 +468,7 @@ export function suggestComposition(need: string, limit?: number, target?: "html"
   }
   const cap = Math.min(SUGGEST_MAX, Math.max(1, limit ?? SUGGEST_DEFAULT));
   // Déplie acronymes/termes métier ("CRM" → concepts portés par Ω) AVANT le scoring.
-  const expanded = expandNeed(n);
+  const expanded = qualifiedReference.test(n) ? n : expandNeed(n);
   const portable = target === "html";
   const guide = portable ? { artifact: artifactGuide } : {};
   const matches = scoreComponents(expanded);
