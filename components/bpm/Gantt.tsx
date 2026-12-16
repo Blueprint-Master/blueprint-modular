@@ -89,7 +89,7 @@ export function Gantt({
     task.progress === undefined ? (en ? "Progress not provided" : "Avancement non renseigné") : task.progress + "%",
   ].join(" · ");
   const arrowMarkerId = useId().replace(/:/g, "");
-  const labelColWidth = "clamp(88px, 30%, 168px)";
+  const labelColWidth = "clamp(88px, 30cqi, 168px)";
   const rowHeight = 44;
   const groupRowHeight = 24;
   const barHeight = 20;
@@ -235,8 +235,8 @@ export function Gantt({
         overflow: "hidden",
       }}
     >
-      <div tabIndex={0} role="region" aria-label="Gantt" style={{ overflowX: "auto", overflowY: "hidden" }}>
-        <div style={{ display: "flex", width: "100%" }}>
+      <div tabIndex={0} role="region" aria-label="Gantt" style={{ containerType: "inline-size", overflowX: "auto", overflowY: "hidden" }}>
+        <div style={{ display: "flex", width: "max-content", minWidth: "100%" }}>
           <div
             style={{
               flex: `0 0 ${labelColWidth}`, minWidth: 0,

@@ -24,6 +24,13 @@ def exercise(page, path, width, screenshots):
     )
     assert region.locator("path[marker-end]").count() == 2
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    # Keep task names available all the way to the end of the calendar.
+    assert region.evaluate("""el => {
+        el.scrollLeft = el.scrollWidth;
+        const x = el.querySelector("button").getBoundingClientRect().left;
+        el.scrollLeft = 0;
+        return Math.abs(x - el.getBoundingClientRect().left) < 1;
+    }""")
     region.get_by_role("button", name="Gravure").press("Enter")
     assert "42.5%" in status.inner_text() and "Après · Croquis" in status.inner_text()
     assert region.locator('div[title^="Gravure"]').evaluate(
@@ -85,13 +92,13 @@ def verify(out, screenshots):
                 block = project["pages"][0]["blocks"][-1]
                 assert block["type"] == "ui_gantt" and fields.items() <= block.items()
                 archive.extractall(folder)
-            for width in (390, 1440):
+            for width in (320, 390, 1440):
                 exercise(page, folder / "index.html", width, screenshots)
             if target == "site":
                 single = out / "standalone" / "index.html"
                 single.parent.mkdir(exist_ok=True)
                 single.write_bytes(bpm.studio_export(plan))
-                for width in (390, 1440):
+                for width in (320, 390, 1440):
                     exercise(page, single, width, screenshots)
         browser.close()
     assert not errors, errors[:5]
