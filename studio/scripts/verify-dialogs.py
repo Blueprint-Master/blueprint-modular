@@ -116,12 +116,23 @@ def verify(browser, url, viewports):
         dialog = page.get_by_role("dialog", name="Bibliothèque")
         dialog.locator(".catalog button").first.click()
         dialog.wait_for(state="detached")
+        # In compact mode insertion opens the settings panel over the trigger.
+        # Focus belongs inside until the user returns to the canvas.
+        if width <= 960:
+            panel = page.get_by_role("dialog", name="Réglages", exact=True)
+            dismiss = panel.get_by_role("button", name="Fermer le panneau")
+            dismiss.wait_for(timeout=5000)
+            assert dismiss.evaluate("e => document.activeElement === e")
+            assert library.evaluate("e => !!e.closest('[inert]')")
+            dismiss.click()
+            panel.wait_for(state="detached")
         assert library.evaluate("e => document.activeElement === e")
         assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
         assert not errors, errors
         row = {
             "viewport": [width, height],
             "search_shift_px": shift,
+            "inspector_after_insert": width <= 960,
             "focus_restored": ["escape", "close_button", "insertion"],
             "error_described_by": True,
             "no_horizontal_overflow": True,
