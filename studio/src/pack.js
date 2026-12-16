@@ -116,14 +116,37 @@ export function produce(p, format, assets) {
         atob(assets.icons[size]),
         (c) => c.charCodeAt(0),
       );
-    let hash = 0;
-    for (const c of markup + css + assets.js)
-      hash = (Math.imul(31, hash) + c.charCodeAt(0)) | 0;
+    // Version the actual precache, including both PNGs. This synchronous
+    // change detector is not an integrity check. Visit both UTF-16 code
+    // units of supplementary characters and delimit each resource by length.
+    const paths = ["index.html", "product.js", "product.css", "icon-192.png",
+      "icon-512.png", "app.webmanifest"];
+    let left = 0x811c9dc5, right = 5381;
+    function mix(value) {
+      left = Math.imul(left ^ value, 16777619);
+      right = (Math.imul(right, 33) + value) | 0;
+    }
+    for (const path of paths) {
+      const file = files[path];
+      mix(file.length);
+      if (typeof file === "string") {
+        for (let i = 0; i < file.length; i++) mix(file.charCodeAt(i));
+      } else {
+        for (const byte of file) mix(byte);
+      }
+    }
+    const version = (left >>> 0).toString(16) + "." + (right >>> 0).toString(16);
+    // A parent scope may have children such as /-annexe/. Never delete
+    // caches by prefix alone, even when upgrading the previous naming scheme.
     files["sw.js"] =
-      `const base='modular-'+self.registration.scope+'-',name=base+'${hash}';
-const urls=['./','./index.html','./product.js','./product.css','./icon-192.png','./icon-512.png','./app.webmanifest'].map(s=>new URL(s,self.registration.scope).href);
-self.addEventListener('install',e=>e.waitUntil(caches.open(name).then(c=>c.addAll(urls))));
-self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k.startsWith(base)&&k!==name).map(k=>caches.delete(k))))));
+      `const scope=self.registration.scope,legacy='modular-'+scope+'-';
+const base='modular-v2:'+encodeURIComponent(scope)+':',name=base+'${version}';
+const urls=${JSON.stringify(["./", ...paths])}.map(s=>new URL(s,scope).href);
+const oldVersion=s=>String(Number(s)|0)===s;
+const owned=k=>(k.startsWith(base)&&/^[a-f0-9]{1,8}[.][a-f0-9]{1,8}$/.test(k.slice(base.length)))||
+  (k.startsWith(legacy)&&oldVersion(k.slice(legacy.length)));
+self.addEventListener('install',e=>e.waitUntil(caches.open(name).then(c=>c.addAll(urls.map(url=>new Request(url,{cache:'reload'}))))));
+self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(keys=>Promise.all(keys.filter(k=>k!==name&&owned(k)).map(k=>caches.delete(k))))));
 self.addEventListener('fetch',e=>{if(e.request.method==='GET'&&urls.includes(e.request.url))e.respondWith(caches.open(name).then(c=>c.match(e.request)).then(v=>v||fetch(e.request)))})`;
   }
   return files;
