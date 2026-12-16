@@ -1,5 +1,5 @@
 import {
-  Download, Plane, Armchair, ChartGantt, Stamp, GitFork, ClipboardList,
+  Moon, Orbit, Telescope, Download, Plane, Armchair, ChartGantt, Stamp, GitFork, ClipboardList,
   FileSearch, TableColumnsSplit,
   Waypoints, Workflow, SeparatorVertical, RectangleHorizontal,
   Network, ListEnd, Factory, Thermometer, MapPinned, LayoutDashboard,
@@ -178,6 +178,9 @@ export const blockIcons = Object.freeze({
   ui_sensorGrid: Thermometer,
   ui_mapLegend: MapPinned,
   ui_decisionTree: GitFork,
+  ui_moonPhase: Moon,
+  ui_celestialBody: Orbit,
+  ui_celestialScene: Telescope,
   ui_exportButton: Download,
   ui_airportBoard: Plane,
   ui_seatMap: Armchair,

@@ -17,6 +17,24 @@ const titleBody = {
   body: "La lumière évolue avec les saisons.",
 };
 const list = {
+  moonPhase: [
+    "Phase lunaire", 4,
+    { title: "Lune", value: "0.25", body: "north" },
+    "Fraction du cycle de 0 à 1 (8 décimales max.). Hémisphère north ou south. Schéma sans calcul de date.",
+    { value: "Fraction du cycle", body: "Hémisphère" },
+  ],
+  celestialBody: [
+    "Astre", 4,
+    { title: "Planète à anneaux", body: "ringed", lines: "#e5ba78", value: "-24" },
+    "Type planet, ringed, moon, star, asteroid ou black-hole. Couleur #RRGGBB. Inclinaison de −90 à 90 degrés pour ringed et black-hole, zéro sinon.",
+    { body: "Type", lines: "Couleur", value: "Inclinaison des anneaux (°)" },
+  ],
+  celestialScene: [
+    "Scène céleste", 4,
+    { title: "Archipel céleste", lines: "Orbe | star | -56 | 15 | 0 | #ffcf74\nHalo | ringed | 48 | -20 | 8 | #83ccff\nNacre | moon | 0 | 42 | -12 | #d8d1c9" },
+    "De 1 à 12 objets. Nom unique (16 caractères max.) | type (planet, ringed, moon, star, asteroid ou black-hole) | X | Y | Z | #RRGGBB. Rayon de la scène limité à 80 unités. Positions schématiques.",
+    { lines: "Objets et coordonnées" },
+  ],
   decisionTree: [
     "Arbre de décision", 4,
     { title: "Choisir un atelier", lines: "Envie ? | Dessiner | Croquis\nEnvie ? | Imprimer | Gravure" },
@@ -679,6 +697,33 @@ export function problem(x, r, num) {
       return invalid();
     if (k === "filterPanel" && new Set(r.map(([, category]) => category)).size > 12)
       return invalid();
+  }
+  if (["moonPhase", "celestialBody", "celestialScene"].includes(k)) {
+    if (!x.title.trim()) return invalid();
+    const decimal = s => /^-?\d+(?:[.,]\d+)?$/.test(s) && numeric(s);
+    const color = s => /^#[0-9a-f]{6}$/i.test(s);
+    const kind = s => ["star", "planet", "ringed", "moon", "asteroid", "black-hole"].includes(s);
+    if (k === "moonPhase")
+      return /^(0([.,]\d{1,8})?|1([.,]0{1,8})?)$/.test(x.value) &&
+        ["north", "south"].includes(x.body) ? "" : invalid();
+    if (k === "celestialBody")
+      return n === 1 && r[0].length === 1 && color(r[0][0]) && kind(x.body) &&
+        decimal(x.value) && Math.abs(v) <= 90 &&
+        (!v || x.body === "ringed" || x.body === "black-hole") ? "" : invalid();
+    const names = new Set(), points = new Set();
+    if (n > 12) return invalid();
+    for (const row of r) {
+      const [name, type, a, b, c, tint] = row;
+      const coords = [a, b, c];
+      const id = name.normalize("NFC").toLowerCase();
+      if (row.length !== 6 || name.length > 16 || names.has(id) || !kind(type) ||
+          !color(tint) || !coords.every(decimal)) return invalid();
+      const xyz = coords.map(num);
+      if (Math.hypot(...xyz) > 80 || points.has(xyz.join("|"))) return invalid();
+      names.add(id);
+      points.add(xyz.join("|"));
+    }
+    return "";
   }
   if (k === "pivotTable" || k === "dataExplorer" || k === "exportButton") {
     const fold = s => s.normalize("NFC").toLowerCase();

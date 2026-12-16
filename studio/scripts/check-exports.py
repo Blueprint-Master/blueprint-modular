@@ -14,11 +14,20 @@ def verify(root):
     batches = json.loads((root / "index.json").read_text())
     issues, renders, blocks = [], 0, 0
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=os.getenv("MODULAR_TEST_CHROMIUM"))
-        page = browser.new_page(offline=True)
-        page.on("pageerror", lambda error: issues.append(str(error)))
-        page.on("request", lambda r: issues.append(r.url[:120]) if r.url.startswith("http") else None)
-        for batch in batches:
+        # Bound renderer lifetime on small CI machines. Keep the error list
+        # across processes and preserve each scenario's session.
+        def start():
+            browser = pw.chromium.launch(executable_path=os.getenv("MODULAR_TEST_CHROMIUM"))
+            page = browser.new_page(offline=True)
+            page.on("pageerror", lambda error: issues.append(str(error)))
+            page.on("request", lambda r: issues.append(r.url[:120]) if r.url.startswith("http") else None)
+            return browser, page
+
+        browser, page = start()
+        for i, batch in enumerate(batches):
+            if i and batch["target"] != batches[i - 1]["target"]:
+                browser.close()
+                browser, page = start()
             artifact = root / batch["target"] / str(batch["offset"]) / "index.html"
             for width in (320, 390, 1024, 1440):
                 page.set_viewport_size(dict(width=width, height=844))
@@ -40,6 +49,8 @@ def verify(root):
                     issues.append((batch["target"], batch["offset"], width, result))
                 renders += 1
                 blocks += len(batch["types"])
+        browser.close()
+        browser, page = start()
         page.goto((root / "prefs.html").as_uri())
         page.locator(".settings input").first.check()
         page.reload()
@@ -47,8 +58,11 @@ def verify(root):
         page.evaluate("() => { Storage.prototype.setItem = () => { throw new Error('quota'); }; }")
         page.locator(".settings input").last.check()
         page.locator("main.strong [role=alert]").wait_for(timeout=3000)
-        verify_pwa(browser, root)
         browser.close()
+        for target in ("app", "desktop"):
+            with pw.chromium.launch(executable_path=os.getenv("MODULAR_TEST_CHROMIUM")) as pwa:
+                verified = verify_pwa(pwa, root, target)
+                assert len(verified) == sum(b["target"] == target for b in batches)
     if issues:
         raise RuntimeError(issues)
     print(f"{len(batches)} exports, {renders} renders, {blocks} block checks passed")

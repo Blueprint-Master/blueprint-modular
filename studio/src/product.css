@@ -1211,3 +1211,27 @@ fieldset button {
   cursor: pointer;
 }
 .local-export summary { cursor: pointer; min-height: 44px; padding-block: 10px; }
+
+.essential .phase-disc, .essential .body-disc, .essential .sky-frame {
+  background: #060c1c;
+  border-radius: 16px;
+  color: #e2e8f0;
+  --bpm-text-primary: #e2e8f0;
+  --bpm-text-secondary: #bacbe4;
+  --bpm-border: #415579;
+  --bpm-surface: #101b33;
+}
+.essential .phase-disc, .essential .body-disc {
+  display: grid;
+  justify-items: center;
+  padding: 16px;
+  text-align: center;
+}
+.essential .phase-disc figure > svg {
+  background: transparent;
+  padding: 0;
+}
+.essential .phase-disc p { margin: 8px 0 0; color: #bacbe4; }
+.essential .sky-frame button { min-width: 44px; }
+.essential .sky-frame label { min-width: 0; }
+.essential .sky-frame svg text { fill: #e5edff; }

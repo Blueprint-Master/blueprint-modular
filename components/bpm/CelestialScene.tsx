@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { useBpmLocale } from "./i18n";
 import { CelestialBody } from "./CelestialBody";
 import type { CelestialBodyProps } from "./CelestialBody";
 import { SceneFrame, sceneControl } from "./scene-ui";
@@ -66,6 +67,7 @@ export function CelestialScene({ objects = [], paths = [], particles = [], title
   caption = "Vue schématique · tailles des symboles indépendantes des distances", height = 460, extent = 100,
   camera, onCameraChange, selectedId, onSelect, showLabels = true, showControls = true,
   background = "#060c1c", seed = 7, renderObject, renderOverlay, renderDetails, children, className }: CelestialSceneProps) {
+  const en = useBpmLocale() === "en";
   const [localCamera, setCamera] = React.useState<SceneCamera>({ azimuth: 0, elevation: 30, zoom: 1 });
   const [localId, setId] = React.useState<string | null>(null);
   const selectId = React.useId();
@@ -91,19 +93,19 @@ export function CelestialScene({ objects = [], paths = [], particles = [], title
   const pathList = Array.isArray(paths) ? paths : [];
   const validPaths = pathList.filter(p => p && typeof p.id === "string" && Array.isArray(p.points) && p.points.length > 1 && p.points.every(isPoint));
   return <SceneFrame title={title} subtitle={caption} className={className} controls={showControls &&
-    <div role="group" aria-label="Caméra céleste" style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-      {control("Tourner à gauche", () => change({ ...activeCamera, azimuth: numberOr(activeCamera.azimuth, 0) - 15 }), "↶")}
-      {control("Tourner à droite", () => change({ ...activeCamera, azimuth: numberOr(activeCamera.azimuth, 0) + 15 }), "↷")}
-      {control("Vue de dessus", () => change({ ...activeCamera, elevation: 0 }), "Dessus")}
-      {control("Vue inclinée", () => change({ ...activeCamera, elevation: 55 }), "Incliner")}
-      {control("Dézoomer", () => change({ ...activeCamera, zoom: clamp(numberOr(activeCamera.zoom, 1) / 1.3, 0.25, 8) }), "−")}
-      {control("Zoomer", () => change({ ...activeCamera, zoom: clamp(numberOr(activeCamera.zoom, 1) * 1.3, 0.25, 8) }), "+")}
+    <div role="group" aria-label={en ? "Scene camera" : "Caméra céleste"} style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
+      {control(en ? "Rotate left" : "Tourner à gauche", () => change({ ...activeCamera, azimuth: numberOr(activeCamera.azimuth, 0) - 15 }), "↶")}
+      {control(en ? "Rotate right" : "Tourner à droite", () => change({ ...activeCamera, azimuth: numberOr(activeCamera.azimuth, 0) + 15 }), "↷")}
+      {control(en ? "Top view" : "Vue de dessus", () => change({ ...activeCamera, elevation: 0 }), en ? "Top" : "Dessus")}
+      {control(en ? "Tilted view" : "Vue inclinée", () => change({ ...activeCamera, elevation: 55 }), en ? "Tilt" : "Incliner")}
+      {control(en ? "Zoom out" : "Dézoomer", () => change({ ...activeCamera, zoom: clamp(numberOr(activeCamera.zoom, 1) / 1.3, 0.25, 8) }), "−")}
+      {control(en ? "Zoom in" : "Zoomer", () => change({ ...activeCamera, zoom: clamp(numberOr(activeCamera.zoom, 1) * 1.3, 0.25, 8) }), "+")}
     </div>}
     footer={<>
-      {valid.length > 0 && <label htmlFor={selectId} style={{ display: "grid", gap: 6 }}>Explorer un objet
+      {valid.length > 0 && <label htmlFor={selectId} style={{ display: "grid", gap: 6 }}>{en ? "Explore an object" : "Explorer un objet"}
         <select id={selectId} value={selected?.id ?? ""} style={{ ...sceneControl, width: "100%" }} onChange={e => {
           const object = valid.find(o => o.id === e.target.value); if (object) choose(object);
-        }}><option value="">Choisir un objet</option>{valid.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select>
+        }}><option value="">{en ? "Choose an object" : "Choisir un objet"}</option>{valid.map(o => <option key={o.id} value={o.id}>{o.label}</option>)}</select>
       </label>}
       {selected && <div role="status">{renderDetails ? renderDetails(selected) : <><strong>{selected.label}</strong>{selected.description && <p>{selected.description}</p>}</>}</div>}
       {input.length > valid.length && <div role="status">{input.length - valid.length} objet(s) non affiché(s) : coordonnées ou identifiants invalides.</div>}

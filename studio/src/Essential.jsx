@@ -210,6 +210,30 @@ export function Essential({ x, p, t }) {
   );
   function view() {
     switch (k) {
+      case "moonPhase":
+        return wrap(<div className="phase-disc">
+          {bpm.moonPhase({ label, phase: v, hemisphere: body, size: 184 })}
+          <p>{t("Fraction du cycle", "Cycle fraction")} · {x.value} · {body === "south" ?
+            t("Hémisphère sud", "Southern hemisphere") : t("Hémisphère nord", "Northern hemisphere")}</p>
+        </div>);
+      case "celestialBody":
+        return wrap(<div className="body-disc">
+          {bpm.celestialBody({ label, size: 200, kind: body === "ringed" ? "planet" : body,
+            rings: body === "ringed", color: r[0][0], tilt: v })}
+        </div>);
+      case "celestialScene":
+        return <div key={x.lines} className="sky-frame">
+          {bpm.celestialScene({
+            title: label, height: "auto",
+            caption: t("Schéma local · positions fournies, tailles symboliques",
+              "Local diagram · supplied positions, symbolic sizes"),
+            objects: r.map(([name, type, a, b, c, color], i) => ({
+              id: String(i + 1), label: name, x: number(a), y: number(b), z: number(c),
+              kind: type === "ringed" ? "planet" : type, rings: type === "ringed", color,
+              radius: 25, description: "X " + a + " · Y " + b + " · Z " + c,
+            })),
+          })}
+        </div>;
       case "decisionTree":
         return wrap(<GuidedChoice key={x.lines} rows={r} t={t} />);
       case "airportBoard":

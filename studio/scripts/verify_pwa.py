@@ -10,7 +10,7 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
-def verify_pwa(browser, root):
+def verify_pwa(browser, root, target=None):
     results = []
     issues = []
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(root))) as server:
@@ -22,6 +22,8 @@ def verify_pwa(browser, root):
             page.on("pageerror", lambda e: issues.append(str(e)))
             for product in json.loads((root / "index.json").read_text()):
                 if product["target"] not in ("app", "desktop"):
+                    continue
+                if target is not None and product["target"] != target:
                     continue
                 route = f'/{product["target"]}/{product["offset"]}/'
                 url = base + route
@@ -58,7 +60,7 @@ def verify_pwa(browser, root):
             broken.get_by_text("Accès hors ligne indisponible", exact=False).wait_for(timeout=3000)
             broken.locator("main").wait_for(timeout=3000)
             assert results and not issues, issues
-            print(f"{len(results)} PWA exports available offline at both URLs")
+            print(f"{len(results)} {target or 'PWA'} PWA exports available offline at both URLs")
         finally:
             context.close()
             server.shutdown()
