@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T03:56:24.716Z",
+  "generatedAt": "2026-12-17T04:52:12.219Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -3641,7 +3641,7 @@
       "category": "IA & Spécialisés",
       "status": "uncurated",
       "fullDescription": "Zone de saisie multi-lignes pour prompts IA avec auto-resize, compteur de tokens et envoi Ctrl+Enter.",
-      "props": "  value*: string\n  onChange*: (value: string) => void\n  onSubmit*: (value: string) => void\n  placeholder?: string\n  isLoading?: boolean\n  disabled?: boolean  — Désactive la zone de saisie et l’envoi (ex. chat désactivé).\n  maxLength?: number\n  showTokenCount?: boolean\n  minRows?: number\n  maxRows?: number\n  className?: string",
+      "props": "  value*: string\n  onChange*: (value: string) => void\n  onSubmit*: (value: string) => void\n  placeholder?: string\n  isLoading?: boolean\n  disabled?: boolean  — Désactive la zone de saisie et l’envoi (ex. chat désactivé).\n  maxLength?: number\n  showTokenCount?: boolean\n  minRows?: number\n  maxRows?: number\n  localLabels?: boolean  — Libellés pour un aperçu local. Le parent reste responsable des effets des callbacks.\n  className?: string",
       "example": "bpm.promptInput({ value: prompt, onChange: setPrompt, onSubmit: handleSend, placeholder: \"Posez votre question...\", isLoading: false })",
       "associated": [
         "bpm.modelSelector",
@@ -3667,7 +3667,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.promptInput promptinput Champ de saisie pour prompt IA (auto-resize, Cmd+Enter, tokens). IA & Spécialisés Zone de saisie multi-lignes pour prompts IA avec auto-resize, compteur de tokens et envoi Ctrl+Enter.   value*: string\n  onChange*: (value: string) => void\n  onSubmit*: (value: string) => void\n  placeholder?: string\n  isLoading?: boolean\n  disabled?: boolean  — Désactive la zone de saisie et l’envoi (ex. chat désactivé).\n  maxLength?: number\n  showTokenCount?: boolean\n  minRows?: number\n  maxRows?: number\n  className?: string bpm.modelSelector bpm.streamingText saisie ai Saisir une intention pour l'IA : auto-resize, Cmd+Enter, compteur de tokens — la saisie devient le prompt. bpm.chatInterface bpm.streamingText bpm.modelSelector Champ de formulaire métier (bpm.input, bpm.textarea) ou recherche dans un référentiel (bpm.autocomplete). La valeur est envoyée à un modèle ; le budget tokens cadre la saisie."
+      "_haystack": "bpm.promptInput promptinput Champ de saisie pour prompt IA (auto-resize, Cmd+Enter, tokens). IA & Spécialisés Zone de saisie multi-lignes pour prompts IA avec auto-resize, compteur de tokens et envoi Ctrl+Enter.   value*: string\n  onChange*: (value: string) => void\n  onSubmit*: (value: string) => void\n  placeholder?: string\n  isLoading?: boolean\n  disabled?: boolean  — Désactive la zone de saisie et l’envoi (ex. chat désactivé).\n  maxLength?: number\n  showTokenCount?: boolean\n  minRows?: number\n  maxRows?: number\n  localLabels?: boolean  — Libellés pour un aperçu local. Le parent reste responsable des effets des callbacks.\n  className?: string bpm.modelSelector bpm.streamingText saisie ai Saisir une intention pour l'IA : auto-resize, Cmd+Enter, compteur de tokens — la saisie devient le prompt. bpm.chatInterface bpm.streamingText bpm.modelSelector Champ de formulaire métier (bpm.input, bpm.textarea) ou recherche dans un référentiel (bpm.autocomplete). La valeur est envoyée à un modèle ; le budget tokens cadre la saisie."
     },
     {
       "slug": "streamingtext",
@@ -4205,7 +4205,7 @@
       "category": "Affichage de données",
       "status": "uncurated",
       "fullDescription": "Fil de commentaires récursif avec réponses inline, dates relatives et profondeur configurable.",
-      "props": "  comments*: Comment[]\n  onPost*: (content: string, parentId?: string) => void | Promise<void>\n  currentUser*: { id: string; name: string }\n  maxDepth?: number\n  className?: string",
+      "props": "  comments*: Comment[]\n  onPost*: (content: string, parentId?: string) => void | Promise<void>\n  currentUser*: { id: string; name: string }\n  maxDepth?: number\n  localLabels?: boolean  — Libellés pour un aperçu local. Le parent reste responsable des effets des callbacks.\n  className?: string",
       "example": "bpm.commentThread({ comments: [...], onPost: (content, parentId) => addComment(content, parentId), currentUser: { id: \"1\", name: \"Marie\" } })",
       "associated": [
         "bpm.activityFeed",
@@ -4227,7 +4227,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.commentThread commentthread Fil de commentaires récursif avec réponses inline, dates relatives et profondeur configurable. Affichage de données Fil de commentaires récursif avec réponses inline, dates relatives et profondeur configurable.   comments*: Comment[]\n  onPost*: (content: string, parentId?: string) => void | Promise<void>\n  currentUser*: { id: string; name: string }\n  maxDepth?: number\n  className?: string bpm.activityFeed bpm.chatInterface composite event Organiser les commentaires et réponses rattachés à une même fiche ou décision. bpm.avatar bpm.approvalFlow Une suite d’événements en lecture seule relève de bpm.timeline. Conserver les identifiants de parent, les auteurs et les dates. Limiter la profondeur avec maxDepth et persister les réponses via onPost."
+      "_haystack": "bpm.commentThread commentthread Fil de commentaires récursif avec réponses inline, dates relatives et profondeur configurable. Affichage de données Fil de commentaires récursif avec réponses inline, dates relatives et profondeur configurable.   comments*: Comment[]\n  onPost*: (content: string, parentId?: string) => void | Promise<void>\n  currentUser*: { id: string; name: string }\n  maxDepth?: number\n  localLabels?: boolean  — Libellés pour un aperçu local. Le parent reste responsable des effets des callbacks.\n  className?: string bpm.activityFeed bpm.chatInterface composite event Organiser les commentaires et réponses rattachés à une même fiche ou décision. bpm.avatar bpm.approvalFlow Une suite d’événements en lecture seule relève de bpm.timeline. Conserver les identifiants de parent, les auteurs et les dates. Limiter la profondeur avec maxDepth et persister les réponses via onPost."
     },
     {
       "slug": "comparison",

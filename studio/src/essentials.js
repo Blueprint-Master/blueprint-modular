@@ -21,6 +21,18 @@ const titleBody = {
 // Local RGB test pattern, 144 × 72. Do not fetch external assets in exports.
 const pattern = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAABICAIAAACWSeutAAAA7klEQVR42u3cwQ2DMBBFQfpICemDOtICFaeEXCNxoYLAgiWv2Yz0KmBu2N/T+v3oRk0+ATABEzBgAiZgwARMwIAJmIABE7Dm3sszsWpgj/kVCVg+WJCqnQ1YAlULG7A0qmtswPK1TpkBG0IrbgZsFK2gGbCBtCJmwMbSOjQDBqwoWDetfTNgwCqCddbaMQMGrBxYitYvM2DAgAEDBgwYMGDAgAEDBgwYMGDAgAED5m89MGBOnJ04AwPm1hQwYG7+AnO33nrFesU+DJgFpo2zjbNXBIB5p+PfwAQMmIAJmIABEzABAyZgAgZMwASsVhs0YbpdbXdI8gAAAABJRU5ErkJggg==";
 const list = {
+  commentThread: [
+    "Fil de commentaires", 4,
+    { title: "Relecture", body: "Plume", value: "2" },
+    "Renseigner le titre et le pseudonyme. Profondeur entière de 0 à 3, sans zéro initial. Fil vide au départ. Les messages disparaissent à la fermeture de la vue.",
+    { body: "Pseudonyme", value: "Profondeur des réponses" },
+  ],
+  promptInput: [
+    "Saisie de consigne", 4,
+    { title: "Préparer une consigne", body: "Décrivez le résultat attendu", value: "500" },
+    "Renseigner le titre et le texte indicatif. Limite entière de 1 à 4000 unités UTF-16, sans zéro initial. Aperçu local sans appel de modèle ni sauvegarde.",
+    { body: "Texte indicatif", value: "Limite de saisie" },
+  ],
   alarmPanel: [
     "Panneau d’alarmes", 4,
     { title: "Journal de l’atelier", lines: "p1 | high | 2026-12-10T09:30:00Z | active | Presse à vérifier\np2 | info | 2026-12-10T08:30:00Z | acknowledged | Papier chargé" },
@@ -771,6 +783,13 @@ export function problem(x, r, num) {
     n = r.length;
   const invalid = () => d.hint || "Données invalides";
   const numeric = (a) => Number.isFinite(num(a)) && Math.abs(num(a)) <= 1e15;
+  if (k === "commentThread" || k === "promptInput") {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || !visible(x.body) || typeof x.value !== "string" ||
+        !/^(0|[1-9]\d{0,3})$/.test(x.value)) return invalid();
+    return (k === "commentThread" ? v <= 3 : v >= 1 && v <= 4000) ? "" : invalid();
+  }
   if (k === "alarmPanel" || k === "modelSelector") {
     const visible = s => s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
     if (!visible(x.title) || /\p{Cc}/u.test(x.title + x.lines.replace(/\n/g, "")) ||

@@ -284,6 +284,10 @@ export function Essential({ x, p, t }) {
         return wrap(<LocalImage key={x.image} x={x} width={v} t={t} />);
       case "fileUploader":
         return wrap(<LocalTextFile key={JSON.stringify([label, body, v])} extension={body} limit={v} t={t} />);
+      case "commentThread":
+        return wrap(<LocalThread key={JSON.stringify([label, body, v])} alias={body} depth={v} t={t} />);
+      case "promptInput":
+        return wrap(<LocalPrompt key={JSON.stringify([label, body, v])} hint={body} limit={v} t={t} />);
       case "alarmPanel":
         return wrap(<LocalAlarms key={x.lines} rows={r} t={t} />);
       case "modelSelector":
@@ -1121,5 +1125,49 @@ function LocalTextFile({ extension, limit, t }) {
       result?.error ?? (result?.text && (result.bytes + t(" octets", " bytes")))}</div>
     {result?.text && <pre tabIndex={0}>{result.text}</pre>}
     {result && <button type="button" onClick={clear}>{t("Effacer", "Clear")}</button>}
+  </div>;
+}
+
+function LocalThread({ alias, depth, t }) {
+  const [comments, setComments] = useState([]);
+  const sequence = React.useRef(0);
+  const currentUser = { id: "local", name: alias };
+  function onPost(content, parentId) {
+    const entry = {
+      id: String(++sequence.current), authorId: currentUser.id, authorName: alias,
+      content, createdAt: Date.now(),
+    };
+    function append(items) {
+      return items.map(item => {
+        if (item.id === parentId) return { ...item, replies: [...(item.replies || []), entry] };
+        return item.replies ? { ...item, replies: append(item.replies) } : item;
+      });
+    }
+    setComments(items => parentId ? append(items) : [...items, entry]);
+  }
+  return <div className="local-thread">
+    <p>{t("Fil temporaire sur cet écran. Aucun partage ni enregistrement.",
+      "Temporary thread on this screen. Nothing is shared or saved.")}</p>
+    {bpm.commentThread({ comments, currentUser, maxDepth: depth, onPost, localLabels: true })}
+    {comments.length > 0 && <button type="button" onClick={() => setComments([])}>
+      {t("Effacer les commentaires", "Clear comments")}
+    </button>}
+  </div>;
+}
+
+function LocalPrompt({ hint, limit, t }) {
+  const [draft, setDraft] = useState("");
+  const [preview, show] = useState("");
+  return <div className="local-prompt">
+    <p>{t("Aperçu temporaire du texte. Aucun envoi ni appel à une IA.",
+      "Temporary text preview. Nothing is sent to an AI or shared.")}</p>
+    {bpm.promptInput({
+      value: draft, placeholder: hint, maxLength: limit, localLabels: true,
+      onChange: text => { setDraft(text); show(""); }, onSubmit: show,
+    })}
+    <div role="status">{preview && <p>{preview}</p>}</div>
+    {draft && <button type="button" onClick={() => { setDraft(""); show(""); }}>
+      {t("Effacer la consigne", "Clear prompt")}
+    </button>}
   </div>;
 }

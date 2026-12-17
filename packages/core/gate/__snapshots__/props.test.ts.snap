@@ -335,6 +335,7 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "onPost",
     "currentUser",
     "maxDepth",
+    "localLabels",
     "className",
   ],
   "comparison": [
@@ -1049,6 +1050,7 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "showTokenCount",
     "minRows",
     "maxRows",
+    "localLabels",
     "className",
   ],
   "qrCode": [

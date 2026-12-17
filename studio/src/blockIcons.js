@@ -1,5 +1,5 @@
 import {
-  Siren, BrainCircuit, Printer, NotepadText, Compass, Navigation, AudioLines, Video,
+  MessagesSquare, SquarePen, Siren, BrainCircuit, Printer, NotepadText, Compass, Navigation, AudioLines, Video,
   PlaneTakeoff, ImagePlus, FileUp, Share2, Moon, Orbit, Telescope, Download, Plane, Armchair, ChartGantt, Stamp, GitFork, ClipboardList,
   FileSearch, TableColumnsSplit,
   Waypoints, Workflow, SeparatorVertical, RectangleHorizontal,
@@ -179,6 +179,8 @@ export const blockIcons = Object.freeze({
   ui_sensorGrid: Thermometer,
   ui_mapLegend: MapPinned,
   ui_decisionTree: GitFork,
+  ui_commentThread: MessagesSquare,
+  ui_promptInput: SquarePen,
   ui_alarmPanel: Siren,
   ui_modelSelector: BrainCircuit,
   ui_printLayout: Printer,

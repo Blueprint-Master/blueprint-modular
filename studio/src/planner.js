@@ -78,6 +78,10 @@ export function find(query, target) {
   if (/\b(a4|rapports?|reports?|print layout|feuille|sheet)\b/.test(text) &&
       /\b(printer|imprimante|copies|queue|publier|publish|public|intranet|portail|portal|inbox|recevoir|envoyer|send|email|mail|piece jointe)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
+  // A local draft or thread cannot publish, persist, identify a user or invoke a model.
+  if (["bpm.commentThread", "bpm.promptInput"].includes(r.candidates[0]?.name) &&
+      /\b(ou|or|publi\w*|post|synchron\w*|sync|server|serveur|remote|send|envoy\w*|partag\w*|share|account|compte|keep|restart|reload|persist\w*|sauvegard\w*|enregistr\w*|generat\w*|generer|inference|api|webhook)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
   // These two controls only change local view state. A topical match is
   // insufficient when the caller requests a service or offers alternatives.
   if (["bpm.alarmPanel", "bpm.modelSelector"].includes(r.candidates[0]?.name) &&
@@ -186,7 +190,7 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
-    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector"].includes(name) &&
+    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput"].includes(name) &&
         Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&

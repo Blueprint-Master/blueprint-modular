@@ -1329,3 +1329,20 @@ fieldset button {
     padding: 0;
   }
 }
+
+.essential :is(.local-thread, .local-prompt) {
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.essential :is(.local-thread, .local-prompt) :is(div, span, time, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+.essential :is(.local-thread, .local-prompt) button { min-height: 44px; }
+.essential .local-prompt [role="status"] p { white-space: pre-wrap; }
+.essential .local-prompt .bpm-prompt-input:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}

@@ -117,3 +117,10 @@ for (const kind of ["alarmPanel", "modelSelector"]) {
   assert.deepEqual(link.fields, kind === "alarmPanel" ? ["title", "lines"] : ["title", "body", "lines"]);
   assert.ok(props(kind).includes(kind === "alarmPanel" ? "alarms" : "models"));
 }
+for (const kind of ["commentThread", "promptInput"]) {
+  const link = byName(kind).studio;
+  assert.ok(link.insertable && link.configurable && !link.sampleOnly);
+  assert.deepEqual(link.fields, ["title", "body", "value"]);
+  assert.ok(props(kind, true).includes(kind === "commentThread" ? "onPost" : "onSubmit"));
+  assert.ok(props(kind).includes("localLabels"));
+}

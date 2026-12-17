@@ -607,6 +607,7 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
   onPost*: (content: string, parentId?: string) => void | Promise<void>
   currentUser*: { id: string; name: string }
   maxDepth?: number
+  localLabels?: boolean  — Libellés pour un aperçu local. Le parent reste responsable des effets des callbacks.
   className?: string
 ```
 
@@ -1912,6 +1913,7 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
   showTokenCount?: boolean
   minRows?: number
   maxRows?: number
+  localLabels?: boolean  — Libellés pour un aperçu local. Le parent reste responsable des effets des callbacks.
   className?: string
 ```
 

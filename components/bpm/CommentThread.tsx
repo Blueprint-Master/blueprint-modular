@@ -21,6 +21,8 @@ export interface CommentThreadProps {
   onPost: (content: string, parentId?: string) => void | Promise<void>;
   currentUser: { id: string; name: string };
   maxDepth?: number;
+  /** Libellés pour un aperçu local. Le parent reste responsable des effets des callbacks. */
+  localLabels?: boolean;
   className?: string;
 }
 
@@ -32,6 +34,8 @@ const STRINGS = {
     daysAgo: (n: number) => `il y a ${n} j`,
     reply: "Répondre",
     replyPlaceholder: "Votre réponse…",
+    add: "Ajouter",
+    alias: "Pseudonyme",
     publish: "Publier",
     cancel: "Annuler",
     newComment: "Nouveau commentaire",
@@ -45,6 +49,8 @@ const STRINGS = {
     daysAgo: (n: number) => `${n} d ago`,
     reply: "Reply",
     replyPlaceholder: "Your reply…",
+    add: "Add",
+    alias: "Alias",
     publish: "Post",
     cancel: "Cancel",
     newComment: "New comment",
@@ -74,6 +80,7 @@ function CommentBlock({
   now,
   onReply,
   posting,
+  localLabels,
 }: {
   c: Comment;
   depth: number;
@@ -81,6 +88,7 @@ function CommentBlock({
   now: number;
   onReply: (parentId: string, text: string) => void;
   posting: boolean;
+  localLabels: boolean;
 }) {
   const bpmLocale = useBpmLocale();
   const t = STRINGS[bpmLocale];
@@ -143,6 +151,7 @@ function CommentBlock({
                 <textarea
                   value={draft}
                   onChange={(e) => setDraft(e.target.value)}
+                  aria-label={t.replyPlaceholder}
                   placeholder={t.replyPlaceholder}
                   rows={3}
                   disabled={posting}
@@ -156,7 +165,7 @@ function CommentBlock({
                     fontSize: 13,
                   }}
                 />
-                <div style={{ display: "flex", gap: 6 }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   <button
                     type="button"
                     onClick={submitReply}
@@ -171,7 +180,7 @@ function CommentBlock({
                       cursor: posting ? "wait" : "pointer",
                     }}
                   >
-                    {t.publish}
+                    {localLabels ? t.add : t.publish}
                   </button>
                   <button
                     type="button"
@@ -198,7 +207,7 @@ function CommentBlock({
         ) : null}
       </div>
       {(c.replies ?? []).map((r) => (
-        <CommentBlock key={r.id} c={r} depth={depth + 1} maxDepth={maxDepth} now={now} onReply={onReply} posting={posting} />
+        <CommentBlock key={r.id} c={r} depth={depth + 1} maxDepth={maxDepth} now={now} onReply={onReply} posting={posting} localLabels={localLabels} />
       ))}
     </div>
   );
@@ -224,6 +233,7 @@ export function CommentThread({
   onPost,
   currentUser,
   maxDepth = 2,
+  localLabels = false,
   className = "",
 }: CommentThreadProps) {
   const bpmLocale = useBpmLocale();
@@ -264,10 +274,10 @@ export function CommentThread({
   return (
     <div className={className} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
       <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)" }}>
-        {t.loggedInAs} <strong style={{ color: "var(--bpm-text-primary)" }}>{currentUser.name}</strong>
+        {localLabels ? t.alias : t.loggedInAs} <strong style={{ color: "var(--bpm-text-primary)" }}>{currentUser.name}</strong>
       </div>
       {comments.map((c) => (
-        <CommentBlock key={c.id} c={c} depth={0} maxDepth={maxDepth} now={now} onReply={handleReply} posting={posting} />
+        <CommentBlock key={c.id} c={c} depth={0} maxDepth={maxDepth} now={now} onReply={handleReply} posting={posting} localLabels={localLabels} />
       ))}
       <div
         style={{
@@ -280,6 +290,7 @@ export function CommentThread({
         <textarea
           value={rootDraft}
           onChange={(e) => setRootDraft(e.target.value)}
+          aria-label={t.newComment}
           placeholder={t.commentPlaceholder}
           rows={4}
           disabled={posting}
@@ -310,7 +321,7 @@ export function CommentThread({
             fontSize: 14,
           }}
         >
-          {t.publish}
+          {localLabels ? t.add : t.publish}
         </button>
       </div>
     </div>
