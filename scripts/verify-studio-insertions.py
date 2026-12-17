@@ -94,8 +94,11 @@ def verify(browser, host, names):
                 settings = page.locator("aside.side.right.opened")
                 if settings.count():
                     settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
-                component.get_by_role("combobox", name="Choisir le thème").select_option("dark")
-                assert preview.locator("html").get_attribute("data-theme") == "dark"
+                theme = component.get_by_role("combobox", name="Choisir le thème")
+                theme.select_option("dark")
+                assert theme.input_value() == "dark"
+                assert preview.locator("html").evaluate(
+                    "e => e.ownerDocument.defaultView.localStorage.getItem('bpm-theme')") == "dark"
             if key == "fab":
                 settings = page.locator("aside.side.right.opened")
                 if settings.count():
