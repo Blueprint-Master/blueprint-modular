@@ -67,7 +67,7 @@ def verify(browser, host, names):
             if "ui_" + key in block.get_attribute("class").split():
                 assert component.count() == 1, (width, name)
             if name in changed:
-                value = "Essai " + name
+                value = "essai-file-preview.md" if key == "filePreview" else "Essai " + name
                 if key == "filePreview":
                     # The catalogue gives the filename its own explicit field;
                     # do not accidentally fill another visible control.
