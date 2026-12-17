@@ -75,6 +75,9 @@ def verify(browser, host, names):
                 expected = "Cuivre" if key == "orgChart" else "Centre"
                 component.get_by_text(expected, exact=True).first.wait_for()
             if key == "transition":
+                # Editing opens the settings drawer above the preview. Close it
+                # before exercising the exported component as an actual user.
+                page.get_by_role("button", name="Fermer le panneau", exact=True).click()
                 block.get_by_role("button", name="Suivant", exact=True).click()
                 block.get_by_role("status").filter(has_text="2 / 2").wait_for()
                 page.wait_for_timeout(320)
