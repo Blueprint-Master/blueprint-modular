@@ -509,7 +509,7 @@ export function validate(p) {
     need(families.includes(p[k]) || (p.custom && p[k] === "Import"));
   need(
     JSON.stringify(p).length < 7500000,
-    "Projet trop volumineux. Réduire les images.",
+    "Projet trop volumineux. Réduire les images et les médias.",
   );
   need(Array.isArray(p.pages) && p.pages.length && p.pages.length <= 24);
   const keys = new Set();
@@ -541,7 +541,7 @@ export function validate(p) {
         need(
           str(
             x[prop],
-            prop === "image" ? 3000000 : prop === "lines" ? 30000 : 2000,
+            (prop === "image" || prop === "media") ? 3000000 : prop === "lines" ? 30000 : 2000,
           ),
         );
       }

@@ -1,3 +1,5 @@
+import { localMedia } from "./localMedia.js";
+import { film, tone } from "./mediaSamples.js";
 // One entry describes editable fields, their editor labels and their data contract.
 const at = "Une option par ligne, sans doublon.";
 const pair = "Une ligne par entrée au format Titre | Texte.";
@@ -19,6 +21,18 @@ const titleBody = {
 // Local RGB test pattern, 144 × 72. Do not fetch external assets in exports.
 const pattern = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAABICAIAAACWSeutAAAA7klEQVR42u3cwQ2DMBBFQfpICemDOtICFaeEXCNxoYLAgiWv2Yz0KmBu2N/T+v3oRk0+ATABEzBgAiZgwARMwIAJmIABE7Dm3sszsWpgj/kVCVg+WJCqnQ1YAlULG7A0qmtswPK1TpkBG0IrbgZsFK2gGbCBtCJmwMbSOjQDBqwoWDetfTNgwCqCddbaMQMGrBxYitYvM2DAgAEDBgwYMGDAgAEDBgwYMGDAgAED5m89MGBOnJ04AwPm1hQwYG7+AnO33nrFesU+DJgFpo2zjbNXBIB5p+PfwAQMmIAJmIABEzABAyZgAgZMwASsVhs0YbpdbXdI8gAAAABJRU5ErkJggg==";
 const list = {
+  audio: [
+    "Audio intégré", 1,
+    { title: "Signal", media: tone, alt: "Un son bref à 440 Hz." },
+    "WAV PCM de 1,5 Mo maximum. Décrire le son après remplacement. Le fichier et ses métadonnées sont inclus dans le projet et les exports.",
+    { media: "Audio", alt: "Description" },
+  ],
+  video: [
+    "Vidéo intégrée", 1,
+    { title: "Fondu", media: film, alt: "Un trait blanc apparaît sur un fond bleu." },
+    "WebM VP8 ou VP9 de 1,5 Mo maximum. Décrire la vidéo après remplacement. Le fichier et ses métadonnées sont inclus dans le projet et les exports.",
+    { media: "Vidéo", alt: "Description" },
+  ],
   image: [
     "Image intégrée", 1,
     { title: "Formes", image: pattern, alt: "Disque bleu et carré orange", value: "288" },
@@ -763,6 +777,10 @@ export function problem(x, r, num) {
       return invalid();
     if (k === "filterPanel" && new Set(r.map(([, category]) => category)).size > 12)
       return invalid();
+  }
+  if (k === "audio" || k === "video") {
+    if (!x.title.trim() || !x.alt.trim()) return "Titre et description du média requis.";
+    return localMedia(x.type, x.media) ? "" : invalid();
   }
   if (k === "image") {
     if (!x.title.trim() || !x.alt.trim() || !/^[1-9]\d{1,3}$/.test(x.value) || v < 32 || v > 1600)

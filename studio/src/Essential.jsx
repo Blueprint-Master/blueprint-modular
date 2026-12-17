@@ -247,6 +247,9 @@ export function Essential({ x, p, t }) {
   );
   function view() {
     switch (k) {
+      case "audio":
+      case "video":
+        return wrap(<LocalMedia key={x.media} kind={k} x={x} t={t} />);
       case "image":
         return wrap(<LocalImage key={x.image} x={x} width={v} t={t} />);
       case "fileUploader":
@@ -997,6 +1000,18 @@ export function Essential({ x, p, t }) {
     <div className="essential" data-core={"bpm." + k}>
       <BpmI18nProvider locale={p.lang}>{view()}</BpmI18nProvider>
     </div>
+  );
+}
+
+function LocalMedia({ kind, x, t }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <figure style={{ margin: 0 }} onErrorCapture={() => setFailed(true)}>
+      {failed ? (
+        <aside role="status">{t("Média illisible. Remplacez le fichier.", "Cannot play media. Replace the file.")}</aside>
+      ) : bpm[kind]({ src: x.media, controls: true, className: "local-media" })}
+      <figcaption>{x.alt}</figcaption>
+    </figure>
   );
 }
 

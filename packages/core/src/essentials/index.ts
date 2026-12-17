@@ -1,5 +1,7 @@
 /** Studio subset. Always instantiate the original React components. */
 import { wrap } from "../wrap";
+import { Audio } from "../../../../components/bpm/Audio";
+import { Video } from "../../../../components/bpm/Video";
 import { FlightProfile } from "../../../../components/bpm/FlightProfile";
 import { Image } from "../../../../components/bpm/Image";
 import { FileUploader } from "../../../../components/bpm/FileUploader";
@@ -110,6 +112,8 @@ import { ConfirmModal } from "../../../../components/bpm/ConfirmModal";
 import { Title as StudioTitle } from "../StudioTitle";
 
 export const bpm = {
+  audio: wrap(Audio),
+  video: wrap(Video),
   flightProfile: wrap(FlightProfile),
   image: wrap(Image),
   fileUploader: wrap(FileUploader),

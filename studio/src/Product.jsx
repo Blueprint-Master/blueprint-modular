@@ -703,7 +703,7 @@ export function Product({ p, screen, onGo, store, select, selected }) {
           onClick={(e) => {
             if (
               select &&
-              !e.target.closest("button,a,input,select,textarea,summary,label")
+              !e.target.closest("button,a,input,select,textarea,summary,label,audio,video")
             )
               select(x.id);
           }}

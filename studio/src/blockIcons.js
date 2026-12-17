@@ -1,4 +1,5 @@
 import {
+  AudioLines, Video,
   PlaneTakeoff, ImagePlus, FileUp, Share2, Moon, Orbit, Telescope, Download, Plane, Armchair, ChartGantt, Stamp, GitFork, ClipboardList,
   FileSearch, TableColumnsSplit,
   Waypoints, Workflow, SeparatorVertical, RectangleHorizontal,
@@ -179,6 +180,8 @@ export const blockIcons = Object.freeze({
   ui_mapLegend: MapPinned,
   ui_decisionTree: GitFork,
   ui_flightProfile: PlaneTakeoff,
+  ui_audio: AudioLines,
+  ui_video: Video,
   ui_image: ImagePlus,
   ui_fileUploader: FileUp,
   ui_relationGraph: Share2,

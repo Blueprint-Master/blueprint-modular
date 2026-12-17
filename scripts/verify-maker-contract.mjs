@@ -42,6 +42,12 @@ for (const c of compact.components) {
     c.name,
   );
 }
+for (const kind of ["audio", "video"]) {
+  const link = byName(kind).studio;
+  assert.ok(link.insertable && link.configurable && !link.sampleOnly);
+  assert.deepEqual(link.fields, ["title", "media", "alt"]);
+  assert.deepEqual(props(kind, true), ["src"]);
+}
 assert.equal(byName("skyMap").studio.insertable, false);
 assert.equal(byName("flightProfile").studio.insertable, true);
 assert.equal(byName("flightProfile").studio.sampleOnly, false);

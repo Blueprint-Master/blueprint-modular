@@ -16,7 +16,10 @@ export function brief(target) {
       avoid: d.avoid,
       limits: d.constraints,
       review: d.review,
-      fields: d.studio.fields,
+      // Attach clips in the editor. Do not copy binary samples into prompts.
+      fields: d.studio.fields.media
+        ? { title: d.studio.fields.title, alt: d.studio.fields.alt }
+        : d.studio.fields,
       fieldLabels: d.studio.fieldLabels,
       format: d.studio.guidance,
       sampleOnly: d.studio.sampleOnly,

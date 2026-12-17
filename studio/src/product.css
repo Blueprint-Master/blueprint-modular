@@ -1298,3 +1298,10 @@ fieldset button {
   .essential .flight-profile svg g[role="button"] circle:last-child { r: 7px; }
   .essential .flight-profile svg g[aria-pressed="true"] circle:last-child { r: 12px; }
 }
+
+.essential .local-media {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  margin-bottom: .5em;
+}

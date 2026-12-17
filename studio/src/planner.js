@@ -172,6 +172,9 @@ export function compose({ target, title, components }) {
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&
         ["title", "value", "reference", "unit"].some(k => !fields[k]?.trim()))
       throw Error(metricHint);
+    if (["bpm.audio", "bpm.video"].includes(name) &&
+        Object.hasOwn(fields, "media") && !fields.alt?.trim())
+      throw Error(name + " · décrire le nouveau média dans alt.");
     if (name === "bpm.image" && Object.hasOwn(fields, "image") && !fields.alt?.trim())
       throw Error("bpm.image · décrire la nouvelle image dans alt.");
     p.pages[0].blocks.push(block(b.type, fields));

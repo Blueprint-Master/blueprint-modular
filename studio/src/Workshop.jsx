@@ -74,6 +74,7 @@ import {
   metricDirections,
 } from "./engine.js";
 import { syncStates } from "./portableKit.js";
+import { localMedia, mediaTypes, mediaLimit, probeMedia } from "./localMedia.js";
 import { essentials, isLocalRaster } from "./essentials.js";
 import utilities from "./core-utilities.css?raw";
 import { brief } from "./assistant.js";
@@ -792,7 +793,7 @@ export default function Workshop() {
   }, [all, page, x]);
   async function read(f, kind) {
     if (!f) return;
-    const version = kind === "picture" ? ++pictureVersion.current : null;
+    const version = (kind === "picture" || kind === "media") ? ++pictureVersion.current : null;
     try {
       if (kind === "project") {
         if (f.size > 8000000) throw Error("Fichier trop lourd.");
@@ -828,6 +829,17 @@ export default function Workshop() {
         }
         const a = validate(parsed);
         activate({ ...a, id: all.some((q) => q.id === a.id) ? id() : a.id });
+        return;
+      }
+      if (kind === "media") {
+        const mime = mediaTypes[x.type];
+        if (!mime || f.size > mediaLimit || (f.type && f.type !== mime && !(mime === "audio/wav" && f.type === "audio/x-wav")))
+          throw Error(essentials[x.type].hint);
+        const media = "data:" + mime + ";base64," + (await fileData(f));
+        if (!localMedia(x.type, media)) throw Error(essentials[x.type].hint);
+        await probeMedia(x.type, media);
+        if (version === pictureVersion.current && media !== x.media)
+          blocks(page.blocks.map(a => a === x ? { ...a, media, alt: "" } : a));
         return;
       }
       if (kind === "font") {
@@ -1197,6 +1209,14 @@ export default function Workshop() {
             x[k],
             (v) => modify(k, v),
           )
+        ) : k === "media" ? (
+          <label className="upload" key={k}>
+            {x.type === "ui_video" ? "Choisir une vidéo" : "Choisir un fichier audio"}
+            <input type="file" accept={mediaTypes[x.type]} onChange={(e) => {
+              read(e.target.files[0], "media");
+              e.target.value = "";
+            }} />
+          </label>
         ) : k === "image" ? (
           <label className="upload" key={k}>
             Choisir une image
