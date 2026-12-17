@@ -254,6 +254,20 @@ export function Essential({ x, p, t }) {
         return wrap(<LocalImage key={x.image} x={x} width={v} t={t} />);
       case "fileUploader":
         return wrap(<LocalTextFile key={JSON.stringify([label, body, v])} extension={body} limit={v} t={t} />);
+      case "aircraftMarker":
+        return wrap(<>
+          {bpm.aircraftMarker({ kind: body, heading: v, label, size: 94, color: "currentColor" })}
+          <p>{t("Repère statique · Cap", "Static marker · Heading")} {v}°</p>
+        </>);
+      case "flightInstruments": {
+        const [pitch, roll, heading, altitude, airspeed, verticalSpeed] = r[0].map(number);
+        return bpm.flightInstruments({
+          title: label, caption: body, pitch, roll, heading, altitude, airspeed, verticalSpeed,
+          altitudeUnit: "m", speedUnit: "km/h", verticalSpeedUnit: "m/min",
+          children: <span>{t("Relevé statique · Assiette", "Static reading · Pitch")} {pitch}°
+            {" · "}{t("Roulis", "Roll")} {roll}°</span>,
+        });
+      }
       case "flightProfile":
         return (
           <div key={x.lines} className="flight-profile">

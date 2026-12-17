@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import { useBpmLocale } from "./i18n";
 import { SceneFrame } from "./scene-ui";
 import { clamp, finite, numberOr, wrapDegrees } from "./spatial";
 
@@ -29,14 +30,17 @@ export interface FlightInstrumentsProps {
  * @associated bpm.flightMap, bpm.flightProfile, bpm.liveChart
  */
 export function FlightInstruments({ pitch, roll, heading, altitude, airspeed, verticalSpeed,
-  altitudeUnit = "ft", speedUnit = "kt", verticalSpeedUnit = "ft/min", title = "Instruments de vol",
-  caption = "Télémétrie fournie", children, className }: FlightInstrumentsProps) {
+  altitudeUnit = "ft", speedUnit = "kt", verticalSpeedUnit = "ft/min", title,
+  caption, children, className }: FlightInstrumentsProps) {
+  const en = useBpmLocale() === "en";
   const id = React.useId().replace(/:/g, "");
+  const compass = finite(heading) ? Math.round(wrapDegrees(heading)) % 360 : undefined;
   const attitude = finite(pitch) && Math.abs(pitch) <= 90 && finite(roll);
   const text = (v: unknown, digits = 0) => finite(v) ? v.toFixed(digits) : "—";
-  return <SceneFrame title={title} subtitle={caption} className={className} footer={children}>
+  return <SceneFrame title={title ?? (en ? "Flight instruments" : "Instruments de vol")}
+    subtitle={caption ?? (en ? "Supplied telemetry" : "Télémétrie fournie")} className={className} footer={children}>
     <div style={{ display: "flex", flexWrap: "wrap", gap: 20, padding: "0 18px 18px", alignItems: "center" }}>
-      <svg viewBox="0 0 300 300" role="img" aria-label={attitude ? `Assiette ${pitch}°, roulis ${roll}°` : "Attitude non renseignée"}
+      <svg viewBox="0 0 300 300" role="img" aria-label={attitude ? (en ? `Pitch ${pitch}°, roll ${roll}°` : `Assiette ${pitch}°, roulis ${roll}°`) : (en ? "Attitude not provided" : "Attitude non renseignée")}
         style={{ width: 300, flex: "1 1 220px", maxWidth: "100%", background: "#08111e", borderRadius: 18 }}>
         <defs><clipPath id={`${id}-attitude`}><circle cx="150" cy="150" r="108" /></clipPath></defs>
         <circle cx="150" cy="150" r="128" fill="#122035" stroke="#354861" strokeWidth="2" />
@@ -53,19 +57,19 @@ export function FlightInstruments({ pitch, roll, heading, altitude, airspeed, ve
               </g>)}
             </g>
           </g>}
-          {!attitude && <text x="150" y="145" fill="#c6d2e0" textAnchor="middle" fontSize="12">Attitude indisponible</text>}
+          {!attitude && <text x="150" y="145" fill="#c6d2e0" textAnchor="middle" fontSize="12">{en ? "Attitude unavailable" : "Attitude indisponible"}</text>}
         </g>
         <path d="M85 150 H124 L135 160 H165 L176 150 H215 M150 137 V148" fill="none" stroke="#ffd277" strokeWidth="4" />
         <path d="M150 22 L143 34 H157 Z" fill="#ffd277" />
         {[-60, -30, 0, 30, 60].map(a => <path key={a} d="M150 35 V44" stroke="#dce7f5" strokeWidth="2" transform={`rotate(${a} 150 150)`} />)}
-        <text x="150" y="281" fill="#dbe9fb" textAnchor="middle" fontSize="12">CAP {finite(heading) ? `${Math.round(wrapDegrees(heading)) % 360}°` : "—"}</text>
+        <text x="150" y="293" fill="#dbe9fb" textAnchor="middle" fontSize="12">{en ? "HDG" : "CAP"} {compass !== undefined ? `${compass}°` : "—"}</text>
       </svg>
       <div style={{ flex: "1 1 200px", display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 12 }}>
-        {[["Altitude", altitude, altitudeUnit], ["Vitesse air", airspeed, speedUnit], ["Vitesse verticale", verticalSpeed, verticalSpeedUnit],
-          ["Cap", finite(heading) ? wrapDegrees(heading) : undefined, "°"]].map(([label, value, unit]) => <div key={String(label)} style={{ padding: 14,
+        {[["Altitude", altitude, altitudeUnit], [en ? "Airspeed" : "Vitesse air", airspeed, speedUnit], [en ? "Vertical speed" : "Vitesse verticale", verticalSpeed, verticalSpeedUnit],
+          [en ? "Heading" : "Cap", compass, "°"]].map(([label, value, unit]) => <div key={String(label)} style={{ padding: 14,
             border: "1px solid var(--bpm-border, #334155)", borderRadius: 12 }}>
           <div style={{ color: "var(--bpm-text-secondary, #94a3b8)", fontSize: 12 }}>{label}</div>
-          <div style={{ fontSize: 26, fontVariantNumeric: "tabular-nums", marginTop: 8, overflowWrap: "anywhere" }}>{text(value)}</div>
+          <div style={{ fontSize: text(value).length >= 5 ? 21 : 26, fontVariantNumeric: "tabular-nums", marginTop: 8, overflowWrap: "anywhere" }}>{text(value)}</div>
           <div style={{ fontSize: 11, color: "var(--bpm-text-secondary, #94a3b8)" }}>{unit}</div>
         </div>)}
       </div>

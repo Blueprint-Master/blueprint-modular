@@ -72,6 +72,12 @@ export function info(name) {
 }
 export function find(query, target) {
   const r = select(query, { target, limit: 5 });
+  // These render supplied snapshots. No sensor, stream or live data binding.
+  if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.flightProfile"].includes(r.candidates[0]?.name)) {
+    const words = String(query).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+    if (/\b(live|real[ -]?time|temps reel|en direct|stream\w*|websocket\w*|gps|telemetr\w*|capteurs?|sensors?|connect\w*|brancher|synchron\w*|flux|mqtt)\b/.test(words))
+      return { ...r, status: "unmatched", candidates: [] };
+  }
   // Missing context is a request for a human decision, never permission to substitute a control.
   if (["unmatched", "ambiguous"].includes(r.status)) {
     const words = String(query)
@@ -169,6 +175,9 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
+    if (["bpm.aircraftMarker", "bpm.flightInstruments"].includes(name) &&
+        Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
+      throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&
         ["title", "value", "reference", "unit"].some(k => !fields[k]?.trim()))
       throw Error(metricHint);

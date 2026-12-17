@@ -1,5 +1,5 @@
 import {
-  AudioLines, Video,
+  Compass, Navigation, AudioLines, Video,
   PlaneTakeoff, ImagePlus, FileUp, Share2, Moon, Orbit, Telescope, Download, Plane, Armchair, ChartGantt, Stamp, GitFork, ClipboardList,
   FileSearch, TableColumnsSplit,
   Waypoints, Workflow, SeparatorVertical, RectangleHorizontal,
@@ -179,6 +179,8 @@ export const blockIcons = Object.freeze({
   ui_sensorGrid: Thermometer,
   ui_mapLegend: MapPinned,
   ui_decisionTree: GitFork,
+  ui_aircraftMarker: Navigation,
+  ui_flightInstruments: Compass,
   ui_flightProfile: PlaneTakeoff,
   ui_audio: AudioLines,
   ui_video: Video,

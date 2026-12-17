@@ -48,6 +48,12 @@ for (const kind of ["audio", "video"]) {
   assert.deepEqual(link.fields, ["title", "media", "alt"]);
   assert.deepEqual(props(kind, true), ["src"]);
 }
+for (const kind of ["aircraftMarker", "flightInstruments"]) {
+  const link = byName(kind).studio;
+  assert.ok(link.insertable && link.configurable && !link.sampleOnly);
+  assert.deepEqual(link.fields, ["title", "body", kind === "aircraftMarker" ? "value" : "lines"]);
+  assert.ok(props(kind).includes("heading"));
+}
 assert.equal(byName("skyMap").studio.insertable, false);
 assert.equal(byName("flightProfile").studio.insertable, true);
 assert.equal(byName("flightProfile").studio.sampleOnly, false);

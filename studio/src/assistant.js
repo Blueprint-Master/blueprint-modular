@@ -32,7 +32,7 @@ export function brief(target) {
     rules: [
       "Champs racine autorisés : target, title et components. Titre de 1 à 60 caractères, de 1 à 58 composants.",
       "Utilise uniquement les name exacts du catalogue. Chaque entrée contient name et éventuellement fields avec les seules clés indiquées et des valeurs texte, y compris les nombres. Ni code exécutable ni propriété de rappel.",
-      "Une valeur de lines contient un saut de ligne entre les enregistrements et | entre colonnes. Les données manquantes reprennent les exemples. Explicite toutes les données spécifiques demandées.",
+      "Une valeur de lines contient un saut de ligne entre les enregistrements et | entre colonnes. Par défaut les valeurs omises reprennent les exemples, sauf si format impose un plan complet. Explicite toutes les données spécifiques demandées.",
       "Respecte avoid et limits, les fiches à arbitrer et sampleOnly. Les saisies sont locales à la vue. Ne promets ni service de compte ni enregistrement distant ni connexion entre blocs.",
       "Utilise des données fictives et ne demande jamais de secret.",
     ],

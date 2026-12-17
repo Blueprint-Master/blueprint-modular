@@ -21,6 +21,18 @@ const titleBody = {
 // Local RGB test pattern, 144 × 72. Do not fetch external assets in exports.
 const pattern = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAABICAIAAACWSeutAAAA7klEQVR42u3cwQ2DMBBFQfpICemDOtICFaeEXCNxoYLAgiWv2Yz0KmBu2N/T+v3oRk0+ATABEzBgAiZgwARMwIAJmIABE7Dm3sszsWpgj/kVCVg+WJCqnQ1YAlULG7A0qmtswPK1TpkBG0IrbgZsFK2gGbCBtCJmwMbSOjQDBqwoWDetfTNgwCqCddbaMQMGrBxYitYvM2DAgAEDBgwYMGDAgAEDBgwYMGDAgAED5m89MGBOnJ04AwPm1hQwYG7+AnO33nrFesU+DJgFpo2zjbNXBIB5p+PfwAQMmIAJmIABEzABAyZgAgZMwASsVhs0YbpdbXdI8gAAAABJRU5ErkJggg==";
 const list = {
+  aircraftMarker: [
+    "Repère aérien", 4,
+    { title: "Avion de démonstration", body: "jet", value: "45" },
+    "Plan personnalisé complet requis. Titre, silhouette (jet, propeller, helicopter ou drone) et cap entier de 0 à 359°. Repère statique.",
+    { body: "Silhouette", value: "Cap (°)" },
+  ],
+  flightInstruments: [
+    "Instruments de vol", 4,
+    { title: "Instruments de vol", body: "Exemple statique", lines: "5 | -10 | 45 | 1250 | 180 | -120" },
+    "Plan personnalisé complet requis. Titre, légende et une ligne de six entiers. Assiette (±90°) | Roulis (±180°) | Cap (0 à 359°) | Altitude (−9999 à 99999 m) | Vitesse air (0 à 9999 km/h) | Vitesse verticale (±9999 m/min). Aucune connexion.",
+    { body: "Légende", lines: "Relevé" },
+  ],
   audio: [
     "Audio intégré", 1,
     { title: "Signal", media: tone, alt: "Un son bref à 440 Hz." },
@@ -781,6 +793,17 @@ export function problem(x, r, num) {
   if (k === "audio" || k === "video") {
     if (!x.title.trim() || !x.alt.trim()) return "Titre et description du média requis.";
     return localMedia(x.type, x.media) ? "" : invalid();
+  }
+  if (k === "aircraftMarker" || k === "flightInstruments") {
+    const visible = s => !/\p{Cc}/u.test(s) && s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || !visible(x.body)) return invalid();
+    const within = (s, min, max) => /^[+-]?\d+$/.test(s) && num(s) >= min && num(s) <= max;
+    if (k === "aircraftMarker")
+      return ["jet", "propeller", "helicopter", "drone"].includes(x.body) &&
+        within(x.value, 0, 359) ? "" : invalid();
+    const limits = [[-90, 90], [-180, 180], [0, 359], [-9999, 99999], [0, 9999], [-9999, 9999]];
+    return n === 1 && r[0].length === limits.length &&
+      limits.every(([min, max], i) => within(r[0][i], min, max)) ? "" : invalid();
   }
   if (k === "image") {
     if (!x.title.trim() || !x.alt.trim() || !/^[1-9]\d{1,3}$/.test(x.value) || v < 32 || v > 1600)
