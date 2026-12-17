@@ -103,7 +103,7 @@ def verify(browser, host, names):
                 settings = page.locator("aside.side.right.opened")
                 if settings.count():
                     settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
-                component.click()
+                component.get_by_role("button", name=value, exact=True).click()
                 block.get_by_role("status").filter(has_text="· 1").wait_for()
             if key == "toast":
                 settings = page.locator("aside.side.right.opened")
