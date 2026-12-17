@@ -281,6 +281,30 @@ function LocalStream({ fragments, markdown, t }) {
   </div>;
 }
 
+function LocalFab({ label, position, outcome, t }) {
+  const [count, setCount] = useState(0);
+  return <div className="local-fab-stage">
+    <p>{t("Démonstration locale · aucune donnée métier modifiée",
+      "Local demonstration · no business data changed")}</p>
+    {bpm.fab({ label, position, onClick: () => setCount(value => value + 1) })}
+    <p role="status">{count ? `${outcome} · ${count}` : t("Aucune action locale", "No local action")}</p>
+  </div>;
+}
+
+function LocalToast({ title, type, message, t }) {
+  const [visible, setVisible] = useState(true);
+  return <div className="local-toast">
+    <p>{t("Affichage local · aucune livraison ni historique",
+      "Local display · no delivery or history")}</p>
+    {visible
+      ? bpm.toast({ message, type, title, pageName: null, pageIcon: null, onClose: () => setVisible(false) })
+      : <button type="button" onClick={() => setVisible(true)}>
+        {t("Afficher le message", "Show message")}
+      </button>}
+    <p role="status">{visible ? t("Message visible", "Message visible") : t("Message fermé", "Message closed")}</p>
+  </div>;
+}
+
 export function Essential({ x, p, t }) {
   const [state, set] = useState(null);
   const d = essentials[x.type],
@@ -589,6 +613,18 @@ export function Essential({ x, p, t }) {
       case "streamingText":
         return wrap(<LocalStream key={JSON.stringify([x.lines, body])}
           fragments={r.map(([fragment]) => fragment)} markdown={body === "markdown"} t={t} />);
+      case "theme":
+        return wrap(<div className="local-theme">
+          {bpm.theme({ variant: body, label, lightLabel: r[0][0], darkLabel: r[0][1] })}
+          <p>{t("Préférence enregistrée uniquement dans ce navigateur",
+            "Preference saved only in this browser")}</p>
+        </div>);
+      case "fab":
+        return wrap(<LocalFab key={JSON.stringify([label, body, x.lines])}
+          label={label} position={body} outcome={r[0][0]} t={t} />);
+      case "toast":
+        return wrap(<LocalToast key={JSON.stringify([label, body, x.lines])}
+          title={label} type={body} message={r[0][0]} t={t} />);
       case "masterDetail": {
         const items = r.map(([name, description]) => ({ id: name, name, description }));
         return wrap(bpm.masterDetail({

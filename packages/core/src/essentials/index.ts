@@ -98,6 +98,9 @@ import { Transition } from "../../../../components/bpm/Transition";
 import { NfcBadge } from "../../../../components/bpm/NfcBadge";
 import { FreeZone } from "../../../../components/bpm/FreeZone";
 import { StreamingText } from "../../../../components/bpm/StreamingText";
+import { Theme } from "../../../../components/bpm/Theme";
+import { FAB } from "../../../../components/bpm/FAB";
+import Toast from "../../../../components/bpm/Toast";
 
 import { Title, Title1, Title2, Title3, Title4 } from "../../../../components/bpm/Title";
 import { Text } from "../../../../components/bpm/Text";
@@ -178,6 +181,9 @@ export const bpm = {
   nfcBadge: wrap(NfcBadge),
   free: wrap(FreeZone),
   streamingText: wrap(StreamingText),
+  theme: wrap(Theme),
+  fab: wrap(FAB),
+  toast: wrap(Toast),
   title: wrap(StudioTitle),
   button: wrap(Button),
   container: wrap(Container),

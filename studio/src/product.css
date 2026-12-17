@@ -1435,3 +1435,25 @@ fieldset button {
 }
 .essential .local-free :is(h2, p) { margin: 0; }
 .essential .local-free p { margin-top: 8px; }
+.essential .local-theme,
+.essential .local-toast,
+.essential .local-fab-stage {
+  display: grid;
+  gap: 12px;
+}
+.essential .local-theme > p,
+.essential .local-toast > p,
+.essential .local-fab-stage > p { margin: 0; }
+.essential .local-fab-stage {
+  position: relative;
+  min-height: 190px;
+  overflow: hidden;
+  transform: translateZ(0);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px;
+}
+.essential .local-toast .bpm-toast {
+  position: static;
+  width: min(100%, 520px);
+}

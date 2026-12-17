@@ -159,6 +159,9 @@ import {
   ScanLine,
   Frame,
   Waves,
+  SunMoon,
+  CirclePlus,
+  MessageSquareDot,
 } from "lucide-react";
 export const blockIcons = Object.freeze({
   reviewCard: BookOpenCheck,
@@ -225,6 +228,9 @@ export const blockIcons = Object.freeze({
   ui_nfcBadge: ScanLine,
   ui_free: Frame,
   ui_streamingText: Waves,
+  ui_theme: SunMoon,
+  ui_fab: CirclePlus,
+  ui_toast: MessageSquareDot,
   ui_masterDetail: PanelRight,
   ui_filterPanel: Filter,
   ui_button: SquareMousePointer,

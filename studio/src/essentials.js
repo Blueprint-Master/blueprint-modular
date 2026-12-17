@@ -308,6 +308,27 @@ const list = {
     "Deux à douze fragments, un par ligne. Mode markdown ou plain. Lecture progressive locale, sans modèle, API, flux réseau ni sauvegarde. Les images Markdown sont refusées.",
     { body: "Mode", lines: "Fragments" },
   ],
+  theme: [
+    "Thème local du navigateur",
+    2,
+    { title: "Apparence", body: "select", lines: "Clair | Sombre" },
+    "Libellé, variante toggle ou select, puis une ligne Clair | Sombre. La préférence reste dans ce navigateur : aucun compte ni synchronisation entre appareils.",
+    { title: "Libellé", body: "Variante", lines: "Libellés clair et sombre" },
+  ],
+  fab: [
+    "Action flottante locale",
+    3,
+    { title: "Ajouter un repère", body: "bottom-right", lines: "Repère ajouté dans cette vue" },
+    "Libellé, position bottom-right, bottom-left, top-right ou top-left, puis résultat local visible. Le clic ne crée, n’envoie et ne modifie aucune donnée métier.",
+    { title: "Libellé", body: "Position", lines: "Résultat local" },
+  ],
+  toast: [
+    "Message temporaire local",
+    3,
+    { title: "Prévisualisation", body: "info", lines: "Le message est affiché dans cette vue." },
+    "Titre, type info, success, warning ou error, puis un message. Affichage local refermable, sans livraison, historique ni événement distant.",
+    { title: "Titre", body: "Type", lines: "Message" },
+  ],
   masterDetail: [
     "Liste et détail",
     4,
@@ -870,7 +891,7 @@ export function problem(x, r, num) {
         [...row[0]].length <= 80 && [...row[1]].length <= 500) &&
       new Set(titles).size === titles.length ? "" : invalid();
   }
-  if (["nfcBadge", "free", "streamingText"].includes(k)) {
+  if (["nfcBadge", "free", "streamingText", "theme", "fab", "toast"].includes(k)) {
     const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
       s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
     if (!visible(x.title) || [...x.title].length > 80) return invalid();
@@ -878,6 +899,21 @@ export function problem(x, r, num) {
       return ["default", "primary", "success"].includes(x.body) ? "" : invalid();
     if (k === "free")
       return visible(x.body) && [...x.body].length <= 1000 ? "" : invalid();
+    if (k === "theme") {
+      const labels = r[0] ?? [];
+      const canonical = s => s.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase();
+      return ["toggle", "select"].includes(x.body) && n === 1 && labels.length === 2 &&
+        labels.every(label => visible(label) && [...label].length <= 60) &&
+        canonical(labels[0]) !== canonical(labels[1]) ? "" : invalid();
+    }
+    if (k === "fab")
+      return ["bottom-right", "bottom-left", "top-right", "top-left"].includes(x.body) &&
+        n === 1 && r[0].length === 1 && visible(r[0][0]) && [...r[0][0]].length <= 300
+        ? "" : invalid();
+    if (k === "toast")
+      return ["info", "success", "warning", "error"].includes(x.body) &&
+        n === 1 && r[0].length === 1 && visible(r[0][0]) && [...r[0][0]].length <= 300
+        ? "" : invalid();
     const cleanLines = typeof x.lines === "string" ? x.lines.replace(/\n/g, "") : "";
     return ["markdown", "plain"].includes(x.body) && n >= 2 && n <= 12 &&
       x.lines.split("\n").length === n && !/\p{Cc}/u.test(cleanLines) &&

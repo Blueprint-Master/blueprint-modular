@@ -85,6 +85,24 @@ function studioInfo(item) {
     if ("constraints" in result) result.constraints = "Aucun accès au matériel, aucune lecture ni écriture NFC.";
     if ("example" in result) result.example = 'bpm.nfcBadge({ label: "Compatible NFC", variant: "default" })';
   }
+  if (item.name === "bpm.theme") {
+    result.meaning = "Choix clair ou sombre enregistré dans ce navigateur uniquement.";
+    if ("use" in result) result.use = "Modifier localement l’apparence de la vue.";
+    if ("constraints" in result) result.constraints = "Aucun compte ni synchronisation entre appareils.";
+    if ("example" in result) result.example = 'bpm.theme({ variant: "select", lightLabel: "Clair", darkLabel: "Sombre" })';
+  }
+  if (item.name === "bpm.fab") {
+    result.meaning = "Bouton flottant relié à un résultat visible strictement local.";
+    if ("use" in result) result.use = "Démontrer une action principale dans la vue.";
+    if ("constraints" in result) result.constraints = "Aucune création, suppression, transmission ou modification métier.";
+    if ("example" in result) result.example = 'bpm.fab({ label: "Ajouter un repère", position: "bottom-right" })';
+  }
+  if (item.name === "bpm.toast") {
+    result.meaning = "Message temporaire refermable affiché localement.";
+    if ("use" in result) result.use = "Prévisualiser un retour bref dans la vue.";
+    if ("constraints" in result) result.constraints = "Aucune livraison, notification distante, persistance ni historique.";
+    if ("example" in result) result.example = 'bpm.toast({ message: "Aperçu local", type: "info" })';
+  }
   return result;
 }
 export function info(name) {
@@ -97,6 +115,9 @@ export function find(query, target) {
   // Document renderers cannot send, publish or control a printer. Do not
   // substitute an unrelated local control for the requested side effect.
   const text = String(query).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  if (/\b(theme|apparence|mode (?:clair|sombre))\b/.test(text) &&
+      /\b(account|compte|sync\w*|synchron\w*|server|serveur|remote|distant\w*|cross[ -]?device|across devices|appareils?|mobile|cloud)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
   if (/\b(a4|rapports?|reports?|print layout|feuille|sheet)\b/.test(text) &&
       /\b(printer|imprimante|copies|queue|publier|publish|public|intranet|portail|portal|inbox|recevoir|envoyer|send|email|mail|piece jointe)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
@@ -127,6 +148,21 @@ export function find(query, target) {
       status: "ambiguous",
       candidates: [{ ...option, reason: "Statut déclaré uniquement. Aucun accès au matériel, aucune lecture ni écriture NFC. Confirmer avec bpm.nfcBadge." }, ...rest]
         .map(studioInfo),
+    };
+  }
+  if (r.candidates[0]?.name === "bpm.theme" &&
+      /\b(account|compte|sync\w*|synchron\w*|server|serveur|remote|distant\w*|cross[ -]?device|appareils?|mobile|cloud)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (["bpm.fab", "bpm.toast"].includes(r.candidates[0]?.name) &&
+      query !== r.candidates[0].name) {
+    const [option, ...rest] = r.candidates;
+    const limitation = option.name === "bpm.fab"
+      ? "Démonstration locale uniquement. Aucun effet métier. Confirmer avec bpm.fab."
+      : "Affichage local uniquement. Aucune livraison ni historique. Confirmer avec bpm.toast.";
+    return {
+      ...r,
+      status: "ambiguous",
+      candidates: [{ ...option, reason: limitation }, ...rest].map(studioInfo),
     };
   }
   // These selectors only change local text. Withhold ambiguous or external actions.
