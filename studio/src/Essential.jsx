@@ -372,7 +372,7 @@ function LocalCommandPalette({ title, placeholder, rows, t }) {
   </div>;
 }
 
-function LocalPredictive({ rows, todayX, t }) {
+function LocalPredictive({ title, rows, todayX, t }) {
   const historical = rows.filter(([kind]) => kind === "history")
     .map(([, x, y]) => ({ x: number(x), y: number(y) }));
   const supplied = rows.filter(([kind]) => kind === "prediction");
@@ -380,6 +380,7 @@ function LocalPredictive({ rows, todayX, t }) {
   const confidenceLower = supplied.map(([, x, , low]) => ({ x: number(x), y: number(low) }));
   const confidenceUpper = supplied.map(([, x, , , high]) => ({ x: number(x), y: number(high) }));
   return <div className="local-predictive">
+    <h3>{title}</h3>
     <p>{t("Valeurs fournies uniquement · aucun modèle, inférence, jugement ou flux en direct",
       "Supplied values only · no model, inference, judgment or live feed")}</p>
     {bpm.predictiveChart({ historical, predicted, confidenceLower, confidenceUpper, todayX })}
@@ -739,8 +740,8 @@ export function Essential({ x, p, t }) {
         return wrap(<LocalCommandPalette key={JSON.stringify([label, body, x.lines])}
           title={label} placeholder={body} rows={r} t={t} />);
       case "predictiveChart":
-        return wrap(<LocalPredictive key={JSON.stringify([body, x.lines])}
-          rows={r} todayX={number(body)} t={t} />);
+        return wrap(<LocalPredictive key={JSON.stringify([label, body, x.lines])}
+          title={label} rows={r} todayX={number(body)} t={t} />);
       case "invoiceTemplate":
         return <LocalInvoice key={JSON.stringify([label, body, x.lines])}
           title={label} header={body} rows={r} t={t} />;
