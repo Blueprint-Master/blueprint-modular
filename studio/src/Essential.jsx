@@ -524,6 +524,8 @@ export function Essential({ x, p, t }) {
         return wrap(bpm.jsonEditor({ value: state ?? body, onChange: (value) => set(value), height: 224 }));
       case "codeEditor":
         return wrap(bpm.codeEditor({ value: state ?? body, onChange: set, height: 180, placeholder: label }));
+      case "markdown":
+        return wrap(bpm.markdown({ text: body }));
       case "masterDetail": {
         const items = r.map(([name, description]) => ({ id: name, name, description }));
         return wrap(bpm.masterDetail({
