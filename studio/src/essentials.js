@@ -263,6 +263,16 @@ const list = {
     "Texte modifiable localement, jamais exécuté.",
     { body: "Texte initial" },
   ],
+  markdown: [
+    "Texte mis en forme",
+    1,
+    {
+      title: "Procédure de l’atelier",
+      body: "## Préparer le tirage\n\n1. Vérifier le papier\n2. Régler la presse\n3. Contrôler la première épreuve",
+    },
+    "Renseigner un titre et un contenu Markdown local. Le HTML brut reste inerte. Le rendu accepte titres, listes, emphase, liens et blocs de code. Les images Markdown sont refusées pour ne charger aucune ressource distante.",
+    { body: "Contenu Markdown" },
+  ],
   masterDetail: [
     "Liste et détail",
     4,
@@ -807,6 +817,13 @@ export function problem(x, r, num) {
     n = r.length;
   const invalid = () => d.hint || "Données invalides";
   const numeric = (a) => Number.isFinite(num(a)) && Math.abs(num(a)) <= 1e15;
+  if (k === "markdown") {
+    const visible = s => typeof s === "string" &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    return visible(x.title) && visible(x.body) && !/!\s*\[/.test(x.body)
+      ? ""
+      : invalid();
+  }
   if (k === "topNav" || k === "contextMenu") {
     const visible = s => typeof s === "string" && s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
     if (!visible(x.title) || typeof x.lines !== "string" ||
