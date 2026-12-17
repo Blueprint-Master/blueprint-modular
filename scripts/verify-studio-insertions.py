@@ -109,6 +109,8 @@ def verify(browser, host, names):
                 settings = page.locator("aside.side.right.opened")
                 if settings.count():
                     settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                component.scroll_into_view_if_needed()
+                page.evaluate("scrollBy(0, -96)")
                 component.get_by_role("button", name="Fermer").click()
                 block.get_by_role("status").filter(has_text="Message fermé").wait_for()
                 block.get_by_role("button", name="Afficher le message").click()
