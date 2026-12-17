@@ -4,6 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import sys
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
@@ -82,7 +83,11 @@ def verify(browser, host, names):
 
 
 if __name__ == "__main__":
-    public = Path(__file__).resolve().parents[1] / "public"
+    public = (
+        Path(sys.argv[1]).resolve()
+        if len(sys.argv) > 1
+        else Path(__file__).resolve().parents[1] / "public"
+    )
     catalog = json.loads((public / "atelier/catalogue.json").read_text())
     names = [c["name"] for c in catalog["components"] if c["insertable"]]
     release = json.loads((public / "atelier/release.json").read_text())
