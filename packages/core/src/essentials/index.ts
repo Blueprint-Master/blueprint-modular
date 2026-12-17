@@ -94,6 +94,7 @@ import { QRCode } from "../../../../components/bpm/QRCode";
 import { Barcode } from "../../../../components/bpm/Barcode";
 import { Divider } from "../../../../components/bpm/Divider";
 import { Caption } from "../../../../components/bpm/Caption";
+import { Transition } from "../../../../components/bpm/Transition";
 
 import { Title, Title1, Title2, Title3, Title4 } from "../../../../components/bpm/Title";
 import { Text } from "../../../../components/bpm/Text";
@@ -170,6 +171,7 @@ export const bpm = {
   treemap: wrap(Treemap),
   filterPanel: wrap(FilterPanel),
   markdown: wrap(Markdown),
+  transition: wrap(Transition),
   title: wrap(StudioTitle),
   button: wrap(Button),
   container: wrap(Container),

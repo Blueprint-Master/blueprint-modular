@@ -234,6 +234,32 @@ function LocalModels({ rows, initial, t }) {
   </>;
 }
 
+function LocalTransition({ rows, variant, t }) {
+  const [index, setIndex] = useState(0);
+  const views = rows.map(([title, text]) => (
+    <section className="local-transition-pane" key={title} aria-label={title}>
+      <h3>{title}</h3>
+      <p>{text}</p>
+    </section>
+  ));
+  return <div className="local-transition">
+    <p>{t("Navigation locale · aucune page ni action externe",
+      "Local navigation · no page or external action")}</p>
+    {bpm.transition({ activeIndex: index, variant, duration: 240, children: views })}
+    <p role="status">{rows[index][0]} · {index + 1} / {rows.length}</p>
+    <div className="local-transition-actions">
+      <button type="button" disabled={index === 0}
+        onClick={() => setIndex(value => Math.max(0, value - 1))}>
+        {t("Précédent", "Previous")}
+      </button>
+      <button type="button" disabled={index === rows.length - 1}
+        onClick={() => setIndex(value => Math.min(rows.length - 1, value + 1))}>
+        {t("Suivant", "Next")}
+      </button>
+    </div>
+  </div>;
+}
+
 export function Essential({ x, p, t }) {
   const [state, set] = useState(null);
   const d = essentials[x.type],
@@ -526,6 +552,9 @@ export function Essential({ x, p, t }) {
         return wrap(bpm.codeEditor({ value: state ?? body, onChange: set, height: 180, placeholder: label }));
       case "markdown":
         return wrap(bpm.markdown({ text: body }));
+      case "transition":
+        return wrap(<LocalTransition key={JSON.stringify([x.lines, body])}
+          rows={r} variant={body} t={t} />);
       case "masterDetail": {
         const items = r.map(([name, description]) => ({ id: name, name, description }));
         return wrap(bpm.masterDetail({

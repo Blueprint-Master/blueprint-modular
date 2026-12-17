@@ -87,7 +87,10 @@ export const FIXTURES: Record<string, Record<string, unknown>> = {
   timeInput: {},
   timeline: {},
   topNav: {},
-  transition: {},
+  transition: {
+    activeIndex: 0,
+    children: [React.createElement("p", { key: "a" }, "Première vue")],
+  },
   treeview: {},
   video: {},
   assistantPanel: {},

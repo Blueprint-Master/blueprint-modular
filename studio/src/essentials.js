@@ -273,6 +273,16 @@ const list = {
     "Renseigner un titre et un contenu Markdown local. Le HTML brut reste inerte. Le rendu accepte titres, listes, emphase, liens et blocs de code. Les images Markdown sont refusées pour ne charger aucune ressource distante.",
     { body: "Contenu Markdown" },
   ],
+  transition: [
+    "Transition entre vues", 3,
+    {
+      title: "Parcours de découverte",
+      body: "fade",
+      lines: "Accueil | Comprendre le point de départ.\nDétail | Examiner l’étape suivante.",
+    },
+    "Deux à six vues distinctes, une par ligne au format Titre | Texte. 80 caractères par titre et 500 par texte. Variante fade, shimmer, border ou grid. Navigation locale, sans changement de page ni action externe.",
+    { body: "Variante", lines: "Vues" },
+  ],
   masterDetail: [
     "Liste et détail",
     4,
@@ -823,6 +833,17 @@ export function problem(x, r, num) {
     return visible(x.title) && visible(x.body) && !/!\s*\[/.test(x.body)
       ? ""
       : invalid();
+  }
+  if (k === "transition") {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    const canonical = s => s.normalize("NFC")
+      .replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim().replace(/\s+/gu, " ").toLowerCase();
+    const titles = r.map(([title]) => canonical(title));
+    return visible(x.title) && ["fade", "shimmer", "border", "grid"].includes(x.body) &&
+      r.length >= 2 && r.length <= 6 && r.every(row => row.length === 2 && row.every(visible) &&
+        [...row[0]].length <= 80 && [...row[1]].length <= 500) &&
+      new Set(titles).size === titles.length ? "" : invalid();
   }
   if (k === "topNav" || k === "contextMenu") {
     const visible = s => typeof s === "string" && s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
