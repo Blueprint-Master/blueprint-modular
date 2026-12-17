@@ -134,7 +134,7 @@ def verify(browser, host, names):
                 settings = page.locator("aside.side.right.opened")
                 if settings.count():
                     settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
-                component.get_by_text("Ce texte est embarqué dans le projet.", exact=True).wait_for()
+                component.locator("code").filter(has_text="Ce texte est embarqué dans le projet.").wait_for()
                 assert component.get_by_role("link", name="Télécharger").count() == 0
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             results.append(dict(width=width, component=name, block=block.get_attribute("class").split()[0],
