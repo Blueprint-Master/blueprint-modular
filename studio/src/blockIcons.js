@@ -217,6 +217,7 @@ export const blockIcons = Object.freeze({
   ui_treemap: LayoutDashboard,
   ui_jsonEditor: FileJson,
   ui_codeEditor: FileCode2,
+  ui_markdown: BookOpenText,
   ui_masterDetail: PanelRight,
   ui_filterPanel: Filter,
   ui_button: SquareMousePointer,
