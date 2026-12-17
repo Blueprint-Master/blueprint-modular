@@ -1,0 +1,22 @@
+{
+  "schema": 1,
+  "frozenAt": "2026-12-17T14:52:00+01:00",
+  "purpose": "Lot 53 · distinguer trois outils locaux de leurs services externes, obligations juridiques et calculs prédictifs.",
+  "method": "Observations enregistrées sur l’arbre parent abd3ac6b76a91be855becec602f48e91c1259327 avant intégration. Les cas restent synthétiques et ne mesurent ni tokens, ni coût LLM, ni temps utilisateur, ni préférence d’une IA.",
+  "plannerCases": [
+    { "id": "canonical-command-palette", "query": "bpm.commandPalette", "baseline": { "top": "bpm.commandPalette", "action": "integrate" }, "candidate": { "top": "bpm.commandPalette", "action": "ready" } },
+    { "id": "canonical-predictive-chart", "query": "bpm.predictiveChart", "baseline": { "top": "bpm.predictiveChart", "action": "integrate" }, "candidate": { "top": "bpm.predictiveChart", "action": "ready" } },
+    { "id": "canonical-invoice-template", "query": "bpm.invoiceTemplate", "baseline": { "top": "bpm.invoiceTemplate", "action": "integrate" }, "candidate": { "top": "bpm.invoiceTemplate", "action": "ready" } },
+    { "id": "command-palette-local-fr", "query": "palette de commandes locale", "baseline": { "top": "bpm.commandPalette", "action": "integrate" }, "candidate": { "top": "bpm.commandPalette", "action": "review" } },
+    { "id": "command-palette-local-en", "query": "command palette with local actions", "baseline": { "top": "bpm.commandPalette", "action": "integrate" }, "candidate": { "top": "bpm.commandPalette", "action": "review" } },
+    { "id": "prediction-supplied-fr", "query": "afficher des prévisions déjà calculées", "baseline": { "top": "bpm.predictiveChart", "action": "integrate" }, "candidate": { "top": "bpm.predictiveChart", "action": "review" } },
+    { "id": "prediction-band-supplied-fr", "query": "afficher historique prédiction et intervalle fournis", "baseline": { "top": "bpm.predictiveChart", "action": "integrate" }, "candidate": { "top": "bpm.predictiveChart", "action": "review" } },
+    { "id": "invoice-draft-fr", "query": "préparer un brouillon de facture avec calculs locaux", "baseline": { "top": "bpm.invoiceTemplate", "action": "integrate" }, "candidate": { "top": "bpm.invoiceTemplate", "action": "review" } },
+    { "id": "system-command", "query": "exécuter une commande système", "baseline": { "top": null, "action": "unmatched" }, "candidate": { "top": null, "action": "unmatched" } },
+    { "id": "prediction-ai", "query": "prédire les ventes avec une IA", "baseline": { "top": null, "action": "unmatched" }, "candidate": { "top": null, "action": "unmatched" } },
+    { "id": "prediction-training", "query": "entraîner un modèle de prévision", "baseline": { "top": "bpm.predictiveChart", "action": "integrate" }, "candidate": { "top": null, "action": "unmatched" } },
+    { "id": "invoice-email", "query": "envoyer une facture par email", "baseline": { "top": null, "action": "unmatched" }, "candidate": { "top": null, "action": "unmatched" } },
+    { "id": "invoice-legal", "query": "produire une facture légalement conforme", "baseline": { "top": "bpm.invoiceTemplate", "action": "integrate" }, "candidate": { "top": null, "action": "unmatched" } },
+    { "id": "historical-table-counterexample", "query": "tableau de valeurs historiques", "baseline": { "top": "bpm.table", "action": "ready" }, "candidate": { "top": "bpm.table", "action": "ready" }, "limit": "Contre-exemple conservé : un besoin tabulaire reste attribué à bpm.table, sans promotion du graphique prédictif." }
+  ]
+}
