@@ -79,6 +79,66 @@ function studioInfo(item) {
     if ("constraints" in result) result.constraints = "Aucun test serveur, accès à la file ou envoi.";
     if ("example" in result) result.example = 'bpm.offlineIndicator({ signal: "fr" })';
   }
+  if (item.name === "bpm.nfcBadge") {
+    result.meaning = "Statut NFC déclaré. Aucun accès au matériel, aucune lecture ni écriture.";
+    if ("use" in result) result.use = "Afficher un libellé de compatibilité fourni par l’application.";
+    if ("constraints" in result) result.constraints = "Aucun accès au matériel, aucune lecture ni écriture NFC.";
+    if ("example" in result) result.example = 'bpm.nfcBadge({ label: "Compatible NFC", variant: "default" })';
+  }
+  if (item.name === "bpm.theme") {
+    result.meaning = "Choix clair ou sombre enregistré dans ce navigateur uniquement.";
+    if ("use" in result) result.use = "Modifier localement l’apparence de la vue.";
+    if ("constraints" in result) result.constraints = "Aucun compte ni synchronisation entre appareils.";
+    if ("example" in result) result.example = 'bpm.theme({ variant: "select", lightLabel: "Clair", darkLabel: "Sombre" })';
+  }
+  if (item.name === "bpm.fab") {
+    result.meaning = "Bouton flottant relié à un résultat visible strictement local.";
+    if ("use" in result) result.use = "Démontrer une action principale dans la vue.";
+    if ("constraints" in result) result.constraints = "Aucune création, suppression, transmission ou modification métier.";
+    if ("example" in result) result.example = 'bpm.fab({ label: "Ajouter un repère", position: "bottom-right" })';
+  }
+  if (item.name === "bpm.toast") {
+    result.meaning = "Message temporaire refermable affiché localement.";
+    if ("use" in result) result.use = "Prévisualiser un retour bref dans la vue.";
+    if ("constraints" in result) result.constraints = "Aucune livraison, notification distante, persistance ni historique.";
+    if ("example" in result) result.example = 'bpm.toast({ message: "Aperçu local", type: "info" })';
+  }
+  if (item.name === "bpm.addressInput") {
+    result.meaning = "Formulaire d’adresse française saisi localement.";
+    if ("use" in result) result.use = "Saisir et vérifier visuellement une adresse dans la vue.";
+    if ("constraints" in result) result.constraints = "Aucun géocodage, suggestion, API, envoi ni sauvegarde.";
+    if ("example" in result) result.example = 'bpm.addressInput({ mode: "fields", value: { line1: "12 rue des Ateliers", postal: "75011", city: "Paris" } })';
+  }
+  if (item.name === "bpm.notificationCenter") {
+    result.meaning = "Liste de notifications déclarées, modifiable seulement dans la vue.";
+    if ("use" in result) result.use = "Essayer lecture et suppression sur un jeu local fourni.";
+    if ("constraints" in result) result.constraints = "Aucun push, compte, synchronisation, livraison ni historique distant.";
+    if ("example" in result) result.example = "bpm.notificationCenter({ notifications, onMarkRead })";
+  }
+  if (item.name === "bpm.filePreview") {
+    result.meaning = "Aperçu d’un texte embarqué dans le projet.";
+    if ("use" in result) result.use = "Lire un fichier texte local sans chemin ni chargement distant.";
+    if ("constraints" in result) result.constraints = "Texte, Markdown, TypeScript ou JSON seulement ; aucun chemin, URL, PDF ou image.";
+    if ("example" in result) result.example = 'bpm.filePreview({ url: "data:text/plain,…", filename: "notes.txt" })';
+  }
+  if (item.name === "bpm.commandPalette") {
+    result.meaning = "Palette modale de choix parmi des actions locales fournies.";
+    if ("use" in result) result.use = "Rechercher et sélectionner une action dont le résultat reste visible dans la vue.";
+    if ("constraints" in result) result.constraints = "Aucune commande système, navigation, API, autorisation ou action métier.";
+    if ("example" in result) result.example = "bpm.commandPalette({ commands, isOpen, onClose })";
+  }
+  if (item.name === "bpm.predictiveChart") {
+    result.meaning = "Graphique de valeurs historiques et prédites déjà calculées, avec intervalle fourni.";
+    if ("use" in result) result.use = "Afficher des nombres fournis et distinguer l’historique de la prévision.";
+    if ("constraints" in result) result.constraints = "Aucun modèle, apprentissage, inférence, jugement, collecte ou flux en direct.";
+    if ("example" in result) result.example = "bpm.predictiveChart({ historical, predicted, confidenceLower, confidenceUpper })";
+  }
+  if (item.name === "bpm.invoiceTemplate") {
+    result.meaning = "Brouillon A4 local avec additions, multiplication et TVA fournies.";
+    if ("use" in result) result.use = "Prévisualiser des parties, des lignes et des totaux calculés localement.";
+    if ("constraints" in result) result.constraints = "Aucune conformité juridique ou comptable, émission, paiement, envoi, signature ou archivage.";
+    if ("example" in result) result.example = "bpm.invoiceTemplate({ issuer, client, lines, taxRate })";
+  }
   return result;
 }
 export function info(name) {
@@ -91,6 +151,23 @@ export function find(query, target) {
   // Document renderers cannot send, publish or control a printer. Do not
   // substitute an unrelated local control for the requested side effect.
   const text = String(query).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  if (/\b(command\w*|commande\w*|palette)\b/.test(text) &&
+      /\b(systeme|system|shell|terminal|process\w*|execute\w*|lancer|launch|script|api|navigation|route|redirect\w*|autorisation|permission|metier|business|server|serveur|remote|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (/\b(prevision\w*|prediction\w*|predict\w*|forecast\w*|modele|model)\b/.test(text) &&
+      /\b(ia|ai|modele|model|entrain\w*|train\w*|inference|calculer|compute|generer|generate|produire|create|creer|live|direct|temps reel|stream\w*|api|server|serveur|telecharg\w*|download)\b/.test(text) &&
+      !/\b(deja|already|fourn\w*|supplied|precalcul\w*|precomputed|sans (?:modele|ia|ai)|without (?:model|ai))\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (/\b(facture\w*|invoice\w*)\b/.test(text) &&
+      /\b(legal\w*|juridique|conforme|compliance|comptable|accounting|emettre|emission|issue|envoy\w*|send|email|mail|paiement|payment|sign\w*|archiv\w*|e-?factur\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (/\b(theme|apparence|mode (?:clair|sombre))\b/.test(text) &&
+      /\b(account|compte|sync\w*|synchron\w*|server|serveur|remote|distant\w*|cross[ -]?device|across devices|appareils?|mobile|cloud)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (/\b(adresse|address)\b/.test(text) &&
+      /\b(autocomplete\w*|autocomplet\w*|suggest\w*|geocod\w*|nominatim|api|server|serveur|remote|distant\w*|online|en ligne|send|envoy\w*|submit|sauvegard\w*|persist\w*)\b/.test(text) &&
+      !/\b(sans|without|no) (?:autocomplete\w*|autocomplet\w*|suggest\w*|geocod\w*|api|server|serveur|remote|reseau|network)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
   if (/\b(a4|rapports?|reports?|print layout|feuille|sheet)\b/.test(text) &&
       /\b(printer|imprimante|copies|queue|publier|publish|public|intranet|portail|portal|inbox|recevoir|envoyer|send|email|mail|piece jointe)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
@@ -114,14 +191,66 @@ export function find(query, target) {
         .map(studioInfo),
     };
   }
+  if (r.candidates[0]?.name === "bpm.nfcBadge" && query !== "bpm.nfcBadge") {
+    const [option, ...rest] = r.candidates;
+    return {
+      ...r,
+      status: "ambiguous",
+      candidates: [{ ...option, reason: "Statut déclaré uniquement. Aucun accès au matériel, aucune lecture ni écriture NFC. Confirmer avec bpm.nfcBadge." }, ...rest]
+        .map(studioInfo),
+    };
+  }
+  if (r.candidates[0]?.name === "bpm.theme" &&
+      /\b(account|compte|sync\w*|synchron\w*|server|serveur|remote|distant\w*|cross[ -]?device|appareils?|mobile|cloud)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (["bpm.fab", "bpm.toast"].includes(r.candidates[0]?.name) &&
+      query !== r.candidates[0].name) {
+    const [option, ...rest] = r.candidates;
+    const limitation = option.name === "bpm.fab"
+      ? "Démonstration locale uniquement. Aucun effet métier. Confirmer avec bpm.fab."
+      : "Affichage local uniquement. Aucune livraison ni historique. Confirmer avec bpm.toast.";
+    return {
+      ...r,
+      status: "ambiguous",
+      candidates: [{ ...option, reason: limitation }, ...rest].map(studioInfo),
+    };
+  }
+  if (["bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview"].includes(r.candidates[0]?.name) &&
+      query !== r.candidates[0].name) {
+    const [option, ...rest] = r.candidates;
+    const limitation = option.name === "bpm.addressInput"
+      ? "Saisie locale uniquement. Aucun géocodage, suggestion, envoi ou sauvegarde. Confirmer avec bpm.addressInput."
+      : option.name === "bpm.notificationCenter"
+        ? "Liste locale uniquement. Aucun push, compte, synchronisation ou historique distant. Confirmer avec bpm.notificationCenter."
+        : "Texte embarqué uniquement. Aucun chemin, URL, PDF, image ou chargement distant. Confirmer avec bpm.filePreview.";
+    return {
+      ...r,
+      status: "ambiguous",
+      candidates: [{ ...option, reason: limitation }, ...rest].map(studioInfo),
+    };
+  }
+  if (["bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate"].includes(r.candidates[0]?.name) &&
+      query !== r.candidates[0].name) {
+    const [option, ...rest] = r.candidates;
+    const limitation = option.name === "bpm.commandPalette"
+      ? "Sélection locale uniquement. Aucune commande système, navigation, API ou action métier. Confirmer avec bpm.commandPalette."
+      : option.name === "bpm.predictiveChart"
+        ? "Valeurs déjà calculées uniquement. Aucun modèle, apprentissage, inférence, jugement ou flux en direct. Confirmer avec bpm.predictiveChart."
+        : "Brouillon arithmétique local uniquement. Aucune conformité, émission, transmission ou comptabilisation. Confirmer avec bpm.invoiceTemplate.";
+    return {
+      ...r,
+      status: "ambiguous",
+      candidates: [{ ...option, reason: limitation }, ...rest].map(studioInfo),
+    };
+  }
   // These selectors only change local text. Withhold ambiguous or external actions.
   if (["bpm.topNav", "bpm.contextMenu"].includes(r.candidates[0]?.name) &&
       (/\b(ou|or)\b/i.test(String(query).normalize()) ||
        /\b(links?|liens?|url|https?|extern\w*|tabs?|onglets?|redirect\w*|routage|routing|server|serveur|remote|api|sync\w*|delete\w*|supprim\w*|copy|copier|clipboard|presse-papiers|send|envoy\w*|e-?mail|publish\w*|publi\w*)\b/.test(text)))
     return { ...r, status: "unmatched", candidates: [] };
   // A local draft or thread cannot publish, persist, identify a user or invoke a model.
-  if (["bpm.commentThread", "bpm.promptInput"].includes(r.candidates[0]?.name) &&
-      /\b(ou|or|publi\w*|post|synchron\w*|sync|server|serveur|remote|send|envoy\w*|partag\w*|share|account|compte|keep|restart|reload|persist\w*|sauvegard\w*|enregistr\w*|generat\w*|generer|inference|api|webhook)\b/.test(text))
+  if (["bpm.commentThread", "bpm.promptInput", "bpm.streamingText"].includes(r.candidates[0]?.name) &&
+      /\b(ou|or|publi\w*|post|synchron\w*|sync|server|serveur|remote|send|envoy\w*|partag\w*|share|account|compte|keep|restart|reload|persist\w*|sauvegard\w*|enregistr\w*|generat\w*|generer|inference|api|webhook|mod[eè]le|model|tokens?|appeler|call)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
   // These two controls only change local view state. A topical match is
   // insufficient when the caller requests a service or offers alternatives.
@@ -231,7 +360,7 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
-    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad"].includes(name) &&
+    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate"].includes(name) &&
         Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&

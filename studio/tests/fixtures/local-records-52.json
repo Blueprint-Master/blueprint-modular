@@ -1,0 +1,20 @@
+{
+  "schema": 1,
+  "frozenAt": "2026-12-17T13:50:00+01:00",
+  "purpose": "Lot 52 · vérifier trois contrats locaux sans assimiler sélection lexicale, capacité métier et résultat IA.",
+  "method": "Observations enregistrées sur l'arbre parent 777cd8a5545c378299d3ae9ae69358c1984a803c avant intégration. Les cas restent synthétiques et ne mesurent ni tokens, ni coût LLM, ni préférence d'une IA.",
+  "plannerCases": [
+    { "id": "canonical-address", "query": "bpm.addressInput", "baseline": { "top": "bpm.addressInput", "action": "integrate" }, "candidate": { "top": "bpm.addressInput", "action": "ready" } },
+    { "id": "canonical-notifications", "query": "bpm.notificationCenter", "baseline": { "top": "bpm.notificationCenter", "action": "integrate" }, "candidate": { "top": "bpm.notificationCenter", "action": "ready" } },
+    { "id": "canonical-preview", "query": "bpm.filePreview", "baseline": { "top": "bpm.filePreview", "action": "integrate" }, "candidate": { "top": "bpm.filePreview", "action": "ready" } },
+    { "id": "address-local-fr", "query": "saisir une adresse française sans géocodage", "baseline": { "top": "bpm.addressInput", "action": "integrate" }, "candidate": { "top": "bpm.addressInput", "action": "review" } },
+    { "id": "preview-local-fr", "query": "prévisualiser un fichier texte embarqué", "baseline": { "top": "bpm.filePreview", "action": "integrate" }, "candidate": { "top": "bpm.filePreview", "action": "review" } },
+    { "id": "preview-local-en", "query": "preview an embedded text file", "baseline": { "top": "bpm.filePreview", "action": "integrate" }, "candidate": { "top": "bpm.filePreview", "action": "review" } },
+    { "id": "address-geocode", "query": "géocoder une adresse avec suggestions en ligne", "baseline": { "top": "bpm.addressInput", "action": "integrate" }, "candidate": { "top": null, "action": "unmatched" } },
+    { "id": "address-api", "query": "autocompléter une adresse via API", "baseline": { "top": "bpm.autocomplete", "action": "ready" }, "candidate": { "top": null, "action": "unmatched" } },
+    { "id": "notification-push", "query": "envoyer une notification push", "baseline": { "top": null, "action": "unmatched" }, "candidate": { "top": null, "action": "unmatched" } },
+    { "id": "notification-history", "query": "synchroniser un historique de notifications", "baseline": { "top": null, "action": "unmatched" }, "candidate": { "top": null, "action": "unmatched" } },
+    { "id": "pdf-remote", "query": "ouvrir un PDF distant", "baseline": { "top": "bpm.pdfViewer", "action": "integrate" }, "candidate": { "top": "bpm.pdfViewer", "action": "integrate" } },
+    { "id": "image-url-counterexample", "query": "prévisualiser une image depuis une URL", "baseline": { "top": "bpm.image", "action": "ready" }, "candidate": { "top": "bpm.image", "action": "ready" }, "limit": "Contre-exemple conservé : ce lot n'élargit pas son périmètre au classement de bpm.image." }
+  ]
+}

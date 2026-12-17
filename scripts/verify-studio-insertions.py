@@ -4,6 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import sys
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
@@ -28,6 +29,9 @@ def verify(browser, host, names):
     changed = {"bpm." + name for name in (
         "button", "title", "modal", "confirmModal", "drawer", "column", "grid",
         "masterDetail", "filterPanel", "codeEditor", "jsonEditor",
+        "markdown", "transition", "nfcBadge", "free", "streamingText", "theme", "fab", "toast",
+        "addressInput", "notificationCenter", "filePreview",
+        "commandPalette", "predictiveChart", "invoiceTemplate",
         "container", "treeview", "scrollContainer",
         "dataExplorer", "pivotTable",
         "decisionTree", "wizardForm", "approvalFlow", "gantt", "seatMap", "airportBoard", "exportButton",
@@ -63,15 +67,106 @@ def verify(browser, host, names):
             if "ui_" + key in block.get_attribute("class").split():
                 assert component.count() == 1, (width, name)
             if name in changed:
-                value = "Essai " + name
-                page.locator("input:visible").first.fill(value)
-                component.get_by_text(value, exact=True).first.wait_for()
+                value = "essai-file-preview.md" if key == "filePreview" else "Essai " + name
+                if key == "filePreview":
+                    # The catalogue gives the filename its own explicit field;
+                    # do not accidentally fill another visible control.
+                    page.get_by_label("Nom du fichier", exact=True).fill(value)
+                    block.get_by_role("status").filter(has_text=value).wait_for()
+                else:
+                    page.locator("input:visible").first.fill(value)
+                    # Some bounded adapters render their configurable heading
+                    # in the local wrapper rather than the Core component.
+                    block.get_by_text(value, exact=False).first.wait_for()
             if key in ("orgChart", "drillDown"):
                 lines = ("Base | Pilotage | —\nCuivre | Découpe | Base" if key == "orgChart"
                          else "Centre | Quai | 7 km\nSud | Rue | 1 km")
                 page.locator("textarea:visible").first.fill(lines)
                 expected = "Cuivre" if key == "orgChart" else "Centre"
                 component.get_by_text(expected, exact=True).first.wait_for()
+            if key == "transition":
+                # Editing opens the settings drawer above the preview. Close it
+                # before exercising the exported component as an actual user.
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                block.get_by_role("button", name="Suivant", exact=True).click()
+                block.get_by_role("status").filter(has_text="2 / 2").wait_for()
+                page.wait_for_timeout(320)
+                assert component.locator('[aria-busy="false"]').count() == 1
+            if key == "streamingText":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                block.get_by_role("button", name="Afficher la suite", exact=True).click()
+                block.get_by_role("status").filter(has_text="2 / 3").wait_for()
+            if key == "theme":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                theme = component.get_by_role("combobox", name="Choisir le thème")
+                theme.select_option("dark")
+                assert theme.input_value() == "dark"
+                assert preview.locator("html").evaluate(
+                    "e => e.ownerDocument.defaultView.localStorage.getItem('bpm-theme')") == "dark"
+            if key == "fab":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                component.get_by_role("button", name=value, exact=True).click()
+                block.get_by_role("status").filter(has_text="· 1").wait_for()
+            if key == "toast":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                close = component.get_by_role("button", name="Fermer")
+                close.focus()
+                close.press("Enter")
+                block.get_by_role("status").filter(has_text="Message fermé").wait_for()
+                block.get_by_role("button", name="Afficher le message").click()
+                component.get_by_role("button", name="Fermer").wait_for()
+            if key == "addressInput":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                component.get_by_role("textbox", name="Ligne 1").fill("24 rue Neuve")
+                block.get_by_role("status").filter(has_text="24 rue Neuve").wait_for()
+            if key == "notificationCenter":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                unread = component.locator("li").filter(has_text="Épreuve prête")
+                unread.hover()
+                unread.get_by_role("button", name="Marquer comme lu").click()
+                block.get_by_role("status").filter(has_text="Non lues · 0 / 2").wait_for()
+            if key == "filePreview":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                component.locator("code").filter(has_text="Ce texte est embarqué dans le projet.").wait_for()
+                assert component.get_by_role("link", name="Télécharger").count() == 0
+            if key == "commandPalette":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                block.get_by_role("button", name="Ouvrir la palette", exact=False).click()
+                dialog = preview.get_by_role("dialog", name="Palette de commandes")
+                dialog.get_by_role("option", name="Afficher le résumé", exact=False).click()
+                block.get_by_role("status").filter(has_text="Commande choisie · Afficher le résumé").wait_for()
+            if key == "predictiveChart":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                chart = component.locator('svg[aria-label="Prévision"]')
+                chart.wait_for()
+                assert chart.get_attribute("data-judgment") is None
+                assert chart.locator('path[stroke-dasharray="6 4"]').count() == 1
+            if key == "invoiceTemplate":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                component.get_by_text("Total TTC", exact=True).wait_for()
+                component.get_by_text("378.00", exact=True).wait_for()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             results.append(dict(width=width, component=name, block=block.get_attribute("class").split()[0],
                                 edited=name in changed))
@@ -81,11 +176,15 @@ def verify(browser, host, names):
 
 
 if __name__ == "__main__":
-    public = Path(__file__).resolve().parents[1] / "public"
+    public = (
+        Path(sys.argv[1]).resolve()
+        if len(sys.argv) > 1
+        else Path(__file__).resolve().parents[1] / "public"
+    )
     catalog = json.loads((public / "atelier/catalogue.json").read_text())
     names = [c["name"] for c in catalog["components"] if c["insertable"]]
     release = json.loads((public / "atelier/release.json").read_text())
-    assert len(set(names)) == len(names) == release["insertable"] >= 144
+    assert len(set(names)) == len(names) == release["insertable"] >= 158
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(public))) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:
