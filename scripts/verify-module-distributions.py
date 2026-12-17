@@ -5,7 +5,11 @@ from hashlib import sha256
 import json
 from pathlib import Path
 import tarfile
+import re
 from zipfile import ZipFile
+
+CANDIDATE_VERSION_RE = re.compile(r"(?P<base>[^+]+)\+g[0-9a-f]{12}")
+INIT_VERSION_RE = re.compile(r'(?m)^__version__ = "[^"]+"$')
 
 
 def require(condition, message):
@@ -53,7 +57,12 @@ def verify_python(bundle, wheel, versions, application):
     metadata, = (p for p in wheel.namelist() if p.endswith(".dist-info/METADATA"))
     info = BytesParser().parsebytes(wheel.read(metadata))
     require(info["Name"] == "blueprint-modular", "Python package name mismatch")
-    require(info["Version"] == versions["python"], "Python version mismatch")
+    version = info["Version"]
+    candidate = CANDIDATE_VERSION_RE.fullmatch(version)
+    require(version == versions["python"] or (candidate and candidate.group("base") == versions["python"]),
+            "Python version mismatch")
+    init = wheel.read("bpm/__init__.py").decode()
+    require(f'__version__ = "{version}"' in init, "Python runtime version mismatch")
     sources = [p for p in bundle.namelist()
                if p.startswith("application/bpm/") and p.count("/") == 2 and p.endswith(".py")]
     require(sources, "Missing Python sources")
@@ -61,7 +70,10 @@ def verify_python(bundle, wheel, versions, application):
         "bpm/integration-reference.md", "bpm/frontend/package-lock.json",
     ]:
         content = wheel.read(name)
-        require(content and content == bundle.read("application/" + name), f"Python source mismatch: {name}")
+        expected = bundle.read("application/" + name)
+        if name == "bpm/__init__.py" and candidate:
+            content = INIT_VERSION_RE.sub(f'__version__ = "{versions["python"]}"', content.decode(), count=1).encode()
+        require(content and content == expected, f"Python source mismatch: {name}")
     assets = {p.relative_to(application).as_posix(): p for p in (application / "bpm/static").rglob("*")
               if p.is_file()}
     packed = {p for p in wheel.namelist() if p.startswith("bpm/static/") and not p.endswith("/")}

@@ -86,7 +86,7 @@ jobs:
           npm ci --prefix bpm/frontend --ignore-scripts --no-audit --no-fund
           npm run build --prefix bpm/frontend
           test -x /usr/lib/openssh/sftp-server || { sudo apt-get update -qq && sudo apt-get install -y openssh-sftp-server; }
-          python3 -m pip wheel --no-deps . -w "$RUNNER_TEMP/release"
+          python3 "$GITHUB_WORKSPACE/scripts/package-python-wheel.py" "$RUNNER_TEMP/release" --source "$PWD" --revision "$GITHUB_SHA" --check-reproducible
           (cd packages/core && npm pack --pack-destination "$RUNNER_TEMP/release")
           "$RUNNER_TEMP/module-browser/bin/pip" install --no-deps "$RUNNER_TEMP/release/"*.whl
           "$RUNNER_TEMP/module-browser/bin/pip" install 'psycopg[binary]>=3.1,<4' 'pymysql[rsa]>=1.1,<2' 'paramiko>=3,<5'
