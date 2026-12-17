@@ -44,6 +44,7 @@ import { SensorGrid } from "../../../../components/bpm/SensorGrid";
 import { MapLegend } from "../../../../components/bpm/MapLegend";
 import { Treemap } from "../../../../components/bpm/Treemap";
 import { FilterPanel } from "../../../../components/bpm/FilterPanel";
+import { Markdown } from "../../../../components/bpm/Markdown";
 export { BpmI18nProvider } from "../../../../components/bpm/i18n";
 import { Accordion } from "../../../../components/bpm/Accordion";
 import { Tabs } from "../../../../components/bpm/Tabs";
@@ -168,6 +169,7 @@ export const bpm = {
   mapLegend: wrap(MapLegend),
   treemap: wrap(Treemap),
   filterPanel: wrap(FilterPanel),
+  markdown: wrap(Markdown),
   title: wrap(StudioTitle),
   button: wrap(Button),
   container: wrap(Container),

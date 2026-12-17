@@ -117,3 +117,9 @@ Ce lot remplace ou ajoute 33 icônes et six captures de livraison vérifiées ; 
 ### Correction de la recette isolée (PR 325)
 
 Le contrôle CI `modules-install` a montré que le constructeur Studio copie les sources de l'éditeur dans un dossier temporaire mais pas les vignettes publiques partagées. Les contrôles d'existence des ressources échouaient donc hors dépôt alors que l'archive contenait les vignettes. Le constructeur réplique désormais `public/product-previews` à côté de l'éditeur temporaire avant les tests. Les vérifications restent strictes : une vignette manquante ou orpheline provoque toujours un échec. La copie de test ne fait pas partie des exports d'exercices ni de `editor/dist`.
+
+## D215 · 17 décembre 2026 · Intégrer le Markdown sans transport implicite
+
+Après la consolidation, 144 des 188 références Core étaient réellement composables dans Studio. Le prochain lot raccorde `bpm.markdown` au rendu React original, plutôt que de recréer un interpréteur ou d'assimiler le composant HTML libre à du Markdown. Le projet conserve deux champs texte : un titre de section et le contenu Markdown. Les quatre cibles réutilisent le même bloc et la même validation.
+
+Le rendu Core n'exécute pas le HTML brut. Studio refuse en plus la syntaxe d'image Markdown, car son rendu déclencherait le chargement d'une ressource sans l'embarquer dans le projet. Les liens restent visibles et ne sont suivis qu'à l'action de la personne. Le lot fait passer la couverture à 145/188 ; les 43 références restantes ne deviennent pas insérables par simple déclaration. Les services, cartes, connecteurs, flux et éditeurs riches exigent encore un contrat et une recette propres. Cette progression ne prouve ni équivalence native ni avantage d'une IA.
