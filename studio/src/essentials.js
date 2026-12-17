@@ -21,6 +21,18 @@ const titleBody = {
 // Local RGB test pattern, 144 × 72. Do not fetch external assets in exports.
 const pattern = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAABICAIAAACWSeutAAAA7klEQVR42u3cwQ2DMBBFQfpICemDOtICFaeEXCNxoYLAgiWv2Yz0KmBu2N/T+v3oRk0+ATABEzBgAiZgwARMwIAJmIABE7Dm3sszsWpgj/kVCVg+WJCqnQ1YAlULG7A0qmtswPK1TpkBG0IrbgZsFK2gGbCBtCJmwMbSOjQDBqwoWDetfTNgwCqCddbaMQMGrBxYitYvM2DAgAEDBgwYMGDAgAEDBgwYMGDAgAED5m89MGBOnJ04AwPm1hQwYG7+AnO33nrFesU+DJgFpo2zjbNXBIB5p+PfwAQMmIAJmIABEzABAyZgAgZMwASsVhs0YbpdbXdI8gAAAABJRU5ErkJggg==";
 const list = {
+  printLayout: [
+    "Feuille A4", 4,
+    { title: "Bon de préparation", body: "portrait", lines: "Préparer les carnets\nContrôler la reliure", alt: "Épreuve interne" },
+    "Renseigner tous les champs. Orientation portrait ou landscape. Contenu libre, 250 lignes maximum. Imprimer le document exporté depuis le navigateur, sans envoi automatique.",
+    { body: "Orientation", lines: "Contenu", alt: "Pied de page" },
+  ],
+  reportPage: [
+    "Page de rapport", 4,
+    { title: "Bilan de l’atelier", body: "Exemple local", lines: "heading | Fabrication\ntext | Reliure terminée\nkpi | Carnets | 042" },
+    "Renseigner tous les champs. 1 à 20 sections, une par ligne. heading | Titre, text | Texte ou kpi | Libellé | Valeur. Valeurs affichées telles quelles, sans calcul ni envoi.",
+    { body: "Sous-titre", lines: "Sections" },
+  ],
   aircraftMarker: [
     "Repère aérien", 4,
     { title: "Avion de démonstration", body: "jet", value: "45" },
@@ -747,6 +759,17 @@ export function problem(x, r, num) {
     n = r.length;
   const invalid = () => d.hint || "Données invalides";
   const numeric = (a) => Number.isFinite(num(a)) && Math.abs(num(a)) <= 1e15;
+  if (k === "printLayout" || k === "reportPage") {
+    const visible = s => s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (![x.title, x.body].every(s => visible(s) && !/\p{Cc}/u.test(s)) ||
+        /\p{Cc}/u.test(x.lines.replace(/\n/g, "")) || !n) return invalid();
+    if (k === "printLayout")
+      return ["portrait", "landscape"].includes(x.body) && n <= 250 &&
+        visible(x.lines) && visible(x.alt) && !/\p{Cc}/u.test(x.alt) ? "" : invalid();
+    return n <= 20 && r.every(row =>
+      row.every(visible) && (row[0] === "kpi" ? row.length === 3 :
+        ["heading", "text"].includes(row[0]) && row.length === 2)) ? "" : invalid();
+  }
   if (r.some((row) => row.some((s) => !s))) return invalid();
   if ("lines" in d.fields && !n) return invalid();
   if (

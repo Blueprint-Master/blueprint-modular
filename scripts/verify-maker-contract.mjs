@@ -54,6 +54,13 @@ for (const kind of ["aircraftMarker", "flightInstruments"]) {
   assert.deepEqual(link.fields, ["title", "body", kind === "aircraftMarker" ? "value" : "lines"]);
   assert.ok(props(kind).includes("heading"));
 }
+for (const kind of ["printLayout", "reportPage"]) {
+  const link = byName(kind).studio;
+  assert.ok(link.insertable && link.configurable && !link.sampleOnly);
+  assert.deepEqual(link.fields, kind === "printLayout"
+    ? ["title", "body", "lines", "alt"] : ["title", "body", "lines"]);
+  assert.ok(props(kind).includes(kind === "printLayout" ? "orientation" : "sections"));
+}
 assert.equal(byName("skyMap").studio.insertable, false);
 assert.equal(byName("flightProfile").studio.insertable, true);
 assert.equal(byName("flightProfile").studio.sampleOnly, false);

@@ -254,6 +254,20 @@ export function Essential({ x, p, t }) {
         return wrap(<LocalImage key={x.image} x={x} width={v} t={t} />);
       case "fileUploader":
         return wrap(<LocalTextFile key={JSON.stringify([label, body, v])} extension={body} limit={v} t={t} />);
+      case "printLayout":
+        return bpm.printLayout({
+          embedded: true, orientation: body, header: <h2>{label}</h2>, footer: x.alt,
+          children: <div style={{ whiteSpace: "pre-wrap" }}>{x.lines}</div>,
+        });
+      case "reportPage":
+        return bpm.reportPage({
+          title: label, subtitle: body, exportable: false,
+          sections: r.map(([type, text, value]) => {
+            if (type === "kpi") return { type, label: text, value };
+            if (type === "heading") return { type, text };
+            return { type, content: text };
+          }),
+        });
       case "aircraftMarker":
         return wrap(<>
           {bpm.aircraftMarker({ kind: body, heading: v, label, size: 94, color: "currentColor" })}

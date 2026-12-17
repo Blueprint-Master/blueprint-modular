@@ -72,6 +72,12 @@ export function info(name) {
 }
 export function find(query, target) {
   const r = select(query, { target, limit: 5 });
+  // Document renderers cannot send, publish or control a printer. Do not
+  // substitute an unrelated local control for the requested side effect.
+  const text = String(query).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  if (/\b(a4|rapports?|reports?|print layout|feuille|sheet)\b/.test(text) &&
+      /\b(printer|imprimante|copies|queue|publier|publish|public|intranet|portail|portal|inbox|recevoir|envoyer|send|email|mail|piece jointe)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
   // These render supplied snapshots. No sensor, stream or live data binding.
   if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.flightProfile"].includes(r.candidates[0]?.name)) {
     const words = String(query).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
@@ -175,7 +181,7 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
-    if (["bpm.aircraftMarker", "bpm.flightInstruments"].includes(name) &&
+    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage"].includes(name) &&
         Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&
