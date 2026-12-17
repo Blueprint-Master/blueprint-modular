@@ -305,6 +305,47 @@ function LocalToast({ title, type, message, t }) {
   </div>;
 }
 
+function LocalAddress({ title, mode, values, t }) {
+  const initial = { line1: values[0], line2: values[1], postal: values[2], city: values[3] };
+  const [current, setCurrent] = useState(initial);
+  return <div className="local-address">
+    <p>{t("Saisie locale · aucun géocodage ni envoi",
+      "Local entry · no geocoding or submission")}</p>
+    <h3>{title}</h3>
+    {bpm.addressInput({ mode, value: initial, onChange: setCurrent })}
+    <p role="status">{[current.line1, current.line2, current.postal, current.city].filter(Boolean).join(" · ")}</p>
+  </div>;
+}
+
+function LocalNotifications({ title, items, t }) {
+  const [notifications, setNotifications] = useState(items);
+  const unread = notifications.filter(item => !item.read).length;
+  return <div className="local-notifications">
+    <p>{t("Liste locale · aucun push, compte ni historique distant",
+      "Local list · no push, account or remote history")}</p>
+    <h3>{title}</h3>
+    {bpm.notificationCenter({
+      notifications,
+      maxVisible: 20,
+      maxWidth: "100%",
+      onMarkRead: id => setNotifications(list => list.map(item => item.id === id ? { ...item, read: true } : item)),
+      onMarkAllRead: () => setNotifications(list => list.map(item => ({ ...item, read: true }))),
+      onDismiss: id => setNotifications(list => list.filter(item => item.id !== id)),
+    })}
+    <p role="status">{t("Non lues", "Unread")} · {unread} / {notifications.length}</p>
+  </div>;
+}
+
+function LocalFilePreview({ filename, mimeType, content, t }) {
+  const url = `data:${mimeType};charset=utf-8,${encodeURIComponent(content)}`;
+  return <div className="local-file-preview">
+    <p>{t("Fichier texte embarqué · aucun chemin ni réseau",
+      "Embedded text file · no path or network")}</p>
+    {bpm.filePreview({ url, filename, mimeType, height: 224, showDownload: false })}
+    <p role="status">{filename} · {content.length} {t("caractères", "characters")}</p>
+  </div>;
+}
+
 export function Essential({ x, p, t }) {
   const [state, set] = useState(null);
   const d = essentials[x.type],
@@ -625,6 +666,17 @@ export function Essential({ x, p, t }) {
       case "toast":
         return wrap(<LocalToast key={JSON.stringify([label, body, x.lines])}
           title={label} type={body} message={r[0][0]} t={t} />);
+      case "addressInput":
+        return wrap(<LocalAddress key={JSON.stringify([label, body, x.lines])}
+          title={label} mode={body} values={r[0]} t={t} />);
+      case "notificationCenter":
+        return wrap(<LocalNotifications key={JSON.stringify([label, x.lines])}
+          title={label} items={r.map(([id, type, timestamp, read, title, message]) => ({
+            id, type, timestamp, read: read === "read", title, message,
+          }))} t={t} />);
+      case "filePreview":
+        return wrap(<LocalFilePreview key={JSON.stringify([label, body, x.lines])}
+          filename={label} mimeType={body} content={x.lines} t={t} />);
       case "masterDetail": {
         const items = r.map(([name, description]) => ({ id: name, name, description }));
         return wrap(bpm.masterDetail({

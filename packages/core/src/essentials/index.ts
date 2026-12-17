@@ -101,6 +101,9 @@ import { StreamingText } from "../../../../components/bpm/StreamingText";
 import { Theme } from "../../../../components/bpm/Theme";
 import { FAB } from "../../../../components/bpm/FAB";
 import Toast from "../../../../components/bpm/Toast";
+import { AddressInput } from "../../../../components/bpm/AddressInput";
+import { NotificationCenter } from "../../../../components/bpm/NotificationCenter";
+import { FilePreview } from "../../../../components/bpm/FilePreview";
 
 import { Title, Title1, Title2, Title3, Title4 } from "../../../../components/bpm/Title";
 import { Text } from "../../../../components/bpm/Text";
@@ -184,6 +187,9 @@ export const bpm = {
   theme: wrap(Theme),
   fab: wrap(FAB),
   toast: wrap(Toast),
+  addressInput: wrap(AddressInput),
+  notificationCenter: wrap(NotificationCenter),
+  filePreview: wrap(FilePreview),
   title: wrap(StudioTitle),
   button: wrap(Button),
   container: wrap(Container),

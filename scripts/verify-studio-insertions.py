@@ -30,6 +30,7 @@ def verify(browser, host, names):
         "button", "title", "modal", "confirmModal", "drawer", "column", "grid",
         "masterDetail", "filterPanel", "codeEditor", "jsonEditor",
         "markdown", "transition", "nfcBadge", "free", "streamingText", "theme", "fab", "toast",
+        "addressInput", "notificationCenter",
         "container", "treeview", "scrollContainer",
         "dataExplorer", "pivotTable",
         "decisionTree", "wizardForm", "approvalFlow", "gantt", "seatMap", "airportBoard", "exportButton",
@@ -115,6 +116,26 @@ def verify(browser, host, names):
                 block.get_by_role("status").filter(has_text="Message fermé").wait_for()
                 block.get_by_role("button", name="Afficher le message").click()
                 component.get_by_role("button", name="Fermer").wait_for()
+            if key == "addressInput":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                component.get_by_role("textbox", name="Ligne 1").fill("24 rue Neuve")
+                block.get_by_role("status").filter(has_text="24 rue Neuve").wait_for()
+            if key == "notificationCenter":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                unread = component.locator("li").filter(has_text="Épreuve prête")
+                unread.hover()
+                unread.get_by_role("button", name="Marquer comme lu").click()
+                block.get_by_role("status").filter(has_text="Non lues · 0 / 2").wait_for()
+            if key == "filePreview":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                component.get_by_text("Ce texte est embarqué dans le projet.", exact=True).wait_for()
+                assert component.get_by_role("link", name="Télécharger").count() == 0
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             results.append(dict(width=width, component=name, block=block.get_attribute("class").split()[0],
                                 edited=name in changed))
@@ -132,7 +153,7 @@ if __name__ == "__main__":
     catalog = json.loads((public / "atelier/catalogue.json").read_text())
     names = [c["name"] for c in catalog["components"] if c["insertable"]]
     release = json.loads((public / "atelier/release.json").read_text())
-    assert len(set(names)) == len(names) == release["insertable"] >= 152
+    assert len(set(names)) == len(names) == release["insertable"] >= 155
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(public))) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:

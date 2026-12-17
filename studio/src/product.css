@@ -1437,13 +1437,22 @@ fieldset button {
 .essential .local-free p { margin-top: 8px; }
 .essential .local-theme,
 .essential .local-toast,
-.essential .local-fab-stage {
+.essential .local-fab-stage,
+.essential .local-address,
+.essential .local-notifications,
+.essential .local-file-preview {
   display: grid;
   gap: 12px;
 }
 .essential .local-theme > p,
 .essential .local-toast > p,
-.essential .local-fab-stage > p { margin: 0; }
+.essential .local-fab-stage > p,
+.essential .local-address > p,
+.essential .local-notifications > p,
+.essential .local-file-preview > p { margin: 0; }
+.essential :is(.local-address, .local-notifications) > h3 { margin: 0; }
+.essential .local-file-preview .bpm-file-preview { min-width: 0; }
+.essential .local-file-preview pre { max-width: 100%; overflow: auto; }
 .essential .local-fab-stage {
   position: relative;
   min-height: 190px;

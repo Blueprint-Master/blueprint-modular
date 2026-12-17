@@ -329,6 +329,27 @@ const list = {
     "Titre, type info, success, warning ou error, puis un message. Affichage local refermable, sans livraison, historique ni événement distant.",
     { title: "Titre", body: "Type", lines: "Message" },
   ],
+  addressInput: [
+    "Adresse saisie localement",
+    3,
+    { title: "Adresse de l’atelier", body: "fields", lines: "12 rue des Ateliers | Bâtiment B | 75011 | Paris" },
+    "Titre, mode fields ou single, puis une ligne Adresse | Complément | Code postal français | Ville. Saisie locale sans géocodage, suggestion, API ni sauvegarde.",
+    { title: "Titre", body: "Mode", lines: "Adresse locale" },
+  ],
+  notificationCenter: [
+    "Notifications locales",
+    3,
+    { title: "Journal local", lines: "n1 | info | 2026-12-17T09:00:00Z | unread | Épreuve prête | Vérifiez la mise en page.\nn2 | success | 2026-12-17T08:30:00Z | read | Contrôle terminé | Les champs sont complets." },
+    "1 à 20 lignes. Identifiant | type info, success, warning ou error | date UTC ISO | read ou unread | titre | message. Lecture et suppression restent dans cette vue, sans push, compte, synchronisation ni historique distant.",
+    { title: "Titre", lines: "Notifications" },
+  ],
+  filePreview: [
+    "Aperçu de texte embarqué",
+    1,
+    { title: "notes.md", body: "text/markdown", lines: "## Notes\nCe texte est embarqué dans le projet.\nAucun réseau n’est appelé." },
+    "Nom de fichier portable, type text/plain, text/markdown, text/typescript ou application/json, puis contenu UTF-8 local de 1 à 20 000 caractères. Aucun chemin, URL, PDF, image ou téléchargement distant.",
+    { title: "Nom du fichier", body: "Type MIME", lines: "Contenu local" },
+  ],
   masterDetail: [
     "Liste et détail",
     4,
@@ -890,6 +911,46 @@ export function problem(x, r, num) {
       r.length >= 2 && r.length <= 6 && r.every(row => row.length === 2 && row.every(visible) &&
         [...row[0]].length <= 80 && [...row[1]].length <= 500) &&
       new Set(titles).size === titles.length ? "" : invalid();
+  }
+  if (["addressInput", "notificationCenter", "filePreview"].includes(k)) {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || [...x.title].length > 80) return invalid();
+    if (k === "addressInput") {
+      if (!["single", "fields"].includes(x.body) || n !== 1 || r[0].length !== 4)
+        return invalid();
+      const [line1, line2, postal, city] = r[0];
+      return visible(line1) && [...line1].length <= 120 &&
+        (!line2 || (visible(line2) && [...line2].length <= 120)) &&
+        /^\d{5}$/.test(postal) && visible(city) && [...city].length <= 80 ? "" : invalid();
+    }
+    if (k === "notificationCenter") {
+      if (n < 1 || n > 20 || r.some(row => row.length !== 6)) return invalid();
+      const ids = r.map(([id]) => id);
+      const timestamp = s => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(s) &&
+        Number.isFinite(Date.parse(s)) && new Date(s).toISOString().replace(".000Z", "Z") === s;
+      return new Set(ids).size === ids.length && r.every(([id, type, at, read, title, message]) =>
+        /^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/.test(id) &&
+        ["info", "success", "warning", "error"].includes(type) && timestamp(at) &&
+        ["read", "unread"].includes(read) && visible(title) && [...title].length <= 80 &&
+        visible(message) && [...message].length <= 300) ? "" : invalid();
+    }
+    const mimeExt = {
+      "text/plain": "txt",
+      "text/markdown": "md",
+      "text/typescript": "ts",
+      "application/json": "json",
+    };
+    const filename = x.title;
+    const clean = typeof x.lines === "string" && x.lines.length >= 1 && x.lines.length <= 20000 &&
+      !/\p{Cc}/u.test(x.lines.replace(/[\n\t]/g, ""));
+    if (!Object.hasOwn(mimeExt, x.body) ||
+        !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(filename) || filename.includes("..") ||
+        !filename.toLowerCase().endsWith("." + mimeExt[x.body]) || !clean) return invalid();
+    if (x.body === "application/json") {
+      try { JSON.parse(x.lines); } catch { return invalid(); }
+    }
+    return "";
   }
   if (["nfcBadge", "free", "streamingText", "theme", "fab", "toast"].includes(k)) {
     const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&

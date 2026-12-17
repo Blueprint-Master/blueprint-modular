@@ -103,6 +103,24 @@ function studioInfo(item) {
     if ("constraints" in result) result.constraints = "Aucune livraison, notification distante, persistance ni historique.";
     if ("example" in result) result.example = 'bpm.toast({ message: "Aperçu local", type: "info" })';
   }
+  if (item.name === "bpm.addressInput") {
+    result.meaning = "Formulaire d’adresse française saisi localement.";
+    if ("use" in result) result.use = "Saisir et vérifier visuellement une adresse dans la vue.";
+    if ("constraints" in result) result.constraints = "Aucun géocodage, suggestion, API, envoi ni sauvegarde.";
+    if ("example" in result) result.example = 'bpm.addressInput({ mode: "fields", value: { line1: "12 rue des Ateliers", postal: "75011", city: "Paris" } })';
+  }
+  if (item.name === "bpm.notificationCenter") {
+    result.meaning = "Liste de notifications déclarées, modifiable seulement dans la vue.";
+    if ("use" in result) result.use = "Essayer lecture et suppression sur un jeu local fourni.";
+    if ("constraints" in result) result.constraints = "Aucun push, compte, synchronisation, livraison ni historique distant.";
+    if ("example" in result) result.example = "bpm.notificationCenter({ notifications, onMarkRead })";
+  }
+  if (item.name === "bpm.filePreview") {
+    result.meaning = "Aperçu d’un texte embarqué dans le projet.";
+    if ("use" in result) result.use = "Lire un fichier texte local sans chemin ni chargement distant.";
+    if ("constraints" in result) result.constraints = "Texte, Markdown, TypeScript ou JSON seulement ; aucun chemin, URL, PDF ou image.";
+    if ("example" in result) result.example = 'bpm.filePreview({ url: "data:text/plain,…", filename: "notes.txt" })';
+  }
   return result;
 }
 export function info(name) {
@@ -117,6 +135,10 @@ export function find(query, target) {
   const text = String(query).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
   if (/\b(theme|apparence|mode (?:clair|sombre))\b/.test(text) &&
       /\b(account|compte|sync\w*|synchron\w*|server|serveur|remote|distant\w*|cross[ -]?device|across devices|appareils?|mobile|cloud)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (/\b(adresse|address)\b/.test(text) &&
+      /\b(autocomplete\w*|autocomplet\w*|suggest\w*|geocod\w*|nominatim|api|server|serveur|remote|distant\w*|online|en ligne|send|envoy\w*|submit|sauvegard\w*|persist\w*)\b/.test(text) &&
+      !/\b(sans|without|no) (?:autocomplete\w*|autocomplet\w*|suggest\w*|geocod\w*|api|server|serveur|remote|reseau|network)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
   if (/\b(a4|rapports?|reports?|print layout|feuille|sheet)\b/.test(text) &&
       /\b(printer|imprimante|copies|queue|publier|publish|public|intranet|portail|portal|inbox|recevoir|envoyer|send|email|mail|piece jointe)\b/.test(text))
@@ -159,6 +181,20 @@ export function find(query, target) {
     const limitation = option.name === "bpm.fab"
       ? "Démonstration locale uniquement. Aucun effet métier. Confirmer avec bpm.fab."
       : "Affichage local uniquement. Aucune livraison ni historique. Confirmer avec bpm.toast.";
+    return {
+      ...r,
+      status: "ambiguous",
+      candidates: [{ ...option, reason: limitation }, ...rest].map(studioInfo),
+    };
+  }
+  if (["bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview"].includes(r.candidates[0]?.name) &&
+      query !== r.candidates[0].name) {
+    const [option, ...rest] = r.candidates;
+    const limitation = option.name === "bpm.addressInput"
+      ? "Saisie locale uniquement. Aucun géocodage, suggestion, envoi ou sauvegarde. Confirmer avec bpm.addressInput."
+      : option.name === "bpm.notificationCenter"
+        ? "Liste locale uniquement. Aucun push, compte, synchronisation ou historique distant. Confirmer avec bpm.notificationCenter."
+        : "Texte embarqué uniquement. Aucun chemin, URL, PDF, image ou chargement distant. Confirmer avec bpm.filePreview.";
     return {
       ...r,
       status: "ambiguous",
@@ -282,7 +318,7 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
-    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad"].includes(name) &&
+    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview"].includes(name) &&
         Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&
