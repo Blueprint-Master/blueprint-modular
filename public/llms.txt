@@ -1,7 +1,7 @@
 # Blueprint Modular — Agent Context File
 # Version React (@blueprint-modular/core, npm) : 0.4.3
 # Version Python (blueprint-modular, PyPI)      : 0.1.55
-# Date    : 2026-12-16
+# Date    : 2026-12-17
 # URL canonique : https://blueprint-modular.com/llms.txt
 #
 # Ce fichier est la référence machine de @blueprint-modular/core.
@@ -1863,6 +1863,7 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
   header?: React.ReactNode
   footer?: React.ReactNode
   marginsMm?: PrintLayoutMarginsMm
+  embedded?: boolean  — In an existing document, constrain page rules to this block and avoid a nested main.
   className?: string
 ```
 

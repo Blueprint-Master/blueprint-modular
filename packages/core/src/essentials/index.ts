@@ -1,5 +1,7 @@
 /** Studio subset. Always instantiate the original React components. */
 import { wrap } from "../wrap";
+import { AlarmPanel } from "../../../../components/bpm/AlarmPanel";
+import { ModelSelector } from "../../../../components/bpm/ModelSelector";
 import { PrintLayout } from "../../../../components/bpm/PrintLayout";
 import { ReportPage } from "../../../../components/bpm/ReportPage";
 import { AircraftMarker } from "../../../../components/bpm/AircraftMarker";
@@ -118,6 +120,8 @@ import { Title as StudioTitle } from "../StudioTitle";
 export const bpm = {
   audio: wrap(Audio),
   video: wrap(Video),
+  alarmPanel: wrap(AlarmPanel),
+  modelSelector: wrap(ModelSelector),
   printLayout: wrap(PrintLayout),
   reportPage: wrap(ReportPage),
   aircraftMarker: wrap(AircraftMarker),

@@ -241,3 +241,30 @@ it("keeps the visible trigger name exact in the installed reports workflow", () 
   expect(trigger).toHaveAccessibleName("Ventes");
   expect(trigger).toHaveAccessibleDescription("Modèle");
 });
+
+it("keeps a model choice on screen and distinguishes identical labels by provider", () => {
+  const change = vi.fn();
+  const models = ["constructor", "__proto__"].map((provider, i) => ({
+    id: String(i), provider, label: "Orme",
+  }));
+  vi.stubGlobal("innerWidth", 320);
+  vi.stubGlobal("innerHeight", 640);
+  try {
+    render(<ModelSelector models={models} selected="0" onChange={change} />);
+    const field = screen.getByRole("button");
+    const anchor = field.parentElement!;
+    vi.spyOn(anchor, "getBoundingClientRect").mockReturnValue({
+      left: 60, right: 240, top: 560, bottom: 600, width: 180, height: 40,
+      x: 60, y: 560, toJSON: () => ({}),
+    });
+    fireEvent.click(field);
+    const menu = document.querySelector<HTMLElement>("[data-bpm-popup]")!;
+    expect(parseFloat(menu.style.left) + parseFloat(menu.style.width)).toBeLessThanOrEqual(320);
+    expect(menu.style.bottom).toBe("84px");
+    fireEvent.click(screen.getByRole("button", { name: "Orme · __proto__" }));
+    expect(change).toHaveBeenCalledWith("1");
+    expect(field).toHaveFocus();
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

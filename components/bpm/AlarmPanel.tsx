@@ -85,8 +85,10 @@ export function AlarmPanel({ alarms, onAcknowledge, onDismiss, className = "" }:
           0%, 100% { opacity: 1; }
           50% { opacity: 0.45; }
         }
-        .bpm-alarm-critical {
-          animation: bpm-alarm-blink 1.1s ease-in-out infinite;
+        @media (prefers-reduced-motion: no-preference) {
+          .bpm-alarm-critical {
+            animation: bpm-alarm-blink 1.1s ease-in-out 3;
+          }
         }
       `}</style>
       {sorted.length === 0 ? (
@@ -104,7 +106,7 @@ export function AlarmPanel({ alarms, onAcknowledge, onDismiss, className = "" }:
               borderLeft: `4px solid ${sevColor[a.severity]}`,
             }}
           >
-            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, alignItems: "flex-start" }}>
+            <div style={{ display: "flex", justifyContent: "space-between", flexWrap: "wrap", overflowWrap: "anywhere", gap: 8, alignItems: "flex-start" }}>
               <div>
                 <div style={{ fontWeight: 600, color: "var(--bpm-text-primary)", fontSize: 14 }}>{a.title}</div>
                 {a.message ? <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)", marginTop: 4 }}>{a.message}</div> : null}
@@ -117,6 +119,7 @@ export function AlarmPanel({ alarms, onAcknowledge, onDismiss, className = "" }:
                 {!a.acknowledged && onAcknowledge ? (
                   <button
                     type="button"
+                    aria-label={t.acknowledge + " · " + a.title + " · " + a.id}
                     onClick={() => onAcknowledge(a.id)}
                     style={{
                       fontSize: 11,

@@ -204,6 +204,36 @@ function LocalSchedule({ rows, t }) {
   </div>;
 }
 
+function LocalAlarms({ rows, t }) {
+  const [marked, setMarked] = useState([]);
+  const alarms = rows.map(([id, severity, utc, status, title]) => ({
+    id, severity, title, timestamp: Date.parse(utc), message: id + " · " + utc,
+    acknowledged: status === "acknowledged" || marked.includes(id),
+  }));
+  return <>
+    <p>{t("Acquittement local à cette vue. Aucun envoi ni résolution.",
+      "Acknowledgement for this view only. Nothing sent or resolved.")}</p>
+    {bpm.alarmPanel({ alarms, onAcknowledge: id =>
+      setMarked(prev => prev.includes(id) ? prev : [...prev, id]) })}
+    <p role="status">{t("Acquittements locaux", "Local acknowledgements")} · {marked.length}</p>
+    <button type="button" disabled={!marked.length} onClick={() => setMarked(prev => prev.slice(0, -1))}>
+      {t("Annuler le dernier acquittement", "Undo last acknowledgement")}
+    </button>
+  </>;
+}
+
+function LocalModels({ rows, initial, t }) {
+  const [selected, select] = useState(initial);
+  const models = rows.map(([id, label, provider]) => ({ id, label, provider }));
+  const current = models.find(m => m.id === selected);
+  return <>
+    <p>{t("Choix local à cette vue. Aucun appel de modèle.",
+      "Choice for this view only. No model is called.")}</p>
+    {bpm.modelSelector({ models, selected, onChange: select })}
+    <p role="status">{current.provider} · {current.label} · {current.id}</p>
+  </>;
+}
+
 export function Essential({ x, p, t }) {
   const [state, set] = useState(null);
   const d = essentials[x.type],
@@ -254,6 +284,10 @@ export function Essential({ x, p, t }) {
         return wrap(<LocalImage key={x.image} x={x} width={v} t={t} />);
       case "fileUploader":
         return wrap(<LocalTextFile key={JSON.stringify([label, body, v])} extension={body} limit={v} t={t} />);
+      case "alarmPanel":
+        return wrap(<LocalAlarms key={x.lines} rows={r} t={t} />);
+      case "modelSelector":
+        return wrap(<LocalModels key={JSON.stringify([x.lines, body])} rows={r} initial={body} t={t} />);
       case "printLayout":
         return bpm.printLayout({
           embedded: true, orientation: body, header: <h2>{label}</h2>, footer: x.alt,

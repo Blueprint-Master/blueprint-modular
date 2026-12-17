@@ -110,7 +110,7 @@ export const FIXTURES: Record<string, Record<string, unknown>> = {
   // ── Components with required props ───────────────────────────────────────
   activityFeed: { activities: [{id:"1",actor:"Alice",action:"a lu",target:"le carnet",timestamp:"2026-12-10T10:00:00Z"}] },
   aiQueryBar: { onQuery: async () => "response" },
-  alarmPanel: { alarms: [] },
+  alarmPanel: { alarms: [{ id: "p1", title: "Test", severity: "high", timestamp: 1700000000000 }] },
   anomalyAlert: { expected: 10, actual: 12 },
   approvalFlow: { steps: [{id:"1",approver:"Marie",status:"approved"},{id:"2",approver:"Jean",status:"pending"}] },
   areaChart: { data: [] },
@@ -199,7 +199,7 @@ export const FIXTURES: Record<string, Record<string, unknown>> = {
     renderDetail: () => React.createElement("span", null, "detail"),
     onSelect: () => {},
   },
-  modelSelector: { models: [], selected: "", onChange: () => {} },
+  modelSelector: { models: [{ id: "m1", label: "Test", provider: "constructor" }], selected: "m1", onChange: () => {} },
   notificationCenter: { notifications: [], onMarkRead: () => {} },
   orgChart: { nodes: [{id:"a",name:"Équipe"},{id:"b",parentId:"a",name:"Atelier"}] },
   pagination: { page: 1, totalPages: 5, onPageChange: () => {} },

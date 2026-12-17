@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T15:58:43.046Z",
+  "generatedAt": "2026-12-17T03:56:24.716Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -5524,7 +5524,7 @@
       "category": "Mise en page",
       "status": "uncurated",
       "fullDescription": "Mise en page optimisée pour l'impression A4 avec en-tête, pied de page et marges personnalisables.",
-      "props": "  children*: React.ReactNode\n  orientation?: \"portrait\" | \"landscape\"\n  header?: React.ReactNode\n  footer?: React.ReactNode\n  marginsMm?: PrintLayoutMarginsMm\n  className?: string",
+      "props": "  children*: React.ReactNode\n  orientation?: \"portrait\" | \"landscape\"\n  header?: React.ReactNode\n  footer?: React.ReactNode\n  marginsMm?: PrintLayoutMarginsMm\n  embedded?: boolean  — In an existing document, constrain page rules to this block and avoid a nested main.\n  className?: string",
       "example": "bpm.printLayout({ children: <Content />, orientation: \"portrait\", header: <Logo />, footer: \"Page 1\", marginsMm: { top: 20 } })",
       "associated": [
         "bpm.invoiceTemplate",
@@ -5546,7 +5546,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.printLayout printlayout Mise en page optimisée pour l'impression A4 avec en-tête, pied de page et marges personnalisables. Mise en page Mise en page optimisée pour l'impression A4 avec en-tête, pied de page et marges personnalisables.   children*: React.ReactNode\n  orientation?: \"portrait\" | \"landscape\"\n  header?: React.ReactNode\n  footer?: React.ReactNode\n  marginsMm?: PrintLayoutMarginsMm\n  className?: string bpm.invoiceTemplate bpm.reportPage conteneur section Organiser un document imprimable au format A4 avec orientation, marges et en-têtes définis. bpm.invoiceTemplate bpm.reportPage Pour une vue de navigation interactive, employer bpm.pageLayout. Définir les marges en millimètres et contrôler les sauts de page sur les textes et tableaux les plus longs."
+      "_haystack": "bpm.printLayout printlayout Mise en page optimisée pour l'impression A4 avec en-tête, pied de page et marges personnalisables. Mise en page Mise en page optimisée pour l'impression A4 avec en-tête, pied de page et marges personnalisables.   children*: React.ReactNode\n  orientation?: \"portrait\" | \"landscape\"\n  header?: React.ReactNode\n  footer?: React.ReactNode\n  marginsMm?: PrintLayoutMarginsMm\n  embedded?: boolean  — In an existing document, constrain page rules to this block and avoid a nested main.\n  className?: string bpm.invoiceTemplate bpm.reportPage conteneur section Organiser un document imprimable au format A4 avec orientation, marges et en-têtes définis. bpm.invoiceTemplate bpm.reportPage Pour une vue de navigation interactive, employer bpm.pageLayout. Définir les marges en millimètres et contrôler les sauts de page sur les textes et tableaux les plus longs."
     },
     {
       "slug": "progressring",

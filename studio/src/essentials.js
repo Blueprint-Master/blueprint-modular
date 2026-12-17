@@ -21,6 +21,18 @@ const titleBody = {
 // Local RGB test pattern, 144 × 72. Do not fetch external assets in exports.
 const pattern = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAABICAIAAACWSeutAAAA7klEQVR42u3cwQ2DMBBFQfpICemDOtICFaeEXCNxoYLAgiWv2Yz0KmBu2N/T+v3oRk0+ATABEzBgAiZgwARMwIAJmIABE7Dm3sszsWpgj/kVCVg+WJCqnQ1YAlULG7A0qmtswPK1TpkBG0IrbgZsFK2gGbCBtCJmwMbSOjQDBqwoWDetfTNgwCqCddbaMQMGrBxYitYvM2DAgAEDBgwYMGDAgAEDBgwYMGDAgAED5m89MGBOnJ04AwPm1hQwYG7+AnO33nrFesU+DJgFpo2zjbNXBIB5p+PfwAQMmIAJmIABEzABAyZgAgZMwASsVhs0YbpdbXdI8gAAAABJRU5ErkJggg==";
 const list = {
+  alarmPanel: [
+    "Panneau d’alarmes", 4,
+    { title: "Journal de l’atelier", lines: "p1 | high | 2026-12-10T09:30:00Z | active | Presse à vérifier\np2 | info | 2026-12-10T08:30:00Z | acknowledged | Papier chargé" },
+    "1 à 30 lignes. Code unique (lettres ASCII, chiffres, _ ou -, 40 maximum) | critical, high, medium, low ou info | UTC 2026-12-10T09:30:00Z | active ou acknowledged | Titre. Acquittement local, sans transmission.",
+    { lines: "Alarmes" },
+  ],
+  modelSelector: [
+    "Sélecteur de modèle", 4,
+    { title: "Modèle de travail", body: "m1", lines: "m1 | Orme 1 | Atelier\nm2 | Orme 2 | Atelier" },
+    "2 à 20 lignes. Code unique (lettres ASCII, chiffres, _ ou -, 40 maximum) | Nom | Fournisseur. Indiquer le code exact du modèle initial. Choix local sans appel de modèle.",
+    { body: "Modèle initial", lines: "Modèles" },
+  ],
   printLayout: [
     "Feuille A4", 4,
     { title: "Bon de préparation", body: "portrait", lines: "Préparer les carnets\nContrôler la reliure", alt: "Épreuve interne" },
@@ -759,6 +771,25 @@ export function problem(x, r, num) {
     n = r.length;
   const invalid = () => d.hint || "Données invalides";
   const numeric = (a) => Number.isFinite(num(a)) && Math.abs(num(a)) <= 1e15;
+  if (k === "alarmPanel" || k === "modelSelector") {
+    const visible = s => s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || /\p{Cc}/u.test(x.title + x.lines.replace(/\n/g, "")) ||
+        !n || new Set(r.map(([id]) => id.toLowerCase())).size !== n ||
+        !r.every(row => /^[a-zA-Z0-9_-]{1,40}$/.test(row[0]) && row.every(visible)))
+      return invalid();
+    if (k === "alarmPanel")
+      return n <= 30 && r.every(row => {
+        const [, severity, utc, status] = row;
+        return row.length === 5 && ["critical", "high", "medium", "low", "info"].includes(severity) &&
+          ["active", "acknowledged"].includes(status) &&
+          /^[1-9]\d{3}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(utc) &&
+          Number.isFinite(Date.parse(utc)) && new Date(utc).toISOString() === utc.replace("Z", ".000Z");
+      }) ? "" : invalid();
+    return n >= 2 && n <= 20 && r.every(row => row.length === 3) &&
+      r.some(([id]) => id === x.body) &&
+      new Set(r.map(([, label, provider]) => (label + "|" + provider).normalize().toLowerCase())).size === n
+      ? "" : invalid();
+  }
   if (k === "printLayout" || k === "reportPage") {
     const visible = s => s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
     if (![x.title, x.body].every(s => visible(s) && !/\p{Cc}/u.test(s)) ||

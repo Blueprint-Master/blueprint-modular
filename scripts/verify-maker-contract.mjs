@@ -111,3 +111,9 @@ console.log(
     2,
   ),
 );
+for (const kind of ["alarmPanel", "modelSelector"]) {
+  const link = byName(kind).studio;
+  assert.ok(link.insertable && link.configurable && !link.sampleOnly);
+  assert.deepEqual(link.fields, kind === "alarmPanel" ? ["title", "lines"] : ["title", "body", "lines"]);
+  assert.ok(props(kind).includes(kind === "alarmPanel" ? "alarms" : "models"));
+}
