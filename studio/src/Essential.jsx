@@ -346,6 +346,64 @@ function LocalFilePreview({ filename, mimeType, content, t }) {
   </div>;
 }
 
+function LocalCommandPalette({ title, placeholder, rows, t }) {
+  const [open, setOpen] = useState(false);
+  const [selected, select] = useState("");
+  const commands = rows.map(([id, label, description, category, shortcut]) => ({
+    id, label,
+    description: description || undefined,
+    category: category || undefined,
+    shortcut: shortcut || undefined,
+    action: () => select(label),
+  }));
+  return <div className="local-command-palette">
+    <p>{t("Sélection locale · aucune commande système, navigation ou action métier",
+      "Local selection · no system command, navigation or business action")}</p>
+    <button type="button" onClick={() => setOpen(true)}>
+      {t("Ouvrir la palette", "Open command palette")} · {title}
+    </button>
+    {bpm.commandPalette({
+      commands, isOpen: open, onClose: () => setOpen(false),
+      onRequestOpen: () => setOpen(true), placeholder,
+    })}
+    <p role="status">{selected
+      ? `${t("Commande choisie", "Selected command")} · ${selected}`
+      : t("Aucune action locale", "No local action")}</p>
+  </div>;
+}
+
+function LocalPredictive({ rows, todayX, t }) {
+  const historical = rows.filter(([kind]) => kind === "history")
+    .map(([, x, y]) => ({ x: number(x), y: number(y) }));
+  const supplied = rows.filter(([kind]) => kind === "prediction");
+  const predicted = supplied.map(([, x, y]) => ({ x: number(x), y: number(y) }));
+  const confidenceLower = supplied.map(([, x, , low]) => ({ x: number(x), y: number(low) }));
+  const confidenceUpper = supplied.map(([, x, , , high]) => ({ x: number(x), y: number(high) }));
+  return <div className="local-predictive">
+    <p>{t("Valeurs fournies uniquement · aucun modèle, inférence, jugement ou flux en direct",
+      "Supplied values only · no model, inference, judgment or live feed")}</p>
+    {bpm.predictiveChart({ historical, predicted, confidenceLower, confidenceUpper, todayX })}
+    <p role="status">{t("Historique", "History")} · {historical.length}
+      {" · "}{t("Prévisions fournies", "Supplied predictions")} · {predicted.length}</p>
+  </div>;
+}
+
+function LocalInvoice({ title, header, rows, t }) {
+  const [invoiceNo, date, taxPercent] = header.split("|").map(value => value.trim());
+  const [, issuer] = rows[0];
+  const [, client] = rows[1];
+  const lines = rows.slice(2).map(([, label, qty, unitPrice]) => ({
+    label, qty: number(qty), unitPrice: number(unitPrice),
+  }));
+  return <div className="local-invoice">
+    <p>{t("Brouillon arithmétique local · aucune conformité, émission, transmission ou comptabilisation",
+      "Local arithmetic draft · no compliance, issuance, transmission or accounting")}</p>
+    {bpm.invoiceTemplate({
+      title, invoiceNo, date, issuer, client, lines, taxRate: number(taxPercent) / 100,
+    })}
+  </div>;
+}
+
 export function Essential({ x, p, t }) {
   const [state, set] = useState(null);
   const d = essentials[x.type],
@@ -677,6 +735,15 @@ export function Essential({ x, p, t }) {
       case "filePreview":
         return wrap(<LocalFilePreview key={JSON.stringify([label, body, x.lines])}
           filename={label} mimeType={body} content={x.lines} t={t} />);
+      case "commandPalette":
+        return wrap(<LocalCommandPalette key={JSON.stringify([label, body, x.lines])}
+          title={label} placeholder={body} rows={r} t={t} />);
+      case "predictiveChart":
+        return wrap(<LocalPredictive key={JSON.stringify([body, x.lines])}
+          rows={r} todayX={number(body)} t={t} />);
+      case "invoiceTemplate":
+        return <LocalInvoice key={JSON.stringify([label, body, x.lines])}
+          title={label} header={body} rows={r} t={t} />;
       case "masterDetail": {
         const items = r.map(([name, description]) => ({ id: name, name, description }));
         return wrap(bpm.masterDetail({

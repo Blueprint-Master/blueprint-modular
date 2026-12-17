@@ -121,6 +121,24 @@ function studioInfo(item) {
     if ("constraints" in result) result.constraints = "Texte, Markdown, TypeScript ou JSON seulement ; aucun chemin, URL, PDF ou image.";
     if ("example" in result) result.example = 'bpm.filePreview({ url: "data:text/plain,…", filename: "notes.txt" })';
   }
+  if (item.name === "bpm.commandPalette") {
+    result.meaning = "Palette modale de choix parmi des actions locales fournies.";
+    if ("use" in result) result.use = "Rechercher et sélectionner une action dont le résultat reste visible dans la vue.";
+    if ("constraints" in result) result.constraints = "Aucune commande système, navigation, API, autorisation ou action métier.";
+    if ("example" in result) result.example = "bpm.commandPalette({ commands, isOpen, onClose })";
+  }
+  if (item.name === "bpm.predictiveChart") {
+    result.meaning = "Graphique de valeurs historiques et prédites déjà calculées, avec intervalle fourni.";
+    if ("use" in result) result.use = "Afficher des nombres fournis et distinguer l’historique de la prévision.";
+    if ("constraints" in result) result.constraints = "Aucun modèle, apprentissage, inférence, jugement, collecte ou flux en direct.";
+    if ("example" in result) result.example = "bpm.predictiveChart({ historical, predicted, confidenceLower, confidenceUpper })";
+  }
+  if (item.name === "bpm.invoiceTemplate") {
+    result.meaning = "Brouillon A4 local avec additions, multiplication et TVA fournies.";
+    if ("use" in result) result.use = "Prévisualiser des parties, des lignes et des totaux calculés localement.";
+    if ("constraints" in result) result.constraints = "Aucune conformité juridique ou comptable, émission, paiement, envoi, signature ou archivage.";
+    if ("example" in result) result.example = "bpm.invoiceTemplate({ issuer, client, lines, taxRate })";
+  }
   return result;
 }
 export function info(name) {
@@ -133,6 +151,16 @@ export function find(query, target) {
   // Document renderers cannot send, publish or control a printer. Do not
   // substitute an unrelated local control for the requested side effect.
   const text = String(query).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  if (/\b(command\w*|commande\w*|palette)\b/.test(text) &&
+      /\b(systeme|system|shell|terminal|process\w*|execute\w*|lancer|launch|script|api|navigation|route|redirect\w*|autorisation|permission|metier|business|server|serveur|remote|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (/\b(prevision\w*|prediction\w*|predict\w*|forecast\w*|modele|model)\b/.test(text) &&
+      /\b(ia|ai|modele|model|entrain\w*|train\w*|inference|calculer|compute|generer|generate|produire|create|creer|live|direct|temps reel|stream\w*|api|server|serveur|telecharg\w*|download)\b/.test(text) &&
+      !/\b(deja|already|fourn\w*|supplied|precalcul\w*|precomputed|sans (?:modele|ia|ai)|without (?:model|ai))\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (/\b(facture\w*|invoice\w*)\b/.test(text) &&
+      /\b(legal\w*|juridique|conforme|compliance|comptable|accounting|emettre|emission|issue|envoy\w*|send|email|mail|paiement|payment|sign\w*|archiv\w*|e-?factur\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
   if (/\b(theme|apparence|mode (?:clair|sombre))\b/.test(text) &&
       /\b(account|compte|sync\w*|synchron\w*|server|serveur|remote|distant\w*|cross[ -]?device|across devices|appareils?|mobile|cloud)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
@@ -195,6 +223,20 @@ export function find(query, target) {
       : option.name === "bpm.notificationCenter"
         ? "Liste locale uniquement. Aucun push, compte, synchronisation ou historique distant. Confirmer avec bpm.notificationCenter."
         : "Texte embarqué uniquement. Aucun chemin, URL, PDF, image ou chargement distant. Confirmer avec bpm.filePreview.";
+    return {
+      ...r,
+      status: "ambiguous",
+      candidates: [{ ...option, reason: limitation }, ...rest].map(studioInfo),
+    };
+  }
+  if (["bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate"].includes(r.candidates[0]?.name) &&
+      query !== r.candidates[0].name) {
+    const [option, ...rest] = r.candidates;
+    const limitation = option.name === "bpm.commandPalette"
+      ? "Sélection locale uniquement. Aucune commande système, navigation, API ou action métier. Confirmer avec bpm.commandPalette."
+      : option.name === "bpm.predictiveChart"
+        ? "Valeurs déjà calculées uniquement. Aucun modèle, apprentissage, inférence, jugement ou flux en direct. Confirmer avec bpm.predictiveChart."
+        : "Brouillon arithmétique local uniquement. Aucune conformité, émission, transmission ou comptabilisation. Confirmer avec bpm.invoiceTemplate.";
     return {
       ...r,
       status: "ambiguous",
@@ -318,7 +360,7 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
-    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview"].includes(name) &&
+    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate"].includes(name) &&
         Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&

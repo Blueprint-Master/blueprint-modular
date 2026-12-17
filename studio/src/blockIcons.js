@@ -165,6 +165,9 @@ import {
   SunMoon,
   CirclePlus,
   MessageSquareDot,
+  Command,
+  ChartSpline,
+  ReceiptText,
 } from "lucide-react";
 export const blockIcons = Object.freeze({
   reviewCard: BookOpenCheck,
@@ -237,6 +240,9 @@ export const blockIcons = Object.freeze({
   ui_addressInput: MapPinHouse,
   ui_notificationCenter: BellRing,
   ui_filePreview: FileStack,
+  ui_commandPalette: Command,
+  ui_predictiveChart: ChartSpline,
+  ui_invoiceTemplate: ReceiptText,
   ui_masterDetail: PanelRight,
   ui_filterPanel: Filter,
   ui_button: SquareMousePointer,

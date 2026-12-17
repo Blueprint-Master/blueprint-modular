@@ -104,6 +104,9 @@ import Toast from "../../../../components/bpm/Toast";
 import { AddressInput } from "../../../../components/bpm/AddressInput";
 import { NotificationCenter } from "../../../../components/bpm/NotificationCenter";
 import { FilePreview } from "../../../../components/bpm/FilePreview";
+import { CommandPalette } from "../../../../components/bpm/CommandPalette";
+import { PredictiveChart } from "../../../../components/bpm/PredictiveChart";
+import { InvoiceTemplate } from "../../../../components/bpm/InvoiceTemplate";
 
 import { Title, Title1, Title2, Title3, Title4 } from "../../../../components/bpm/Title";
 import { Text } from "../../../../components/bpm/Text";
@@ -190,6 +193,9 @@ export const bpm = {
   addressInput: wrap(AddressInput),
   notificationCenter: wrap(NotificationCenter),
   filePreview: wrap(FilePreview),
+  commandPalette: wrap(CommandPalette),
+  predictiveChart: wrap(PredictiveChart),
+  invoiceTemplate: wrap(InvoiceTemplate),
   title: wrap(StudioTitle),
   button: wrap(Button),
   container: wrap(Container),

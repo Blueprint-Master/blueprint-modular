@@ -30,7 +30,8 @@ def verify(browser, host, names):
         "button", "title", "modal", "confirmModal", "drawer", "column", "grid",
         "masterDetail", "filterPanel", "codeEditor", "jsonEditor",
         "markdown", "transition", "nfcBadge", "free", "streamingText", "theme", "fab", "toast",
-        "addressInput", "notificationCenter",
+        "addressInput", "notificationCenter", "filePreview",
+        "commandPalette", "predictiveChart", "invoiceTemplate",
         "container", "treeview", "scrollContainer",
         "dataExplorer", "pivotTable",
         "decisionTree", "wizardForm", "approvalFlow", "gantt", "seatMap", "airportBoard", "exportButton",
@@ -136,6 +137,28 @@ def verify(browser, host, names):
                     settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
                 component.locator("code").filter(has_text="Ce texte est embarqué dans le projet.").wait_for()
                 assert component.get_by_role("link", name="Télécharger").count() == 0
+            if key == "commandPalette":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                block.get_by_role("button", name="Ouvrir la palette", exact=False).click()
+                dialog = preview.get_by_role("dialog", name="Palette de commandes")
+                dialog.get_by_role("option", name="Afficher le résumé", exact=False).click()
+                block.get_by_role("status").filter(has_text="Commande choisie · Afficher le résumé").wait_for()
+            if key == "predictiveChart":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                chart = component.locator('svg[aria-label="Prévision"]')
+                chart.wait_for()
+                assert chart.get_attribute("data-judgment") is None
+                assert chart.locator('path[stroke-dasharray="6 4"]').count() == 1
+            if key == "invoiceTemplate":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                component.get_by_text("Total TTC", exact=True).wait_for()
+                component.get_by_text("378.00", exact=True).wait_for()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             results.append(dict(width=width, component=name, block=block.get_attribute("class").split()[0],
                                 edited=name in changed))
@@ -153,7 +176,7 @@ if __name__ == "__main__":
     catalog = json.loads((public / "atelier/catalogue.json").read_text())
     names = [c["name"] for c in catalog["components"] if c["insertable"]]
     release = json.loads((public / "atelier/release.json").read_text())
-    assert len(set(names)) == len(names) == release["insertable"] >= 155
+    assert len(set(names)) == len(names) == release["insertable"] >= 158
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(public))) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:

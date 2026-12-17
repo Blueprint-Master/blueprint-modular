@@ -350,6 +350,27 @@ const list = {
     "Nom de fichier portable, type text/plain, text/markdown, text/typescript ou application/json, puis contenu UTF-8 local de 1 à 20 000 caractères. Aucun chemin, URL, PDF, image ou téléchargement distant.",
     { title: "Nom du fichier", body: "Type MIME", lines: "Contenu local" },
   ],
+  commandPalette: [
+    "Palette d’actions locales",
+    3,
+    { title: "Actions de l’atelier", body: "Rechercher une action locale…", lines: "summary | Afficher le résumé | Ouvre le résumé dans cette vue | Lecture | ⌘1\nexport | Préparer l’export | Affiche une confirmation locale | Données | ⌘2" },
+    "Titre, texte de recherche, puis 2 à 12 lignes. Identifiant portable unique | libellé | description | catégorie | raccourci facultatif. La sélection affiche seulement un résultat local : aucune commande système, navigation, API ni action métier.",
+    { title: "Titre", body: "Texte de recherche", lines: "Actions locales" },
+  ],
+  predictiveChart: [
+    "Prévision déjà calculée",
+    4,
+    { title: "Prévision fournie", body: "3.5", lines: "history | 1 | 18\nhistory | 2 | 21\nhistory | 3 | 20\nprediction | 4 | 23 | 20 | 26\nprediction | 5 | 25 | 21 | 29\nprediction | 6 | 27 | 22 | 32" },
+    "Titre, abscisse actuelle, puis 2 à 40 points historiques et 2 à 40 points prédits. history | x | y ; prediction | x | y | borne basse | borne haute. Abscisses strictement croissantes, prévision après l’historique et y dans son intervalle. Affiche uniquement les nombres fournis, sans modèle, inférence, jugement ni données en direct.",
+    { title: "Titre", body: "Abscisse actuelle", lines: "Séries fournies" },
+  ],
+  invoiceTemplate: [
+    "Brouillon de facture local",
+    4,
+    { title: "Brouillon de facture", body: "AT-2026-014 | 2026-12-17 | 20", lines: "issuer | Atelier Modular — Paris\nclient | Maison Exemple — Lyon\nline | Maquette | 2 | 120.00\nline | Relecture | 1 | 75.00" },
+    "Titre, puis Numéro | date AAAA-MM-JJ | TVA en pourcentage. Les deux premières lignes sont issuer | texte et client | texte, suivies de 1 à 30 lignes line | désignation | quantité positive | prix unitaire positif à deux décimales. Brouillon et calcul arithmétique locaux seulement : aucune conformité comptable ou juridique, émission, paiement, envoi ni archivage.",
+    { title: "Titre", body: "Numéro, date et TVA", lines: "Parties et lignes" },
+  ],
   masterDetail: [
     "Liste et détail",
     4,
@@ -894,6 +915,50 @@ export function problem(x, r, num) {
     n = r.length;
   const invalid = () => d.hint || "Données invalides";
   const numeric = (a) => Number.isFinite(num(a)) && Math.abs(num(a)) <= 1e15;
+  if (["commandPalette", "predictiveChart", "invoiceTemplate"].includes(k)) {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || [...x.title].length > 80) return invalid();
+    if (k === "commandPalette") {
+      if (!visible(x.body) || [...x.body].length > 120 || n < 2 || n > 12 ||
+          r.some(row => row.length !== 5)) return invalid();
+      const ids = r.map(([id]) => id);
+      return new Set(ids).size === n && r.every(([id, label, description, category, shortcut]) =>
+        /^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/.test(id) && visible(label) && [...label].length <= 60 &&
+        (!description || (visible(description) && [...description].length <= 120)) &&
+        (!category || (visible(category) && [...category].length <= 40)) &&
+        (!shortcut || (visible(shortcut) && [...shortcut].length <= 16))) ? "" : invalid();
+    }
+    if (k === "predictiveChart") {
+      if (!numeric(x.body) || n < 4 || n > 80) return invalid();
+      const historical = r.filter(([kind]) => kind === "history");
+      const predicted = r.filter(([kind]) => kind === "prediction");
+      if (historical.length < 2 || predicted.length < 2 ||
+          historical.length + predicted.length !== n ||
+          historical.some(row => row.length !== 3 || !numeric(row[1]) || !numeric(row[2])) ||
+          predicted.some(row => row.length !== 5 || row.slice(1).some(value => !numeric(value))))
+        return invalid();
+      const increasing = data => data.every((row, i) => !i || num(row[1]) > num(data[i - 1][1]));
+      return increasing(historical) && increasing(predicted) &&
+        num(predicted[0][1]) > num(historical.at(-1)[1]) &&
+        predicted.every(([, , y, low, high]) => num(low) <= num(y) && num(y) <= num(high))
+        ? "" : invalid();
+    }
+    const header = String(x.body).split("|").map(value => value.trim());
+    const decimal = /^\d{1,12}(?:[.,]\d{1,4})?$/;
+    const money = /^\d{1,12}(?:[.,]\d{1,2})?$/;
+    if (header.length !== 3 || !/^[A-Za-z0-9][A-Za-z0-9_./-]{0,47}$/.test(header[0]) ||
+        !date(header[1]) || !money.test(header[2]) || num(header[2]) > 100 ||
+        n < 3 || n > 32 || r[0]?.[0] !== "issuer" || r[1]?.[0] !== "client" ||
+        r[0].length !== 2 || r[1].length !== 2 || !visible(r[0][1]) || !visible(r[1][1]) ||
+        [...r[0][1]].length > 240 || [...r[1][1]].length > 240) return invalid();
+    const lines = r.slice(2);
+    if (lines.some(row => row.length !== 4 || row[0] !== "line" || !visible(row[1]) ||
+        [...row[1]].length > 120 || !decimal.test(row[2]) || num(row[2]) <= 0 ||
+        !money.test(row[3]) || num(row[3]) > 1e9)) return invalid();
+    return lines.reduce((total, [, , quantity, price]) => total + num(quantity) * num(price), 0) <= 1e12
+      ? "" : invalid();
+  }
   if (k === "markdown") {
     const visible = s => typeof s === "string" &&
       s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();

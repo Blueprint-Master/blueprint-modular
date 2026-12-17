@@ -41,7 +41,7 @@ Utiliser des données fictives. Pour transmettre les fiches, copier ou télécha
 
 Le bouton Essayer un exemple permet de tester tout ce parcours sans assistant. Pour insérer un groupe dans le projet courant, ouvrir Bibliothèque puis Assemblages. Les six ensembles sont également accessibles par la commande `node modular.mjs recipes` et l’outil MCP `list_recipes`.
 
-Le fichier catalogue-ia.json couvre les 188 références. Seules les 149 fiches dont insertable est vrai peuvent servir à composer directement un plan Studio. Les autres sont destinées au développement avec le paquet React.
+Le fichier catalogue-ia.json couvre les 188 références. Seules les 158 fiches dont insertable est vrai peuvent servir à composer directement un plan Studio. Les autres sont destinées au développement avec le paquet React.
 
 ## Depuis Studio
 
