@@ -156,6 +156,9 @@ import {
   Undo2,
   UserRound,
   Watch,
+  ScanLine,
+  Frame,
+  Waves,
 } from "lucide-react";
 export const blockIcons = Object.freeze({
   reviewCard: BookOpenCheck,
@@ -219,6 +222,9 @@ export const blockIcons = Object.freeze({
   ui_codeEditor: FileCode2,
   ui_markdown: ScrollText,
   ui_transition: Newspaper,
+  ui_nfcBadge: ScanLine,
+  ui_free: Frame,
+  ui_streamingText: Waves,
   ui_masterDetail: PanelRight,
   ui_filterPanel: Filter,
   ui_button: SquareMousePointer,

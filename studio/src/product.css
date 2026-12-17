@@ -1412,3 +1412,26 @@ fieldset button {
   justify-content: flex-end;
   gap: 8px;
 }
+.essential .local-stream,
+.essential .local-free {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.essential .local-stream {
+  display: grid;
+  gap: 12px;
+}
+.essential .local-stream > p { margin: 0; }
+.essential .local-stream-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.essential .local-free {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 16px);
+}
+.essential .local-free :is(h2, p) { margin: 0; }
+.essential .local-free p { margin-top: 8px; }

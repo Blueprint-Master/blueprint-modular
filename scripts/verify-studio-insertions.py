@@ -29,7 +29,7 @@ def verify(browser, host, names):
     changed = {"bpm." + name for name in (
         "button", "title", "modal", "confirmModal", "drawer", "column", "grid",
         "masterDetail", "filterPanel", "codeEditor", "jsonEditor",
-        "markdown", "transition",
+        "markdown", "transition", "nfcBadge", "free", "streamingText",
         "container", "treeview", "scrollContainer",
         "dataExplorer", "pivotTable",
         "decisionTree", "wizardForm", "approvalFlow", "gantt", "seatMap", "airportBoard", "exportButton",
@@ -84,6 +84,12 @@ def verify(browser, host, names):
                 block.get_by_role("status").filter(has_text="2 / 2").wait_for()
                 page.wait_for_timeout(320)
                 assert component.locator('[aria-busy="false"]').count() == 1
+            if key == "streamingText":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                block.get_by_role("button", name="Afficher la suite", exact=True).click()
+                block.get_by_role("status").filter(has_text="2 / 3").wait_for()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             results.append(dict(width=width, component=name, block=block.get_attribute("class").split()[0],
                                 edited=name in changed))
@@ -101,7 +107,7 @@ if __name__ == "__main__":
     catalog = json.loads((public / "atelier/catalogue.json").read_text())
     names = [c["name"] for c in catalog["components"] if c["insertable"]]
     release = json.loads((public / "atelier/release.json").read_text())
-    assert len(set(names)) == len(names) == release["insertable"] >= 146
+    assert len(set(names)) == len(names) == release["insertable"] >= 149
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(public))) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:

@@ -260,6 +260,27 @@ function LocalTransition({ rows, variant, t }) {
   </div>;
 }
 
+function LocalStream({ fragments, markdown, t }) {
+  const [count, setCount] = useState(1);
+  const active = count < fragments.length;
+  const content = fragments.slice(0, count).join("\n");
+  return <div className="local-stream">
+    <p>{t("Simulation locale · aucun modèle ni réseau",
+      "Local simulation · no model or network")}</p>
+    {bpm.streamingText({ content, isStreaming: active, renderMarkdown: markdown })}
+    <p role="status">{count} / {fragments.length}</p>
+    <div className="local-stream-actions">
+      <button type="button" disabled={!active}
+        onClick={() => setCount(value => Math.min(fragments.length, value + 1))}>
+        {t("Afficher la suite", "Show next")}
+      </button>
+      <button type="button" disabled={count === 1} onClick={() => setCount(1)}>
+        {t("Recommencer", "Restart")}
+      </button>
+    </div>
+  </div>;
+}
+
 export function Essential({ x, p, t }) {
   const [state, set] = useState(null);
   const d = essentials[x.type],
@@ -555,6 +576,19 @@ export function Essential({ x, p, t }) {
       case "transition":
         return wrap(<LocalTransition key={JSON.stringify([x.lines, body])}
           rows={r} variant={body} t={t} />);
+      case "nfcBadge":
+        return wrap(<>
+          {bpm.nfcBadge({ label, variant: body })}
+          <p>{t("Statut déclaré · aucune lecture ou écriture NFC",
+            "Declared status · no NFC read or write")}</p>
+        </>);
+      case "free":
+        return bpm.free({ name: label, children: <section className="local-free">
+          <h2>{label}</h2><p>{body}</p>
+        </section> });
+      case "streamingText":
+        return wrap(<LocalStream key={JSON.stringify([x.lines, body])}
+          fragments={r.map(([fragment]) => fragment)} markdown={body === "markdown"} t={t} />);
       case "masterDetail": {
         const items = r.map(([name, description]) => ({ id: name, name, description }));
         return wrap(bpm.masterDetail({

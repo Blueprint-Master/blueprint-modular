@@ -129,3 +129,9 @@ Le rendu Core n'exécute pas le HTML brut. Studio refuse en plus la syntaxe d'im
 Raccorder `bpm.transition` au Studio comme conteneur de deux à six vues textuelles et réutiliser le composant React original sur les quatre cibles. L'adaptateur accepte les quatre variantes du Core, maintient un index borné et propose des commandes Précédent/Suivant utilisables sans service. Les titres doivent être distincts. La prise en charge du mouvement réduit reste celle du Core.
 
 Ce contrat ne change pas de page, ne lance pas d'action et n'exécute pas de callback fourni par un plan. Il est donc insérable et configurable, mais ne doit pas être présenté comme un routeur, un assistant de création ou un flux métier. Le lot porte la couverture à 146/188. Les 42 références restantes conservent leur statut jusqu'à l'existence d'un adaptateur et d'une recette propres. Aucun score sémantique, avantage IA ou diffusion n'en est déduit.
+
+## D217 · 17 décembre 2026 · Rendre trois affichages locaux sans leur prêter un service
+
+Raccorder `bpm.nfcBadge`, `bpm.free` et `bpm.streamingText` au Studio avec les composants React Core originaux. Le badge affiche un statut fourni par l'application ; il ne lit, n'écrit et ne détecte aucun tag. La zone libre est seulement un pare-feu de rendu et un confinement de largeur ; elle n'accepte ni HTML injecté ni capacité arbitraire. Le texte progressif rejoue deux à douze fragments fournis dans le plan ; aucun modèle, API, flux réseau ou stockage n'est appelé.
+
+Les requêtes naturelles qui demandent un scan NFC doivent rester à confirmer, et celles qui demandent un modèle ou un flux distant doivent s'abstenir. Les quatre cibles reçoivent le même contrat. La recette doit exercer la progression locale et vérifier le rendu du paquet extrait à 390 et 1440 px. La couverture attendue devient 149/188 ; les 39 références restantes restent non insérables. Aucun essai interne ne mesure des tokens, un coût LLM ou un avantage concurrentiel.
