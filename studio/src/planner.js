@@ -79,6 +79,12 @@ function studioInfo(item) {
     if ("constraints" in result) result.constraints = "Aucun test serveur, accès à la file ou envoi.";
     if ("example" in result) result.example = 'bpm.offlineIndicator({ signal: "fr" })';
   }
+  if (item.name === "bpm.nfcBadge") {
+    result.meaning = "Statut NFC déclaré. Aucun accès au matériel, aucune lecture ni écriture.";
+    if ("use" in result) result.use = "Afficher un libellé de compatibilité fourni par l’application.";
+    if ("constraints" in result) result.constraints = "Aucun accès au matériel, aucune lecture ni écriture NFC.";
+    if ("example" in result) result.example = 'bpm.nfcBadge({ label: "Compatible NFC", variant: "default" })';
+  }
   return result;
 }
 export function info(name) {
@@ -114,14 +120,23 @@ export function find(query, target) {
         .map(studioInfo),
     };
   }
+  if (r.candidates[0]?.name === "bpm.nfcBadge" && query !== "bpm.nfcBadge") {
+    const [option, ...rest] = r.candidates;
+    return {
+      ...r,
+      status: "ambiguous",
+      candidates: [{ ...option, reason: "Statut déclaré uniquement. Aucun accès au matériel, aucune lecture ni écriture NFC. Confirmer avec bpm.nfcBadge." }, ...rest]
+        .map(studioInfo),
+    };
+  }
   // These selectors only change local text. Withhold ambiguous or external actions.
   if (["bpm.topNav", "bpm.contextMenu"].includes(r.candidates[0]?.name) &&
       (/\b(ou|or)\b/i.test(String(query).normalize()) ||
        /\b(links?|liens?|url|https?|extern\w*|tabs?|onglets?|redirect\w*|routage|routing|server|serveur|remote|api|sync\w*|delete\w*|supprim\w*|copy|copier|clipboard|presse-papiers|send|envoy\w*|e-?mail|publish\w*|publi\w*)\b/.test(text)))
     return { ...r, status: "unmatched", candidates: [] };
   // A local draft or thread cannot publish, persist, identify a user or invoke a model.
-  if (["bpm.commentThread", "bpm.promptInput"].includes(r.candidates[0]?.name) &&
-      /\b(ou|or|publi\w*|post|synchron\w*|sync|server|serveur|remote|send|envoy\w*|partag\w*|share|account|compte|keep|restart|reload|persist\w*|sauvegard\w*|enregistr\w*|generat\w*|generer|inference|api|webhook)\b/.test(text))
+  if (["bpm.commentThread", "bpm.promptInput", "bpm.streamingText"].includes(r.candidates[0]?.name) &&
+      /\b(ou|or|publi\w*|post|synchron\w*|sync|server|serveur|remote|send|envoy\w*|partag\w*|share|account|compte|keep|restart|reload|persist\w*|sauvegard\w*|enregistr\w*|generat\w*|generer|inference|api|webhook|mod[eè]le|model|tokens?|appeler|call)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
   // These two controls only change local view state. A topical match is
   // insufficient when the caller requests a service or offers alternatives.

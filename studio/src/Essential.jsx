@@ -234,6 +234,53 @@ function LocalModels({ rows, initial, t }) {
   </>;
 }
 
+function LocalTransition({ rows, variant, t }) {
+  const [index, setIndex] = useState(0);
+  const views = rows.map(([title, text]) => (
+    <section className="local-transition-pane" key={title} aria-label={title}>
+      <h3>{title}</h3>
+      <p>{text}</p>
+    </section>
+  ));
+  return <div className="local-transition">
+    <p>{t("Navigation locale · aucune page ni action externe",
+      "Local navigation · no page or external action")}</p>
+    {bpm.transition({ activeIndex: index, variant, duration: 240, children: views })}
+    <p role="status">{rows[index][0]} · {index + 1} / {rows.length}</p>
+    <div className="local-transition-actions">
+      <button type="button" disabled={index === 0}
+        onClick={() => setIndex(value => Math.max(0, value - 1))}>
+        {t("Précédent", "Previous")}
+      </button>
+      <button type="button" disabled={index === rows.length - 1}
+        onClick={() => setIndex(value => Math.min(rows.length - 1, value + 1))}>
+        {t("Suivant", "Next")}
+      </button>
+    </div>
+  </div>;
+}
+
+function LocalStream({ fragments, markdown, t }) {
+  const [count, setCount] = useState(1);
+  const active = count < fragments.length;
+  const content = fragments.slice(0, count).join("\n");
+  return <div className="local-stream">
+    <p>{t("Simulation locale · aucun modèle ni réseau",
+      "Local simulation · no model or network")}</p>
+    {bpm.streamingText({ content, isStreaming: active, renderMarkdown: markdown })}
+    <p role="status">{count} / {fragments.length}</p>
+    <div className="local-stream-actions">
+      <button type="button" disabled={!active}
+        onClick={() => setCount(value => Math.min(fragments.length, value + 1))}>
+        {t("Afficher la suite", "Show next")}
+      </button>
+      <button type="button" disabled={count === 1} onClick={() => setCount(1)}>
+        {t("Recommencer", "Restart")}
+      </button>
+    </div>
+  </div>;
+}
+
 export function Essential({ x, p, t }) {
   const [state, set] = useState(null);
   const d = essentials[x.type],
@@ -524,6 +571,24 @@ export function Essential({ x, p, t }) {
         return wrap(bpm.jsonEditor({ value: state ?? body, onChange: (value) => set(value), height: 224 }));
       case "codeEditor":
         return wrap(bpm.codeEditor({ value: state ?? body, onChange: set, height: 180, placeholder: label }));
+      case "markdown":
+        return wrap(bpm.markdown({ text: body }));
+      case "transition":
+        return wrap(<LocalTransition key={JSON.stringify([x.lines, body])}
+          rows={r} variant={body} t={t} />);
+      case "nfcBadge":
+        return wrap(<>
+          {bpm.nfcBadge({ label, variant: body })}
+          <p>{t("Statut déclaré · aucune lecture ou écriture NFC",
+            "Declared status · no NFC read or write")}</p>
+        </>);
+      case "free":
+        return bpm.free({ name: label, children: <section className="local-free">
+          <h2>{label}</h2><p>{body}</p>
+        </section> });
+      case "streamingText":
+        return wrap(<LocalStream key={JSON.stringify([x.lines, body])}
+          fragments={r.map(([fragment]) => fragment)} markdown={body === "markdown"} t={t} />);
       case "masterDetail": {
         const items = r.map(([name, description]) => ({ id: name, name, description }));
         return wrap(bpm.masterDetail({

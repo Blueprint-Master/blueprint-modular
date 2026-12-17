@@ -263,6 +263,51 @@ const list = {
     "Texte modifiable localement, jamais exécuté.",
     { body: "Texte initial" },
   ],
+  markdown: [
+    "Texte mis en forme",
+    1,
+    {
+      title: "Procédure de l’atelier",
+      body: "## Préparer le tirage\n\n1. Vérifier le papier\n2. Régler la presse\n3. Contrôler la première épreuve",
+    },
+    "Renseigner un titre et un contenu Markdown local. Le HTML brut reste inerte. Le rendu accepte titres, listes, emphase, liens et blocs de code. Les images Markdown sont refusées pour ne charger aucune ressource distante.",
+    { body: "Contenu Markdown" },
+  ],
+  transition: [
+    "Transition entre vues", 3,
+    {
+      title: "Parcours de découverte",
+      body: "fade",
+      lines: "Accueil | Comprendre le point de départ.\nDétail | Examiner l’étape suivante.",
+    },
+    "Deux à six vues distinctes, une par ligne au format Titre | Texte. 80 caractères par titre et 500 par texte. Variante fade, shimmer, border ou grid. Navigation locale, sans changement de page ni action externe.",
+    { body: "Variante", lines: "Vues" },
+  ],
+  nfcBadge: [
+    "Statut NFC déclaré",
+    2,
+    { title: "Compatible NFC", body: "default" },
+    "Libellé de statut déclaré, sans lecture, écriture ni détection NFC. Variante default, primary ou success.",
+    { title: "Libellé", body: "Variante" },
+  ],
+  free: [
+    "Zone de contenu bornée",
+    1,
+    { title: "Synthèse", body: "Cette zone isole son contenu sans ajouter de capacité." },
+    "Nom visible et contenu local. Le cadre borne la largeur et isole une erreur de rendu ; il n’injecte aucun HTML et n’ajoute aucune capacité.",
+    { title: "Nom de la zone", body: "Contenu" },
+  ],
+  streamingText: [
+    "Texte progressif local",
+    1,
+    {
+      title: "Réponse expliquée",
+      body: "markdown",
+      lines: "## Point de départ\nLe texte apparaît fragment par fragment.\nAucun modèle ni réseau n’est appelé.",
+    },
+    "Deux à douze fragments, un par ligne. Mode markdown ou plain. Lecture progressive locale, sans modèle, API, flux réseau ni sauvegarde. Les images Markdown sont refusées.",
+    { body: "Mode", lines: "Fragments" },
+  ],
   masterDetail: [
     "Liste et détail",
     4,
@@ -807,6 +852,38 @@ export function problem(x, r, num) {
     n = r.length;
   const invalid = () => d.hint || "Données invalides";
   const numeric = (a) => Number.isFinite(num(a)) && Math.abs(num(a)) <= 1e15;
+  if (k === "markdown") {
+    const visible = s => typeof s === "string" &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    return visible(x.title) && visible(x.body) && !/!\s*\[/.test(x.body)
+      ? ""
+      : invalid();
+  }
+  if (k === "transition") {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    const canonical = s => s.normalize("NFC")
+      .replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim().replace(/\s+/gu, " ").toLowerCase();
+    const titles = r.map(([title]) => canonical(title));
+    return visible(x.title) && ["fade", "shimmer", "border", "grid"].includes(x.body) &&
+      r.length >= 2 && r.length <= 6 && r.every(row => row.length === 2 && row.every(visible) &&
+        [...row[0]].length <= 80 && [...row[1]].length <= 500) &&
+      new Set(titles).size === titles.length ? "" : invalid();
+  }
+  if (["nfcBadge", "free", "streamingText"].includes(k)) {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || [...x.title].length > 80) return invalid();
+    if (k === "nfcBadge")
+      return ["default", "primary", "success"].includes(x.body) ? "" : invalid();
+    if (k === "free")
+      return visible(x.body) && [...x.body].length <= 1000 ? "" : invalid();
+    const cleanLines = typeof x.lines === "string" ? x.lines.replace(/\n/g, "") : "";
+    return ["markdown", "plain"].includes(x.body) && n >= 2 && n <= 12 &&
+      x.lines.split("\n").length === n && !/\p{Cc}/u.test(cleanLines) &&
+      !/!\s*\[/.test(x.lines) && r.every(row => row.length === 1 && visible(row[0]) &&
+        [...row[0]].length <= 300) && [...x.lines].length <= 2000 ? "" : invalid();
+  }
   if (k === "topNav" || k === "contextMenu") {
     const visible = s => typeof s === "string" && s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
     if (!visible(x.title) || typeof x.lines !== "string" ||

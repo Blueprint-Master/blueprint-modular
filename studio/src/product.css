@@ -1387,3 +1387,51 @@ fieldset button {
   gap: 12px;
 }
 .essential .network-advice p { margin: 0; }
+
+.essential .local-transition {
+  display: grid;
+  gap: 12px;
+}
+.essential .local-transition > p { margin: 0; }
+.essential .local-transition .bpm-transition {
+  min-height: 168px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 16px);
+  background: color-mix(in srgb, var(--surface) 92%, var(--accent));
+}
+.essential .local-transition-pane {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 168px;
+  padding: 24px;
+}
+.essential .local-transition-pane :is(h3, p) { margin: 0; }
+.essential .local-transition-pane p { margin-top: 8px; }
+.essential .local-transition-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.essential .local-stream,
+.essential .local-free {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.essential .local-stream {
+  display: grid;
+  gap: 12px;
+}
+.essential .local-stream > p { margin: 0; }
+.essential .local-stream-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.essential .local-free {
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius, 16px);
+}
+.essential .local-free :is(h2, p) { margin: 0; }
+.essential .local-free p { margin-top: 8px; }
