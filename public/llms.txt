@@ -2193,6 +2193,7 @@ INTERDIT : Never attach a verdict for another sample to the displayed reading.
   lineColor?: string
   className?: string
   onChangeDataUrl?: (dataUrl: string | null) => void
+  practice?: "fr" | "en"  — Dessin temporaire sans enregistrement, sérialisation ni rappel.
 ```
 
 ## bpm.skeleton

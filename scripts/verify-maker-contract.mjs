@@ -136,3 +136,9 @@ for (const kind of ["topNav", "contextMenu"]) {
   assert.ok(link.insertable && link.configurable && !link.sampleOnly);
   assert.deepEqual(link.fields, ["title", "body"]);
 }
+{
+  const link = byName("signaturePad").studio;
+  assert.ok(props("signaturePad").includes("practice"));
+  assert.ok(link.insertable && link.configurable && !link.sampleOnly);
+  assert.deepEqual(link.fields, ["title", "body"]);
+}

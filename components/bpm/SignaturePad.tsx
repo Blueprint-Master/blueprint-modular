@@ -23,9 +23,12 @@ export interface SignaturePadProps {
   lineColor?: string;
   className?: string;
   onChangeDataUrl?: (dataUrl: string | null) => void;
+  /** Dessin temporaire sans enregistrement, sérialisation ni rappel. */
+  practice?: "fr" | "en";
 }
 
 export function SignaturePad({
+  practice,
   width = 400,
   height = 160,
   lineColor = "var(--bpm-text-primary)",
@@ -80,7 +83,7 @@ export function SignaturePad({
 
   const start = useCallback(
     (e: React.MouseEvent | React.TouchEvent) => {
-      e.preventDefault();
+      if (!("touches" in e)) e.preventDefault();
       drawing.current = true;
       const g = getCtx();
       if (!g) return;
@@ -98,7 +101,7 @@ export function SignaturePad({
   const move = useCallback(
     (e: React.MouseEvent | React.TouchEvent) => {
       if (!drawing.current) return;
-      e.preventDefault();
+      if (!("touches" in e)) e.preventDefault();
       const g = getCtx();
       if (!g) return;
       const { x, y } = pos(e);
@@ -109,21 +112,23 @@ export function SignaturePad({
   );
 
   const end = useCallback(() => {
+    if (!drawing.current) return;
     drawing.current = false;
     const c = ref.current;
-    if (c && onChangeDataUrl) {
+    if (!practice && c && onChangeDataUrl) {
       onChangeDataUrl(c.toDataURL("image/png"));
     }
     setTick((t) => t + 1);
-  }, [onChangeDataUrl]);
+  }, [practice, onChangeDataUrl]);
 
   const clear = useCallback(() => {
     const g = getCtx();
     if (!g) return;
+    drawing.current = false;
     g.ctx.clearRect(0, 0, g.c.width, g.c.height);
-    onChangeDataUrl?.(null);
+    if (!practice) onChangeDataUrl?.(null);
     setTick((t) => t + 1);
-  }, [getCtx, onChangeDataUrl]);
+  }, [getCtx, practice, onChangeDataUrl]);
 
   const save = useCallback(() => {
     const c = ref.current;
@@ -133,17 +138,21 @@ export function SignaturePad({
   useEffect(() => {
     const g = getCtx();
     if (!g) return;
+    drawing.current = false;
+    if (practice) return;
     const fill =
       getComputedStyle(g.c).getPropertyValue("--bpm-surface").trim() ||
       getComputedStyle(document.documentElement).getPropertyValue("--bpm-surface").trim() ||
       "#fff";
     g.ctx.fillStyle = fill;
     g.ctx.fillRect(0, 0, g.c.width, g.c.height);
-  }, [getCtx, width, height]);
+  }, [getCtx, width, height, practice]);
 
   return (
     <div className={className} style={{ display: "flex", flexDirection: "column", gap: 8 }}>
       <canvas
+        key={practice ?? "capture"}
+        aria-label={practice && (practice === "en" ? "Drawing area" : "Zone de dessin")}
         ref={ref}
         width={width}
         height={height}
@@ -164,6 +173,7 @@ export function SignaturePad({
         onTouchStart={start}
         onTouchMove={move}
         onTouchEnd={end}
+        onTouchCancel={() => { drawing.current = false; }}
       />
       <div style={{ display: "flex", gap: 8 }}>
         <button
@@ -179,9 +189,9 @@ export function SignaturePad({
             fontSize: "var(--bpm-font-size-base)",
           }}
         >
-          Effacer
+          {practice === "en" ? "Clear" : "Effacer"}
         </button>
-        <button
+        {!practice && <button
           type="button"
           onClick={() => {
             const u = save();
@@ -198,7 +208,7 @@ export function SignaturePad({
           }}
         >
           Enregistrer (data URL)
-        </button>
+        </button>}
       </div>
     </div>
   );

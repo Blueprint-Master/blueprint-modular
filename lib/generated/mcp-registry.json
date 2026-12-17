@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T06:52:09.054Z",
+  "generatedAt": "2026-12-17T07:51:33.292Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -5997,7 +5997,7 @@
       "category": "Interaction",
       "status": "uncurated",
       "fullDescription": "Zone de signature canvas avec export data URL PNG et boutons effacer/enregistrer.",
-      "props": "  width?: number\n  height?: number\n  lineColor?: string\n  className?: string\n  onChangeDataUrl?: (dataUrl: string | null) => void",
+      "props": "  width?: number\n  height?: number\n  lineColor?: string\n  className?: string\n  onChangeDataUrl?: (dataUrl: string | null) => void\n  practice?: \"fr\" | \"en\"  — Dessin temporaire sans enregistrement, sérialisation ni rappel.",
       "example": "bpm.signaturePad({ width: 400, height: 160, onChangeDataUrl: setSignature })",
       "associated": [
         "bpm.fileUploader",
@@ -6019,7 +6019,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.signaturePad signaturepad Zone de signature canvas avec export data URL PNG et boutons effacer/enregistrer. Interaction Zone de signature canvas avec export data URL PNG et boutons effacer/enregistrer.   width?: number\n  height?: number\n  lineColor?: string\n  className?: string\n  onChangeDataUrl?: (dataUrl: string | null) => void bpm.fileUploader bpm.image saisie entity Recueillir un tracé manuscrit et restituer son image PNG. bpm.confirmModal bpm.filePreview Pour prouver une identité ou l’intégrité d’un document, employer un service de signature adapté. Prévoir l’effacement et la reprise avant enregistrement. L’image seule ne constitue pas un contrôle d’identité."
+      "_haystack": "bpm.signaturePad signaturepad Zone de signature canvas avec export data URL PNG et boutons effacer/enregistrer. Interaction Zone de signature canvas avec export data URL PNG et boutons effacer/enregistrer.   width?: number\n  height?: number\n  lineColor?: string\n  className?: string\n  onChangeDataUrl?: (dataUrl: string | null) => void\n  practice?: \"fr\" | \"en\"  — Dessin temporaire sans enregistrement, sérialisation ni rappel. bpm.fileUploader bpm.image saisie entity Recueillir un tracé manuscrit et restituer son image PNG. bpm.confirmModal bpm.filePreview Pour prouver une identité ou l’intégrité d’un document, employer un service de signature adapté. Prévoir l’effacement et la reprise avant enregistrement. L’image seule ne constitue pas un contrôle d’identité."
     },
     {
       "slug": "skymap",

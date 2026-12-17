@@ -23,6 +23,12 @@ const pattern = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAABICAIAAACWS
 const sectionHint =
   "Titre et 2 à 12 rubriques, une par ligne au format Libellé | Texte. Libellés distincts. La sélection affiche le texte ici, sans ouvrir de lien ni lancer d’action externe.";
 const list = {
+  signaturePad: [
+    "Ardoise de dessin", 4,
+    { title: "Exercice de tracé", body: "Dessinez une vague, puis effacez-la." },
+    "Titre et consigne sur une ligne chacun. Tracé temporaire au doigt ou à la souris. Aucun enregistrement, envoi ou acte de signature.",
+    { body: "Consigne" },
+  ],
   offlineIndicator: [
     "Signal réseau du navigateur", 4,
     { title: "Signal du navigateur", body: "Gardez une copie locale du carnet." },
@@ -810,7 +816,7 @@ export function problem(x, r, num) {
     const names = r.map(([label]) => label.normalize().toLowerCase());
     return new Set(names).size === n ? "" : invalid();
   }
-  if (k === "offlineIndicator") {
+  if (k === "offlineIndicator" || k === "signaturePad") {
     const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
       s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
     return visible(x.title) && visible(x.body) ? "" : invalid();
