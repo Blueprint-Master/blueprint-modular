@@ -243,7 +243,7 @@ export const kit = {
   metrics: [
     "Indicateurs groupés",
     4,
-    { lines: "Livrés | 145 | lots\nEn attente | 18 | lots" },
+    { lines: "Livrés | 146 | lots\nEn attente | 18 | lots" },
   ],
   lineChart: ["Courbe", 4, data],
   barChart: ["Histogramme", 4, data],

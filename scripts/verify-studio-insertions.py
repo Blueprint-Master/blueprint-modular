@@ -4,6 +4,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
 from pathlib import Path
+import sys
 from threading import Thread
 
 from playwright.sync_api import sync_playwright
@@ -28,6 +29,7 @@ def verify(browser, host, names):
     changed = {"bpm." + name for name in (
         "button", "title", "modal", "confirmModal", "drawer", "column", "grid",
         "masterDetail", "filterPanel", "codeEditor", "jsonEditor",
+        "markdown", "transition", "nfcBadge", "free", "streamingText", "theme", "fab", "toast",
         "container", "treeview", "scrollContainer",
         "dataExplorer", "pivotTable",
         "decisionTree", "wizardForm", "approvalFlow", "gantt", "seatMap", "airportBoard", "exportButton",
@@ -72,6 +74,47 @@ def verify(browser, host, names):
                 page.locator("textarea:visible").first.fill(lines)
                 expected = "Cuivre" if key == "orgChart" else "Centre"
                 component.get_by_text(expected, exact=True).first.wait_for()
+            if key == "transition":
+                # Editing opens the settings drawer above the preview. Close it
+                # before exercising the exported component as an actual user.
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                block.get_by_role("button", name="Suivant", exact=True).click()
+                block.get_by_role("status").filter(has_text="2 / 2").wait_for()
+                page.wait_for_timeout(320)
+                assert component.locator('[aria-busy="false"]').count() == 1
+            if key == "streamingText":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                block.get_by_role("button", name="Afficher la suite", exact=True).click()
+                block.get_by_role("status").filter(has_text="2 / 3").wait_for()
+            if key == "theme":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                theme = component.get_by_role("combobox", name="Choisir le thème")
+                theme.select_option("dark")
+                assert theme.input_value() == "dark"
+                assert preview.locator("html").evaluate(
+                    "e => e.ownerDocument.defaultView.localStorage.getItem('bpm-theme')") == "dark"
+            if key == "fab":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                component.get_by_role("button", name=value, exact=True).click()
+                block.get_by_role("status").filter(has_text="· 1").wait_for()
+            if key == "toast":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                close = component.get_by_role("button", name="Fermer")
+                close.focus()
+                close.press("Enter")
+                block.get_by_role("status").filter(has_text="Message fermé").wait_for()
+                block.get_by_role("button", name="Afficher le message").click()
+                component.get_by_role("button", name="Fermer").wait_for()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             results.append(dict(width=width, component=name, block=block.get_attribute("class").split()[0],
                                 edited=name in changed))
@@ -81,11 +124,15 @@ def verify(browser, host, names):
 
 
 if __name__ == "__main__":
-    public = Path(__file__).resolve().parents[1] / "public"
+    public = (
+        Path(sys.argv[1]).resolve()
+        if len(sys.argv) > 1
+        else Path(__file__).resolve().parents[1] / "public"
+    )
     catalog = json.loads((public / "atelier/catalogue.json").read_text())
     names = [c["name"] for c in catalog["components"] if c["insertable"]]
     release = json.loads((public / "atelier/release.json").read_text())
-    assert len(set(names)) == len(names) == release["insertable"] >= 144
+    assert len(set(names)) == len(names) == release["insertable"] >= 152
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(public))) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:
