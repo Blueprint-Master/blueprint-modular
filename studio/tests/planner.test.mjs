@@ -6,7 +6,7 @@ import { names } from "@blueprint-modular/core/selection";
 test("exact links across targets", () => {
   assert.equal(names.length, 188);
   assert.equal(names.filter((n) => info(n).studio.insertable).length, 145);
-  assert.equal(Object.keys(kit).length, 183);
+  assert.equal(Object.keys(kit).length, 184);
   for (const target of ["site", "app", "desktop", "extension"]) {
     const mapped = Object.values(core);
     for (let i = 0; i < mapped.length; i += 50) {
