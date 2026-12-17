@@ -68,10 +68,16 @@ def verify(browser, host, names):
                 assert component.count() == 1, (width, name)
             if name in changed:
                 value = "Essai " + name
-                page.locator("input:visible").first.fill(value)
-                # Some bounded adapters render their configurable heading in
-                # the local wrapper rather than inside the Core component.
-                block.get_by_text(value, exact=False).first.wait_for()
+                if key == "filePreview":
+                    # The catalogue gives the filename its own explicit field;
+                    # do not accidentally fill another visible control.
+                    page.get_by_label("Nom du fichier", exact=True).fill(value)
+                    block.get_by_role("status").filter(has_text=value).wait_for()
+                else:
+                    page.locator("input:visible").first.fill(value)
+                    # Some bounded adapters render their configurable heading
+                    # in the local wrapper rather than the Core component.
+                    block.get_by_text(value, exact=False).first.wait_for()
             if key in ("orgChart", "drillDown"):
                 lines = ("Base | Pilotage | —\nCuivre | Découpe | Base" if key == "orgChart"
                          else "Centre | Quai | 7 km\nSud | Rue | 1 km")
