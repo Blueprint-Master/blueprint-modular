@@ -20,7 +20,8 @@ for (const target of ["site", "app", "desktop", "extension"]) {
   test(target + " exposes the original transition with a complete contract", () => {
     assert.equal(typeof bpm.transition, "function");
     const binding = info("bpm.transition").studio;
-    assert.ok(binding.insertable && binding.configurable && !binding.sampleOnly);
+    assert.ok(binding.insertable && !binding.sampleOnly);
+    assert.deepEqual(Object.keys(binding.fields).sort(), ["body", "lines", "title"]);
     assert.ok(check(plan({})).valid);
     assert.ok(check(plan(fields)).valid);
     const block = compose(plan(fields)).pages[0].blocks.at(-1);
