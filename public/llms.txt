@@ -1663,6 +1663,7 @@ INTERDIT : Carte cliquable : on n'ajoute JAMAIS le curseur seul. Une affordance 
 @hint Brancher la file de synchronisation utilisée par l’application. Distinguer une tentative de reprise d’une confirmation de traitement.
 ```
   demo?: boolean  — Affiche le composant même sans file (pour démo / page composants).
+  signal?: "fr" | "en"  — Afficher uniquement l’indication du navigateur dans la langue choisie, sans accéder à la file.
 ```
 
 ## bpm.orbitalSystem

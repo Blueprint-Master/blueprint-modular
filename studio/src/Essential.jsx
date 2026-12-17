@@ -284,6 +284,11 @@ export function Essential({ x, p, t }) {
         return wrap(<LocalImage key={x.image} x={x} width={v} t={t} />);
       case "fileUploader":
         return wrap(<LocalTextFile key={JSON.stringify([label, body, v])} extension={body} limit={v} t={t} />);
+      case "offlineIndicator":
+        return wrap(<div className="network-advice">
+          {bpm.offlineIndicator({ signal: p.lang === "en" ? "en" : "fr" })}
+          <p><strong>{t("Consigne", "Guidance")}</strong> · {body}</p>
+        </div>);
       case "topNav":
       case "contextMenu":
         return wrap(<LocalSections key={JSON.stringify([k, label, x.lines])} kind={k} rows={r} t={t} />);

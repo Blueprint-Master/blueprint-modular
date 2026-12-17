@@ -23,6 +23,12 @@ const pattern = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAABICAIAAACWS
 const sectionHint =
   "Titre et 2 à 12 rubriques, une par ligne au format Libellé | Texte. Libellés distincts. La sélection affiche le texte ici, sans ouvrir de lien ni lancer d’action externe.";
 const list = {
+  offlineIndicator: [
+    "Signal réseau du navigateur", 4,
+    { title: "Signal du navigateur", body: "Gardez une copie locale du carnet." },
+    "Renseignez le titre et la consigne sur une ligne chacun. Le navigateur indique son état sans tester le serveur ni synchroniser les données.",
+    { body: "Consigne" },
+  ],
   topNav: [
     "Navigation horizontale", 4,
     { title: "Carnet de voyage", lines: "Matin | Départ du port.\nSoir | Arrivée au phare." },
@@ -803,6 +809,11 @@ export function problem(x, r, num) {
         !r.every(row => row.length === 2 && row.every(visible))) return invalid();
     const names = r.map(([label]) => label.normalize().toLowerCase());
     return new Set(names).size === n ? "" : invalid();
+  }
+  if (k === "offlineIndicator") {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    return visible(x.title) && visible(x.body) ? "" : invalid();
   }
   if (k === "commentThread" || k === "promptInput") {
     const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&

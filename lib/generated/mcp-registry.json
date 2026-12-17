@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T04:52:12.219Z",
+  "generatedAt": "2026-12-17T06:52:09.054Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -5278,7 +5278,7 @@
       "category": "Feedback",
       "status": "uncurated",
       "fullDescription": "Indicateur de statut hors ligne avec compteur de requêtes en attente et bouton de synchronisation.",
-      "props": "  demo?: boolean  — Affiche le composant même sans file (pour démo / page composants).",
+      "props": "  demo?: boolean  — Affiche le composant même sans file (pour démo / page composants).\n  signal?: \"fr\" | \"en\"  — Afficher uniquement l’indication du navigateur dans la langue choisie, sans accéder à la file.",
       "example": "bpm.offlineIndicator({ demo: false })",
       "associated": [
         "bpm.toast",
@@ -5300,7 +5300,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.offlineIndicator offlineindicator Indicateur de statut hors ligne avec compteur de requêtes en attente et bouton de synchronisation. Feedback Indicateur de statut hors ligne avec compteur de requêtes en attente et bouton de synchronisation.   demo?: boolean  — Affiche le composant même sans file (pour démo / page composants). bpm.toast bpm.statusBox feedback connector Signaler une perte de connectivité ou des opérations locales à synchroniser. bpm.toast bpm.statusBox Pour un incident du serveur avec réseau disponible, utiliser bpm.message. L’état du navigateur ne prouve pas la disponibilité du service. Brancher la file de synchronisation utilisée par l’application. Distinguer une tentative de reprise d’une confirmation de traitement."
+      "_haystack": "bpm.offlineIndicator offlineindicator Indicateur de statut hors ligne avec compteur de requêtes en attente et bouton de synchronisation. Feedback Indicateur de statut hors ligne avec compteur de requêtes en attente et bouton de synchronisation.   demo?: boolean  — Affiche le composant même sans file (pour démo / page composants).\n  signal?: \"fr\" | \"en\"  — Afficher uniquement l’indication du navigateur dans la langue choisie, sans accéder à la file. bpm.toast bpm.statusBox feedback connector Signaler une perte de connectivité ou des opérations locales à synchroniser. bpm.toast bpm.statusBox Pour un incident du serveur avec réseau disponible, utiliser bpm.message. L’état du navigateur ne prouve pas la disponibilité du service. Brancher la file de synchronisation utilisée par l’application. Distinguer une tentative de reprise d’une confirmation de traitement."
     },
     {
       "slug": "orbitalsystem",

@@ -130,3 +130,9 @@ for (const kind of ["topNav", "contextMenu"]) {
   assert.deepEqual(link.fields, ["title", "lines"]);
   assert.ok(props(kind).includes("items"));
 }
+{
+  const link = byName("offlineIndicator").studio;
+  assert.ok(props("offlineIndicator").includes("signal"));
+  assert.ok(link.insertable && link.configurable && !link.sampleOnly);
+  assert.deepEqual(link.fields, ["title", "body"]);
+}

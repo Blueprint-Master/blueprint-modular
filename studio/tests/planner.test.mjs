@@ -5,8 +5,8 @@ import { core, kit, auditProduct } from "../src/engine.js";
 import { names } from "@blueprint-modular/core/selection";
 test("exact links across targets", () => {
   assert.equal(names.length, 188);
-  assert.equal(names.filter((n) => info(n).studio.insertable).length, 142);
-  assert.equal(Object.keys(kit).length, 181);
+  assert.equal(names.filter((n) => info(n).studio.insertable).length, 143);
+  assert.equal(Object.keys(kit).length, 182);
   for (const target of ["site", "app", "desktop", "extension"]) {
     const mapped = Object.values(core);
     for (let i = 0; i < mapped.length; i += 50) {
@@ -114,7 +114,7 @@ import { brief, readPlan } from "../src/assistant.js";
 test("Le fichier pour IA permet de composer sans client MCP", () => {
   for (const t of ["site", "desktop", "app", "extension"]) {
     const b = brief(t);
-    assert.equal(b.controls.length, 142);
+    assert.equal(b.controls.length, 143);
     const raw = JSON.stringify(b.example);
     assert.equal(readPlan(raw).project.target, t);
     assert.equal(readPlan("```json\n" + raw + "\n```").entries.length, 3);

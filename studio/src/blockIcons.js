@@ -1,5 +1,5 @@
 import {
-  PanelTopClose, MenuSquare, MessagesSquare, SquarePen, Siren, BrainCircuit, Printer, NotepadText, Compass, Navigation, AudioLines, Video,
+  Wifi, PanelTopClose, MenuSquare, MessagesSquare, SquarePen, Siren, BrainCircuit, Printer, NotepadText, Compass, Navigation, AudioLines, Video,
   PlaneTakeoff, ImagePlus, FileUp, Share2, Moon, Orbit, Telescope, Download, Plane, Armchair, ChartGantt, Stamp, GitFork, ClipboardList,
   FileSearch, TableColumnsSplit,
   Waypoints, Workflow, SeparatorVertical, RectangleHorizontal,
@@ -179,6 +179,7 @@ export const blockIcons = Object.freeze({
   ui_sensorGrid: Thermometer,
   ui_mapLegend: MapPinned,
   ui_decisionTree: GitFork,
+  ui_offlineIndicator: Wifi,
   ui_topNav: PanelTopClose,
   ui_contextMenu: MenuSquare,
   ui_commentThread: MessagesSquare,

@@ -1379,3 +1379,11 @@ fieldset button {
 .essential .local-menu [role="menuitem"]:focus-visible { outline-offset: -3px; }
 .essential :is(.local-nav, .local-menu) [role="status"] { margin-top: 16px; }
 .essential :is(.local-nav, .local-menu) p { margin: 4px 0 0; }
+
+.essential .network-advice {
+  overflow-wrap: anywhere;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.essential .network-advice p { margin: 0; }

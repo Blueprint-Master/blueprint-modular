@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
+import { OfflineSignal } from "./OfflineSignal";
 import { getQueueSize, sync } from "@/lib/offline";
 
 /**
@@ -17,9 +18,17 @@ import { getQueueSize, sync } from "@/lib/offline";
 export interface OfflineIndicatorProps {
   /** Affiche le composant même sans file (pour démo / page composants). */
   demo?: boolean;
+  /** Afficher uniquement l’indication du navigateur dans la langue choisie, sans accéder à la file. */
+  signal?: "fr" | "en";
 }
 
-export function OfflineIndicator({ demo = false }: OfflineIndicatorProps) {
+export function OfflineIndicator({ demo, signal }: OfflineIndicatorProps) {
+  return signal !== undefined
+    ? <OfflineSignal locale={signal} />
+    : <OfflineQueueIndicator demo={demo} />;
+}
+
+function OfflineQueueIndicator({ demo = false }: OfflineIndicatorProps) {
   const [online, setOnline] = useState(true);
   const [queueSize, setQueueSize] = useState(0);
   const [syncing, setSyncing] = useState(false);
