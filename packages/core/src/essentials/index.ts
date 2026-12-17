@@ -1,5 +1,6 @@
 /** Studio subset. Always instantiate the original React components. */
 import { wrap } from "../wrap";
+import { SignaturePad } from "../../../../components/bpm/SignaturePad";
 import { OfflineIndicator } from "../../../../components/bpm/OfflineIndicator";
 import { TopNav } from "../../../../components/bpm/TopNav";
 import { ContextMenu } from "../../../../components/bpm/ContextMenu";
@@ -125,6 +126,7 @@ import { Title as StudioTitle } from "../StudioTitle";
 export const bpm = {
   audio: wrap(Audio),
   video: wrap(Video),
+  signaturePad: wrap(SignaturePad),
   offlineIndicator: wrap(OfflineIndicator),
   topNav: wrap(TopNav),
   contextMenu: wrap(ContextMenu),

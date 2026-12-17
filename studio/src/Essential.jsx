@@ -284,6 +284,13 @@ export function Essential({ x, p, t }) {
         return wrap(<LocalImage key={x.image} x={x} width={v} t={t} />);
       case "fileUploader":
         return wrap(<LocalTextFile key={JSON.stringify([label, body, v])} extension={body} limit={v} t={t} />);
+      case "signaturePad":
+        return wrap(<div key={JSON.stringify([label, body])}>
+          <p>{body}</p>
+          <p>{t("Dessin temporaire. Aucun enregistrement ni signature.",
+            "Temporary drawing. Nothing is saved or signed.")}</p>
+          {bpm.signaturePad({ practice: p.lang === "en" ? "en" : "fr", width: 640, height: 300 })}
+        </div>);
       case "offlineIndicator":
         return wrap(<div className="network-advice">
           {bpm.offlineIndicator({ signal: p.lang === "en" ? "en" : "fr" })}
