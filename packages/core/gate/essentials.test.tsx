@@ -7,9 +7,9 @@ import { bpm, BpmI18nProvider } from "../src/essentials";
 import { FIXTURES } from "./fixtures";
 describe("Studio and Core share renderers", () => {
   const keys = Object.keys(bpm) as (keyof typeof bpm)[];
-  it("has exactly 119 verified mappings in the essentials entry point", () => {
-    expect(keys).toHaveLength(119);
-    for (const key of ["audio", "video", "aircraftMarker", "flightInstruments", "printLayout", "reportPage", "commentThread", "promptInput", "alarmPanel", "modelSelector", "flightProfile", "image", "fileUploader", "relationGraph", "moonPhase", "celestialBody", "celestialScene", "exportButton", "airportBoard", "seatMap", "gantt", "approvalFlow", "decisionTree", "wizardForm", "dataExplorer", "pivotTable", "empty", "splitView", "flowDiagram", "stateMachine", "orgChart", "drillDown", "jsonEditor", "codeEditor", "masterDetail", "filterPanel", "machineStatus", "sensorGrid", "mapLegend", "treemap"] as const) {
+  it("has exactly 121 verified mappings in the essentials entry point", () => {
+    expect(keys).toHaveLength(121);
+    for (const key of ["audio", "video", "aircraftMarker", "flightInstruments", "printLayout", "reportPage", "topNav", "contextMenu", "commentThread", "promptInput", "alarmPanel", "modelSelector", "flightProfile", "image", "fileUploader", "relationGraph", "moonPhase", "celestialBody", "celestialScene", "exportButton", "airportBoard", "seatMap", "gantt", "approvalFlow", "decisionTree", "wizardForm", "dataExplorer", "pivotTable", "empty", "splitView", "flowDiagram", "stateMachine", "orgChart", "drillDown", "jsonEditor", "codeEditor", "masterDetail", "filterPanel", "machineStatus", "sensorGrid", "mapLegend", "treemap"] as const) {
       expect(keys).toContain(key);
       expect(FIXTURES).toHaveProperty(key);
     }

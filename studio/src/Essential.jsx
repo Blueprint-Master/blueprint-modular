@@ -284,6 +284,9 @@ export function Essential({ x, p, t }) {
         return wrap(<LocalImage key={x.image} x={x} width={v} t={t} />);
       case "fileUploader":
         return wrap(<LocalTextFile key={JSON.stringify([label, body, v])} extension={body} limit={v} t={t} />);
+      case "topNav":
+      case "contextMenu":
+        return wrap(<LocalSections key={JSON.stringify([k, label, x.lines])} kind={k} rows={r} t={t} />);
       case "commentThread":
         return wrap(<LocalThread key={JSON.stringify([label, body, v])} alias={body} depth={v} t={t} />);
       case "promptInput":
@@ -1169,5 +1172,30 @@ function LocalPrompt({ hint, limit, t }) {
     {draft && <button type="button" onClick={() => { setDraft(""); show(""); }}>
       {t("Effacer la consigne", "Clear prompt")}
     </button>}
+  </div>;
+}
+
+function LocalSections({ kind, rows, t }) {
+  const [index, select] = useState(0);
+  const [label, text] = rows[index];
+  const inline = kind === "topNav";
+  return <div className={inline ? "local-nav" : "local-menu"}>
+    {inline ? bpm.topNav({
+      items: rows.map(([name], i) => ({
+        label: name, pressed: index === i, onClick: () => select(i),
+      })),
+    }) : bpm.contextMenu({
+      trigger: <button type="button" aria-haspopup="menu">
+        {t("Rubriques", "Sections")} <span aria-hidden="true">▾</span>
+      </button>,
+      triggerOn: "click",
+      items: rows.map(([name], i) => ({
+        id: String(i), label: name, onSelect: () => select(i),
+      })),
+    })}
+    <div role="status" aria-atomic="true">
+      <strong>{label}</strong>
+      <p>{text}</p>
+    </div>
   </div>;
 }

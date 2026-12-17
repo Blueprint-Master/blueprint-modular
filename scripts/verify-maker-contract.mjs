@@ -124,3 +124,9 @@ for (const kind of ["commentThread", "promptInput"]) {
   assert.ok(props(kind, true).includes(kind === "commentThread" ? "onPost" : "onSubmit"));
   assert.ok(props(kind).includes("localLabels"));
 }
+for (const kind of ["topNav", "contextMenu"]) {
+  const link = byName(kind).studio;
+  assert.ok(link.insertable && link.configurable && !link.sampleOnly);
+  assert.deepEqual(link.fields, ["title", "lines"]);
+  assert.ok(props(kind).includes("items"));
+}

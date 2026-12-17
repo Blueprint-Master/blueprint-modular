@@ -23,6 +23,8 @@ export interface TopNavItem {
   label: string;
   href?: string;
   onClick?: () => void;
+  /** Sélection du bouton pour une navigation locale, sans changement de page. */
+  pressed?: boolean;
 }
 
 /**
@@ -61,7 +63,7 @@ export function TopNav({ title, titleHref = "#", items = [], className = "" }: T
                   {item.label}
                 </Link>
               ) : (
-                <button type="button" onClick={item.onClick} className="px-3 py-2 rounded-lg text-sm border-0 cursor-pointer" style={{ background: "transparent", color: "var(--bpm-text-primary)" }}>
+                <button type="button" aria-pressed={item.pressed} onClick={item.onClick} className="px-3 py-2 rounded-lg text-sm border-0 cursor-pointer" style={{ background: "transparent", color: "var(--bpm-text-primary)" }}>
                   {item.label}
                 </button>
               )}

@@ -20,7 +20,19 @@ const titleBody = {
 };
 // Local RGB test pattern, 144 × 72. Do not fetch external assets in exports.
 const pattern = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAABICAIAAACWSeutAAAA7klEQVR42u3cwQ2DMBBFQfpICemDOtICFaeEXCNxoYLAgiWv2Yz0KmBu2N/T+v3oRk0+ATABEzBgAiZgwARMwIAJmIABE7Dm3sszsWpgj/kVCVg+WJCqnQ1YAlULG7A0qmtswPK1TpkBG0IrbgZsFK2gGbCBtCJmwMbSOjQDBqwoWDetfTNgwCqCddbaMQMGrBxYitYvM2DAgAEDBgwYMGDAgAEDBgwYMGDAgAED5m89MGBOnJ04AwPm1hQwYG7+AnO33nrFesU+DJgFpo2zjbNXBIB5p+PfwAQMmIAJmIABEzABAyZgAgZMwASsVhs0YbpdbXdI8gAAAABJRU5ErkJggg==";
+const sectionHint =
+  "Titre et 2 à 12 rubriques, une par ligne au format Libellé | Texte. Libellés distincts. La sélection affiche le texte ici, sans ouvrir de lien ni lancer d’action externe.";
 const list = {
+  topNav: [
+    "Navigation horizontale", 4,
+    { title: "Carnet de voyage", lines: "Matin | Départ du port.\nSoir | Arrivée au phare." },
+    sectionHint, { lines: "Rubriques" },
+  ],
+  contextMenu: [
+    "Menu contextuel", 4,
+    { title: "Guide de lecture", lines: "Résumé | Lire les points clés.\nDétail | Vérifier les exemples." },
+    sectionHint, { lines: "Rubriques" },
+  ],
   commentThread: [
     "Fil de commentaires", 4,
     { title: "Relecture", body: "Plume", value: "2" },
@@ -783,6 +795,15 @@ export function problem(x, r, num) {
     n = r.length;
   const invalid = () => d.hint || "Données invalides";
   const numeric = (a) => Number.isFinite(num(a)) && Math.abs(num(a)) <= 1e15;
+  if (k === "topNav" || k === "contextMenu") {
+    const visible = s => typeof s === "string" && s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || typeof x.lines !== "string" ||
+        /\p{Cc}/u.test(x.title + x.lines.replace(/\n/g, "")) ||
+        n < 2 || n > 12 || n !== x.lines.split("\n").length ||
+        !r.every(row => row.length === 2 && row.every(visible))) return invalid();
+    const names = r.map(([label]) => label.normalize().toLowerCase());
+    return new Set(names).size === n ? "" : invalid();
+  }
   if (k === "commentThread" || k === "promptInput") {
     const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
       s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();

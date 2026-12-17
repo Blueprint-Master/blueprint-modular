@@ -1346,3 +1346,36 @@ fieldset button {
   outline: 2px solid currentColor;
   outline-offset: 2px;
 }
+
+.essential :is(.local-nav, .local-menu) {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.essential .local-nav :is(nav, nav > div, ul, li, button) {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+}
+.essential .local-nav ul {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0;
+  list-style: none;
+}
+.essential .local-nav nav button,
+.essential .local-menu button[aria-haspopup] {
+  border-radius: var(--bpm-radius-md);
+  padding: 8px 12px;
+  background: var(--soft);
+  white-space: normal;
+  min-height: 44px;
+}
+.essential .local-nav nav button[aria-pressed="true"]::after { left: 0; }
+.essential .local-menu [role="menu"] {
+  border-radius: var(--bpm-radius-md);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 16%);
+}
+.essential .local-menu [role="menuitem"]:focus-visible { outline-offset: -3px; }
+.essential :is(.local-nav, .local-menu) [role="status"] { margin-top: 16px; }
+.essential :is(.local-nav, .local-menu) p { margin: 4px 0 0; }

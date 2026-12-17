@@ -1,5 +1,7 @@
 /** Studio subset. Always instantiate the original React components. */
 import { wrap } from "../wrap";
+import { TopNav } from "../../../../components/bpm/TopNav";
+import { ContextMenu } from "../../../../components/bpm/ContextMenu";
 import { CommentThread } from "../../../../components/bpm/CommentThread";
 import { PromptInput } from "../../../../components/bpm/PromptInput";
 import { AlarmPanel } from "../../../../components/bpm/AlarmPanel";
@@ -122,6 +124,8 @@ import { Title as StudioTitle } from "../StudioTitle";
 export const bpm = {
   audio: wrap(Audio),
   video: wrap(Video),
+  topNav: wrap(TopNav),
+  contextMenu: wrap(ContextMenu),
   commentThread: wrap(CommentThread),
   promptInput: wrap(PromptInput),
   alarmPanel: wrap(AlarmPanel),
