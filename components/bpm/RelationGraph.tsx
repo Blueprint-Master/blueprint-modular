@@ -192,14 +192,12 @@ export function RelationGraph({
   );
 
   const [positions, setPositions] = useState<Record<string, Vec>>(computed);
-  const lastSig = useRef(sig);
-
-  useEffect(() => {
-    if (lastSig.current !== sig) {
-      lastSig.current = sig;
-      setPositions(computed);
-    }
-  }, [sig, computed]);
+  // Reset before painting so edges never use coordinates from a different graph.
+  const [lastSig, setLastSig] = useState(sig);
+  if (lastSig !== sig) {
+    setLastSig(sig);
+    setPositions(computed);
+  }
 
   const [scale, setScale] = useState(1);
   const [tx, setTx] = useState(0);

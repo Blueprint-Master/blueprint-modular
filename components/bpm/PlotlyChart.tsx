@@ -5,8 +5,8 @@ type PlotComponent = typeof import("react-plotly.js").default;
 const LazyPlot = React.lazy(async () => {
   // Native ESM exposes the CommonJS exports object under default. Webpack
   // exposes the component directly. Normalize both before handing it to React.
-  const module = await import("react-plotly.js");
-  const exported = module.default as PlotComponent | { default: PlotComponent };
+  const plotly = await import("react-plotly.js");
+  const exported = plotly.default as PlotComponent | { default: PlotComponent };
   return { default: typeof exported === "function" ? exported : exported.default };
 });
 

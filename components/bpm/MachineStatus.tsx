@@ -68,10 +68,10 @@ export function MachineStatus({
           ? "var(--bpm-error)"
           : "var(--bpm-text-muted)";
 
-  const [pulse, setPulse] = useState(1);
+  const [phase, setPulse] = useState(1);
+  const pulse = state === "running" || state === "fault" ? phase : 1;
   useEffect(() => {
     if (state !== "running" && state !== "fault") {
-      setPulse(1);
       return;
     }
     const ms = state === "fault" ? 500 : 900;

@@ -47,3 +47,15 @@ it("ignores an obsolete filter response even if the request ignores abort", asyn
   await act(async () => { complete(Response.json(["obsolete"])); });
   expect(result.current.state).toEqual({ status: "ready", data: ["second"] });
 });
+
+it("does not display a result parsed with a previous schema at the same URL", async () => {
+  const replacement = z.array(z.string().min(4));
+  const fetcher = vi.fn().mockResolvedValueOnce(Response.json(["old"]))
+    .mockResolvedValueOnce(Response.json(["new"]));
+  vi.stubGlobal("fetch", fetcher);
+  const { result, rerender } = renderHook(schema => useModuleRead("/list", schema), { initialProps: rows });
+  await waitFor(() => expect(result.current.state.status).toBe("ready"));
+  rerender(replacement);
+  expect(result.current.state.status).toBe("loading");
+  await waitFor(() => expect(result.current.state.status).toBe("unavailable"));
+});

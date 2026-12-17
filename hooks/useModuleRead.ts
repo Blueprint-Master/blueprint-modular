@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import type { ZodType } from "zod";
 
 type ReadState<T> =
@@ -10,16 +10,18 @@ type ReadState<T> =
 /** A read belongs to one URL and attempt. Never present prior rows under a new filter. */
 export function useModuleRead<T>(url: string, schema: ZodType<T>) {
   const [attempt, setAttempt] = useState(0);
+  // A → B → A must never briefly reuse the first response.
+  const request = useMemo(() => ({ url, schema, attempt }), [url, schema, attempt]);
   const [result, setResult] = useState<{
-    url: string; attempt: number; state: ReadState<T>;
+    request: typeof request; state: ReadState<T>;
   } | null>(null);
 
   useEffect(() => {
     const controller = new AbortController();
-    setResult(null);
+    const { url, schema } = request;
     const { signal } = controller;
     const finish = (state: ReadState<T>) => {
-      if (!signal.aborted) setResult({ url, attempt, state });
+      if (!signal.aborted) setResult({ request, state });
     };
     async function read() {
       try {
@@ -36,9 +38,9 @@ export function useModuleRead<T>(url: string, schema: ZodType<T>) {
     }
     void read();
     return () => controller.abort();
-  }, [url, schema, attempt]);
+  }, [request]);
 
-  const state: ReadState<T> = result?.url === url && result.attempt === attempt
+  const state: ReadState<T> = result?.request === request
     ? result.state : { status: "loading" };
   return { state, reload: () => setAttempt(n => n + 1) };
 }

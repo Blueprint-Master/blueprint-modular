@@ -19,7 +19,7 @@ SOURCES = [
     "packages/core/LICENSE", "packages/core/NOTICE", "packages/core/USAGE.md",
     "packages/core/OBJECTS.md", "bpm", "pyproject.toml", "README.md", "LICENSE", "NOTICE",
     "package.json", "package-lock.json", "next.config.mjs", "next-env.d.ts", "middleware.ts",
-    "tailwind.config.ts", "postcss.config.mjs", "tsconfig.json", ".env.example",
+    "eslint.config.mjs", "tailwind.config.ts", "postcss.config.mjs", "tsconfig.json", ".env.example",
     "deploy/prompteur", "deploy/prompteur-api-requirements.txt", "deploy/copy-standalone-assets.sh", "deploy/backup-postgres.sh",
     "scripts/generate-versions.mjs", "scripts/generate-changelog.mjs",
     "scripts/generate-component-examples.mjs", "scripts/build-python-runtime.sh",

@@ -88,7 +88,7 @@ type AnyComp = React.ComponentType<PlaygroundProps>;
 /** Crée un renderer pour un composant + ses props de base. */
 function reg(Comp: React.ComponentType<unknown>, base: PlaygroundProps = {}): PlaygroundRenderer {
   const C = Comp as unknown as AnyComp;
-  return (live) => <C {...merge(base, live)} />;
+  return function PlaygroundPreview(live) { return <C {...merge(base, live)} />; };
 }
 
 const noop = () => {};

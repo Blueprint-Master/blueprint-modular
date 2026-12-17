@@ -4,6 +4,14 @@ import React, { useId, useMemo } from "react";
 
 import { useBpmLocale } from "./i18n";
 
+// Hydration starts without a clock. Refresh the marker on long-lived dashboards.
+function subscribeClock(update: () => void) {
+  const timer = window.setInterval(update, 60_000);
+  return () => window.clearInterval(timer);
+}
+const currentMinute = () => Math.floor(Date.now() / 60_000) * 60_000;
+const serverClock = () => null;
+
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 function parseIsoMs(iso: string): number {
@@ -83,6 +91,7 @@ export function Gantt({
   showDependencies = true,
   todayLine = true,
 }: GanttProps) {
+  const now = React.useSyncExternalStore(subscribeClock, currentMinute, serverClock);
   const en = useBpmLocale() === "en";
   const describe = (task: GanttTask) => [
     task.label, task.start, task.end,
@@ -135,9 +144,8 @@ export function Gantt({
       if (e > maxMs) maxMs = e;
     }
     if (!Number.isFinite(minMs) || byGroup.length === 0) {
-      const now = Date.now();
-      minMs = startOfUtcDay(now);
-      maxMs = endOfUtcDay(now);
+      minMs = startOfUtcDay(now ?? 0);
+      maxMs = endOfUtcDay(now ?? 0);
     }
 
     const pad = padDaysForView(viewMode) * DAY_MS;
@@ -173,9 +181,8 @@ export function Gantt({
 
     const contentH = rows.reduce((acc, r) => acc + (r.kind === "group" ? groupRowHeight : rowHeight), 0);
 
-    const now = Date.now();
     let tX: number | null = null;
-    if (now >= rangeStartMs && now <= rangeEndMs) {
+    if (now !== null && now >= rangeStartMs && now <= rangeEndMs) {
       tX = scaleX(now);
     }
 
@@ -193,7 +200,7 @@ export function Gantt({
       todayX: tX,
       contentHeight: contentH,
     };
-  }, [tasks, viewMode, rowHeight, groupRowHeight]);
+  }, [tasks, viewMode, rowHeight, groupRowHeight, now]);
 
   const headerHeight = rowHeight;
   const svgHeight = contentHeight;
