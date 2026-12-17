@@ -263,6 +263,93 @@ const list = {
     "Texte modifiable localement, jamais exécuté.",
     { body: "Texte initial" },
   ],
+  markdown: [
+    "Texte mis en forme",
+    1,
+    {
+      title: "Procédure de l’atelier",
+      body: "## Préparer le tirage\n\n1. Vérifier le papier\n2. Régler la presse\n3. Contrôler la première épreuve",
+    },
+    "Renseigner un titre et un contenu Markdown local. Le HTML brut reste inerte. Le rendu accepte titres, listes, emphase, liens et blocs de code. Les images Markdown sont refusées pour ne charger aucune ressource distante.",
+    { body: "Contenu Markdown" },
+  ],
+  transition: [
+    "Transition entre vues", 3,
+    {
+      title: "Parcours de découverte",
+      body: "fade",
+      lines: "Accueil | Comprendre le point de départ.\nDétail | Examiner l’étape suivante.",
+    },
+    "Deux à six vues distinctes, une par ligne au format Titre | Texte. 80 caractères par titre et 500 par texte. Variante fade, shimmer, border ou grid. Navigation locale, sans changement de page ni action externe.",
+    { body: "Variante", lines: "Vues" },
+  ],
+  nfcBadge: [
+    "Statut NFC déclaré",
+    2,
+    { title: "Compatible NFC", body: "default" },
+    "Libellé de statut déclaré, sans lecture, écriture ni détection NFC. Variante default, primary ou success.",
+    { title: "Libellé", body: "Variante" },
+  ],
+  free: [
+    "Zone de contenu bornée",
+    1,
+    { title: "Synthèse", body: "Cette zone isole son contenu sans ajouter de capacité." },
+    "Nom visible et contenu local. Le cadre borne la largeur et isole une erreur de rendu ; il n’injecte aucun HTML et n’ajoute aucune capacité.",
+    { title: "Nom de la zone", body: "Contenu" },
+  ],
+  streamingText: [
+    "Texte progressif local",
+    1,
+    {
+      title: "Réponse expliquée",
+      body: "markdown",
+      lines: "## Point de départ\nLe texte apparaît fragment par fragment.\nAucun modèle ni réseau n’est appelé.",
+    },
+    "Deux à douze fragments, un par ligne. Mode markdown ou plain. Lecture progressive locale, sans modèle, API, flux réseau ni sauvegarde. Les images Markdown sont refusées.",
+    { body: "Mode", lines: "Fragments" },
+  ],
+  theme: [
+    "Thème local du navigateur",
+    2,
+    { title: "Apparence", body: "select", lines: "Clair | Sombre" },
+    "Libellé, variante toggle ou select, puis une ligne Clair | Sombre. La préférence reste dans ce navigateur : aucun compte ni synchronisation entre appareils.",
+    { title: "Libellé", body: "Variante", lines: "Libellés clair et sombre" },
+  ],
+  fab: [
+    "Action flottante locale",
+    3,
+    { title: "Ajouter un repère", body: "bottom-right", lines: "Repère ajouté dans cette vue" },
+    "Libellé, position bottom-right, bottom-left, top-right ou top-left, puis résultat local visible. Le clic ne crée, n’envoie et ne modifie aucune donnée métier.",
+    { title: "Libellé", body: "Position", lines: "Résultat local" },
+  ],
+  toast: [
+    "Message temporaire local",
+    3,
+    { title: "Prévisualisation", body: "info", lines: "Le message est affiché dans cette vue." },
+    "Titre, type info, success, warning ou error, puis un message. Affichage local refermable, sans livraison, historique ni événement distant.",
+    { title: "Titre", body: "Type", lines: "Message" },
+  ],
+  addressInput: [
+    "Adresse saisie localement",
+    3,
+    { title: "Adresse de l’atelier", body: "fields", lines: "12 rue des Ateliers | Bâtiment B | 75011 | Paris" },
+    "Titre, mode fields ou single, puis une ligne Adresse | Complément | Code postal français | Ville. Saisie locale sans géocodage, suggestion, API ni sauvegarde.",
+    { title: "Titre", body: "Mode", lines: "Adresse locale" },
+  ],
+  notificationCenter: [
+    "Notifications locales",
+    3,
+    { title: "Journal local", lines: "n1 | info | 2026-12-17T09:00:00Z | unread | Épreuve prête | Vérifiez la mise en page.\nn2 | success | 2026-12-17T08:30:00Z | read | Contrôle terminé | Les champs sont complets." },
+    "1 à 20 lignes. Identifiant | type info, success, warning ou error | date UTC ISO | read ou unread | titre | message. Lecture et suppression restent dans cette vue, sans push, compte, synchronisation ni historique distant.",
+    { title: "Titre", lines: "Notifications" },
+  ],
+  filePreview: [
+    "Aperçu de texte embarqué",
+    1,
+    { title: "notes.md", body: "text/markdown", lines: "## Notes\nCe texte est embarqué dans le projet.\nAucun réseau n’est appelé." },
+    "Nom de fichier portable, type text/plain, text/markdown, text/typescript ou application/json, puis contenu UTF-8 local de 1 à 20 000 caractères. Aucun chemin, URL, PDF, image ou téléchargement distant.",
+    { title: "Nom du fichier", body: "Type MIME", lines: "Contenu local" },
+  ],
   masterDetail: [
     "Liste et détail",
     4,
@@ -807,6 +894,93 @@ export function problem(x, r, num) {
     n = r.length;
   const invalid = () => d.hint || "Données invalides";
   const numeric = (a) => Number.isFinite(num(a)) && Math.abs(num(a)) <= 1e15;
+  if (k === "markdown") {
+    const visible = s => typeof s === "string" &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    return visible(x.title) && visible(x.body) && !/!\s*\[/.test(x.body)
+      ? ""
+      : invalid();
+  }
+  if (k === "transition") {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    const canonical = s => s.normalize("NFC")
+      .replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim().replace(/\s+/gu, " ").toLowerCase();
+    const titles = r.map(([title]) => canonical(title));
+    return visible(x.title) && ["fade", "shimmer", "border", "grid"].includes(x.body) &&
+      r.length >= 2 && r.length <= 6 && r.every(row => row.length === 2 && row.every(visible) &&
+        [...row[0]].length <= 80 && [...row[1]].length <= 500) &&
+      new Set(titles).size === titles.length ? "" : invalid();
+  }
+  if (["addressInput", "notificationCenter", "filePreview"].includes(k)) {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || [...x.title].length > 80) return invalid();
+    if (k === "addressInput") {
+      if (!["single", "fields"].includes(x.body) || n !== 1 || r[0].length !== 4)
+        return invalid();
+      const [line1, line2, postal, city] = r[0];
+      return visible(line1) && [...line1].length <= 120 &&
+        (!line2 || (visible(line2) && [...line2].length <= 120)) &&
+        /^\d{5}$/.test(postal) && visible(city) && [...city].length <= 80 ? "" : invalid();
+    }
+    if (k === "notificationCenter") {
+      if (n < 1 || n > 20 || r.some(row => row.length !== 6)) return invalid();
+      const ids = r.map(([id]) => id);
+      const timestamp = s => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(s) &&
+        Number.isFinite(Date.parse(s)) && new Date(s).toISOString().replace(".000Z", "Z") === s;
+      return new Set(ids).size === ids.length && r.every(([id, type, at, read, title, message]) =>
+        /^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/.test(id) &&
+        ["info", "success", "warning", "error"].includes(type) && timestamp(at) &&
+        ["read", "unread"].includes(read) && visible(title) && [...title].length <= 80 &&
+        visible(message) && [...message].length <= 300) ? "" : invalid();
+    }
+    const mimeExt = {
+      "text/plain": "txt",
+      "text/markdown": "md",
+      "text/typescript": "ts",
+      "application/json": "json",
+    };
+    const filename = x.title;
+    const clean = typeof x.lines === "string" && x.lines.length >= 1 && x.lines.length <= 20000 &&
+      !/\p{Cc}/u.test(x.lines.replace(/[\n\t]/g, ""));
+    if (!Object.hasOwn(mimeExt, x.body) ||
+        !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(filename) || filename.includes("..") ||
+        !filename.toLowerCase().endsWith("." + mimeExt[x.body]) || !clean) return invalid();
+    if (x.body === "application/json") {
+      try { JSON.parse(x.lines); } catch { return invalid(); }
+    }
+    return "";
+  }
+  if (["nfcBadge", "free", "streamingText", "theme", "fab", "toast"].includes(k)) {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || [...x.title].length > 80) return invalid();
+    if (k === "nfcBadge")
+      return ["default", "primary", "success"].includes(x.body) ? "" : invalid();
+    if (k === "free")
+      return visible(x.body) && [...x.body].length <= 1000 ? "" : invalid();
+    if (k === "theme") {
+      const labels = r[0] ?? [];
+      const canonical = s => s.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase();
+      return ["toggle", "select"].includes(x.body) && n === 1 && labels.length === 2 &&
+        labels.every(label => visible(label) && [...label].length <= 60) &&
+        canonical(labels[0]) !== canonical(labels[1]) ? "" : invalid();
+    }
+    if (k === "fab")
+      return ["bottom-right", "bottom-left", "top-right", "top-left"].includes(x.body) &&
+        n === 1 && r[0].length === 1 && visible(r[0][0]) && [...r[0][0]].length <= 300
+        ? "" : invalid();
+    if (k === "toast")
+      return ["info", "success", "warning", "error"].includes(x.body) &&
+        n === 1 && r[0].length === 1 && visible(r[0][0]) && [...r[0][0]].length <= 300
+        ? "" : invalid();
+    const cleanLines = typeof x.lines === "string" ? x.lines.replace(/\n/g, "") : "";
+    return ["markdown", "plain"].includes(x.body) && n >= 2 && n <= 12 &&
+      x.lines.split("\n").length === n && !/\p{Cc}/u.test(cleanLines) &&
+      !/!\s*\[/.test(x.lines) && r.every(row => row.length === 1 && visible(row[0]) &&
+        [...row[0]].length <= 300) && [...x.lines].length <= 2000 ? "" : invalid();
+  }
   if (k === "topNav" || k === "contextMenu") {
     const visible = s => typeof s === "string" && s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
     if (!visible(x.title) || typeof x.lines !== "string" ||

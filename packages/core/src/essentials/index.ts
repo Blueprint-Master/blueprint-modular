@@ -44,6 +44,7 @@ import { SensorGrid } from "../../../../components/bpm/SensorGrid";
 import { MapLegend } from "../../../../components/bpm/MapLegend";
 import { Treemap } from "../../../../components/bpm/Treemap";
 import { FilterPanel } from "../../../../components/bpm/FilterPanel";
+import { Markdown } from "../../../../components/bpm/Markdown";
 export { BpmI18nProvider } from "../../../../components/bpm/i18n";
 import { Accordion } from "../../../../components/bpm/Accordion";
 import { Tabs } from "../../../../components/bpm/Tabs";
@@ -93,6 +94,16 @@ import { QRCode } from "../../../../components/bpm/QRCode";
 import { Barcode } from "../../../../components/bpm/Barcode";
 import { Divider } from "../../../../components/bpm/Divider";
 import { Caption } from "../../../../components/bpm/Caption";
+import { Transition } from "../../../../components/bpm/Transition";
+import { NfcBadge } from "../../../../components/bpm/NfcBadge";
+import { FreeZone } from "../../../../components/bpm/FreeZone";
+import { StreamingText } from "../../../../components/bpm/StreamingText";
+import { Theme } from "../../../../components/bpm/Theme";
+import { FAB } from "../../../../components/bpm/FAB";
+import Toast from "../../../../components/bpm/Toast";
+import { AddressInput } from "../../../../components/bpm/AddressInput";
+import { NotificationCenter } from "../../../../components/bpm/NotificationCenter";
+import { FilePreview } from "../../../../components/bpm/FilePreview";
 
 import { Title, Title1, Title2, Title3, Title4 } from "../../../../components/bpm/Title";
 import { Text } from "../../../../components/bpm/Text";
@@ -168,6 +179,17 @@ export const bpm = {
   mapLegend: wrap(MapLegend),
   treemap: wrap(Treemap),
   filterPanel: wrap(FilterPanel),
+  markdown: wrap(Markdown),
+  transition: wrap(Transition),
+  nfcBadge: wrap(NfcBadge),
+  free: wrap(FreeZone),
+  streamingText: wrap(StreamingText),
+  theme: wrap(Theme),
+  fab: wrap(FAB),
+  toast: wrap(Toast),
+  addressInput: wrap(AddressInput),
+  notificationCenter: wrap(NotificationCenter),
+  filePreview: wrap(FilePreview),
   title: wrap(StudioTitle),
   button: wrap(Button),
   container: wrap(Container),
