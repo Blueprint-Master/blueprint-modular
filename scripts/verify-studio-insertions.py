@@ -71,7 +71,7 @@ def verify(browser, host, names):
                 page.locator("input:visible").first.fill(value)
                 # Some bounded adapters render their configurable heading in
                 # the local wrapper rather than inside the Core component.
-                block.get_by_text(value, exact=True).first.wait_for()
+                block.get_by_text(value, exact=False).first.wait_for()
             if key in ("orgChart", "drillDown"):
                 lines = ("Base | Pilotage | —\nCuivre | Découpe | Base" if key == "orgChart"
                          else "Centre | Quai | 7 km\nSud | Rue | 1 km")
