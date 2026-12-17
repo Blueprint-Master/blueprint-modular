@@ -58,7 +58,7 @@ jobs:
         run: |
           npm ci --prefix bpm/frontend --ignore-scripts --no-audit --no-fund
           npm run build --prefix bpm/frontend
-          python -m pip wheel --no-deps . -w "${{ runner.temp }}/modular-wheel"
+          python scripts/package-python-wheel.py "${{ runner.temp }}/modular-wheel" --revision "$GITHUB_SHA" --check-reproducible
           python -m pip install --no-deps "${{ runner.temp }}"/modular-wheel/*.whl
 
       - name: Run all six loading layouts from the installed wheel
@@ -111,3 +111,27 @@ jobs:
           export BPM_CHROMIUM="$(command -v google-chrome)"
           "$BPM_CHROMIUM" --version
           python scripts/artifact-qa/browser.py "$RUNNER_TEMP/bpm-consumer"
+
+  wheel-identity:
+    name: Python wheel identity
+    needs: [gate, modules-install]
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout verifier
+        uses: actions/checkout@v4
+      - name: Download gate wheel
+        uses: actions/download-artifact@v4
+        with:
+          name: blueprint-modular-wheel
+          path: ${{ runner.temp }}/gate-wheel
+      - name: Download module-install distributions
+        uses: actions/download-artifact@v4
+        with:
+          name: blueprint-modules-${{ github.sha }}
+          path: ${{ runner.temp }}/module-distributions
+      - name: Require one byte-identical commit-linked wheel
+        run: >-
+          python scripts/verify-python-wheel-artifacts.py
+          "$RUNNER_TEMP/gate-wheel"
+          "$RUNNER_TEMP/module-distributions"
+          --revision "$GITHUB_SHA"

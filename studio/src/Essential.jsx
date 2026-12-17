@@ -234,6 +234,177 @@ function LocalModels({ rows, initial, t }) {
   </>;
 }
 
+function LocalTransition({ rows, variant, t }) {
+  const [index, setIndex] = useState(0);
+  const views = rows.map(([title, text]) => (
+    <section className="local-transition-pane" key={title} aria-label={title}>
+      <h3>{title}</h3>
+      <p>{text}</p>
+    </section>
+  ));
+  return <div className="local-transition">
+    <p>{t("Navigation locale · aucune page ni action externe",
+      "Local navigation · no page or external action")}</p>
+    {bpm.transition({ activeIndex: index, variant, duration: 240, children: views })}
+    <p role="status">{rows[index][0]} · {index + 1} / {rows.length}</p>
+    <div className="local-transition-actions">
+      <button type="button" disabled={index === 0}
+        onClick={() => setIndex(value => Math.max(0, value - 1))}>
+        {t("Précédent", "Previous")}
+      </button>
+      <button type="button" disabled={index === rows.length - 1}
+        onClick={() => setIndex(value => Math.min(rows.length - 1, value + 1))}>
+        {t("Suivant", "Next")}
+      </button>
+    </div>
+  </div>;
+}
+
+function LocalStream({ fragments, markdown, t }) {
+  const [count, setCount] = useState(1);
+  const active = count < fragments.length;
+  const content = fragments.slice(0, count).join("\n");
+  return <div className="local-stream">
+    <p>{t("Simulation locale · aucun modèle ni réseau",
+      "Local simulation · no model or network")}</p>
+    {bpm.streamingText({ content, isStreaming: active, renderMarkdown: markdown })}
+    <p role="status">{count} / {fragments.length}</p>
+    <div className="local-stream-actions">
+      <button type="button" disabled={!active}
+        onClick={() => setCount(value => Math.min(fragments.length, value + 1))}>
+        {t("Afficher la suite", "Show next")}
+      </button>
+      <button type="button" disabled={count === 1} onClick={() => setCount(1)}>
+        {t("Recommencer", "Restart")}
+      </button>
+    </div>
+  </div>;
+}
+
+function LocalFab({ label, position, outcome, t }) {
+  const [count, setCount] = useState(0);
+  return <div className="local-fab-stage">
+    <p>{t("Démonstration locale · aucune donnée métier modifiée",
+      "Local demonstration · no business data changed")}</p>
+    {bpm.fab({ label, position, onClick: () => setCount(value => value + 1) })}
+    <p role="status">{count ? `${outcome} · ${count}` : t("Aucune action locale", "No local action")}</p>
+  </div>;
+}
+
+function LocalToast({ title, type, message, t }) {
+  const [visible, setVisible] = useState(true);
+  return <div className="local-toast">
+    <p>{t("Affichage local · aucune livraison ni historique",
+      "Local display · no delivery or history")}</p>
+    {visible
+      ? bpm.toast({ message, type, title, pageName: null, pageIcon: null, onClose: () => setVisible(false) })
+      : <button type="button" onClick={() => setVisible(true)}>
+        {t("Afficher le message", "Show message")}
+      </button>}
+    <p role="status">{visible ? t("Message visible", "Message visible") : t("Message fermé", "Message closed")}</p>
+  </div>;
+}
+
+function LocalAddress({ title, mode, values, t }) {
+  const initial = { line1: values[0], line2: values[1], postal: values[2], city: values[3] };
+  const [current, setCurrent] = useState(initial);
+  return <div className="local-address">
+    <p>{t("Saisie locale · aucun géocodage ni envoi",
+      "Local entry · no geocoding or submission")}</p>
+    <h3>{title}</h3>
+    {bpm.addressInput({ mode, value: initial, onChange: setCurrent })}
+    <p role="status">{[current.line1, current.line2, current.postal, current.city].filter(Boolean).join(" · ")}</p>
+  </div>;
+}
+
+function LocalNotifications({ title, items, t }) {
+  const [notifications, setNotifications] = useState(items);
+  const unread = notifications.filter(item => !item.read).length;
+  return <div className="local-notifications">
+    <p>{t("Liste locale · aucun push, compte ni historique distant",
+      "Local list · no push, account or remote history")}</p>
+    <h3>{title}</h3>
+    {bpm.notificationCenter({
+      notifications,
+      maxVisible: 20,
+      maxWidth: "100%",
+      onMarkRead: id => setNotifications(list => list.map(item => item.id === id ? { ...item, read: true } : item)),
+      onMarkAllRead: () => setNotifications(list => list.map(item => ({ ...item, read: true }))),
+      onDismiss: id => setNotifications(list => list.filter(item => item.id !== id)),
+    })}
+    <p role="status">{t("Non lues", "Unread")} · {unread} / {notifications.length}</p>
+  </div>;
+}
+
+function LocalFilePreview({ filename, mimeType, content, t }) {
+  const url = `data:${mimeType};charset=utf-8,${encodeURIComponent(content)}`;
+  return <div className="local-file-preview">
+    <p>{t("Fichier texte embarqué · aucun chemin ni réseau",
+      "Embedded text file · no path or network")}</p>
+    {bpm.filePreview({ url, filename, mimeType, height: 224, showDownload: false })}
+    <p role="status">{filename} · {content.length} {t("caractères", "characters")}</p>
+  </div>;
+}
+
+function LocalCommandPalette({ title, placeholder, rows, t }) {
+  const [open, setOpen] = useState(false);
+  const [selected, select] = useState("");
+  const commands = rows.map(([id, label, description, category, shortcut]) => ({
+    id, label,
+    description: description || undefined,
+    category: category || undefined,
+    shortcut: shortcut || undefined,
+    action: () => select(label),
+  }));
+  return <div className="local-command-palette">
+    <p>{t("Sélection locale · aucune commande système, navigation ou action métier",
+      "Local selection · no system command, navigation or business action")}</p>
+    <button type="button" onClick={() => setOpen(true)}>
+      {t("Ouvrir la palette", "Open command palette")} · {title}
+    </button>
+    {bpm.commandPalette({
+      commands, isOpen: open, onClose: () => setOpen(false),
+      onRequestOpen: () => setOpen(true), placeholder,
+    })}
+    <p role="status">{selected
+      ? `${t("Commande choisie", "Selected command")} · ${selected}`
+      : t("Aucune action locale", "No local action")}</p>
+  </div>;
+}
+
+function LocalPredictive({ title, rows, todayX, t }) {
+  const historical = rows.filter(([kind]) => kind === "history")
+    .map(([, x, y]) => ({ x: number(x), y: number(y) }));
+  const supplied = rows.filter(([kind]) => kind === "prediction");
+  const predicted = supplied.map(([, x, y]) => ({ x: number(x), y: number(y) }));
+  const confidenceLower = supplied.map(([, x, , low]) => ({ x: number(x), y: number(low) }));
+  const confidenceUpper = supplied.map(([, x, , , high]) => ({ x: number(x), y: number(high) }));
+  return <div className="local-predictive">
+    <h3>{title}</h3>
+    <p>{t("Valeurs fournies uniquement · aucun modèle, inférence, jugement ou flux en direct",
+      "Supplied values only · no model, inference, judgment or live feed")}</p>
+    {bpm.predictiveChart({ historical, predicted, confidenceLower, confidenceUpper, todayX })}
+    <p role="status">{t("Historique", "History")} · {historical.length}
+      {" · "}{t("Prévisions fournies", "Supplied predictions")} · {predicted.length}</p>
+  </div>;
+}
+
+function LocalInvoice({ title, header, rows, t }) {
+  const [invoiceNo, date, taxPercent] = header.split("|").map(value => value.trim());
+  const [, issuer] = rows[0];
+  const [, client] = rows[1];
+  const lines = rows.slice(2).map(([, label, qty, unitPrice]) => ({
+    label, qty: number(qty), unitPrice: number(unitPrice),
+  }));
+  return <div className="local-invoice">
+    <p>{t("Brouillon arithmétique local · aucune conformité, émission, transmission ou comptabilisation",
+      "Local arithmetic draft · no compliance, issuance, transmission or accounting")}</p>
+    {bpm.invoiceTemplate({
+      title, invoiceNo, date, issuer, client, lines, taxRate: number(taxPercent) / 100,
+    })}
+  </div>;
+}
+
 export function Essential({ x, p, t }) {
   const [state, set] = useState(null);
   const d = essentials[x.type],
@@ -524,6 +695,56 @@ export function Essential({ x, p, t }) {
         return wrap(bpm.jsonEditor({ value: state ?? body, onChange: (value) => set(value), height: 224 }));
       case "codeEditor":
         return wrap(bpm.codeEditor({ value: state ?? body, onChange: set, height: 180, placeholder: label }));
+      case "markdown":
+        return wrap(bpm.markdown({ text: body }));
+      case "transition":
+        return wrap(<LocalTransition key={JSON.stringify([x.lines, body])}
+          rows={r} variant={body} t={t} />);
+      case "nfcBadge":
+        return wrap(<>
+          {bpm.nfcBadge({ label, variant: body })}
+          <p>{t("Statut déclaré · aucune lecture ou écriture NFC",
+            "Declared status · no NFC read or write")}</p>
+        </>);
+      case "free":
+        return bpm.free({ name: label, children: <section className="local-free">
+          <h2>{label}</h2><p>{body}</p>
+        </section> });
+      case "streamingText":
+        return wrap(<LocalStream key={JSON.stringify([x.lines, body])}
+          fragments={r.map(([fragment]) => fragment)} markdown={body === "markdown"} t={t} />);
+      case "theme":
+        return wrap(<div className="local-theme">
+          {bpm.theme({ variant: body, label, lightLabel: r[0][0], darkLabel: r[0][1] })}
+          <p>{t("Préférence enregistrée uniquement dans ce navigateur",
+            "Preference saved only in this browser")}</p>
+        </div>);
+      case "fab":
+        return wrap(<LocalFab key={JSON.stringify([label, body, x.lines])}
+          label={label} position={body} outcome={r[0][0]} t={t} />);
+      case "toast":
+        return wrap(<LocalToast key={JSON.stringify([label, body, x.lines])}
+          title={label} type={body} message={r[0][0]} t={t} />);
+      case "addressInput":
+        return wrap(<LocalAddress key={JSON.stringify([label, body, x.lines])}
+          title={label} mode={body} values={r[0]} t={t} />);
+      case "notificationCenter":
+        return wrap(<LocalNotifications key={JSON.stringify([label, x.lines])}
+          title={label} items={r.map(([id, type, timestamp, read, title, message]) => ({
+            id, type, timestamp, read: read === "read", title, message,
+          }))} t={t} />);
+      case "filePreview":
+        return wrap(<LocalFilePreview key={JSON.stringify([label, body, x.lines])}
+          filename={label} mimeType={body} content={x.lines} t={t} />);
+      case "commandPalette":
+        return wrap(<LocalCommandPalette key={JSON.stringify([label, body, x.lines])}
+          title={label} placeholder={body} rows={r} t={t} />);
+      case "predictiveChart":
+        return wrap(<LocalPredictive key={JSON.stringify([label, body, x.lines])}
+          title={label} rows={r} todayX={number(body)} t={t} />);
+      case "invoiceTemplate":
+        return <LocalInvoice key={JSON.stringify([label, body, x.lines])}
+          title={label} header={body} rows={r} t={t} />;
       case "masterDetail": {
         const items = r.map(([name, description]) => ({ id: name, name, description }));
         return wrap(bpm.masterDetail({
