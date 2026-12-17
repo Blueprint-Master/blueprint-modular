@@ -192,7 +192,7 @@ export function RelationGraph({
   );
 
   const [positions, setPositions] = useState<Record<string, Vec>>(computed);
-  // Reset before painting so edges never use coordinates from a different graph.
+  // Reset before painting to keep edges aligned with the current graph.
   const [lastSig, setLastSig] = useState(sig);
   if (lastSig !== sig) {
     setLastSig(sig);
