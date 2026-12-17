@@ -1,9 +1,11 @@
 "use client";
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
+import { hasIdentity, ListFailure, useAnalysisList } from "@/lib/documents/analysis-list";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Table, Spinner, Selectbox, EmptyState, Button, ConfirmModal } from "@/components/bpm";
+import { importTypes, repositoryTypes } from "@/lib/contracts/types";
 import { getWorkspaceLabel } from "@/lib/contracts/labels";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { STR, fn, typeLabel, riskLabel, statusLabel } from "./strings";
@@ -155,20 +157,28 @@ function flattenContract(c: ContractRow): ContractRow {
   };
 }
 
+function readContract(row: unknown): ContractRow {
+  if (!hasIdentity(row, "originalFilename", "status", ["pending", "analyzing", "done", "error"])) {
+    throw new Error("Invalid contract row");
+  }
+  const c = flattenContract(row as ContractRow);
+  if ([c.supplier_name, c.contract_date, c.end_date, c.overall_risk_level, c.executive_summary]
+        .some(value => value != null && typeof value !== "string")) {
+    throw new Error("Invalid contract fields");
+  }
+  return c;
+}
+
+function isAnalyzing(c: ContractRow) {
+  return c.status === "analyzing" || c.status === "pending";
+}
+
 type Strings = typeof STR["fr"];
 
 function buildTypes(t: Strings) {
   return [
     { value: "", label: t.filters.allTypes },
-    { value: "prestation", label: t.types.prestation },
-    { value: "licence", label: t.types.licence },
-    { value: "cgv", label: t.types.cgv },
-    { value: "nda", label: t.types.nda },
-    { value: "bail", label: t.types.bail },
-    { value: "partenariat", label: t.types.partenariat },
-    { value: "emploi", label: t.types.emploi },
-    { value: "achat", label: t.types.achat },
-    { value: "other", label: t.types.other },
+    ...repositoryTypes.map(value => ({ value, label: t.types[value] })),
   ];
 }
 function buildStatuses(t: Strings) {
@@ -193,8 +203,6 @@ export default function ContractsPage() {
   const f = fn[locale];
   const TYPES = useMemo(() => buildTypes(t), [t]);
   const STATUSES = useMemo(() => buildStatuses(t), [t]);
-  const [contracts, setContracts] = useState<ContractRow[]>([]);
-  const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
   const [workspace, setWorkspace] = useState("");
   const [contractType, setContractType] = useState("");
@@ -202,6 +210,7 @@ export default function ContractsPage() {
   const [searchText, setSearchText] = useState("");
   const [reanalyzingId, setReanalyzingId] = useState<string | null>(null);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [importType, setImportType] = useState("other");
   const [importModalOpen, setImportModalOpen] = useState(false);
   const [detailPanelOpen, setDetailPanelOpen] = useState(false);
   const [selectedContractId, setSelectedContractId] = useState<string | null>(null);
@@ -225,41 +234,12 @@ export default function ContractsPage() {
     return () => window.removeEventListener("resize", checkMobile);
   }, []);
 
-  const fetchContracts = useCallback(() => {
-    const params = new URLSearchParams();
-    if (workspace) params.set("workspace", workspace);
-    if (contractType) params.set("contractType", contractType);
-    if (status) params.set("status", status);
-    fetch(`/api/contracts?${params}`, { credentials: "include" })
-      .then((r) => {
-        if (!r.ok) {
-          console.error("[contracts] API error:", r.status, r.statusText);
-          return [];
-        }
-        return r.json();
-      })
-      .then((data) => {
-        const list = Array.isArray(data) ? data : [];
-        setContracts(list.map((c: ContractRow) => flattenContract(c)));
-        setLoading(false);
-      })
-      .catch((err) => {
-        console.error("[contracts] Fetch error:", err);
-        setContracts([]);
-        setLoading(false);
-      });
-  }, [workspace, contractType, status]);
-
-  useEffect(() => {
-    fetchContracts();
-  }, [fetchContracts]);
-
-  useEffect(() => {
-    const hasAnalyzing = contracts.some((c) => c.status === "analyzing" || c.status === "pending");
-    if (!hasAnalyzing) return;
-    const interval = setInterval(fetchContracts, 3000);
-    return () => clearInterval(interval);
-  }, [contracts, fetchContracts]);
+  const params = new URLSearchParams();
+  if (workspace) params.set("workspace", workspace);
+  if (contractType) params.set("contractType", contractType);
+  if (status) params.set("status", status);
+  const { rows: contracts, loading, failure, refresh: fetchContracts } =
+    useAnalysisList(`/api/contracts?${params}`, readContract, isAnalyzing);
 
   // Masquer la barre de navigation mobile quand le panneau de détail est ouvert
   useEffect(() => {
@@ -368,7 +348,7 @@ export default function ContractsPage() {
     try {
       const res = await fetch(`/api/contracts/${id}`, { method: "DELETE", credentials: "include" });
       if (res.ok) {
-        setContracts((prev) => prev.filter((c) => c.id !== id));
+        fetchContracts();
         if (selectedContractId === id) {
           setDetailPanelOpen(false);
           setSelectedContractId(null);
@@ -382,12 +362,12 @@ export default function ContractsPage() {
     } finally {
       setDeletingId(null);
     }
-  }, [deleteConfirm, deletingId, selectedContractId, f, t]);
+  }, [deleteConfirm, deletingId, selectedContractId, f, t, fetchContracts]);
 
   const handleAnalyze = async (files: File[]) => {
     if (files.length === 0) return;
     const ws = workspace || "service1";
-    const ct = contractType || "other";
+    const ct = importType;
     setUploading(true);
     try {
       for (const file of files) {
@@ -397,8 +377,7 @@ export default function ContractsPage() {
         formData.append("contractType", ct);
         const res = await fetch("/api/contracts", { method: "POST", body: formData, credentials: "include" });
         if (res.ok) {
-          const created = await res.json();
-          setContracts((prev) => [flattenContract(created as ContractRow), ...prev]);
+          fetchContracts();
           showToast(f.importToastSuccess(file.name), "success");
         } else {
           if (res.status === 413) {
@@ -719,25 +698,26 @@ export default function ContractsPage() {
         </div>
 
         {/* Barre de stats */}
-        <div className="contracts-stats" aria-label={t.stats.overviewAria}>
-          <div className="stat-card">
-            <span className="stat-value" data-stat="total">{stats.total}</span>
-            <span className="stat-label">{t.stats.total}</span>
+        {!loading && !failure && (
+          <div className="contracts-stats" aria-label={t.stats.overviewAria}>
+            <div className="stat-card">
+              <span className="stat-value" data-stat="total">{stats.total}</span>
+              <span className="stat-label">{t.stats.total}</span>
+            </div>
+            <div className="stat-card">
+              <span className="stat-value stat-success" data-stat="analyzed">{stats.analyzed}</span>
+              <span className="stat-label">{t.stats.analyzed}</span>
+            </div>
+            <div className="stat-card">
+              <span className="stat-value stat-warning" data-stat="pending">{stats.pending}</span>
+              <span className="stat-label">{t.stats.pending}</span>
+            </div>
+            <div className="stat-card">
+              <span className="stat-value stat-error" data-stat="alerts">{stats.highRisk}</span>
+              <span className="stat-label">{t.stats.highRisk}</span>
+            </div>
           </div>
-          <div className="stat-card">
-            <span className="stat-value stat-success" data-stat="analyzed">{stats.analyzed}</span>
-            <span className="stat-label">{t.stats.analyzed}</span>
-          </div>
-          <div className="stat-card">
-            <span className="stat-value stat-warning" data-stat="pending">{stats.pending}</span>
-            <span className="stat-label">{t.stats.pending}</span>
-          </div>
-          <div className="stat-card">
-            <span className="stat-value stat-error" data-stat="alerts">{stats.highRisk}</span>
-            <span className="stat-label">{t.stats.highRisk}</span>
-          </div>
-        </div>
-
+        )}
         {/* Toolbar - Recherche + Filtres */}
         <div className="contracts-toolbar" role="search">
           <div className="search-wrapper">
@@ -784,26 +764,26 @@ export default function ContractsPage() {
         </div>
 
         {/* Tableau */}
-        {loading ? (
+        {failure ? (
+          <ListFailure failure={failure} retry={fetchContracts} />
+        ) : loading ? (
           <div className="flex justify-center py-12">
             <Spinner size="medium" />
           </div>
-        ) : contracts.length === 0 ? (
-          <div className="contracts-table-wrapper">
-            <div className="empty-state">
-              <div className="empty-icon">📄</div>
-              <p className="empty-title">{t.empty.noContractsTitle}</p>
-              <p className="empty-desc">
-                {t.empty.noContractsDesc}
-              </p>
-              <Button
-                variant="primary"
-                onClick={() => setImportModalOpen(true)}
-                aria-label={t.empty.importFirstAria}
-              >
-                {t.empty.importFirst}
-              </Button>
-            </div>
+        ) : contracts.length === 0 && !hasActiveFilters ? (
+          <div className="empty-state">
+            <div className="empty-icon">📄</div>
+            <p className="empty-title">{t.empty.noContractsTitle}</p>
+            <p className="empty-desc">
+              {t.empty.noContractsDesc}
+            </p>
+            <Button
+              variant="primary"
+              onClick={() => setImportModalOpen(true)}
+              aria-label={t.empty.importFirstAria}
+            >
+              {t.empty.importFirst}
+            </Button>
           </div>
         ) : filteredContracts.length === 0 ? (
           <EmptyState title={t.empty.noResultsTitle} description={f.noResultsBody(searchText)} />
@@ -911,6 +891,13 @@ export default function ContractsPage() {
               </button>
             </div>
             <div className="import-modal-body">
+              <label className="block mb-4">
+                {t.detail.contractTypeSection}
+                <select className="detail-field-input" value={importType}
+                  disabled={uploading} onChange={(event) => setImportType(event.target.value)}>
+                  {importTypes.map(value => <option key={value} value={value}>{t.types[value]}</option>)}
+                </select>
+              </label>
               <div
                 className="dropzone"
                 onClick={handleDropzoneClick}
@@ -922,7 +909,7 @@ export default function ContractsPage() {
                 <UploadIcon className="dropzone-icon" />
                 <p className="dropzone-title">{t.importModal.dropzoneTitle}</p>
                 <p className="dropzone-sub">{t.importModal.dropzoneSub}</p>
-                <Button variant="secondary" onClick={() => handleDropzoneClick()}>
+                <Button variant="secondary">
                   <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="w-4 h-4 mr-2" aria-hidden="true">
                     <path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z" />
                   </svg>
@@ -1264,15 +1251,7 @@ export default function ContractsPage() {
                             onChange={(e) => setEditFormData({ ...editFormData, contractType: e.target.value })}
                           >
                             <option value="">{t.detail.selectType}</option>
-                            <option value="prestation">{t.types.prestation}</option>
-                            <option value="licence">{t.types.licence}</option>
-                            <option value="cgv">{t.types.cgv}</option>
-                            <option value="nda">{t.types.nda}</option>
-                            <option value="bail">{t.types.bail}</option>
-                            <option value="partenariat">{t.types.partenariat}</option>
-                            <option value="emploi">{t.types.emploi}</option>
-                            <option value="achat">{t.types.achat}</option>
-                            <option value="other">{t.types.other}</option>
+                            {repositoryTypes.map(value => <option key={value} value={value}>{t.types[value]}</option>)}
                           </select>
                         </section>
                       )}

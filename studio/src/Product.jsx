@@ -1,3 +1,4 @@
+import { readEntries, saveEntries } from "./entryStore.js";
 import { Essential } from "./Essential.jsx";
 import { essentials } from "./essentials.js";
 import { Portable } from "./Portable.jsx";
@@ -24,7 +25,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { Dial, Landscape, parts } from "./Dial.jsx";
-import { rows, number, validUrl, zoneOk } from "./engine.js";
+import { rows, number, validUrl, zoneOk, metricProblem, numericProblem } from "./engine.js";
 function useTime() {
   const [now, set] = useState(() => new Date());
   useEffect(() => {
@@ -217,29 +218,41 @@ function Grid({ x, t }) {
     </>
   );
 }
-function useStore(store, key, init) {
-  const [v, set] = useState(() => {
-    try {
-      return JSON.parse(store.get(key)) ?? init;
-    } catch {
-      return init;
-    }
-  });
-  return [
-    v,
-    (val) => {
-      set(val);
-      store.put(key, JSON.stringify(val));
-    },
-  ];
+function useStore(store, key, type, initial) {
+  const [state, update] = useState(() => readEntries(store, key, type, initial));
+  function save(value) {
+    const next = saveEntries(store, key, type, state, value);
+    update(next);
+    return !next.issue;
+  }
+  return [state.value, save, state.issue];
 }
+
+function StorageAlert({ issue, t, preferences }) {
+  if (!issue) return null;
+  const message = {
+    invalid: t("Données locales illisibles. Copie conservée, modification bloquée.", "Unreadable local data. Original kept, editing blocked."),
+    read: t("Lecture locale impossible. Vérifiez le stockage puis rechargez.", "Cannot read local data. Check storage and reload."),
+    input: t("Valeur ou total invalide. Corrigez la saisie.", "Invalid value or total. Correct your input."),
+    conflict: t("Les données ont changé. Cette vue peut être périmée. Copiez votre saisie puis rechargez la page.", "Data changed. This view may be out of date. Copy your input and reload."),
+    write: t("Stockage local indisponible. Modification non enregistrée. Copiez votre saisie avant de changer de page.", "Local storage unavailable. Changes not saved. Copy your input before changing pages."),
+  };
+  return (
+    <p className="storage-warning" role="alert">
+      {preferences && <strong>{t("Affichage", "Display")} · </strong>}
+      {message[issue]}
+    </p>
+  );
+}
+
 function Entries({ x, t, store, p }) {
   const task = x.type === "tasks",
     ledger = x.type === "ledger",
     form = x.type === "form";
-  const [list, set] = useStore(
+  const [list, set, issue] = useStore(
     store,
     x.id,
+    x.type,
     task ? rows(x.lines).map(([label]) => ({ label })) : [],
   );
   const [q, filter] = useState("");
@@ -252,12 +265,15 @@ function Entries({ x, t, store, p }) {
             ? t("Intitulé", "Label")
             : t("Nouvelle note", "New note"),
       ];
+  const locked = Boolean(issue && issue !== "input");
+  if (!list) return <div className="entries"><h2>{x.title}</h2><StorageAlert issue={issue} t={t} /></div>;
   const visible = list
     .map((l, i) => ({ ...l, i }))
     .filter((l) => l.label.toLowerCase().includes(q.toLowerCase()));
   return (
     <div className="entries">
       <h2>{x.title}</h2>
+      <StorageAlert issue={issue} t={t} />
       {ledger && (
         <time>
           {list
@@ -272,7 +288,7 @@ function Entries({ x, t, store, p }) {
           const f = new FormData(e.target),
             values = f.getAll("val").map((v) => v.trim());
           if (values.some((v) => !v)) return;
-          set([
+          if (!set([
             {
               label: values
                 .map((v, i) => (form ? fields[i] + " · " + v : v))
@@ -280,7 +296,7 @@ function Entries({ x, t, store, p }) {
               n: Number(f.get("amount")),
             },
             ...list,
-          ]);
+          ])) return;
           filter("");
           e.target.reset();
         }}
@@ -301,7 +317,7 @@ function Entries({ x, t, store, p }) {
             <input name="amount" type="number" step=".01" required />
           </label>
         )}
-        <button className="solid">
+        <button className="solid" disabled={locked}>
           <Plus />
           {x.action || t("Ajouter", "Add")}
         </button>
@@ -315,7 +331,7 @@ function Entries({ x, t, store, p }) {
           onChange={(e) => filter(e.target.value)}
         />
       )}
-      {!visible.length && (
+      {!locked && !visible.length && (
         <p>
           {q
             ? t("Aucun résultat", "No results")
@@ -327,6 +343,7 @@ function Entries({ x, t, store, p }) {
           {task && (
             <input
               type="checkbox"
+              disabled={locked}
               checked={!!done}
               aria-label={label}
               onChange={() =>
@@ -343,6 +360,7 @@ function Entries({ x, t, store, p }) {
             </strong>
           )}
           <button
+            disabled={locked}
             aria-label={t("Supprimer ", "Delete ") + label}
             onClick={() => set(list.filter((_, j) => i !== j))}
           >
@@ -353,7 +371,7 @@ function Entries({ x, t, store, p }) {
     </div>
   );
 }
-function Piece({ x, p, move, page, t, store, prefs, change }) {
+function Piece({ x, p, move, page, t, store, prefs, change, prefsLocked }) {
   const [active, set] = useState(0),
     [menu, toggle] = useState(false);
   const r = rows(x.lines || ""),
@@ -379,6 +397,9 @@ function Piece({ x, p, move, page, t, store, prefs, change }) {
         </button>
       );
     });
+  const fault = numericProblem(x, r);
+  if (fault)
+    return <aside role="status">{t(fault, "Check the decimal values and columns")}</aside>;
   switch (x.type) {
     default:
       if (Object.hasOwn(essentials, x.type))
@@ -518,6 +539,7 @@ function Piece({ x, p, move, page, t, store, prefs, change }) {
               {l}
               <input
                 type="checkbox"
+                disabled={prefsLocked}
                 checked={!!prefs[k]}
                 onChange={() => change({ ...prefs, [k]: !prefs[k] })}
               />
@@ -533,7 +555,8 @@ function Piece({ x, p, move, page, t, store, prefs, change }) {
             type="range"
             min="0"
             max="100"
-            value={active || x.value}
+            step="any"
+            value={active || number(x.value)}
             onChange={(e) => set(e.target.value)}
           />
         </label>
@@ -559,8 +582,8 @@ function Piece({ x, p, move, page, t, store, prefs, change }) {
         <label>
           {x.title} · {x.value} / {x.reference} {x.unit}
           <progress
-            value={number(x.value) || 0}
-            max={number(x.reference) || 1}
+            value={number(x.value)}
+            max={number(x.reference)}
           />
         </label>
       );
@@ -568,21 +591,34 @@ function Piece({ x, p, move, page, t, store, prefs, change }) {
       return bpm.badge({ children: x.title });
     case "table":
       return <Grid x={x} t={t} />;
-    case "metric":
-      if (
-        !Number.isFinite(number(x.value)) ||
-        !Number.isFinite(number(x.reference))
-      )
-        return <aside>—</aside>;
+    case "metric": {
+      if (metricProblem(x))
+        return <aside role="status">{t("Indicateur à corriger", "Check metric inputs")}</aside>;
+      const compare = x.direction && x.direction !== "none";
+      const locale = p.lang === "en" ? "en-US" : "fr-FR";
+      const format = s => number(s).toLocaleString(locale, { maximumSignificantDigits: 17 });
+      const reference = t("Repère", "Reference") + " · " + format(x.reference) + " " + x.unit;
+      const label = x.title + " · " + x.unit;
+      if (!compare)
+        return (
+          <div data-judgment="abstain">
+            {bpm.metric({
+              label, value: format(x.value), currency: "",
+              subtext: reference + " · " + t("Sans jugement", "No judgment"),
+            })}
+          </div>
+        );
       return bpm.metric({
-        label: x.title + " · " + x.unit,
+        label,
         value: number(x.value),
-        context: {
-          reference: number(x.reference),
-          direction: "higher_is_better",
-        },
-        judgmentUnit: x.unit,
+        valueLocale: locale,
+        context: { reference: number(x.reference), direction: x.direction, neutralBand: 0 },
+        judgmentUnit: x.unit.trim() === "%" ? "pt" : x.unit,
+        subtext: reference + " · " + (x.direction === "lower_is_better"
+          ? t("Plus bas est préférable", "Lower is better")
+          : t("Plus haut est préférable", "Higher is better")),
       });
+    }
     case "metrics":
       return bpm.metricRow({
         children: r.map(([label, n, u], i) => (
@@ -593,8 +629,6 @@ function Piece({ x, p, move, page, t, store, prefs, change }) {
       });
     case "barChart":
     case "lineChart":
-      if (r.length < 2 || r.some(([s, n]) => !s || !Number.isFinite(number(n))))
-        return <aside>{t("Données à compléter", "Incomplete data")}</aside>;
       return (
         <figure>
           <h2>
@@ -602,7 +636,7 @@ function Piece({ x, p, move, page, t, store, prefs, change }) {
           </h2>
           <div className="graph">
             {bpm[x.type]({
-              data: r.map(([x, v]) => ({ x, y: number(v) || 0 })),
+              data: r.map(([x, v]) => ({ x, y: number(v) })),
               color: "var(--accent)",
               height: 200,
               width: 560,
@@ -627,8 +661,7 @@ function Piece({ x, p, move, page, t, store, prefs, change }) {
   }
 }
 export function Product({ p, screen, onGo, store, select, selected }) {
-  const [local, go] = useState(() => globalThis.location?.hash.slice(1) || ""),
-    [lost, warn] = useState(false);
+  const [local, go] = useState(() => globalThis.location?.hash.slice(1) || "");
   const page = p.pages.find((q) => q.id === (screen || local)) || p.pages[0],
     t = (a, b) => (p.lang === "en" ? b : a);
   useEffect(() => {
@@ -643,17 +676,12 @@ export function Product({ p, screen, onGo, store, select, selected }) {
     go(to);
     window.scrollTo(0, 0);
   };
-  const safe = {
-    get: store.get,
-    put: (k, v) => {
-      try {
-        store.put(k, v);
-      } catch {
-        warn(true);
-      }
-    },
-  };
-  const [prefs, change] = useStore(safe, "prefs", {});
+  const [savedPrefs, savePrefs, issue] = useStore(store, "prefs", "prefs", {});
+  const [temporary, preview] = useState(null);
+  const prefs = temporary ?? savedPrefs ?? {};
+  function change(value) {
+    if (!savePrefs(value)) preview(value);
+  }
   // Keep the editable mast in the project even when the visible title suffices.
   const repeatedTitle = !select && p.pages.length === 1 &&
     page.blocks[0]?.type === "mast" && page.blocks[1]?.type === "heading" &&
@@ -666,11 +694,7 @@ export function Product({ p, screen, onGo, store, select, selected }) {
         (prefs.contrast ? " strong" : "")
       }
     >
-      {lost && (
-        <p role="alert">
-          {t("Stockage local indisponible", "Local storage unavailable")}
-        </p>
-      )}
+      <StorageAlert issue={issue} t={t} preferences />
       {page.blocks.map((x, index) => (
         <section
           hidden={repeatedTitle && index === 0}
@@ -679,12 +703,12 @@ export function Product({ p, screen, onGo, store, select, selected }) {
           onClick={(e) => {
             if (
               select &&
-              !e.target.closest("button,a,input,select,textarea,summary,label")
+              !e.target.closest("button,a,input,select,textarea,summary,label,audio,video")
             )
               select(x.id);
           }}
         >
-          <Piece {...{ x, p, page, move, t, prefs, change, store: safe }} />
+          <Piece {...{ x, p, page, move, t, prefs, change, store, prefsLocked: Boolean(issue) }} />
         </section>
       ))}
     </main>

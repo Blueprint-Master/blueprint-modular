@@ -90,3 +90,23 @@ Dans Studio, importer carnet.json par le menu des projets. L’option app produi
 ```json
 {"target":"app","title":"Carnet du ciel","components":[{"name":"bpm.reviewCard","fields":{"title":"Pourquoi voit-on toujours la même face de la Lune ?","body":"Elle tourne sur elle-même en autant de temps qu’elle fait le tour de la Terre."}},{"name":"bpm.checklist","fields":{"title":"Préparer la sortie","lines":"Charger la batterie\nEmporter les jumelles"}}]}
 ```
+
+## Comparer une mesure
+
+Pour `bpm.metric`, laisser `direction` à `none` ou l’omettre si le sens favorable est inconnu. Les anciens projets sans direction conservent leurs données et affichent « Sans jugement ». Les valeurs par défaut de démonstration sont listées par `check_screen`. Avant de comparer, fournir explicitement le titre, la valeur, le repère et leur unité. Vérifier la période, le périmètre et la fiabilité des données à la source. Studio ne les déduit pas.
+
+```json
+{"target":"site","title":"Temps de réponse","components":[{"name":"bpm.metric","fields":{"title":"Latence","value":"85","reference":"60","unit":"ms","direction":"lower_is_better"}}]}
+```
+
+Ici, 85 ms dépassent de 25 ms le repère et le résultat est défavorable. Utiliser `higher_is_better` si une hausse est préférable. La comparaison est stricte, sans marge. L’écart d’un taux en % s’exprime en points. Pour une cible à intervalle, une règle incertaine ou des mesures non comparables, garder `none`. Une direction erronée inverse le verdict.
+
+## Fournir les valeurs d’une série
+
+Pour `bpm.lineChart` et `bpm.barChart`, saisir de 2 à 250 lignes de deux colonnes, par exemple `Lun | 12,5` puis `Mar | 17`. Donner l’unité commune dans `unit`. Dans `bpm.metricRow`, une troisième colonne peut préciser l’unité de chaque mesure. Pour conserver des colonnes supplémentaires, choisir un tableau.
+
+Les champs numériques de Studio attendent des chaînes décimales avec point ou virgule, sans séparateur de milliers. La notation scientifique est possible. Vérifier la précision à la source. Une base non décimale, un dépassement ou un nombre non nul converti en zéro empêchent l’export. Un ancien projet reste ouvrable pour corriger ses données. Ne pas remplacer une observation manquante par zéro.
+
+## Composer un profil de vol local
+
+Pour `bpm.flightProfile`, fournir `title` et `lines`. Chaque point occupe une ligne, par exemple `Départ | 0 | 250` puis `Col | 12 | 1850`. La deuxième cellule est le temps écoulé en minutes entières de 0 à 99999, strictement croissant. La troisième est l’altitude en mètres entiers de −9999 à 99999. Ces bornes limitent le format du graphique. Les noms doivent être distincts, même sans distinction de casse, et contenir de 1 à 40 caractères. Prévoir 2 à 50 points. La sélection est locale. Les lignes relient les observations fournies sans connaître les mesures intermédiaires. Ne pas inventer de points, trier silencieusement, ajouter une colonne d’unité ou présumer une télémétrie.

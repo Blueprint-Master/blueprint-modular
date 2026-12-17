@@ -21,10 +21,11 @@ test("Each public product has its own description and neutral exercise", () => {
         assert.equal(p[field + "Version"], null);
       }
     }
-    if (p.image && p.icon) assert.equal(p.imageVersion, p.iconVersion);
+    // The Studio web editor and the Android launcher have separate releases.
+    if (p.image && p.icon && s.id !== "modular") assert.equal(p.imageVersion, p.iconVersion);
     assert.equal(Boolean(p.imageKind), Boolean(p.image));
     assert.equal(Boolean(p.iconKind), Boolean(p.icon));
-    assert.ok([null, "delivered", "embedded-html", "local-server"].includes(p.imageKind));
+    assert.ok([null, "delivered", "embedded-html", "web-build", "local-server"].includes(p.imageKind));
     assert.ok([null, "delivered", "launcher", "signature"].includes(p.iconKind));
     if (p.newerBuildKnown) assert.equal(p.imageKind, "embedded-html");
     assert.equal(s.plan.title, s.fr);
@@ -34,7 +35,7 @@ test("Each public product has its own description and neutral exercise", () => {
     assert.notEqual(s.name, s.plan.title);
     for (const { name } of showcases) assert.ok(!JSON.stringify(s.plan).includes(name), name);
   }
-  assert.equal(Object.values(applications).filter(p => p.image).length, 26);
+  assert.equal(Object.values(applications).filter(p => p.image).length, 28);
   assert.equal(Object.values(applications).filter(p => p.icon).length, 34);
   assert.doesNotMatch(JSON.stringify(applications), /drive\.google|github\.com|chatgpt\.com|\.(apk|zip|aab)\b/i);
   assert.doesNotMatch(JSON.stringify(showcases.map(exercise)), /https?:|product-previews|data:image|\.apk\b|\.zip\b/i);
@@ -70,4 +71,33 @@ test("Preview labels distinguish delivered, embedded and local-server captures i
   assert.equal(applications.beauparleur.iconKind, "signature");
   assert.equal(applications.amiens.image, null);
   assert.equal(applications.amiens.icon, null);
+});
+
+test("Nidovino uses the verified web build without implying an Android capture", () => {
+  const product = applications.nidovino;
+  assert.equal(product.image, "/product-previews/nidovino-view.webp");
+  assert.equal(product.iconVersion, "2.0.3");
+  assert.equal(previewLabel(product), "Rendu web hors ligne 2.0.3");
+  assert.equal(previewLabel(product, true), "Offline web build 2.0.3");
+  const bytes = readFileSync(new URL("../../public" + product.image, import.meta.url));
+  assert.equal(bytes.toString("ascii", 12, 16), "VP8 ");
+  assert.equal(bytes.readUInt32LE(16) + 20 + (bytes.readUInt32LE(16) % 2), bytes.length);
+  assert.equal(bytes.readUInt16LE(26) & 0x3fff, 222);
+  assert.equal(bytes.readUInt16LE(28) & 0x3fff, 480);
+});
+
+test("Studio shows an actual web build separately from the launcher", () => {
+  const product = applications.modular;
+  assert.equal(product.iconKind, "launcher");
+  assert.equal(product.iconVersion, "1.0.4");
+  assert.equal(product.imageKind, "local-server");
+  assert.equal(previewLabel(product), "Capture du serveur local 2.5.0-bc7e36b");
+  assert.equal(previewLabel(product, true), "Local server screenshot 2.5.0-bc7e36b");
+  const bytes = readFileSync(new URL("../../public" + product.image, import.meta.url));
+  assert.equal(bytes.toString("ascii", 8, 16), "WEBPVP8 ");
+  assert.equal(bytes.readUInt32LE(4) + 8, bytes.length);
+  const size = bytes.readUInt32LE(16);
+  assert.equal(20 + size + size % 2, bytes.length);
+  assert.equal(bytes.readUInt16LE(26) & 0x3fff, 222);
+  assert.equal(bytes.readUInt16LE(28) & 0x3fff, 480);
 });

@@ -35,6 +35,8 @@ export interface PrintLayoutProps {
   header?: React.ReactNode;
   footer?: React.ReactNode;
   marginsMm?: PrintLayoutMarginsMm;
+  /** In an existing document, constrain page rules to this block and avoid a nested main. */
+  embedded?: boolean;
   className?: string;
 }
 
@@ -47,10 +49,12 @@ export function PrintLayout({
   header,
   footer,
   marginsMm,
+  embedded = false,
   className = "",
 }: PrintLayoutProps) {
   const uid = useId().replace(/:/g, "");
-  const rootClass = `bpm-print-${uid}`;
+  const rootClass = `bpm-print-${uid.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+  const Content = embedded ? "div" : "main";
 
   const marginCss = useMemo(() => {
     const m = marginsMm ?? {};
@@ -67,11 +71,12 @@ export function PrintLayout({
     <div className={`${rootClass} ${className}`.trim()} style={{ color: "var(--bpm-text-primary)" }}>
       <style>{`
         @media print {
-          @page {
+          @page ${embedded ? rootClass : ""} {
             size: ${size};
             margin: ${marginCss};
           }
           .${rootClass} {
+            ${embedded ? `page: ${rootClass};` : ""}
             background: var(--bpm-surface) !important;
             color: var(--bpm-text-primary) !important;
           }
@@ -94,7 +99,7 @@ export function PrintLayout({
         }
       `}</style>
       {header ? <header className="bpm-print-header-block">{header}</header> : null}
-      <main>{children}</main>
+      <Content>{children}</Content>
       {footer ? <footer className="bpm-print-footer-block">{footer}</footer> : null}
     </div>
   );

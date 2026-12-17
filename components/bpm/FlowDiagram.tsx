@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useId, useMemo, useState } from "react";
+import { useBpmLocale } from "./i18n";
 
 export interface FlowDiagramState {
   value: string;
@@ -141,6 +142,7 @@ export function FlowDiagram({
   direction = "horizontal",
   className = "",
 }: FlowDiagramProps) {
+  const en = useBpmLocale() === "en";
   const uid = useId().replace(/:/g, "");
   const [hoverKey, setHoverKey] = useState<string | null>(null);
 
@@ -176,7 +178,7 @@ export function FlowDiagram({
         height="auto"
         viewBox={`0 0 ${vbW} ${vbH}`}
         role="img"
-        aria-label="Diagramme de flux"
+        aria-label={en ? "Flow diagram" : "Diagramme de flux"}
         style={{ display: "block", minHeight: 120 }}
       >
         <defs>

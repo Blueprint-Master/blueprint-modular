@@ -5,8 +5,8 @@ import { Button } from "./Button";
 import { useBpmLocale } from "./i18n";
 
 const STRINGS = {
-  fr: { placeholder: "Écrivez votre message...", send: "Envoyer" },
-  en: { placeholder: "Type your message...", send: "Send" },
+  fr: { placeholder: "Écrivez votre message...", send: "Envoyer", preview: "Aperçu" },
+  en: { placeholder: "Type your message...", send: "Send", preview: "Preview" },
 } as const;
 
 /**
@@ -44,6 +44,8 @@ export interface PromptInputProps {
   showTokenCount?: boolean;
   minRows?: number;
   maxRows?: number;
+  /** Libellés pour un aperçu local. Le parent reste responsable des effets des callbacks. */
+  localLabels?: boolean;
   className?: string;
 }
 
@@ -62,6 +64,7 @@ export function PromptInput({
   showTokenCount = false,
   minRows = DEFAULT_MIN_ROWS,
   maxRows = DEFAULT_MAX_ROWS,
+  localLabels = false,
   className = "",
 }: PromptInputProps) {
   const bpmLocale = useBpmLocale();
@@ -86,6 +89,7 @@ export function PromptInput({
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
+      if (e.nativeEvent.isComposing) return;
       if ((e.metaKey || e.ctrlKey) && e.key === "Enter") {
         e.preventDefault();
         if (!value.trim() || isLoading || formDisabled) return;
@@ -124,6 +128,7 @@ export function PromptInput({
         value={value}
         onChange={handleChange}
         onKeyDown={handleKeyDown}
+        aria-label={effPlaceholder}
         placeholder={effPlaceholder}
         disabled={isLoading || formDisabled}
         rows={rows}
@@ -149,6 +154,7 @@ export function PromptInput({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
+          flexWrap: "wrap",
           padding: "8px 12px",
           borderTop: "1px solid var(--bpm-border)",
           background: "var(--bpm-bg-secondary)",
@@ -166,7 +172,7 @@ export function PromptInput({
           onClick={handleSubmitClick}
           disabled={submitDisabled}
         >
-          {isLoading ? "..." : t.send}
+          {isLoading ? "..." : localLabels ? t.preview : t.send}
         </Button>
       </div>
     </div>

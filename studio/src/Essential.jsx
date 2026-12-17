@@ -2,6 +2,238 @@ import React, { useState } from "react";
 import { bpm, BpmI18nProvider } from "@blueprint-modular/core/essentials";
 import { essentials, problem } from "./essentials.js";
 import { number, rows } from "./engine.js";
+// A change of rows remounts this local preview, so old selections never
+// acquire a different meaning. IDs keep long names clear of the SVG edges.
+function LocalSteps({ rows, linear, t }) {
+  const names = [...new Set(rows.flatMap(([from, , to]) => [from, to]))];
+  const id = name => String(names.indexOf(name) + 1);
+  const states = names.map(id);
+  const [current, setCurrent] = useState("1");
+  const transitions = rows.map(([from, label, to]) => ({ from: id(from), label, to: id(to) }));
+  const next = transitions.find(edge => edge.from === current);
+  function onTransition(from, to) {
+    if (transitions.some(edge => edge.from === from && edge.to === to))
+      setCurrent(active => active === from ? to : active);
+  }
+  const props = { currentState: current, onTransition };
+  return (
+    <div className="local-steps">
+      <div className="steps-key">
+        <p role="status">{t("Simulation locale", "Local simulation")} · {names[Number(current) - 1]}</p>
+        <ol>
+          {names.map(name => <li key={name} aria-current={id(name) === current ? "step" : undefined}>{name}</li>)}
+        </ol>
+        <details>
+          <summary>{t("Voir les transitions", "View transitions")}</summary>
+          <ul>
+            {rows.map(([from, action, to], i) => <li key={i}>{from} → {to} · {action}</li>)}
+          </ul>
+        </details>
+      </div>
+      <div className="steps-actions">
+        {linear ? <>
+          {bpm.flowDiagram({
+            ...props,
+            direction: "vertical",
+            states: states.map(value => ({ value, label: value, terminal: value === states.at(-1) })),
+            transitions: transitions.map(edge => ({ ...edge, label: "" })),
+          })}
+          {next && <button type="button" onClick={() => onTransition(current, next.to)}>{next.label}</button>}
+        </> : bpm.stateMachine({ ...props, states, transitions, width: 260, height: 260 })}
+        <button type="button" onClick={() => setCurrent("1")}>{t("Recommencer", "Restart")}</button>
+      </div>
+    </div>
+  );
+}
+
+function LocalGraph({ rows, t }) {
+  const names = [...new Set(rows.flatMap(([from, , to]) => [from, to]))];
+  const id = name => String(names.indexOf(name) + 1);
+  const [focus, select] = useState("");
+  const [revision, reset] = useState(0);
+  const links = rows.filter(([from, , to]) => !focus || id(from) === focus || id(to) === focus);
+  const visible = new Set(links.flatMap(([from, , to]) => [from, to]));
+  return <div className="relations">
+    <div className="relations-controls">
+      <label>{t("Liens de", "Links for")}
+        <select value={focus} onChange={event => select(event.target.value)}>
+          <option value="">{t("Tous les éléments", "All items")}</option>
+          {names.map(name => <option key={name} value={id(name)}>{id(name)} · {name}</option>)}
+        </select>
+      </label>
+      <button type="button" onClick={() => { select(""); reset(v => v + 1); }}>
+        {t("Rétablir la vue", "Reset view")}
+      </button>
+    </div>
+    <div aria-hidden="true" key={revision + ":" + focus}>
+      {bpm.relationGraph({
+        layout: "circular", width: 280, height: 280,
+        nodes: names.filter(name => visible.has(name)).map(name => ({
+          id: id(name), label: id(name), width: 32, height: 32,
+        })),
+        edges: links.map(([from, , to]) => ({ from: id(from), to: id(to) })),
+      })}
+    </div>
+    <p role="status">{t("Liens déclarés", "Declared links")} · {links.length} / {rows.length}</p>
+    <ul>
+      {links.map(([from, relation, to]) => <li key={JSON.stringify([from, to])}>
+        <strong>{id(from)} · {from}</strong> {relation} → <strong>{id(to)} · {to}</strong>
+      </li>)}
+    </ul>
+  </div>;
+}
+
+function GuidedChoice({ rows, t }) {
+  const root = rows[0][0];
+  const [current, select] = useState(root);
+  const nodes = [root, ...rows.map(row => row[2])].map(id => {
+    const branches = rows.filter(([from]) => from === id)
+      .map(([, label, targetId]) => ({ label, targetId }));
+    return { id, label: id, branches, kind: branches.length ? "question" : "result" };
+  });
+  const path = [current];
+  while (path[0] !== root) {
+    const [parent, choice] = rows.find(row => row[2] === path[0]);
+    path.unshift(parent, choice);
+  }
+  return <div className="guided">
+    <p>{t("Explorer les choix sans déclencher d’action.", "Explore choices without running actions.")}</p>
+    <p role="status">{path.join(" → ")}</p>
+    {bpm.decisionTree({
+      nodes, rootId: root, currentNodeId: current,
+      onNodeClick: (id, branch) => select(branch?.targetId ?? id),
+    })}
+    <button type="button" disabled={current === root} onClick={() => select(root)}>
+      {t("Recommencer", "Restart")}
+    </button>
+  </div>;
+}
+
+function LocalWizard({ rows, t }) {
+  const group = React.useId();
+  const [answers, setAnswers] = useState(() => rows.map(() => ""));
+  const [finished, finish] = useState(false);
+  const steps = rows.map(([title, ...options], i) => ({
+    title,
+    validate: () => options.includes(answers[i]) || t("Choisir une option.", "Select an option."),
+    content: <fieldset>
+      <legend>{title}</legend>
+      {options.map(option => <label key={option}>
+        <input type="radio" name={group} value={option} checked={answers[i] === option}
+          onChange={() => setAnswers(old => old.map((v, j) => i === j ? option : v))} />
+        {option}
+      </label>)}
+    </fieldset>,
+  }));
+  return <div className="guided">
+    <p>{t("Choix locaux, sans envoi ni sauvegarde.", "Local choices, not sent or saved.")}</p>
+    {finished ? <>
+      <p role="status">{t("Récapitulatif", "Summary")}</p>
+      <dl>{rows.map(([label], i) => <div key={label}><dt>{label}</dt><dd>{answers[i]}</dd></div>)}</dl>
+      <button type="button" onClick={() => { setAnswers(rows.map(() => "")); finish(false); }}>
+        {t("Recommencer", "Restart")}
+      </button>
+    </> : bpm.wizardForm({ steps, onComplete: () => finish(true) })}
+  </div>;
+}
+
+function LocalBoard({ rows, title, day, t }) {
+  const [direction, setDirection] = useState("all");
+  const optional = value => value === "-" ? undefined : value;
+  const flights = rows.map(([way, flightNumber, destination, scheduledTime, estimate, gate, status]) => ({
+    id: way + flightNumber, flightNumber, destination, scheduledTime,
+    direction: way === "D" ? "departure" : "arrival",
+    expectedTime: optional(estimate), gate: optional(gate), status: optional(status),
+  }));
+  return <div className="local-board">
+    <label>{t("Afficher", "Show")}
+      <select value={direction} onChange={event => setDirection(event.target.value)}>
+        <option value="all">{t("Tous les vols", "All flights")}</option>
+        <option value="departure">{t("Départs", "Departures")}</option>
+        <option value="arrival">{t("Arrivées", "Arrivals")}</option>
+      </select>
+    </label>
+    {bpm.airportBoard({ title, flights, direction,
+      timezoneLabel: day + " UTC · " + t("Exemple statique, sans suivi en direct", "Static example, no live updates") })}
+  </div>;
+}
+
+function LocalApproval({ rows, t }) {
+  // Core owns eligibility. Only local outcomes can be recorded in this example.
+  const [results, setResults] = useState([]);
+  const steps = rows.map(([approver], i) => ({
+    id: String(i), approver, status: results[i] ?? "pending",
+  }));
+  const decide = status => id => setResults(previous =>
+    id === String(previous.length) && !previous.includes("rejected")
+      ? [...previous, status] : previous);
+  return <div className="local-approval">
+    <p>{t("Simulation locale · aucun envoi ni sauvegarde", "Local simulation · nothing sent or saved")}</p>
+    {bpm.approvalFlow({
+      steps, direction: "vertical", showCommentInput: false,
+      onApprove: decide("approved"), onReject: decide("rejected"),
+    })}
+    <p role="status">{results.length === steps.length && !results.includes("rejected")
+      ? t("Simulation terminée", "Simulation complete") : ""}</p>
+    <button type="button" disabled={!results.length} onClick={() => setResults([])}>
+      {t("Recommencer", "Restart")}
+    </button>
+  </div>;
+}
+
+function LocalSchedule({ rows, t }) {
+  const tasks = rows.map(([label, start, end, progress, previous], i) => ({
+    id: String(i), label, start, end, progress: number(progress),
+    dependencies: previous ? [String(rows.findIndex(row => row[0] === previous))] : [],
+  }));
+  const [index, select] = useState(0);
+  const task = tasks[index];
+  const previous = tasks[task.dependencies[0]];
+  return <div className="local-schedule">
+    {bpm.gantt({
+      tasks, viewMode: "day", todayLine: false,
+      onTaskClick: item => select(Number(item.id)),
+    })}
+    <p role="status">
+      <strong>{task.label}</strong> · {task.start === task.end
+        ? t("Jalon", "Milestone") + " " + task.start
+        : task.start + " → " + task.end + t(" (fin exclue)", " (end excluded)")}
+      <br />{t("Avancement déclaré", "Reported progress")} · {task.progress}%
+      {previous && <><br />{t("Après", "After")} · {previous.label}</>}
+    </p>
+  </div>;
+}
+
+function LocalAlarms({ rows, t }) {
+  const [marked, setMarked] = useState([]);
+  const alarms = rows.map(([id, severity, utc, status, title]) => ({
+    id, severity, title, timestamp: Date.parse(utc), message: id + " · " + utc,
+    acknowledged: status === "acknowledged" || marked.includes(id),
+  }));
+  return <>
+    <p>{t("Acquittement local à cette vue. Aucun envoi ni résolution.",
+      "Acknowledgement for this view only. Nothing sent or resolved.")}</p>
+    {bpm.alarmPanel({ alarms, onAcknowledge: id =>
+      setMarked(prev => prev.includes(id) ? prev : [...prev, id]) })}
+    <p role="status">{t("Acquittements locaux", "Local acknowledgements")} · {marked.length}</p>
+    <button type="button" disabled={!marked.length} onClick={() => setMarked(prev => prev.slice(0, -1))}>
+      {t("Annuler le dernier acquittement", "Undo last acknowledgement")}
+    </button>
+  </>;
+}
+
+function LocalModels({ rows, initial, t }) {
+  const [selected, select] = useState(initial);
+  const models = rows.map(([id, label, provider]) => ({ id, label, provider }));
+  const current = models.find(m => m.id === selected);
+  return <>
+    <p>{t("Choix local à cette vue. Aucun appel de modèle.",
+      "Choice for this view only. No model is called.")}</p>
+    {bpm.modelSelector({ models, selected, onChange: select })}
+    <p role="status">{current.provider} · {current.label} · {current.id}</p>
+  </>;
+}
+
 export function Essential({ x, p, t }) {
   const [state, set] = useState(null);
   const d = essentials[x.type],
@@ -45,6 +277,249 @@ export function Essential({ x, p, t }) {
   );
   function view() {
     switch (k) {
+      case "audio":
+      case "video":
+        return wrap(<LocalMedia key={x.media} kind={k} x={x} t={t} />);
+      case "image":
+        return wrap(<LocalImage key={x.image} x={x} width={v} t={t} />);
+      case "fileUploader":
+        return wrap(<LocalTextFile key={JSON.stringify([label, body, v])} extension={body} limit={v} t={t} />);
+      case "signaturePad":
+        return wrap(<div key={JSON.stringify([label, body])}>
+          <p>{body}</p>
+          <p>{t("Dessin temporaire. Aucun enregistrement ni signature.",
+            "Temporary drawing. Nothing is saved or signed.")}</p>
+          {bpm.signaturePad({ practice: p.lang === "en" ? "en" : "fr", width: 640, height: 300 })}
+        </div>);
+      case "offlineIndicator":
+        return wrap(<div className="network-advice">
+          {bpm.offlineIndicator({ signal: p.lang === "en" ? "en" : "fr" })}
+          <p><strong>{t("Consigne", "Guidance")}</strong> · {body}</p>
+        </div>);
+      case "topNav":
+      case "contextMenu":
+        return wrap(<LocalSections key={JSON.stringify([k, label, x.lines])} kind={k} rows={r} t={t} />);
+      case "commentThread":
+        return wrap(<LocalThread key={JSON.stringify([label, body, v])} alias={body} depth={v} t={t} />);
+      case "promptInput":
+        return wrap(<LocalPrompt key={JSON.stringify([label, body, v])} hint={body} limit={v} t={t} />);
+      case "alarmPanel":
+        return wrap(<LocalAlarms key={x.lines} rows={r} t={t} />);
+      case "modelSelector":
+        return wrap(<LocalModels key={JSON.stringify([x.lines, body])} rows={r} initial={body} t={t} />);
+      case "printLayout":
+        return bpm.printLayout({
+          embedded: true, orientation: body, header: <h2>{label}</h2>, footer: x.alt,
+          children: <div style={{ whiteSpace: "pre-wrap" }}>{x.lines}</div>,
+        });
+      case "reportPage":
+        return bpm.reportPage({
+          title: label, subtitle: body, exportable: false,
+          sections: r.map(([type, text, value]) => {
+            if (type === "kpi") return { type, label: text, value };
+            if (type === "heading") return { type, text };
+            return { type, content: text };
+          }),
+        });
+      case "aircraftMarker":
+        return wrap(<>
+          {bpm.aircraftMarker({ kind: body, heading: v, label, size: 94, color: "currentColor" })}
+          <p>{t("Repère statique · Cap", "Static marker · Heading")} {v}°</p>
+        </>);
+      case "flightInstruments": {
+        const [pitch, roll, heading, altitude, airspeed, verticalSpeed] = r[0].map(number);
+        return bpm.flightInstruments({
+          title: label, caption: body, pitch, roll, heading, altitude, airspeed, verticalSpeed,
+          altitudeUnit: "m", speedUnit: "km/h", verticalSpeedUnit: "m/min",
+          children: <span>{t("Relevé statique · Assiette", "Static reading · Pitch")} {pitch}°
+            {" · "}{t("Roulis", "Roll")} {roll}°</span>,
+        });
+      }
+      case "flightProfile":
+        return (
+          <div key={x.lines} className="flight-profile">
+            {bpm.flightProfile({
+              title: label, xUnit: "min", altitudeUnit: "m",
+              xLabel: t("Temps", "Time"),
+              points: r.map(([name, minute, altitude], i) => ({
+                id: String(i), label: name, x: number(minute), altitude: number(altitude),
+              })),
+            })}
+            <details>
+              <summary>{t("Lire les données", "Read the data")}</summary>
+              <ol>{r.map(([name, minute, altitude], i) =>
+                <li key={i}>{name} · {minute} min · {altitude} m</li>)}</ol>
+            </details>
+          </div>
+        );
+      case "relationGraph":
+        return wrap(<LocalGraph key={x.lines} rows={r} t={t} />);
+      case "moonPhase":
+        return wrap(<div className="phase-disc">
+          {bpm.moonPhase({ label, phase: v, hemisphere: body, size: 184 })}
+          <p>{t("Fraction du cycle", "Cycle fraction")} · {x.value} · {body === "south" ?
+            t("Hémisphère sud", "Southern hemisphere") : t("Hémisphère nord", "Northern hemisphere")}</p>
+        </div>);
+      case "celestialBody":
+        return wrap(<div className="body-disc">
+          {bpm.celestialBody({ label, size: 200, kind: body === "ringed" ? "planet" : body,
+            rings: body === "ringed", color: r[0][0], tilt: v })}
+        </div>);
+      case "celestialScene":
+        return <div key={x.lines} className="sky-frame">
+          {bpm.celestialScene({
+            title: label, height: "auto",
+            caption: t("Schéma local · positions fournies, tailles symboliques",
+              "Local diagram · supplied positions, symbolic sizes"),
+            objects: r.map(([name, type, a, b, c, color], i) => ({
+              id: String(i + 1), label: name, x: number(a), y: number(b), z: number(c),
+              kind: type === "ringed" ? "planet" : type, rings: type === "ringed", color,
+              radius: 25, description: "X " + a + " · Y " + b + " · Z " + c,
+            })),
+          })}
+        </div>;
+      case "decisionTree":
+        return wrap(<GuidedChoice key={x.lines} rows={r} t={t} />);
+      case "airportBoard":
+        return <LocalBoard key={JSON.stringify([label, x.lines, body])} rows={r} title={label} day={body} t={t} />;
+      case "seatMap":
+        return <div key={JSON.stringify([label, x.lines, body])} className="local-cabin">
+          <p>{t("Simulation locale sans réservation.", "Local simulation. No booking.")}</p>
+          {bpm.seatMap({
+            title: label,
+            multiple: body === "multiple",
+            rows: r.map(([id, ...cells]) => ({
+              id, label: id,
+              seats: cells.map(cell => cell === "_" ? null : {
+                id: id + cell[0], label: id + cell[0],
+                status: cell[1] === "+" ? "available" : cell[1] === "x" ? "occupied" : "blocked",
+              }),
+            })),
+          })}
+        </div>;
+      case "gantt":
+        return wrap(<LocalSchedule key={x.lines} rows={r} t={t} />);
+      case "approvalFlow":
+        return wrap(<LocalApproval key={JSON.stringify([label, x.lines])} rows={r} t={t} />);
+      case "wizardForm":
+        return wrap(<LocalWizard key={x.lines} rows={r} t={t} />);
+      case "exportButton": {
+        const [headers, ...rows] = r;
+        const data = rows.map(row => Object.fromEntries(headers.map((h, i) => [h, row[i]])));
+        return wrap(<div className="local-export" key={JSON.stringify([body, x.lines])}>
+          <p>{t("Tableau inclus uniquement", "Included table only")} · {rows.length} × {headers.length} · {body}</p>
+          <details>
+            <summary>{t("Vérifier les données", "Review data")}</summary>
+            <div role="region" aria-label={label} tabIndex={0}>
+              <table>
+                <thead><tr>{headers.map(h => <th scope="col" key={h}>{h}</th>)}</tr></thead>
+                <tbody>{rows.map((row, i) => <tr key={i}>
+                  {row.map((cell, j) => <td key={headers[j]}>{cell}</td>)}
+                </tr>)}</tbody>
+              </table>
+            </div>
+          </details>
+          <p>{t("CSV avec point-virgule et BOM. Une apostrophe précède les formules potentielles. JSON conserve le texte.",
+            "CSV uses semicolons and a BOM. Potential formulas receive a leading apostrophe. JSON preserves text.")}</p>
+          {bpm.exportButton({ data, filename: body, inline: true, protectCsvText: true,
+            columns: headers.map(header => ({ key: header, header })) })}
+        </div>);
+      }
+      case "dataExplorer": {
+        const columns = r[0].map((label, i) => ({ key: columnKey(i), label, type: "text", sortable: true }));
+        return wrap(<React.Fragment key={JSON.stringify([x.lines, v])}>
+          {bpm.dataExplorer({
+            columns, pageSize: v, searchable: true, exportable: true,
+            data: r.slice(1).map(row => Object.fromEntries(row.map((s, i) => [columnKey(i), s]))),
+          })}
+        </React.Fragment>);
+      }
+      case "pivotTable": {
+        const [rowKey, colKey, valueKey] = r[0];
+        const operation = { sum: t("Somme", "Sum"), avg: t("Moyenne", "Mean"),
+          min: "Minimum", max: "Maximum" }[body];
+        return wrap(<React.Fragment key={JSON.stringify([x.lines, body])}>
+          <p>{operation} · {valueKey} · {t("par", "by")} {colKey}</p>
+          {bpm.pivotTable({
+            rowKey, colKey, valueKey, agg: body,
+            data: r.slice(1).map(([row, col, value]) => ({
+              [rowKey]: row, [colKey]: col, [valueKey]: Number(value),
+            })),
+          })}
+        </React.Fragment>);
+      }
+      case "empty":
+        return bpm.empty({ children: label });
+      case "splitView": {
+        const pane = ([title, text]) => <div className="split-pane"><strong>{title}</strong><p>{text}</p></div>;
+        return wrap(bpm.splitView({ left: pane(r[0]), right: pane(r[1]) }));
+      }
+      case "flowDiagram":
+      case "stateMachine":
+        return wrap(<LocalSteps key={x.lines} rows={r} linear={k === "flowDiagram"} t={t} />);
+      case "orgChart":
+        return wrap(<React.Fragment key={x.lines}>
+          {bpm.orgChart({
+            nodes: r.map(([name, role, parent]) => ({
+              id: name, name, role, parentId: parent === "—" ? null : parent,
+            })),
+            expandable: true,
+          })}
+        </React.Fragment>);
+      case "drillDown": {
+        const groups = new Map();
+        for (const [group, item, detail] of r) {
+          if (!groups.has(group)) groups.set(group, []);
+          groups.get(group).push({ item, detail });
+        }
+        const selected = state?.source === x.lines ? state.group : null;
+        return wrap(bpm.drillDown({
+          levels: [
+            {
+              key: "groups", label: t("Groupes", "Groups"),
+              columns: [{ key: "group", label: t("Groupe", "Group") },
+                        { key: "count", label: t("Éléments", "Items") }],
+              items: Array.from(groups, ([group, items]) => ({ group, count: items.length })),
+            },
+            {
+              key: "details", label: selected,
+              columns: [{ key: "item", label: t("Élément", "Item") },
+                        { key: "detail", label: t("Détail", "Detail") }],
+              items: groups.get(selected) ?? [],
+            },
+          ],
+          currentLevel: selected ? 1 : 0,
+          onDrill: ({ group }) => set({ source: x.lines, group }),
+          onBack: () => set(null),
+        }));
+      }
+      case "machineStatus":
+        return bpm.machineStatus({
+          title: label, state: body,
+          detail: t("État déclaré · sans connexion machine", "Declared state · no machine connection"),
+        });
+      case "sensorGrid":
+        return wrap(<>
+          <small>{t("Relevés saisis · états déclarés", "Manual readings · declared states")}</small>
+          {bpm.sensorGrid({
+            columns: 1,
+            sensors: r.map(([name, value, unit, status]) => ({
+              id: name, label: name, value, unit, status,
+            })),
+          })}
+        </>);
+      case "mapLegend":
+        return bpm.mapLegend({
+          title: label,
+          items: r.map(([name, color, shape]) => ({ id: name, label: name, color, shape })),
+        });
+      case "treemap":
+        return wrap(<>
+          {bpm.treemap({
+            data: r.map(([, value], i) => ({ name: String(i + 1), value: number(value) })),
+          })}
+          <ol>{r.map(([name, value]) => <li key={name}>{name} · {value}</li>)}</ol>
+        </>);
       case "jsonEditor":
         return wrap(bpm.jsonEditor({ value: state ?? body, onChange: (value) => set(value), height: 224 }));
       case "codeEditor":
@@ -607,4 +1082,132 @@ export function Essential({ x, p, t }) {
       <BpmI18nProvider locale={p.lang}>{view()}</BpmI18nProvider>
     </div>
   );
+}
+
+function LocalMedia({ kind, x, t }) {
+  const [failed, setFailed] = useState(false);
+  return (
+    <figure style={{ margin: 0 }} onErrorCapture={() => setFailed(true)}>
+      {failed ? (
+        <aside role="status">{t("Média illisible. Remplacez le fichier.", "Cannot play media. Replace the file.")}</aside>
+      ) : bpm[kind]({ src: x.media, controls: true, className: "local-media" })}
+      <figcaption>{x.alt}</figcaption>
+    </figure>
+  );
+}
+
+function LocalImage({ x, width, t }) {
+  const [failed, setFailed] = useState(false);
+  return failed ? (
+    <aside role="status">{t("Image illisible. Remplacez le fichier.", "Cannot decode image. Replace the file.")}</aside>
+  ) : (
+    <div onErrorCapture={() => setFailed(true)}>
+      {bpm.image({ src: x.image, alt: x.alt, width, fit: "contain" })}
+    </div>
+  );
+}
+
+function LocalTextFile({ extension, limit, t }) {
+  const [result, setResult] = useState(null);
+  const generation = React.useRef(0);
+  function clear() {
+    generation.current++;
+    setResult(null);
+  }
+  async function read(files) {
+    const current = ++generation.current;
+    const file = files[0];
+    if (!file) return setResult({ error: t("Fichier trop volumineux.", "File too large.") });
+    if (!file.name.toLowerCase().endsWith("." + extension))
+      return setResult({ error: t("Extension non acceptée.", "Wrong extension.") });
+    setResult({ pending: true });
+    try {
+      const text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+      if (current !== generation.current) return;
+      if (!text.trim() || /[\x00-\x08\x0B\x0C\x0E-\x1F]/.test(text))
+        return setResult({ error: t("Texte vide ou binaire.", "Empty or binary text.") });
+      setResult({ text, bytes: file.size });
+    } catch {
+      if (current === generation.current)
+        setResult({ error: t("Lecture UTF-8 impossible.", "Cannot read as UTF-8.") });
+    }
+  }
+  return <div className="local-text-file">
+    <p>{t("Lecture locale sans envoi ni sauvegarde", "Read locally without uploading or saving")}
+      {" · ."}{extension} · UTF-8 · {limit} {t("Kio maximum", "KiB maximum")}</p>
+    {bpm.fileUploader({ accept: "." + extension, maxSizeBytes: limit * 1024, onFiles: read })}
+    <div role="status">{result?.pending ? t("Lecture…", "Reading…") :
+      result?.error ?? (result?.text && (result.bytes + t(" octets", " bytes")))}</div>
+    {result?.text && <pre tabIndex={0}>{result.text}</pre>}
+    {result && <button type="button" onClick={clear}>{t("Effacer", "Clear")}</button>}
+  </div>;
+}
+
+function LocalThread({ alias, depth, t }) {
+  const [comments, setComments] = useState([]);
+  const sequence = React.useRef(0);
+  const currentUser = { id: "local", name: alias };
+  function onPost(content, parentId) {
+    const entry = {
+      id: String(++sequence.current), authorId: currentUser.id, authorName: alias,
+      content, createdAt: Date.now(),
+    };
+    function append(items) {
+      return items.map(item => {
+        if (item.id === parentId) return { ...item, replies: [...(item.replies || []), entry] };
+        return item.replies ? { ...item, replies: append(item.replies) } : item;
+      });
+    }
+    setComments(items => parentId ? append(items) : [...items, entry]);
+  }
+  return <div className="local-thread">
+    <p>{t("Fil temporaire sur cet écran. Aucun partage ni enregistrement.",
+      "Temporary thread on this screen. Nothing is shared or saved.")}</p>
+    {bpm.commentThread({ comments, currentUser, maxDepth: depth, onPost, localLabels: true })}
+    {comments.length > 0 && <button type="button" onClick={() => setComments([])}>
+      {t("Effacer les commentaires", "Clear comments")}
+    </button>}
+  </div>;
+}
+
+function LocalPrompt({ hint, limit, t }) {
+  const [draft, setDraft] = useState("");
+  const [preview, show] = useState("");
+  return <div className="local-prompt">
+    <p>{t("Aperçu temporaire du texte. Aucun envoi ni appel à une IA.",
+      "Temporary text preview. Nothing is sent to an AI or shared.")}</p>
+    {bpm.promptInput({
+      value: draft, placeholder: hint, maxLength: limit, localLabels: true,
+      onChange: text => { setDraft(text); show(""); }, onSubmit: show,
+    })}
+    <div role="status">{preview && <p>{preview}</p>}</div>
+    {draft && <button type="button" onClick={() => { setDraft(""); show(""); }}>
+      {t("Effacer la consigne", "Clear prompt")}
+    </button>}
+  </div>;
+}
+
+function LocalSections({ kind, rows, t }) {
+  const [index, select] = useState(0);
+  const [label, text] = rows[index];
+  const inline = kind === "topNav";
+  return <div className={inline ? "local-nav" : "local-menu"}>
+    {inline ? bpm.topNav({
+      items: rows.map(([name], i) => ({
+        label: name, pressed: index === i, onClick: () => select(i),
+      })),
+    }) : bpm.contextMenu({
+      trigger: <button type="button" aria-haspopup="menu">
+        {t("Rubriques", "Sections")} <span aria-hidden="true">▾</span>
+      </button>,
+      triggerOn: "click",
+      items: rows.map(([name], i) => ({
+        id: String(i), label: name, onSelect: () => select(i),
+      })),
+    })}
+    <div role="status" aria-atomic="true">
+      <strong>{label}</strong>
+      <p>{text}</p>
+    </div>
+  </div>;
 }

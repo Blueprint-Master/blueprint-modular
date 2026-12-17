@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useId, useState } from "react";
+import { useBpmLocale } from "./i18n";
 import { CodeBlock } from "./CodeBlock";
 
 /**
@@ -30,28 +31,28 @@ export interface JsonEditorProps {
   className?: string;
 }
 
-function tryParseJson(str: string): { valid: boolean; error?: string; position?: number } {
-  if (str.trim() === "") return { valid: true };
+function syntax(text: string) {
+  if (!text.trim()) return "empty";
   try {
-    JSON.parse(str);
-    return { valid: true };
-  } catch (e) {
-    const err = e as Error & { position?: number };
-    return {
-      valid: false,
-      error: err.message ?? "JSON invalide",
-      position: err.position,
-    };
+    JSON.parse(text);
+    return "valid";
+  } catch {
+    return "invalid";
   }
 }
 
-function formatJson(str: string): string {
-  const r = tryParseJson(str);
-  if (!r.valid) return str;
+// Only compare already parsed JSON. Keep whitespace inside strings and all
+// lexemes (including numeric precision, duplicate keys and escape sequences).
+function withoutLayout(text: string): string {
+  return text.replace(/"(?:[^"\\]|\\.)*"|[ \t\r\n]+/g, token => token[0] === '"' ? token : "");
+}
+
+function formatJson(text: string): string {
   try {
-    return JSON.stringify(JSON.parse(str), null, 2);
+    const formatted = JSON.stringify(JSON.parse(text), null, 2);
+    return withoutLayout(formatted) === withoutLayout(text) ? formatted : text;
   } catch {
-    return str;
+    return text;
   }
 }
 
@@ -67,14 +68,22 @@ export function JsonEditor({
   useEffect(() => {
     setLocalValue(value);
   }, [value]);
-  const validation = tryParseJson(localValue);
+  const statusId = useId();
+  const en = useBpmLocale() === "en";
+  const state = syntax(localValue);
+  const valid = state === "valid";
+  const message = {
+    empty: en ? "Enter a JSON value." : "Saisissez une valeur JSON.",
+    invalid: en ? "Invalid JSON. Check the syntax." : "JSON invalide. Vérifiez la syntaxe.",
+    valid: en ? "Valid JSON" : "JSON valide",
+  }[state];
   const h = typeof height === "number" ? `${height}px` : height;
 
   const handleChange = useCallback(
     (e: React.ChangeEvent<HTMLTextAreaElement>) => {
       const v = e.target.value;
       setLocalValue(v);
-      onChange(v, tryParseJson(v).valid);
+      onChange(v, syntax(v) === "valid");
     },
     [onChange]
   );
@@ -104,6 +113,8 @@ export function JsonEditor({
       style={{ display: "flex", flexDirection: "column", gap: 8 }}
     >
       <textarea aria-label="JSON"
+        aria-invalid={!valid}
+        aria-describedby={showValidation ? statusId : undefined}
         value={localValue}
         onChange={handleChange}
         onBlur={handleBlur}
@@ -112,7 +123,7 @@ export function JsonEditor({
           width: "100%",
           height: h,
           padding: 12,
-          border: `1px solid ${validation.valid ? "var(--bpm-border)" : "var(--bpm-error)"}`,
+          border: `1px solid ${valid ? "var(--bpm-border)" : "var(--bpm-error)"}`,
           borderRadius: "var(--bpm-radius-sm)",
           fontFamily: "ui-monospace, monospace",
           fontSize: "var(--bpm-font-size-base)",
@@ -124,14 +135,13 @@ export function JsonEditor({
         }}
       />
       {showValidation && (
-        <div
+        <div id={statusId} role="status"
           style={{
             fontSize: "var(--bpm-font-size-sm)",
-            color: validation.valid ? "var(--bpm-success)" : "var(--bpm-error)",
+            color: valid ? "var(--bpm-success)" : "var(--bpm-error)",
           }}
         >
-          {validation.valid ? "JSON valide" : validation.error}
-          {validation.position != null && ` (position ${validation.position})`}
+          {message}
         </div>
       )}
     </div>

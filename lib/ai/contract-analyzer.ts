@@ -9,7 +9,8 @@ import { TEMPLATE_ANALYSE_CONTRAT } from "./prompt-templates";
 
 import { z } from "zod";
 
-export type ContractType = "supplier" | "cgv" | "other";
+import type { ContractType } from "@/lib/contracts/types";
+export type { ContractType };
 
 const optionalText = z.string().nullish();
 const extractedSchema = z.object({

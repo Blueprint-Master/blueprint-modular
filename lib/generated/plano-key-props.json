@@ -500,7 +500,8 @@
     "min"
   ],
   "offlineindicator": [
-    "demo"
+    "demo",
+    "signal"
   ],
   "orbitalsystem": [
     "bodies",

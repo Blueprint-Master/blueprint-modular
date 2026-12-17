@@ -1,8 +1,48 @@
 /** Studio subset. Always instantiate the original React components. */
 import { wrap } from "../wrap";
+import { SignaturePad } from "../../../../components/bpm/SignaturePad";
+import { OfflineIndicator } from "../../../../components/bpm/OfflineIndicator";
+import { TopNav } from "../../../../components/bpm/TopNav";
+import { ContextMenu } from "../../../../components/bpm/ContextMenu";
+import { CommentThread } from "../../../../components/bpm/CommentThread";
+import { PromptInput } from "../../../../components/bpm/PromptInput";
+import { AlarmPanel } from "../../../../components/bpm/AlarmPanel";
+import { ModelSelector } from "../../../../components/bpm/ModelSelector";
+import { PrintLayout } from "../../../../components/bpm/PrintLayout";
+import { ReportPage } from "../../../../components/bpm/ReportPage";
+import { AircraftMarker } from "../../../../components/bpm/AircraftMarker";
+import { FlightInstruments } from "../../../../components/bpm/FlightInstruments";
+import { Audio } from "../../../../components/bpm/Audio";
+import { Video } from "../../../../components/bpm/Video";
+import { FlightProfile } from "../../../../components/bpm/FlightProfile";
+import { Image } from "../../../../components/bpm/Image";
+import { FileUploader } from "../../../../components/bpm/FileUploader";
+import { RelationGraph } from "../../../../components/bpm/RelationGraph";
+import { MoonPhase } from "../../../../components/bpm/MoonPhase";
+import { CelestialBody } from "../../../../components/bpm/CelestialBody";
+import { CelestialScene } from "../../../../components/bpm/CelestialScene";
+import { ExportButton } from "../../../../components/bpm/ExportButton";
+import { AirportBoard } from "../../../../components/bpm/AirportBoard";
+import { SeatMap } from "../../../../components/bpm/SeatMap";
+import { Gantt } from "../../../../components/bpm/Gantt";
+import { ApprovalFlow } from "../../../../components/bpm/ApprovalFlow";
+import { DecisionTree } from "../../../../components/bpm/DecisionTree";
+import { WizardForm } from "../../../../components/bpm/WizardForm";
+import { DataExplorer } from "../../../../components/bpm/DataExplorer";
+import { PivotTable } from "../../../../components/bpm/PivotTable";
+import { Empty } from "../../../../components/bpm/Empty";
+import { SplitView } from "../../../../components/bpm/SplitView";
+import { StateMachine } from "../../../../components/bpm/StateMachine";
+import { FlowDiagram } from "../../../../components/bpm/FlowDiagram";
+import { DrillDown } from "../../../../components/bpm/DrillDown";
+import { OrgChart } from "../../../../components/bpm/OrgChart";
 import { JsonEditor } from "../../../../components/bpm/JsonEditor";
 import { CodeEditor } from "../../../../components/bpm/CodeEditor";
 import { MasterDetail } from "../../../../components/bpm/MasterDetail";
+import { MachineStatus } from "../../../../components/bpm/MachineStatus";
+import { SensorGrid } from "../../../../components/bpm/SensorGrid";
+import { MapLegend } from "../../../../components/bpm/MapLegend";
+import { Treemap } from "../../../../components/bpm/Treemap";
 import { FilterPanel } from "../../../../components/bpm/FilterPanel";
 export { BpmI18nProvider } from "../../../../components/bpm/i18n";
 import { Accordion } from "../../../../components/bpm/Accordion";
@@ -84,9 +124,49 @@ import { ConfirmModal } from "../../../../components/bpm/ConfirmModal";
 import { Title as StudioTitle } from "../StudioTitle";
 
 export const bpm = {
+  audio: wrap(Audio),
+  video: wrap(Video),
+  signaturePad: wrap(SignaturePad),
+  offlineIndicator: wrap(OfflineIndicator),
+  topNav: wrap(TopNav),
+  contextMenu: wrap(ContextMenu),
+  commentThread: wrap(CommentThread),
+  promptInput: wrap(PromptInput),
+  alarmPanel: wrap(AlarmPanel),
+  modelSelector: wrap(ModelSelector),
+  printLayout: wrap(PrintLayout),
+  reportPage: wrap(ReportPage),
+  aircraftMarker: wrap(AircraftMarker),
+  flightInstruments: wrap(FlightInstruments),
+  flightProfile: wrap(FlightProfile),
+  image: wrap(Image),
+  fileUploader: wrap(FileUploader),
+  decisionTree: wrap(DecisionTree),
+  relationGraph: wrap(RelationGraph),
+  moonPhase: wrap(MoonPhase),
+  celestialBody: wrap(CelestialBody),
+  celestialScene: wrap(CelestialScene),
+  exportButton: wrap(ExportButton),
+  airportBoard: wrap(AirportBoard),
+  seatMap: wrap(SeatMap),
+  gantt: wrap(Gantt),
+  approvalFlow: wrap(ApprovalFlow),
+  wizardForm: wrap(WizardForm),
+  dataExplorer: wrap(DataExplorer),
+  pivotTable: wrap(PivotTable),
+  empty: wrap(Empty),
+  splitView: wrap(SplitView),
+  stateMachine: wrap(StateMachine),
+  flowDiagram: wrap(FlowDiagram),
+  drillDown: wrap(DrillDown),
+  orgChart: wrap(OrgChart),
   jsonEditor: wrap(JsonEditor),
   codeEditor: wrap(CodeEditor),
   masterDetail: wrap(MasterDetail),
+  machineStatus: wrap(MachineStatus),
+  sensorGrid: wrap(SensorGrid),
+  mapLegend: wrap(MapLegend),
+  treemap: wrap(Treemap),
   filterPanel: wrap(FilterPanel),
   title: wrap(StudioTitle),
   button: wrap(Button),

@@ -8,14 +8,22 @@ import {
   validate,
   targets,
   auditProduct,
+  metricHint,
 } from "./engine.js";
-import { portableKit } from "./portableKit.js";
+import { portableKit, syncHint } from "./portableKit.js";
 import { essentials } from "./essentials.js";
 const links = new Map(Object.entries(core).map(([k, v]) => ["bpm." + v, k]));
 for (const name of links.keys())
   if (!describe(name)) throw Error("Référence Core absente · " + name);
 const object = (x) => x !== null && typeof x === "object" && !Array.isArray(x);
 const simulated = new Set([
+  "ui_airportBoard",
+  "ui_seatMap",
+  "ui_approvalFlow",
+  "ui_flowDiagram",
+  "ui_stateMachine",
+  "ui_machineStatus",
+  "ui_sensorGrid",
   "ui_confirmModal",
   "ui_spinner",
   "ui_spinnerDot",
@@ -47,6 +55,8 @@ function binding(name) {
     ...(detailed
       ? { guidance: detailed.hint, fieldLabels: detailed.labels }
       : {}),
+    ...(type === "syncStatus" ? { guidance: syncHint } : {}),
+    ...(type === "metric" ? { guidance: metricHint } : {}),
     type,
     insertable: true,
     label: kit[type][0],
@@ -55,13 +65,75 @@ function binding(name) {
     entry: "@blueprint-modular/core/" + mode,
   };
 }
+function studioInfo(item) {
+  const result = { ...item, studio: binding(item.name) };
+  if (item.name === "bpm.signaturePad") {
+    result.meaning = "Ardoise de dessin temporaire. Aucun enregistrement, envoi ou acte de signature.";
+    if ("use" in result) result.use = "Dessiner et effacer dans la vue.";
+    if ("constraints" in result) result.constraints = "Aucun enregistrement, envoi ou acte de signature.";
+    if ("example" in result) result.example = 'bpm.signaturePad({ practice: "fr" })';
+  }
+  if (item.name === "bpm.offlineIndicator") {
+    result.meaning = "Signal du navigateur et consigne locale. Aucun test serveur, accès à la file ou envoi.";
+    if ("use" in result) result.use = "Afficher l’état déclaré par le navigateur.";
+    if ("constraints" in result) result.constraints = "Aucun test serveur, accès à la file ou envoi.";
+    if ("example" in result) result.example = 'bpm.offlineIndicator({ signal: "fr" })';
+  }
+  return result;
+}
 export function info(name) {
   const d = describe(name);
   if (!d || name !== d.name) throw Error("Nom bpm.* canonique requis.");
-  return { ...d, studio: binding(d.name) };
+  return studioInfo(d);
 }
 export function find(query, target) {
   const r = select(query, { target, limit: 5 });
+  // Document renderers cannot send, publish or control a printer. Do not
+  // substitute an unrelated local control for the requested side effect.
+  const text = String(query).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  if (/\b(a4|rapports?|reports?|print layout|feuille|sheet)\b/.test(text) &&
+      /\b(printer|imprimante|copies|queue|publier|publish|public|intranet|portail|portal|inbox|recevoir|envoyer|send|email|mail|piece jointe)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  // A drawing exercise cannot fulfill a request to capture a signature.
+  if (r.candidates[0]?.name === "bpm.signaturePad" && query !== "bpm.signaturePad") {
+    const [option, ...rest] = r.candidates;
+    return {
+      ...r, status: "ambiguous",
+      candidates: [{ ...option, reason: "Dessin temporaire uniquement. Aucun enregistrement ni signature. Confirmer avec bpm.signaturePad." }, ...rest]
+        .map(studioInfo),
+    };
+  }
+  // The registry also describes the application's sync queue. This export only
+  // reads navigator.onLine. Require confirmation before selecting it by intent.
+  if (r.candidates[0]?.name === "bpm.offlineIndicator" && query !== "bpm.offlineIndicator") {
+    const [option, ...rest] = r.candidates;
+    return {
+      ...r,
+      status: "ambiguous",
+      candidates: [{ ...option, reason: "Signal du navigateur uniquement. Aucun test serveur, accès à la file ou envoi. Confirmer avec bpm.offlineIndicator." }, ...rest]
+        .map(studioInfo),
+    };
+  }
+  // These selectors only change local text. Withhold ambiguous or external actions.
+  if (["bpm.topNav", "bpm.contextMenu"].includes(r.candidates[0]?.name) &&
+      (/\b(ou|or)\b/i.test(String(query).normalize()) ||
+       /\b(links?|liens?|url|https?|extern\w*|tabs?|onglets?|redirect\w*|routage|routing|server|serveur|remote|api|sync\w*|delete\w*|supprim\w*|copy|copier|clipboard|presse-papiers|send|envoy\w*|e-?mail|publish\w*|publi\w*)\b/.test(text)))
+    return { ...r, status: "unmatched", candidates: [] };
+  // A local draft or thread cannot publish, persist, identify a user or invoke a model.
+  if (["bpm.commentThread", "bpm.promptInput"].includes(r.candidates[0]?.name) &&
+      /\b(ou|or|publi\w*|post|synchron\w*|sync|server|serveur|remote|send|envoy\w*|partag\w*|share|account|compte|keep|restart|reload|persist\w*|sauvegard\w*|enregistr\w*|generat\w*|generer|inference|api|webhook)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  // These two controls only change local view state. A topical match is
+  // insufficient when the caller requests a service or offers alternatives.
+  if (["bpm.alarmPanel", "bpm.modelSelector"].includes(r.candidates[0]?.name) &&
+      /\b(ou|or|serveur|server|remote|distant\w*|sms|email|mail|notifications?|envoi\w*|envoy\w*|send|push|webhook|api|synchron\w*|inference|generer?|generate|execute\w*|appeler|invoke|factur\w*|billing)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  // These render supplied snapshots. No sensor, stream or live data binding.
+  if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.flightProfile"].includes(r.candidates[0]?.name)) {
+    const words = String(query).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+    if (/\b(live|real[ -]?time|temps reel|en direct|stream\w*|websocket\w*|gps|telemetr\w*|capteurs?|sensors?|connect\w*|brancher|synchron\w*|flux|mqtt)\b/.test(words))
+      return { ...r, status: "unmatched", candidates: [] };
+  }
   // Missing context is a request for a human decision, never permission to substitute a control.
   if (["unmatched", "ambiguous"].includes(r.status)) {
     const words = String(query)
@@ -93,7 +165,7 @@ export function find(query, target) {
   }
   return {
     ...r,
-    candidates: r.candidates.map((c) => ({ ...c, studio: binding(c.name) })),
+    candidates: r.candidates.map(studioInfo),
   };
 }
 export function plan(intents, target) {
@@ -159,6 +231,17 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
+    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad"].includes(name) &&
+        Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
+      throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
+    if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&
+        ["title", "value", "reference", "unit"].some(k => !fields[k]?.trim()))
+      throw Error(metricHint);
+    if (["bpm.audio", "bpm.video"].includes(name) &&
+        Object.hasOwn(fields, "media") && !fields.alt?.trim())
+      throw Error(name + " · décrire le nouveau média dans alt.");
+    if (name === "bpm.image" && Object.hasOwn(fields, "image") && !fields.alt?.trim())
+      throw Error("bpm.image · décrire la nouvelle image dans alt.");
     p.pages[0].blocks.push(block(b.type, fields));
   }
   const errors = auditProduct(validate(p));

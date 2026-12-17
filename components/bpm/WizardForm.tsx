@@ -144,7 +144,13 @@ export function WizardForm({
 
   return (
     <div className={`bpm-wizard-form ${className}`.trim()} style={{ maxWidth: 640, margin: "0 auto" }}>
-      <Stepper steps={stepperSteps} currentStep={stepIndex} direction="horizontal" size="sm" />
+      <Stepper steps={stepperSteps} currentStep={stepIndex} direction="horizontal" size="sm"
+        onStepClick={(index) => {
+          if (index >= stepIndex) return;
+          setError(null);
+          setStepIndex(index);
+        }}
+      />
       <p style={{ fontSize: 13, color: "var(--bpm-text-secondary)", marginTop: 12, marginBottom: 8 }}>
         {t.stepOf(stepIndex + 1, steps.length)}
       </p>

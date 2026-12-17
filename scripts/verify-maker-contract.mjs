@@ -42,9 +42,33 @@ for (const c of compact.components) {
     c.name,
   );
 }
+for (const kind of ["audio", "video"]) {
+  const link = byName(kind).studio;
+  assert.ok(link.insertable && link.configurable && !link.sampleOnly);
+  assert.deepEqual(link.fields, ["title", "media", "alt"]);
+  assert.deepEqual(props(kind, true), ["src"]);
+}
+for (const kind of ["aircraftMarker", "flightInstruments"]) {
+  const link = byName(kind).studio;
+  assert.ok(link.insertable && link.configurable && !link.sampleOnly);
+  assert.deepEqual(link.fields, ["title", "body", kind === "aircraftMarker" ? "value" : "lines"]);
+  assert.ok(props(kind).includes("heading"));
+}
+for (const kind of ["printLayout", "reportPage"]) {
+  const link = byName(kind).studio;
+  assert.ok(link.insertable && link.configurable && !link.sampleOnly);
+  assert.deepEqual(link.fields, kind === "printLayout"
+    ? ["title", "body", "lines", "alt"] : ["title", "body", "lines"]);
+  assert.ok(props(kind).includes(kind === "printLayout" ? "orientation" : "sections"));
+}
 assert.equal(byName("skyMap").studio.insertable, false);
+assert.equal(byName("flightProfile").studio.insertable, true);
+assert.equal(byName("flightProfile").studio.sampleOnly, false);
+assert.deepEqual(byName("flightProfile").studio.fields, ["title", "lines"]);
+assert.ok(props("flightProfile").includes("onPointSelect"));
 assert.equal(byName("syncStatus").studio.sampleOnly, true);
-assert.equal(byName("syncStatus").studio.configurable, false);
+assert.equal(byName("syncStatus").studio.configurable, true);
+assert.deepEqual(byName("syncStatus").studio.fields, ["state"]);
 assert.equal(
   byName("syncStatus").props.find((p) => p.name === "state").required,
   true,
@@ -87,3 +111,34 @@ console.log(
     2,
   ),
 );
+for (const kind of ["alarmPanel", "modelSelector"]) {
+  const link = byName(kind).studio;
+  assert.ok(link.insertable && link.configurable && !link.sampleOnly);
+  assert.deepEqual(link.fields, kind === "alarmPanel" ? ["title", "lines"] : ["title", "body", "lines"]);
+  assert.ok(props(kind).includes(kind === "alarmPanel" ? "alarms" : "models"));
+}
+for (const kind of ["commentThread", "promptInput"]) {
+  const link = byName(kind).studio;
+  assert.ok(link.insertable && link.configurable && !link.sampleOnly);
+  assert.deepEqual(link.fields, ["title", "body", "value"]);
+  assert.ok(props(kind, true).includes(kind === "commentThread" ? "onPost" : "onSubmit"));
+  assert.ok(props(kind).includes("localLabels"));
+}
+for (const kind of ["topNav", "contextMenu"]) {
+  const link = byName(kind).studio;
+  assert.ok(link.insertable && link.configurable && !link.sampleOnly);
+  assert.deepEqual(link.fields, ["title", "lines"]);
+  assert.ok(props(kind).includes("items"));
+}
+{
+  const link = byName("offlineIndicator").studio;
+  assert.ok(props("offlineIndicator").includes("signal"));
+  assert.ok(link.insertable && link.configurable && !link.sampleOnly);
+  assert.deepEqual(link.fields, ["title", "body"]);
+}
+{
+  const link = byName("signaturePad").studio;
+  assert.ok(props("signaturePad").includes("practice"));
+  assert.ok(link.insertable && link.configurable && !link.sampleOnly);
+  assert.deepEqual(link.fields, ["title", "body"]);
+}

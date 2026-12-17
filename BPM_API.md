@@ -353,3 +353,7 @@ export function Copies({ value, onChange }: { value: number; onChange: (v: numbe
 Le sous-ensemble réutilise les fonctions du paquet principal. Charger aussi le CSS de l’identité compilée et ses polices sur chaque hôte. Les douze entrées sont `searchField`, `segmentedControl`, `tagEditor`, `quantityStepper`, `copyField`, `passwordField`, `errorSummary`, `undoNotice`, `syncStatus`, `conflictResolver`, `creationMenu` et `fontSpecimen`. L’hôte fournit les données, la traduction des libellés, le presse-papiers et les actions métier. La bibliothèque n’effectue aucune synchronisation réseau par elle-même.
 
 Voir `examples/portable` dans le dépôt pour construire les quatre hôtes et vérifier leur identité.
+
+## Tracé temporaire dans Studio
+
+`bpm.signaturePad({ practice: "fr" })` ou `{ practice: "en" }` permet de dessiner et d’effacer dans la vue. Ce mode masque la commande d’enregistrement, ne produit aucune URL de données et ignore `onChangeDataUrl`. Changer de mode recrée le canevas vide. Sans `practice`, le composant React conserve son mode de capture PNG. Le bloc Studio ne propose que l’exercice temporaire.

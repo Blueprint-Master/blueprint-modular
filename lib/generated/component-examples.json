@@ -130,7 +130,7 @@
   "radarchart": "bpm.radarChart({ axes: [\"Vitesse\", \"Force\", \"Endurance\"], values: [80, 60, 90], max: 100 })",
   "radiogroup": "bpm.radioGroup({ name: \"choix\", label: \"Choisissez\", options: [\"A\", \"B\", \"C\"], value: selected, onChange: setSelected })",
   "rating": "bpm.rating({ value: 3, max: 5, onChange: setRating, size: \"medium\" })",
-  "relationgraph": "bpm.relationGraph({ nodes: [{ id: \"1\", label: \"A\" }], edges: [{ from: \"1\", to: \"2\" }], layout: \"force\" })",
+  "relationgraph": "bpm.relationGraph({ nodes: [{ id: \"1\", label: \"A\" }, { id: \"2\", label: \"B\" }], edges: [{ from: \"1\", to: \"2\" }], layout: \"force\" })",
   "reportpage": "bpm.reportPage({ title: \"Rapport mensuel\", sections: [{ type: \"heading\", text: \"Résumé\" }, { type: \"kpi\", label: \"CA\", value: \"150k€\" }] })",
   "reviewcard": "bpm.reviewCard({question:\"Capitale du Japon ?\",answer:\"Tokyo\"})",
   "richtexteditor": "bpm.richTextEditor({ value: html, onChange: ({ html, markdown }) => save(html), placeholder: \"Rédigez ici...\" })",

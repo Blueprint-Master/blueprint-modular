@@ -144,3 +144,11 @@ describe("Truthful missing data, SSR and extension points", () => {
     }
   });
 });
+
+it("keeps all five altitude marks distinct over a one-unit range", () => {
+  const html = renderToStaticMarkup(<FlightProfile points={[
+    { id: "a", x: 0, altitude: 0 }, { id: "b", x: 1, altitude: 1 },
+  ]} />);
+  expect([...html.matchAll(/<text [^>]+>([^<]*)<\/text>/g)].slice(0, 5).map(m => m[1]))
+    .toEqual(["0", "0.25", "0.5", "0.75", "1"]);
+});

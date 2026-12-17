@@ -60,6 +60,7 @@ export const recipes = [
         unit: "k€",
         value: "110",
         reference: "100",
+        direction: "higher_is_better",
       }),
       piece("waterfall", {
         title: "Du budget au réalisé · k€",

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { useBpmLocale } from "./i18n";
 
 /**
  * @component bpm.splitView
@@ -43,6 +44,7 @@ export function SplitView({
   direction = "horizontal",
   className = "",
 }: SplitViewProps) {
+  const en = useBpmLocale() === "en";
   const [split, setSplit] = useState(defaultSplit);
   const [stacked, setStacked] = useState(false);
   const [dragging, setDragging] = useState(false);
@@ -58,7 +60,7 @@ export function SplitView({
 
   useEffect(() => {
     if (!dragging) return;
-    const onMove = (e: MouseEvent) => {
+    const onMove = (e: PointerEvent) => {
       const el = rootRef.current;
       if (!el) return;
       const rect = el.getBoundingClientRect();
@@ -73,11 +75,13 @@ export function SplitView({
       }
     };
     const onUp = () => setDragging(false);
-    window.addEventListener("mousemove", onMove);
-    window.addEventListener("mouseup", onUp);
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", onUp);
+    window.addEventListener("pointercancel", onUp);
     return () => {
-      window.removeEventListener("mousemove", onMove);
-      window.removeEventListener("mouseup", onUp);
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", onUp);
+      window.removeEventListener("pointercancel", onUp);
     };
   }, [dragging, direction, minLeft, minRight]);
 
@@ -91,7 +95,7 @@ export function SplitView({
         style={{ display: "flex", flexDirection: "column", gap: 12, width: "100%" }}
       >
         <div style={{ width: "100%", minHeight: 0 }}>{left}</div>
-        <div style={{ width: "100%", minHeight: 0 }}>{right}</div>
+        <div key="right" style={{ width: "100%", minHeight: 0 }}>{right}</div>
       </div>
     );
   }
@@ -122,11 +126,28 @@ export function SplitView({
       </div>
       <button
         type="button"
-        aria-label="Redimensionner les panneaux"
-        onMouseDown={startDrag}
+        role="separator"
+        aria-orientation={isH ? "vertical" : "horizontal"}
+        aria-valuemin={minLeft}
+        aria-valuemax={100 - minRight}
+        aria-valuenow={Math.round(split)}
+        aria-label={en ? "Resize panels" : "Redimensionner les panneaux"}
+        onKeyDown={(event) => {
+          const key = event.key;
+          let next: number;
+          if (key === "Home") next = minLeft;
+          else if (key === "End") next = 100 - minRight;
+          else if (key === (isH ? "ArrowLeft" : "ArrowUp")) next = split - 5;
+          else if (key === (isH ? "ArrowRight" : "ArrowDown")) next = split + 5;
+          else return;
+          event.preventDefault();
+          setSplit(Math.max(minLeft, Math.min(100 - minRight, next)));
+        }}
+        onPointerDown={startDrag}
         style={{
           [isH ? "width" : "height"]: 6,
           [isH ? "minWidth" : "minHeight"]: 6,
+          touchAction: "none",
           cursor: isH ? "col-resize" : "row-resize",
           border: "none",
           padding: 0,
@@ -135,6 +156,7 @@ export function SplitView({
         }}
       />
       <div
+        key="right"
         style={{
           flex: "1 1 0",
           minWidth: isH ? 0 : undefined,

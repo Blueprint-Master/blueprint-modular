@@ -335,6 +335,7 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "onPost",
     "currentUser",
     "maxDepth",
+    "localLabels",
     "className",
   ],
   "comparison": [
@@ -906,6 +907,7 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
   ],
   "offlineIndicator": [
     "demo",
+    "signal",
   ],
   "orbitalSystem": [
     "bodies",
@@ -1019,6 +1021,7 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "header",
     "footer",
     "marginsMm",
+    "embedded",
     "className",
   ],
   "progress": [
@@ -1048,6 +1051,7 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "showTokenCount",
     "minRows",
     "maxRows",
+    "localLabels",
     "className",
   ],
   "qrCode": [
@@ -1210,6 +1214,7 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "lineColor",
     "className",
     "onChangeDataUrl",
+    "practice",
   ],
   "skeleton": [
     "variant",

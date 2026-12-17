@@ -260,6 +260,9 @@ const fr = {
   sandbox: {
     breadcrumb: "Simulateur",
     sandboxNotice: "Bac à sable — Vos modifications ne sont pas sauvegardées.",
+    transferFailed: "Le transfert a échoué. Votre texte est toujours ici. Réessayez ou copiez-le avant de quitter cette page.",
+    cleanupFailed: "Texte récupéré. Une copie temporaire subsiste dans cet onglet.",
+    readFailed: "Impossible de récupérer le texte du simulateur. Revenez au simulateur avant de poursuivre.",
     reset: "Réinitialiser",
     resetLabel: "Réinitialiser le contenu",
     createFromContent: "Créer un article depuis ce contenu",
@@ -596,6 +599,9 @@ const en: typeof fr = {
   sandbox: {
     breadcrumb: "Simulator",
     sandboxNotice: "Sandbox — Your changes are not saved.",
+    transferFailed: "Transfer failed. Your text is still here. Try again or copy it before leaving this page.",
+    cleanupFailed: "Text restored. A temporary copy remains in this tab.",
+    readFailed: "Could not retrieve the simulator text. Return to the simulator before continuing.",
     reset: "Reset",
     resetLabel: "Reset the content",
     createFromContent: "Create an article from this content",

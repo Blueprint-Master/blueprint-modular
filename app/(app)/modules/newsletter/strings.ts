@@ -39,6 +39,10 @@ const fr = {
   actionDelete: "Supprimer",
   deleteConfirm: (title: string) =>
     `Supprimer l'article « ${title} » ? Cette action est irréversible.`,
+  emptyFilter: "Aucun article pour ce statut",
+  forbidden: "Accès refusé aux articles.",
+  unavailable: "Impossible de charger les articles.",
+  retry: "Réessayer",
   emptyTitle: "Aucun article",
   emptyBefore: "Créez un article avec le bouton ",
   emptyStrongNew: "Nouvel article",
@@ -139,6 +143,10 @@ const en: typeof fr = {
   actionDelete: "Delete",
   deleteConfirm: (title: string) =>
     `Delete the article "${title}"? This action cannot be undone.`,
+  emptyFilter: "No articles with this status",
+  forbidden: "Access to articles denied.",
+  unavailable: "Could not load articles.",
+  retry: "Retry",
   emptyTitle: "No articles",
   emptyBefore: "Create an article with the ",
   emptyStrongNew: "New article",

@@ -1,6 +1,8 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useState } from "react";
+import { approvalDecision } from "./approval-flow-contract";
+import { useBpmLocale } from "./i18n";
 
 export interface ApprovalStep {
   id: string;
@@ -28,10 +30,13 @@ export interface ApprovalFlowProps {
 function initial(s: string): string {
   return s.trim().slice(0, 1).toUpperCase() || "?";
 }
+function stageKey(steps: ApprovalStep[]): string {
+  return JSON.stringify(steps.map(s => [s.id, s.approver, s.role, s.status]));
+}
 
 /**
  * @component bpm.approvalFlow
- * @description Circuit de validation multi-étapes avec approbateurs, statuts et possibilité d'approuver/rejeter avec commentaire.
+ * @description Circuit de validation successif avec approbateurs et commentaire. Une action locale cible uniquement la première étape en attente, après approbations ou dispenses explicites, hors rejet ou état incohérent. Le service métier contrôle les droits et la persistance.
  * @example
  * bpm.approvalFlow({ steps: [{ id: "1", approver: "Marie", status: "approved" }, { id: "2", approver: "Jean", status: "pending" }] })
  *
@@ -53,12 +58,37 @@ export function ApprovalFlow({
   showCommentInput = true,
   className = "",
 }: ApprovalFlowProps) {
+  const en = useBpmLocale() === "en";
+  const labels = en
+    ? { pending: "Pending", approved: "Approved", rejected: "Rejected", skipped: "Skipped" }
+    : { pending: "En attente", approved: "Approuvé", rejected: "Rejeté", skipped: "Ignoré" };
+  const decision = approvalDecision(steps);
+  const currentId = decision.stepId;
+  // A draft belongs to the stage (not to the whole circuit). Reset it even if
+  // the caller mutates and reuses the array instance during a later render.
+  const key = decision.kind === "ready" ? stageKey(steps) : null;
+  const [draft, setDraft] = useState<{ key: string | null; comment: string }>({ key, comment: "" });
+  if (draft.key !== key) setDraft({ key, comment: "" });
+  const comment = draft.key === key ? draft.comment : "";
+  const setComment = (value: string) => setDraft({ key, comment: value });
+  const request = (handler: ((id: string, text?: string) => void) | undefined) => {
+    // Refuse a stale visibly selected stage when the host mutates the input
+    // before React gets another render. The server still owns concurrency.
+    const latest = approvalDecision(steps);
+    if (!handler || latest.kind !== "ready" || latest.stepId !== currentId || stageKey(steps) !== key) return;
+    handler(latest.stepId, comment || undefined);
+    setComment("");
+  };
+  if (decision.kind === "invalid") return <p role="alert">{en ? "Invalid approval circuit." : "Circuit de validation invalide."}</p>;
   const direction = dirProp ?? (steps.length < 5 ? "horizontal" : "vertical");
-  const [comment, setComment] = useState("");
-  const currentId = useMemo(() => steps.find((s) => s.status === "pending")?.id, [steps]);
 
   return (
-    <div className={`bpm-approval-flow ${className}`.trim()} role="list" aria-label="Circuit de validation">
+    <div className={`bpm-approval-flow ${className}`.trim()} role="list" aria-label={en ? "Approval flow" : "Circuit de validation"}>
+      {(onApprove || onReject) && (decision.kind === "rejected" || decision.kind === "inconsistent") && (
+        <p role="status">{decision.kind === "rejected"
+          ? en ? "The circuit is blocked by a rejection." : "Le circuit est bloqué par un rejet."
+          : en ? "The order of decisions is inconsistent." : "L’ordre des décisions est incohérent."}</p>
+      )}
       <div
         style={{
           display: "flex",
@@ -101,15 +131,16 @@ export function ApprovalFlow({
               </div>
               <div style={{ fontSize: 12, fontWeight: 600, marginTop: 6, textAlign: "center" }}>{s.approver}</div>
               {s.role && <div style={{ fontSize: 10, color: "var(--bpm-text-secondary)" }}>{s.role}</div>}
-              <div style={{ fontSize: 10, marginTop: 4, color: "var(--bpm-text-secondary)" }}>{s.status}</div>
-              {s.id === currentId && (onApprove || onReject) && (
+              <div style={{ fontSize: 10, marginTop: 4, color: "var(--bpm-text-secondary)" }}>{labels[s.status]}</div>
+              {decision.kind === "ready" && s.id === currentId && (onApprove || onReject) && (
                 <div style={{ marginTop: 8, width: "100%" }}>
                   {showCommentInput && (
                     <textarea
                       value={comment}
                       onChange={(e) => setComment(e.target.value)}
                       rows={2}
-                      placeholder="Commentaire"
+                      aria-label={en ? "Comment" : "Commentaire"}
+                      placeholder={en ? "Comment" : "Commentaire"}
                       style={{
                         width: "100%",
                         fontSize: 12,
@@ -122,14 +153,11 @@ export function ApprovalFlow({
                       }}
                     />
                   )}
-                  <div style={{ display: "flex", gap: 6, justifyContent: "center" }}>
+                  <div style={{ display: "flex", gap: 6, flexWrap: "wrap", justifyContent: "center" }}>
                     {onApprove && (
                       <button
                         type="button"
-                        onClick={() => {
-                          onApprove(s.id, comment || undefined);
-                          setComment("");
-                        }}
+                        onClick={() => request(onApprove)}
                         style={{
                           padding: "4px 10px",
                           fontSize: 11,
@@ -140,16 +168,13 @@ export function ApprovalFlow({
                           cursor: "pointer",
                         }}
                       >
-                        Approuver
+                        {en ? "Approve" : "Approuver"}
                       </button>
                     )}
                     {onReject && (
                       <button
                         type="button"
-                        onClick={() => {
-                          onReject(s.id, comment || undefined);
-                          setComment("");
-                        }}
+                        onClick={() => request(onReject)}
                         style={{
                           padding: "4px 10px",
                           fontSize: 11,
@@ -160,7 +185,7 @@ export function ApprovalFlow({
                           cursor: "pointer",
                         }}
                       >
-                        Rejeter
+                        {en ? "Reject" : "Rejeter"}
                       </button>
                     )}
                   </div>

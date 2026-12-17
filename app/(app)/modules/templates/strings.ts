@@ -30,8 +30,7 @@ type TemplatesStrings = {
   documentNamePlaceholder: string;
   validationError: string;
   createButton: string;
-  toastTitle: string;
-  toastCreated: (documentName: string, templateLabel: string) => string;
+  downloadStarted: (documentName: string, templateLabel: string) => string;
 
   // Module page (page.tsx)
   moduleDescription: string;
@@ -118,9 +117,8 @@ export const STR: Record<Locale, TemplatesStrings> = {
     documentNamePlaceholder: "Ex. Rapport mars 2025",
     validationError: "Veuillez sélectionner un modèle et saisir un nom de document.",
     createButton: "Créer à partir du modèle",
-    toastTitle: "Création réussie",
-    toastCreated: (documentName, templateLabel) =>
-      `Document « ${documentName} » créé à partir du modèle « ${templateLabel} ».`,
+    downloadStarted: (documentName, templateLabel) =>
+      `Téléchargement lancé pour « ${documentName} » (${templateLabel}).`,
 
     moduleDescription: "Bibliothèque de modèles (rapports, fiches, emails) avec champs à remplir.",
     categoryBadge: "Contenu & productivité",
@@ -204,9 +202,8 @@ export const STR: Record<Locale, TemplatesStrings> = {
     documentNamePlaceholder: "e.g. March 2025 report",
     validationError: "Please select a template and enter a document name.",
     createButton: "Create from template",
-    toastTitle: "Created successfully",
-    toastCreated: (documentName, templateLabel) =>
-      `Document “${documentName}” created from template “${templateLabel}”.`,
+    downloadStarted: (documentName, templateLabel) =>
+      `Download started for “${documentName}” (${templateLabel}).`,
 
     moduleDescription: "A library of templates (reports, sheets, emails) with fields to fill in.",
     categoryBadge: "Content & productivity",

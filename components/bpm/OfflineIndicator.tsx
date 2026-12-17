@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
+import { OfflineSignal } from "./OfflineSignal";
 import { getQueueSize, sync } from "@/lib/offline";
 
 /**
@@ -17,32 +18,45 @@ import { getQueueSize, sync } from "@/lib/offline";
 export interface OfflineIndicatorProps {
   /** Affiche le composant même sans file (pour démo / page composants). */
   demo?: boolean;
+  /** Afficher uniquement l’indication du navigateur dans la langue choisie, sans accéder à la file. */
+  signal?: "fr" | "en";
 }
 
-export function OfflineIndicator({ demo = false }: OfflineIndicatorProps) {
-  const [online, setOnline] = useState(true);
+export function OfflineIndicator({ demo, signal }: OfflineIndicatorProps) {
+  return signal !== undefined
+    ? <OfflineSignal locale={signal} />
+    : <OfflineQueueIndicator demo={demo} />;
+}
+
+function subscribeNetwork(update: () => void) {
+  window.addEventListener("online", update);
+  window.addEventListener("offline", update);
+  return () => {
+    window.removeEventListener("online", update);
+    window.removeEventListener("offline", update);
+  };
+}
+const browserOnline = () => navigator.onLine;
+const assumeOnline = () => true;
+const noSubscription = () => () => {};
+
+function OfflineQueueIndicator({ demo = false }: OfflineIndicatorProps) {
+  const online = React.useSyncExternalStore(
+    demo ? noSubscription : subscribeNetwork, demo ? assumeOnline : browserOnline, assumeOnline,
+  );
   const [queueSize, setQueueSize] = useState(0);
   const [syncing, setSyncing] = useState(false);
 
   useEffect(() => {
     if (demo) return;
-    setOnline(navigator.onLine);
     const updateQueue = async () => setQueueSize(await getQueueSize());
     updateQueue();
 
-    const onOnline = async () => {
-      setOnline(true);
-      await updateQueue();
-    };
-    const onOffline = () => setOnline(false);
-
-    window.addEventListener("online", onOnline);
-    window.addEventListener("offline", onOffline);
+    window.addEventListener("online", updateQueue);
     const interval = setInterval(updateQueue, 10_000);
 
     return () => {
-      window.removeEventListener("online", onOnline);
-      window.removeEventListener("offline", onOffline);
+      window.removeEventListener("online", updateQueue);
       clearInterval(interval);
     };
   }, [demo]);

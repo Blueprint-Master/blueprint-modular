@@ -49,3 +49,20 @@ it("keeps each force-layout box inside a narrow view, including after node width
     }
   }
 });
+
+import examples from "../../../lib/generated/component-examples.json";
+import registry from "../../../lib/generated/mcp-registry.json";
+
+it("documents two existing endpoints for the sample arrow in both catalogues", () => {
+  const example = examples.relationgraph;
+  expect(registry.components.find(c => c.name === "bpm.relationGraph")?.example).toBe(example);
+  // Read only literal node and edge fields, without evaluating documentation.
+  const nodes = Array.from(example.matchAll(/id: "([^"]+)", label: "([^"]+)"/g),
+    ([, id, label]) => ({ id, label }));
+  const edges = Array.from(example.matchAll(/from: "([^"]+)", to: "([^"]+)"/g),
+    ([, from, to]) => ({ from, to }));
+  expect(nodes).toHaveLength(2);
+  expect(edges).toHaveLength(1);
+  const { container } = render(<RelationGraph nodes={nodes} edges={edges} />);
+  expect(container.querySelectorAll("line[marker-end]")).toHaveLength(1);
+});

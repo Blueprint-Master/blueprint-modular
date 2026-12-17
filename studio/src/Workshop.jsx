@@ -26,7 +26,6 @@ import {
   SunMoon,
   SlidersHorizontal,
   Grid2X2,
-  Image,
   BookOpen,
   Palette,
   Search,
@@ -71,8 +70,12 @@ import {
   sheet,
   faces,
   families,
+  metricHint,
+  metricDirections,
 } from "./engine.js";
-import { essentials } from "./essentials.js";
+import { syncStates } from "./portableKit.js";
+import { localMedia, mediaTypes, mediaLimit, probeMedia } from "./localMedia.js";
+import { essentials, isLocalRaster } from "./essentials.js";
 import utilities from "./core-utilities.css?raw";
 import { brief } from "./assistant.js";
 import { catalogue } from "./bridge.js";
@@ -110,19 +113,67 @@ function Tool({ icon: Icon, label, active, ...rest }) {
     </button>
   );
 }
-function Dialog({ title, close, children, wide = false }) {
+const compactLayout = "(max-width: 960px)";
+
+function Panel({ side, label, active, close, children }) {
+  return (
+    <aside
+      className={"side " + side + (active ? " opened" : "")}
+      role={active ? "dialog" : undefined}
+      aria-modal={active || undefined}
+      aria-label={label}
+    >
+      {active && (
+        <div className="panelHeading">
+          {label}
+          <button aria-label="Fermer le panneau" onClick={close}>
+            <X aria-hidden="true" />
+          </button>
+        </div>
+      )}
+      {children}
+    </aside>
+  );
+}
+
+function Dialog({ title, close, children, wide = false, library = false }) {
   const ref = useRef();
-  useEffect(() => {
+  useLayoutEffect(() => {
     const d = ref.current;
+    const opener = d.ownerDocument.activeElement;
     d.showModal();
-    return () => d.close();
-  }, []);
+    // Search is the main desktop action; on touch layouts do not summon the keyboard.
+    if (library && window.matchMedia("(min-width: 701px)").matches)
+      d.querySelector("[data-dialog-search]")?.focus({ preventScroll: true });
+    // Close before React removes the native dialog, so focus can return to its trigger.
+    return () => {
+      if (d.open) d.close();
+      if (
+        opener?.isConnected &&
+        opener !== d.ownerDocument.body &&
+        !d.contains(opener) &&
+        opener.getClientRects().length &&
+        !opener.matches(":disabled")
+      ) {
+        opener.focus({ preventScroll: true });
+      } else if (d.ownerDocument.activeElement === d.ownerDocument.body) {
+        d.ownerDocument
+          .querySelector(".atelier .bar .logo")
+          ?.focus({ preventScroll: true });
+      }
+    };
+  }, [library]);
   return (
     <dialog
-      className={wide ? "wide" : ""}
+      className={[wide && "wide", library && "library-dialog"]
+        .filter(Boolean)
+        .join(" ")}
       ref={ref}
       aria-label={title}
-      onCancel={close}
+      onCancel={(e) => {
+        e.preventDefault();
+        close();
+      }}
       onClick={(e) => {
         if (e.target === ref.current) close();
       }}
@@ -205,6 +256,10 @@ function Library({ add, target, all, clone, insert, activate }) {
       new URLSearchParams(location.search).get("examples") === "1" ? 9 : -1,
     ),
     [api, load] = useState([]);
+  const results = useRef();
+  useLayoutEffect(() => {
+    if (results.current) results.current.scrollTop = 0;
+  }, [q, group]);
   useEffect(() => {
     if (group === 5) import("./reference.js").then((m) => load(m.default));
   }, [group]);
@@ -227,119 +282,128 @@ function Library({ add, target, all, clone, insert, activate }) {
   const refs = api.filter((item) => matches(item.join(" ")));
   return (
     <>
-      {group < 7 && (
-        <div className="search">
-          <Search />
-          <input
-            autoFocus
-            maxLength={500}
-            placeholder="Chercher un bloc ou décrire un besoin"
-            aria-label="Rechercher un composant"
-            value={q}
-            onChange={(e) => set(e.target.value)}
-          />
-        </div>
-      )}
-      <div className="filters libraryGroups">
-        {[
-          "Tous",
-          ...groups,
-          "Référence bpm.*",
-          "Mes blocs",
-          "Assemblages",
-          "Avec une IA",
-          "Exemples",
-        ].map((l, i) => (
-          <button
-            key={l}
-            className={group === i - 1 ? "active" : ""}
-            aria-pressed={group === i - 1}
-            onClick={() => filter(i - 1)}
-          >
-            {l}
-          </button>
-        ))}
-      </div>
-      {group === -1 && <Intent {...{ q, target, add, insert }} set={set} />}
-      {group === -1 && q.trim() && hits.length > 0 && (
-        <h3>Dans les blocs Studio</h3>
-      )}
-      {group === 9 && <Gallery Frame={Frame} activate={activate} />}
-      {group === 8 && <Assistant {...{ target, activate, Frame }} />}
-      {group === 7 && <Recipes insert={insert} />}
-      {group === 6 &&
-        all.map((q) => (
-          <div key={q.id}>
-            <h3>{q.name}</h3>
-            <div className="catalog">
-              {q.pages.flatMap((page) =>
-                page.blocks
-                  .filter((b) =>
-                    matches(kit[b.type][0] + " " + page.name + " " + b.title),
-                  )
-                  .map((b) => (
-                    <button key={b.id} onClick={() => clone(b)}>
-                      <Ic type={b.type} />
-                      <span>
-                        {kit[b.type][0]}
-                        <small>
-                          {page.name} · {b.title || b.action || kit[b.type][0]}
-                        </small>
-                      </span>
-                      <Plus />
-                    </button>
-                  )),
-              )}
-            </div>
+      <div className="libraryControls">
+        {group < 7 && (
+          <div className="search">
+            <Search />
+            <input
+              data-dialog-search="true"
+              maxLength={500}
+              placeholder="Chercher un bloc ou décrire un besoin"
+              aria-label="Rechercher un composant"
+              value={q}
+              onChange={(e) => set(e.target.value)}
+            />
           </div>
-        ))}
-      {group === 5 ? (
-        <>
-          <p>
-            {refs.length} fiches publiques · Core 0.4.3. Les blocs intégrés
-            peuvent être ajoutés au projet.
-          </p>
-          {refs.map(([name, desc, guide, props, example, status]) => {
-            const type = Object.keys(core).find((k) => core[k] === name);
-            return (
-              <details key={name}>
-                <summary>bpm.{name}</summary>
-                <p>{desc}</p>
-                {status === "needs-curation" && (
-                  <p>
-                    <b>Choix à arbitrer selon le contexte</b>
-                  </p>
-                )}
-                <p>{guide}</p>
-                <pre>{example}</pre>
-                <pre>{props}</pre>
-                {type && (
-                  <button className="primary" onClick={() => add(type)}>
-                    Ajouter au projet
-                  </button>
-                )}
-              </details>
-            );
-          })}
-        </>
-      ) : (
-        <div className="catalog">
-          {hits.map(([k, [name, g]]) => (
-            <button key={k} title={"Ajouter · " + name} onClick={() => add(k)}>
-              <Ic type={k} />
-              <span>
-                {name}
-                <small>{core[k] ? "bpm." + core[k] : groups[g]}</small>
-              </span>
-              <Plus />
+        )}
+        <div className="filters libraryGroups">
+          {[
+            "Tous",
+            ...groups,
+            "Référence bpm.*",
+            "Mes blocs",
+            "Assemblages",
+            "Avec une IA",
+            "Exemples",
+          ].map((l, i) => (
+            <button
+              key={l}
+              className={group === i - 1 ? "active" : ""}
+              aria-pressed={group === i - 1}
+              onClick={() => filter(i - 1)}
+            >
+              {l}
             </button>
           ))}
         </div>
-      )}
-      {group < 7 &&
-        group !== -1 &&
-        group !== 6 &&
-        !(group === 5 ? refs : hits).length && <p>Aucun résultat.</p>}
+      </div>
+      <div className="libraryResults" ref={results}>
+        {group === -1 && <Intent {...{ q, target, add, insert }} set={set} />}
+        {group === -1 && q.trim() && hits.length > 0 && (
+          <h3>Dans les blocs Studio</h3>
+        )}
+        {group === 9 && <Gallery Frame={Frame} activate={activate} />}
+        {group === 8 && <Assistant {...{ target, activate, Frame }} />}
+        {group === 7 && <Recipes insert={insert} />}
+        {group === 6 &&
+          all.map((q) => (
+            <div key={q.id}>
+              <h3>{q.name}</h3>
+              <div className="catalog">
+                {q.pages.flatMap((page) =>
+                  page.blocks
+                    .filter((b) =>
+                      matches(kit[b.type][0] + " " + page.name + " " + b.title),
+                    )
+                    .map((b) => (
+                      <button key={b.id} onClick={() => clone(b)}>
+                        <Ic type={b.type} />
+                        <span>
+                          {kit[b.type][0]}
+                          <small>
+                            {page.name} ·{" "}
+                            {b.title || b.action || kit[b.type][0]}
+                          </small>
+                        </span>
+                        <Plus />
+                      </button>
+                    )),
+                )}
+              </div>
+            </div>
+          ))}
+        {group === 5 ? (
+          <>
+            <p>
+              {refs.length} fiches publiques · Core 0.4.3. Les blocs intégrés
+              peuvent être ajoutés au projet.
+            </p>
+            {refs.map(([name, desc, guide, props, example, status]) => {
+              const type = Object.keys(core).find((k) => core[k] === name);
+              return (
+                <details key={name}>
+                  <summary>bpm.{name}</summary>
+                  <p>{desc}</p>
+                  {status === "needs-curation" && (
+                    <p>
+                      <b>Choix à arbitrer selon le contexte</b>
+                    </p>
+                  )}
+                  <p>{guide}</p>
+                  <pre>{example}</pre>
+                  <pre>{props}</pre>
+                  {type && (
+                    <button className="primary" onClick={() => add(type)}>
+                      Ajouter au projet
+                    </button>
+                  )}
+                </details>
+              );
+            })}
+          </>
+        ) : (
+          <div className="catalog">
+            {hits.map(([k, [name, g]]) => (
+              <button
+                key={k}
+                title={"Ajouter · " + name}
+                onClick={() => add(k)}
+              >
+                <Ic type={k} />
+                <span>
+                  {name}
+                  <small>{core[k] ? "bpm." + core[k] : groups[g]}</small>
+                </span>
+                <Plus />
+              </button>
+            ))}
+          </div>
+        )}
+        {group < 7 &&
+          group !== -1 &&
+          group !== 6 &&
+          !(group === 5 ? refs : hits).length && <p>Aucun résultat.</p>}
+      </div>
     </>
   );
 }
@@ -359,14 +423,14 @@ const forms = {
   ),
   hero: "Cadran en direct et accès à un autre écran.",
   clocks: "Une ville par ligne · Paris | Europe/Paris",
-  metrics: "Un indicateur par ligne · Nom | Valeur | Unité",
+  metrics: "Un indicateur par ligne · Nom | Nombre décimal | Unité facultative",
   table: "En-têtes sur la première ligne. Séparer les colonnes par |.",
-  lineChart: "Une ligne par point · Libellé | Valeur",
-  barChart: "Une ligne par barre · Libellé | Valeur",
+  lineChart: "Deux colonnes par point · Libellé | Nombre décimal",
+  barChart: "Deux colonnes par barre · Libellé | Nombre décimal",
   faq: "Question | Réponse",
   tabs: "Onglet | Texte",
   cards: "Titre | Description",
-  metric: "Un résultat supérieur au repère est ici favorable.",
+  metric: metricHint,
   dial: "Fuseau IANA, par exemple Europe/Paris.",
 };
 export function Showcase({ name, en }) {
@@ -398,13 +462,14 @@ export default function Workshop() {
         ? "assistant"
         : model && location.hash !== "#donnees"
           ? "model"
-          : location.hash !== "#donnees" && new URLSearchParams(location.search).get("examples") === "1"
+          : location.hash !== "#donnees" &&
+              new URLSearchParams(location.search).get("examples") === "1"
             ? "library"
             : "",
     ),
     [mode, deviceTo] = useState(device(p)),
     [full, zoom] = useState(false),
-    [left, drawer] = useState(""),
+    [panel, setPanel] = useState(""),
     [past, history] = useState([]),
     [future, redo] = useState([]),
     [error, say] = useState(""),
@@ -412,7 +477,9 @@ export default function Workshop() {
     [saveStatus, save] = useState(restored.issue || "saved"),
     [busy, wait] = useState(false),
     [width, measure] = useState(0);
-  const canvas = useRef(),
+  const workspace = useRef(),
+    returnTo = useRef(),
+    canvas = useRef(),
     drag = useRef(),
     last = useRef({}),
     file = useRef(),
@@ -431,6 +498,31 @@ export default function Workshop() {
   const [grid, setGrid] = useState(() =>
     location.hash === "#donnees" ? initialGrid() : null,
   );
+  function drawer(side, trigger) {
+    if (side && !window.matchMedia(compactLayout).matches) return;
+    if (side && !panel && trigger) returnTo.current = trigger;
+    setPanel(side);
+  }
+  useEffect(() => {
+    const media = window.matchMedia(compactLayout);
+    const reset = () => setPanel("");
+    media.addEventListener("change", reset);
+    return () => media.removeEventListener("change", reset);
+  }, []);
+  useLayoutEffect(() => {
+    const root = workspace.current;
+    if (panel) {
+      // Keep the original trigger when switching from Structure to Bloc.
+      returnTo.current ??= document.activeElement?.closest(".mobile button") ??
+        root.querySelector(".mobile .settingsTrigger");
+      root.querySelector(".panelHeading button")?.focus({ preventScroll: true });
+    } else if (returnTo.current) {
+      const trigger = returnTo.current;
+      returnTo.current = null;
+      if (trigger.getClientRects().length)
+        trigger.focus({ preventScroll: true });
+    }
+  }, [panel]);
   const [baseline, setBaseline] = useState(grid);
   const dirty = !!grid && JSON.stringify(grid) !== JSON.stringify(baseline);
   const saved = saveStatus === "saved";
@@ -545,7 +637,7 @@ export default function Workshop() {
           leave();
         return;
       }
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !modal) {
         zoom(false);
         drawer("");
       }
@@ -694,8 +786,14 @@ export default function Workshop() {
       open("page");
     }
   }
+  // A delayed decode must never restore a stale project or another block.
+  const pictureVersion = useRef(0);
+  useLayoutEffect(() => {
+    pictureVersion.current++;
+  }, [all, page, x]);
   async function read(f, kind) {
     if (!f) return;
+    const version = (kind === "picture" || kind === "media") ? ++pictureVersion.current : null;
     try {
       if (kind === "project") {
         if (f.size > 8000000) throw Error("Fichier trop lourd.");
@@ -733,6 +831,17 @@ export default function Workshop() {
         activate({ ...a, id: all.some((q) => q.id === a.id) ? id() : a.id });
         return;
       }
+      if (kind === "media") {
+        const mime = mediaTypes[x.type];
+        if (!mime || f.size > mediaLimit || (f.type && f.type !== mime && !(mime === "audio/wav" && f.type === "audio/x-wav")))
+          throw Error(essentials[x.type].hint);
+        const media = "data:" + mime + ";base64," + (await fileData(f));
+        if (!localMedia(x.type, media)) throw Error(essentials[x.type].hint);
+        await probeMedia(x.type, media);
+        if (version === pictureVersion.current && media !== x.media)
+          blocks(page.blocks.map(a => a === x ? { ...a, media, alt: "" } : a));
+        return;
+      }
       if (kind === "font") {
         const ext = f.name.split(".").pop().toLowerCase();
         if (!["woff", "woff2", "otf", "ttf"].includes(ext) || f.size > 1050000)
@@ -747,12 +856,19 @@ export default function Workshop() {
         )
           throw Error("PNG, JPEG ou WebP de 2 Mo maximum.");
         const image = "data:" + f.type + ";base64," + (await fileData(f));
-        let img = new Image();
+        if (!isLocalRaster(image)) throw Error("Image invalide ou type incompatible.");
+        const img = new window.Image();
         img.src = image;
         await img.decode();
-        modify("image", image);
+        if (version !== pictureVersion.current) return;
+        if (x.type === "ui_image" && image !== x.image) {
+          blocks(page.blocks.map(a => a === x ? { ...a, image, alt: "" } : a));
+        } else {
+          modify("image", image);
+        }
       }
     } catch (e) {
+      if (version !== null && version !== pictureVersion.current) return;
       info("Import refusé · " + e.message);
     }
   }
@@ -1079,7 +1195,11 @@ export default function Workshop() {
       {core[x.type] && <code>bpm.{core[x.type]}</code>}
       {forms[x.type] && <p>{forms[x.type]}</p>}
       {Object.keys(kit[x.type][2]).map((k) =>
-        k === "to" ? (
+        x.type === "metric" && k === "direction" ? (
+          select("Sens de comparaison", metricDirections, x.direction ?? "none", v => modify(k, v))
+        ) : x.type === "syncStatus" && k === "state" ? (
+          select("État simulé", syncStates, x.state ?? "local", (v) => modify(k, v))
+        ) : k === "to" ? (
           select(
             "Destination",
             Object.fromEntries([
@@ -1089,13 +1209,24 @@ export default function Workshop() {
             x[k],
             (v) => modify(k, v),
           )
+        ) : k === "media" ? (
+          <label className="upload" key={k}>
+            {x.type === "ui_video" ? "Choisir une vidéo" : "Choisir un fichier audio"}
+            <input type="file" accept={mediaTypes[x.type]} onChange={(e) => {
+              read(e.target.files[0], "media");
+              e.target.value = "";
+            }} />
+          </label>
         ) : k === "image" ? (
           <label className="upload" key={k}>
             Choisir une image
             <input
               type="file"
               accept="image/png,image/webp,image/jpeg"
-              onChange={(e) => read(e.target.files[0], "picture")}
+              onChange={(e) => {
+                read(e.target.files[0], "picture");
+                e.target.value = "";
+              }}
             />
           </label>
         ) : (
@@ -1155,7 +1286,7 @@ export default function Workshop() {
   );
   return (
     <div className={"atelier " + (full ? "playing" : "")}>
-      <header className="bar">
+      <header className="bar" inert={panel ? "" : undefined}>
         <button className="logo" onClick={() => leave(() => open("projects"))}>
           <img src={logo} alt="" />
           .modular
@@ -1233,15 +1364,16 @@ export default function Workshop() {
           Frame={Frame}
         />
       )}
-      <main className="workspace" hidden={!!grid}>
-        {left && (
-          <button
-            className="veil"
-            aria-label="Fermer le panneau"
-            onClick={() => drawer("")}
-          />
+      <main className="workspace" ref={workspace} hidden={!!grid}>
+        {panel && (
+          <div className="veil" aria-hidden="true" onClick={() => drawer("")} />
         )}
-        <aside className={"side left " + (left === "left" ? "opened" : "")}>
+        <Panel
+          side="left"
+          label="Écrans"
+          active={panel === "left"}
+          close={() => drawer("")}
+        >
           <button className="project" onClick={() => open("projects")}>
             <span className="square">
               <FolderOpen />
@@ -1338,8 +1470,8 @@ export default function Workshop() {
               Sauvegarde d’origine (brute)
             </button>
           )}
-        </aside>
-        <section className="stage">
+        </Panel>
+        <section className="stage" inert={panel ? "" : undefined}>
           <div className="toolbar">
             <div className="actions">
               {full ? (
@@ -1403,11 +1535,16 @@ export default function Workshop() {
           </div>
           {!full && (
             <div className="mobile">
-              <button onClick={() => drawer("left")}>
+              <button onClick={(e) => drawer("left", e.currentTarget)}>
                 <Layers3 />
                 Écrans
               </button>
-              <button onClick={() => open("library")}>
+              <button
+                onClick={(e) => {
+                  e.currentTarget.focus({ preventScroll: true });
+                  open("library");
+                }}
+              >
                 <Plus />
                 Ajouter
               </button>
@@ -1418,7 +1555,7 @@ export default function Workshop() {
                 <Braces />
                 IA
               </button>
-              <button onClick={() => drawer("right")}>
+              <button className="settingsTrigger" onClick={(e) => drawer("right", e.currentTarget)}>
                 <SlidersHorizontal />
                 Réglages
               </button>
@@ -1429,7 +1566,12 @@ export default function Workshop() {
             </div>
           )}
         </section>
-        <aside className={"side right " + (left === "right" ? "opened" : "")}>
+        <Panel
+          side="right"
+          label="Réglages"
+          active={panel === "right"}
+          close={() => drawer("")}
+        >
           <div className="tabs">
             {["Style", "Bloc", "Contrôle"].map((l) => (
               <button
@@ -1453,7 +1595,7 @@ export default function Workshop() {
           <div key={tab + selected} className="sidebody">
             {tab === "Style" ? style : tab === "Bloc" ? inspector : control}
           </div>
-        </aside>
+        </Panel>
       </main>
       {modal === "model" && model && (
         <Dialog
@@ -1486,7 +1628,7 @@ export default function Workshop() {
         </Dialog>
       )}
       {modal === "library" && (
-        <Dialog title="Bibliothèque" close={close} wide>
+        <Dialog title="Bibliothèque" close={close} wide library>
           <Library
             activate={activate}
             add={add}
@@ -1824,4 +1966,3 @@ export default function Workshop() {
     </div>
   );
 }
-

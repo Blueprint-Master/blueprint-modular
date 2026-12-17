@@ -45,12 +45,14 @@ CREATE INDEX IF NOT EXISTS delivery_due ON delivery(status,retry_at);
 
 def next_due(after, frequency, hour, zone):
     """Return the next strictly future occurrence, Monday weekly or first of month."""
-    if frequency not in ("daily", "weekly", "monthly") or not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", hour):
+    if frequency not in ("daily", "weekdays", "weekly", "monthly") or not re.fullmatch(r"([01]\d|2[0-3]):[0-5]\d", hour):
         raise ValueError("invalid frequency or local time")
     tz = ZoneInfo(zone)
     day = datetime.fromtimestamp(after, tz).date()
     for offset in range(33):
         current = day + timedelta(days=offset)
+        if frequency == "weekdays" and current.weekday() >= 5:
+            continue
         if frequency == "weekly" and current.weekday() != 0:
             continue
         if frequency == "monthly" and current.day != 1:
@@ -239,7 +241,7 @@ def main(argv=None):
     create = sub.add_parser("add")
     create.add_argument("report")
     create.add_argument("format", choices=["csv", "pdf"])
-    create.add_argument("frequency", choices=["daily", "weekly", "monthly"])
+    create.add_argument("frequency", choices=["daily", "weekdays", "weekly", "monthly"])
     create.add_argument("hour")
     create.add_argument("recipients", nargs="+")
     create.add_argument("--zone", default="Europe/Paris")

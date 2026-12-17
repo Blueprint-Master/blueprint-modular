@@ -27,7 +27,7 @@ const fr = {
     "Le module Réservation / Créneaux gère la réservation de ressources partagées — ici trois salles de réunion (Salle Hugo, Salle Colette, Box Rimbaud). Le planning hebdomadaire affiche en un coup d'œil les créneaux libres et occupés de la salle sélectionnée : un clic sur une case libre ouvre le formulaire de réservation (titre, organisateur, durée 1 h ou 2 h avec contrôle de conflit), un clic sur une case occupée affiche le détail en lecture seule. Vos propres réservations sont mises en évidence et annulables à tout moment.",
   componentsTitle: "Composants utilisés",
   compSegMetric: "(réservations, taux d'occupation, salle la plus demandée),",
-  compSegSelect: "(choix de la ressource et de la durée),",
+  compSegSelect: "(choix de la durée),",
   compSegModal: "(réservation et détail),",
   compSegConfirm: "(annulation),",
   and: "et",
@@ -95,7 +95,7 @@ const fr = {
     " — les réservations des autres collaborateurs sont consultables (titre, organisateur, participants) mais jamais modifiables.",
   indicatorsTitle: "Indicateurs",
   indicatorsText:
-    "Le taux d'occupation rapporte le nombre d'heures réservées de la salle affichée aux 45 créneaux de la semaine. « Réservations cette semaine » et « Salle la plus demandée » agrègent l'ensemble des ressources. Les trois indicateurs sont recalculés à chaque réservation ou annulation.",
+    "Le taux d'occupation rapporte le nombre d'heures réservées de la salle affichée aux 45 créneaux de la semaine. « Réservations cette semaine » et « Salle la plus demandée » agrègent l'ensemble des ressources. Le classement compte les réservations, quelle que soit leur durée. Il signale les égalités. Les trois indicateurs sont recalculés à chaque réservation ou annulation.",
   calendarTitle: "Intégration calendrier",
   cal1: "Le simulateur fonctionne en local (état React seedé). En production : persister ressources et réservations (tables ",
   cal2: " avec contrainte d'exclusion sur l'intervalle ressource × plage horaire), publier chaque réservation comme événement dans l'agenda de l'organisateur (invitation aux participants, salle en tant que ressource invitée) et synchroniser les annulations dans les deux sens. Le module ",
@@ -105,6 +105,8 @@ const fr = {
   // Simulateur — métriques
   metricWeekBookings: "Réservations cette semaine",
   metricOccupancy: (room: string) => `Taux d'occupation — ${room}`,
+  dayLabel: "Jour",
+  tie: "Ex æquo",
   metricTopRoom: "Salle la plus demandée",
   percent: (n: number) => `${n} %`,
 
@@ -201,7 +203,7 @@ const en: ModuleStrings = {
     "The Booking / Time Slots module manages the booking of shared resources — here three meeting rooms (Hugo Room, Colette Room, Rimbaud Booth). The weekly schedule shows at a glance the free and booked slots of the selected room: clicking a free cell opens the booking form (title, organizer, 1 h or 2 h duration with conflict checking), clicking a booked cell shows the details in read-only mode. Your own bookings are highlighted and can be cancelled at any time.",
   componentsTitle: "Components used",
   compSegMetric: "(bookings, occupancy rate, most requested room),",
-  compSegSelect: "(resource and duration selection),",
+  compSegSelect: "(duration selection),",
   compSegModal: "(booking and details),",
   compSegConfirm: "(cancellation),",
   and: "and",
@@ -268,7 +270,7 @@ const en: ModuleStrings = {
     " — other colleagues' bookings can be viewed (title, organizer, participants) but never modified.",
   indicatorsTitle: "Indicators",
   indicatorsText:
-    "The occupancy rate relates the number of booked hours of the displayed room to the 45 slots of the week. \"Bookings this week\" and \"Most requested room\" aggregate all resources. All three indicators are recalculated on every booking or cancellation.",
+    "The occupancy rate relates the number of booked hours of the displayed room to the 45 slots of the week. \"Bookings this week\" and \"Most requested room\" aggregate all resources. The ranking counts bookings regardless of duration and indicates ties. All three indicators are recalculated on every booking or cancellation.",
   calendarTitle: "Calendar integration",
   cal1: "The simulator runs locally (seeded React state). In production: persist resources and bookings (",
   cal2: " tables with an exclusion constraint on the resource × time-range interval), publish each booking as an event in the organizer's calendar (invitation sent to participants, room added as an invited resource) and sync cancellations both ways. The ",
@@ -278,6 +280,8 @@ const en: ModuleStrings = {
   // Simulator — metrics
   metricWeekBookings: "Bookings this week",
   metricOccupancy: (room: string) => `Occupancy rate — ${room}`,
+  dayLabel: "Day",
+  tie: "Tie",
   metricTopRoom: "Most requested room",
   percent: (n: number) => `${n}%`,
 

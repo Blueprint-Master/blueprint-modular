@@ -493,12 +493,16 @@ export default function Monitor() {
 
   // Position initiale du panneau (coin supérieur droit)
   useEffect(() => {
-    if (typeof window === "undefined" || panelPos !== null) return;
-    setPanelPos({
-      left: Math.max(0, window.innerWidth - PANEL_W - 14),
-      top: 14,
-    });
-  }, [panelPos]);
+    const fit = () => {
+      setPanelPos((pos) => ({
+        left: Math.max(0, Math.min(pos?.left ?? window.innerWidth - PANEL_W - 14, window.innerWidth - PANEL_W)),
+        top: Math.max(0, Math.min(pos?.top ?? 14, window.innerHeight - 200)),
+      }));
+    };
+    fit();
+    window.addEventListener("resize", fit);
+    return () => window.removeEventListener("resize", fit);
+  }, []);
 
   // Glisser le panneau (mousemove/mouseup + touchmove/touchend) — listeners globaux pour suivre en dehors du panneau
   useEffect(() => {
@@ -712,13 +716,15 @@ export default function Monitor() {
       </div>
 
       {/* ── OVERLAY PANEL (déplaçable par la barre de titre) ── */}
-      <div
+      <div data-monitor-panel=""
         style={{
           position: "fixed",
           ...(panelPos
             ? { left: panelPos.left, top: panelPos.top }
-            : { left: "calc(100vw - 520px - 14px)", top: 14 }),
+            : { left: "max(0px, 100vw - 534px)", top: 14 }),
           width: `${PANEL_W}px`,
+          boxSizing: "border-box",
+          maxWidth: "100vw",
           maxHeight: "calc(100vh - 28px)",
           background: `rgba(255,255,255,${panelOpacity})`,
           backdropFilter: "blur(12px)",
@@ -736,7 +742,7 @@ export default function Monitor() {
         }}
       >
         {/* ── HEADER (zone titre = poignée de déplacement) ── */}
-        <div style={{ padding:"10px 14px", borderBottom:`1px solid ${T.border}`, display:"flex", alignItems:"center", justifyContent:"space-between", flexShrink:0, flexWrap:"nowrap", gap:"12px", background:`rgba(255,255,255,${Math.min(panelOpacity + 0.05, 1)})`, backdropFilter:"blur(12px)", WebkitBackdropFilter:"blur(12px)" }}>
+        <div style={{ padding:"10px 14px", borderBottom:`1px solid ${T.border}`, display:"flex", alignItems:"center", justifyContent:"space-between", flexShrink:0, flexWrap:"wrap", gap:"12px", background:`rgba(255,255,255,${Math.min(panelOpacity + 0.05, 1)})`, backdropFilter:"blur(12px)", WebkitBackdropFilter:"blur(12px)" }}>
           <div
             role="button"
             tabIndex={0}
@@ -753,7 +759,7 @@ export default function Monitor() {
               <span style={{ color:T.cyan }}> Monitor</span>
             </span>
           </div>
-          <div style={{ display:"flex", gap:"6px", alignItems:"center", flexShrink:0, flexWrap:"nowrap" }}>
+          <div style={{ display:"flex", gap:"6px", alignItems:"center", minWidth:0, flexWrap:"wrap" }}>
             {/* Import PPTX */}
             <input ref={fileRef} type="file" accept=".pptx" style={{ display:"none" }} onChange={async e => { const f=e.target.files?.[0]; if(f){await handleImport(f); e.target.value="";} }}/>
             <Btn onClick={() => fileRef.current?.click()} disabled={importing} variant="outline" size="sm">
@@ -834,7 +840,7 @@ export default function Monitor() {
         {/* ── SLIDE NAV (style sidebar Blueprint) ── */}
         <div style={{ padding:"8px 14px", borderBottom:`1px solid ${T.border}`, display:"flex", gap:"4px", flexShrink:0, overflowX:"auto", background:T.sidebarBg }}>
           {slides.map((s, i) => (
-            <button key={s.id} onClick={() => setCur(i)} className="bpm-slide-pill"
+            <button key={s.id} onClick={() => setCur(i)} className="bpm-slide-pill" aria-pressed={i === cur}
               style={{ flexShrink:0, padding:"4px 10px", borderRadius:T.radius, border:`1px solid ${i===cur ? T.cyan : T.border}`, background:i===cur ? "rgba(0,163,224,0.08)" : T.bg, color:i===cur ? T.cyan : T.fg, fontSize:"11.5px", cursor:"pointer", transition:"all .15s", whiteSpace:"nowrap", fontWeight:i===cur ? 600 : 400, fontFamily:T.font }}>
               {i+1}. {s.title.split(" ").slice(0,2).join(" ")}
             </button>

@@ -1,3 +1,5 @@
+import { localMedia } from "./localMedia.js";
+import { film, tone } from "./mediaSamples.js";
 // One entry describes editable fields, their editor labels and their data contract.
 const at = "Une option par ligne, sans doublon.";
 const pair = "Une ligne par entrée au format Titre | Texte.";
@@ -16,7 +18,237 @@ const titleBody = {
   title: "Au fil du jour",
   body: "La lumière évolue avec les saisons.",
 };
+// Local RGB test pattern, 144 × 72. Do not fetch external assets in exports.
+const pattern = "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAJAAAABICAIAAACWSeutAAAA7klEQVR42u3cwQ2DMBBFQfpICemDOtICFaeEXCNxoYLAgiWv2Yz0KmBu2N/T+v3oRk0+ATABEzBgAiZgwARMwIAJmIABE7Dm3sszsWpgj/kVCVg+WJCqnQ1YAlULG7A0qmtswPK1TpkBG0IrbgZsFK2gGbCBtCJmwMbSOjQDBqwoWDetfTNgwCqCddbaMQMGrBxYitYvM2DAgAEDBgwYMGDAgAEDBgwYMGDAgAED5m89MGBOnJ04AwPm1hQwYG7+AnO33nrFesU+DJgFpo2zjbNXBIB5p+PfwAQMmIAJmIABEzABAyZgAgZMwASsVhs0YbpdbXdI8gAAAABJRU5ErkJggg==";
+const sectionHint =
+  "Titre et 2 à 12 rubriques, une par ligne au format Libellé | Texte. Libellés distincts. La sélection affiche le texte ici, sans ouvrir de lien ni lancer d’action externe.";
 const list = {
+  signaturePad: [
+    "Ardoise de dessin", 4,
+    { title: "Exercice de tracé", body: "Dessinez une vague, puis effacez-la." },
+    "Titre et consigne sur une ligne chacun. Tracé temporaire au doigt ou à la souris. Aucun enregistrement, envoi ou acte de signature.",
+    { body: "Consigne" },
+  ],
+  offlineIndicator: [
+    "Signal réseau du navigateur", 4,
+    { title: "Signal du navigateur", body: "Gardez une copie locale du carnet." },
+    "Renseignez le titre et la consigne sur une ligne chacun. Le navigateur indique son état sans tester le serveur ni synchroniser les données.",
+    { body: "Consigne" },
+  ],
+  topNav: [
+    "Navigation horizontale", 4,
+    { title: "Carnet de voyage", lines: "Matin | Départ du port.\nSoir | Arrivée au phare." },
+    sectionHint, { lines: "Rubriques" },
+  ],
+  contextMenu: [
+    "Menu contextuel", 4,
+    { title: "Guide de lecture", lines: "Résumé | Lire les points clés.\nDétail | Vérifier les exemples." },
+    sectionHint, { lines: "Rubriques" },
+  ],
+  commentThread: [
+    "Fil de commentaires", 4,
+    { title: "Relecture", body: "Plume", value: "2" },
+    "Renseigner le titre et le pseudonyme. Profondeur entière de 0 à 3, sans zéro initial. Fil vide au départ. Les messages disparaissent à la fermeture de la vue.",
+    { body: "Pseudonyme", value: "Profondeur des réponses" },
+  ],
+  promptInput: [
+    "Saisie de consigne", 4,
+    { title: "Préparer une consigne", body: "Décrivez le résultat attendu", value: "500" },
+    "Renseigner le titre et le texte indicatif. Limite entière de 1 à 4000 unités UTF-16, sans zéro initial. Aperçu local sans appel de modèle ni sauvegarde.",
+    { body: "Texte indicatif", value: "Limite de saisie" },
+  ],
+  alarmPanel: [
+    "Panneau d’alarmes", 4,
+    { title: "Journal de l’atelier", lines: "p1 | high | 2026-12-10T09:30:00Z | active | Presse à vérifier\np2 | info | 2026-12-10T08:30:00Z | acknowledged | Papier chargé" },
+    "1 à 30 lignes. Code unique (lettres ASCII, chiffres, _ ou -, 40 maximum) | critical, high, medium, low ou info | UTC 2026-12-10T09:30:00Z | active ou acknowledged | Titre. Acquittement local, sans transmission.",
+    { lines: "Alarmes" },
+  ],
+  modelSelector: [
+    "Sélecteur de modèle", 4,
+    { title: "Modèle de travail", body: "m1", lines: "m1 | Orme 1 | Atelier\nm2 | Orme 2 | Atelier" },
+    "2 à 20 lignes. Code unique (lettres ASCII, chiffres, _ ou -, 40 maximum) | Nom | Fournisseur. Indiquer le code exact du modèle initial. Choix local sans appel de modèle.",
+    { body: "Modèle initial", lines: "Modèles" },
+  ],
+  printLayout: [
+    "Feuille A4", 4,
+    { title: "Bon de préparation", body: "portrait", lines: "Préparer les carnets\nContrôler la reliure", alt: "Épreuve interne" },
+    "Renseigner tous les champs. Orientation portrait ou landscape. Contenu libre, 250 lignes maximum. Imprimer le document exporté depuis le navigateur, sans envoi automatique.",
+    { body: "Orientation", lines: "Contenu", alt: "Pied de page" },
+  ],
+  reportPage: [
+    "Page de rapport", 4,
+    { title: "Bilan de l’atelier", body: "Exemple local", lines: "heading | Fabrication\ntext | Reliure terminée\nkpi | Carnets | 042" },
+    "Renseigner tous les champs. 1 à 20 sections, une par ligne. heading | Titre, text | Texte ou kpi | Libellé | Valeur. Valeurs affichées telles quelles, sans calcul ni envoi.",
+    { body: "Sous-titre", lines: "Sections" },
+  ],
+  aircraftMarker: [
+    "Repère aérien", 4,
+    { title: "Avion de démonstration", body: "jet", value: "45" },
+    "Plan personnalisé complet requis. Titre, silhouette (jet, propeller, helicopter ou drone) et cap entier de 0 à 359°. Repère statique.",
+    { body: "Silhouette", value: "Cap (°)" },
+  ],
+  flightInstruments: [
+    "Instruments de vol", 4,
+    { title: "Instruments de vol", body: "Exemple statique", lines: "5 | -10 | 45 | 1250 | 180 | -120" },
+    "Plan personnalisé complet requis. Titre, légende et une ligne de six entiers. Assiette (±90°) | Roulis (±180°) | Cap (0 à 359°) | Altitude (−9999 à 99999 m) | Vitesse air (0 à 9999 km/h) | Vitesse verticale (±9999 m/min). Aucune connexion.",
+    { body: "Légende", lines: "Relevé" },
+  ],
+  audio: [
+    "Audio intégré", 1,
+    { title: "Signal", media: tone, alt: "Un son bref à 440 Hz." },
+    "WAV PCM de 1,5 Mo maximum. Décrire le son après remplacement. Le fichier et ses métadonnées sont inclus dans le projet et les exports.",
+    { media: "Audio", alt: "Description" },
+  ],
+  video: [
+    "Vidéo intégrée", 1,
+    { title: "Fondu", media: film, alt: "Un trait blanc apparaît sur un fond bleu." },
+    "WebM VP8 ou VP9 de 1,5 Mo maximum. Décrire la vidéo après remplacement. Le fichier et ses métadonnées sont inclus dans le projet et les exports.",
+    { media: "Vidéo", alt: "Description" },
+  ],
+  image: [
+    "Image intégrée", 1,
+    { title: "Formes", image: pattern, alt: "Disque bleu et carré orange", value: "288" },
+    "PNG, JPEG ou WebP local. Décrire le visuel après chaque remplacement. Largeur entière de 32 à 1600 px, limitée à l’espace disponible. Le fichier et ses métadonnées sont inclus dans le projet et les exports.",
+    { alt: "Texte alternatif", value: "Largeur (px)" },
+  ],
+  fileUploader: [
+    "Lecture de fichier local", 1,
+    { title: "Lire une note", body: "txt", value: "16" },
+    "Une extension parmi txt, md ou csv. Limite entière de 1 à 64 Kio. Texte brut UTF-8, sans envoi ni sauvegarde.",
+    { body: "Extension", value: "Limite (Kio)" },
+  ],
+  flightProfile: [
+    "Profil de vol", 4,
+    { title: "Profil de vol", lines: "Départ | 0 | 250\nMontée | 10 | 1800\nPlateau | 24 | 1800\nArrivée | 40 | 450" },
+    "2 à 50 points. Nom unique (40 caractères max.) | Minute entière croissante (0 à 99999) | Altitude entière en mètres (−9999 à 99999). Série locale sans télémétrie.",
+    { lines: "Points du profil" },
+  ],
+  relationGraph: [
+    "Graphe de relations", 4,
+    { title: "Circuit de fabrication", lines: "Atelier | fabrique | Pièce\nPièce | rejoint | Montage\nContrôle | vérifie | Montage\nMontage | livre | Dépôt" },
+    "Une ligne par relation déclarée, Source | Relation | Destination. 8 éléments et 12 liens maximum, 48 caractères par champ. Un seul sens et un seul lien par paire, sans boucle sur soi.",
+    { lines: "Liens orientés" },
+  ],
+  moonPhase: [
+    "Phase lunaire", 4,
+    { title: "Lune", value: "0.25", body: "north" },
+    "Fraction du cycle de 0 à 1 (8 décimales max.). Hémisphère north ou south. Schéma sans calcul de date.",
+    { value: "Fraction du cycle", body: "Hémisphère" },
+  ],
+  celestialBody: [
+    "Astre", 4,
+    { title: "Planète à anneaux", body: "ringed", lines: "#e5ba78", value: "-24" },
+    "Type planet, ringed, moon, star, asteroid ou black-hole. Couleur #RRGGBB. Inclinaison de −90 à 90 degrés pour ringed et black-hole, zéro sinon.",
+    { body: "Type", lines: "Couleur", value: "Inclinaison des anneaux (°)" },
+  ],
+  celestialScene: [
+    "Scène céleste", 4,
+    { title: "Archipel céleste", lines: "Orbe | star | -56 | 15 | 0 | #ffcf74\nHalo | ringed | 48 | -20 | 8 | #83ccff\nNacre | moon | 0 | 42 | -12 | #d8d1c9" },
+    "De 1 à 12 objets. Nom unique (16 caractères max.) | type (planet, ringed, moon, star, asteroid ou black-hole) | X | Y | Z | #RRGGBB. Rayon de la scène limité à 80 unités. Positions schématiques.",
+    { lines: "Objets et coordonnées" },
+  ],
+  decisionTree: [
+    "Arbre de décision", 4,
+    { title: "Choisir un atelier", lines: "Envie ? | Dessiner | Croquis\nEnvie ? | Imprimer | Gravure" },
+    "Question | Choix | Destination. Commencer par la racine, introduire chaque destination une seule fois. Deux choix ou plus par question, six nœuds maximum. Exploration locale sans exécution.",
+  ],
+  airportBoard: [
+    "Tableau des vols", 4,
+    { title: "Terminal Est", lines: "D | EX 12 | Lisbonne | 08:15 | 08:25 | A3 | Embarquement\nA | EX 34 | Montréal | 09:00 | - | - | -", body: "2026-03-16" },
+    "Exemple statique. 1 à 20 lignes sur une journée UTC. D (départ) ou A (arrivée) | Vol | Ville | Horaire | Estimation | Porte | Statut. Heures HH:MM. Saisir - si l’une des trois dernières valeurs est inconnue. Un seul numéro identique par sens.",
+    { lines: "Vols de la journée", body: "Date UTC (AAAA-MM-JJ)" },
+  ],
+  seatMap: [
+    "Plan de cabine", 4,
+    { title: "Cabine", lines: "1 | A+ | Bx | _ | C-\n2 | A+ | B+ | _ | C+", body: "simple" },
+    "Simulation locale sans réservation. Exemple 1 | A+ | Bx | _ | C-. Une ligne par rangée de 1 à 99, une lettre majuscule par place suivie de + libre, x occupée ou - bloquée. Le signe _ indique un couloir. Sans doublons, 12 rangées et 9 colonnes maximum.",
+    { lines: "Rangées et sièges", body: "Sélection (simple ou multiple)" },
+  ],
+  gantt: [
+    "Diagramme de Gantt", 4,
+    { title: "Atelier", lines: "Croquis | 2026-03-02 | 2026-03-04 | 100\nGravure | 2026-03-05 | 2026-03-08 | 40 | Croquis\nTirage | 2026-03-09 | 2026-03-09 | 0 | Gravure" },
+    "Tâche | Début | Fin exclue | Avancement de 0 à 100 | Prédécesseur facultatif déjà listé et terminé au plus tard au début prévu. Dates AAAA-MM-JJ, dates identiques pour un jalon. 12 tâches distinctes de 40 caractères, 366 jours maximum. Aucun retard déduit.",
+    { lines: "Tâches et dates" },
+  ],
+  approvalFlow: [
+    "Circuit de validation", 4,
+    { title: "Bon à tirer", lines: "Rédaction\nMaquette\nImpression" },
+    "Simulation locale sans autorisation, envoi ni sauvegarde. Deux à six fonctions distinctes de 40 caractères maximum, une par ligne, sans nom personnel ni statut.",
+    { lines: "Fonctions dans l’ordre" },
+  ],
+  wizardForm: [
+    "Formulaire par étapes", 4,
+    { title: "Préparer une séance", lines: "Atelier | Croquis | Gravure\nHoraire | Matin | Après-midi" },
+    "Deux à cinq étapes distinctes. Une ligne par étape, libellé puis deux à huit choix séparés par |. Sélections obligatoires. Récapitulatif local sans envoi ni sauvegarde.",
+  ],
+  exportButton: [
+    "Export de données", 4,
+    { title: "Liste des ateliers", body: "ateliers", lines: "Code | Atelier | Ville\n001 | Gravure | Lille\n002 | Dessin | Lyon" },
+    "Télécharge uniquement ce tableau en CSV ou JSON. En-têtes uniques puis 1 à 200 lignes de 1 à 12 champs texte séparés par |. Nom sans extension, 1 à 48 lettres latines non accentuées, chiffres, tirets ou soulignés. Commencer par une lettre ou un chiffre.",
+    { body: "Nom du fichier sans extension", lines: "Tableau à télécharger" },
+  ],
+  dataExplorer: [
+    "Explorateur de données", 4,
+    { title: "Ateliers", lines: "Code | Atelier | Ville\n001 | Gravure | Lille\n002 | Dessin | Lyon\n003 | Reliure | Paris", value: "10" },
+    "En-têtes uniques puis 1 à 200 lignes. De 2 à 12 colonnes de texte séparées par |. Tri textuel et CSV de la sélection filtrée. De 1 à 50 lignes par page.",
+    { value: "Lignes par page" },
+  ],
+  pivotTable: [
+    "Tableau croisé dynamique", 4,
+    { title: "Production", lines: "Atelier | Mois | Pièces\nNord | Mai | 12\nNord | Juin | 8\nSud | Mai | 10\nSud | Juin | 15", body: "sum" },
+    "Trois en-têtes distincts puis 1 à 200 lignes au format Groupe | Colonne | Entier de même unité (±1 milliard). 30 groupes et 12 colonnes au plus. Total est réservé. sum exige toutes les combinaisons. avg, min et max acceptent des absences.",
+    { body: "Calcul (sum, avg, min, max)" },
+  ],
+  empty: [
+    "Espace réservé", 1, { title: "Zone disponible" },
+    "Message de remplacement.",
+  ],
+  splitView: [
+    "Deux volets", 1,
+    { title: "Comparaison", lines: "Hier | 12 pièces\nAujourd’hui | 15 pièces" },
+    "Deux lignes au format Titre | Texte. Titres distincts, 80 caractères par champ.",
+  ],
+  flowDiagram: [
+    "Diagramme de flux", 2,
+    { title: "Fabrication", lines: "Plan | Découper | Pièces\nPièces | Assembler | Objet" },
+    "Simulation locale. Recommencer et Restart sont réservés. Départ | Action | Arrivée, une étape par ligne. Suite sans retour, 6 états au plus. 28 caractères par état et 36 par action.",
+  ],
+  stateMachine: [
+    "Machine à états", 2,
+    { title: "Atelier", lines: "Libre | Commencer | En cours\nEn cours | Suspendre | Pause\nPause | Reprendre | En cours\nEn cours | Terminer | Libre" },
+    "Simulation locale. Recommencer et Restart sont réservés. Départ | Action | Arrivée. Départ déjà atteint après la première ligne. Action et destination uniques par départ, sans boucle sur soi. 6 états de 28 caractères, 10 actions de 36 caractères au plus.",
+  ],
+  orgChart: [
+    "Organigramme", 2,
+    { title: "Organisation de l’atelier", lines: "Atelier | Coordination | —\nConception | Dessin | Atelier\nFaçonnage | Production | Atelier" },
+    "2 à 30 lignes au format Nom | Rôle | Parent. Noms uniques. Saisir — pour la racine en première ligne, puis le nom exact d’un parent déjà présent. 5 niveaux maximum, 48 caractères par champ.",
+  ],
+  drillDown: [
+    "Exploration par groupe", 2,
+    { title: "Points de passage", lines: "Nord | Pont | 3 km\nNord | Lac | 6 km\nSud | Col | 8 km" },
+    "1 à 100 lignes au format Groupe | Élément | Détail. Un élément unique par groupe. Respecter la casse des groupes. 80 caractères par champ.",
+  ],
+  machineStatus: [
+    "État machine déclaré", 2,
+    { title: "Ligne de conditionnement", body: "idle" },
+    "État saisi manuellement. Choisir running, idle, fault ou unknown. Aucune connexion à la machine.",
+    { body: "État déclaré" },
+  ],
+  sensorGrid: [
+    "Relevés de capteurs", 2,
+    { title: "Relevés de l’atelier", lines: "Salle | 19,5 | °C | ok\nRéserve | — | °C | offline" },
+    "1 à 12 noms uniques. Nom | Valeur décimale | Unité | État (ok, warning, error ou offline). Pour offline saisir — à la place du nombre. États déclarés, sans mesure en direct.",
+  ],
+  mapLegend: [
+    "Légende cartographique", 2,
+    { title: "Sur le sentier", lines: "Refuge | #A34728 | point\nRivière | #286CA5 | line\nForêt | #497654 | area" },
+    "1 à 20 noms uniques. Nom | Couleur #RRGGBB | Forme (point, line ou area). Légende indépendante des cartes.",
+  ],
+  treemap: [
+    "Répartition en rectangles", 2,
+    { title: "Répartition des étapes", lines: "Vallée | 5\nForêt | 3\nSommet | 2" },
+    "2 à 10 noms uniques. Nom | Quantité entière positive (jusqu’à 1 000 000). Chaque part doit représenter au moins 5 % pour rester visible.",
+  ],
   jsonEditor: [
     "Éditeur JSON",
     3,
@@ -526,6 +758,46 @@ const date = (s) =>
   /^\d{4}-\d{2}-\d{2}$/.test(s) &&
   Number.isFinite(Date.parse(s)) &&
   new Date(s).toISOString().slice(0, 10) === s;
+// Chromium may resolve decode() for a damaged IDAT and paint transparent pixels.
+// Check each PNG chunk before accepting it, including its type in the CRC-32.
+const crcTable = Uint32Array.from({ length: 256 }, (_, n) => {
+  for (let bit = 0; bit < 8; bit++) n = (n >>> 1) ^ ((n & 1) ? 0xedb88320 : 0);
+  return n;
+});
+function validPng(bytes) {
+  if (!bytes.startsWith("\x89PNG\r\n\x1a\n\x00\x00\x00\rIHDR")) return false;
+  const u32 = i => bytes.charCodeAt(i) * 0x1000000 + (bytes.charCodeAt(i + 1) << 16) +
+    (bytes.charCodeAt(i + 2) << 8) + bytes.charCodeAt(i + 3);
+  let hasData = false;
+  for (let start = 8; start + 12 <= bytes.length;) {
+    const length = u32(start);
+    const end = start + length + 8;
+    if (end + 4 > bytes.length) return false;
+    let crc = 0xffffffff;
+    for (let i = start + 4; i < end; i++)
+      crc = (crc >>> 8) ^ crcTable[(crc ^ bytes.charCodeAt(i)) & 255];
+    if ((~crc >>> 0) !== u32(end)) return false;
+    const type = bytes.slice(start + 4, start + 8);
+    if (type === "IDAT" && length) hasData = true;
+    if (type === "IEND") return hasData && !length && end + 4 === bytes.length;
+    start = end + 4;
+  }
+  return false;
+}
+
+// Container checks cannot verify the pixels or the meaning of an image.
+export function isLocalRaster(uri) {
+  const match = /^data:image\/(png|jpeg|webp);base64,([A-Za-z0-9+/]+={0,2})$/.exec(uri);
+  if (!match || match[2].length % 4 || match[2].length > 2800000) return false;
+  const bytes = atob(match[2]);
+  if (match[1] === "png") return validPng(bytes);
+  if (match[1] === "jpeg")
+    return bytes.startsWith("\xff\xd8\xff") && bytes.includes("\xff\xda") && bytes.endsWith("\xff\xd9");
+  return bytes.startsWith("RIFF") && bytes.slice(8, 15) === "WEBPVP8" &&
+    new DataView(Uint8Array.from(bytes.slice(4, 8), c => c.charCodeAt(0)).buffer)
+      .getUint32(0, true) === bytes.length - 8;
+}
+
 export function problem(x, r, num) {
   const d = essentials[x.type];
   if (!d) return "";
@@ -535,6 +807,57 @@ export function problem(x, r, num) {
     n = r.length;
   const invalid = () => d.hint || "Données invalides";
   const numeric = (a) => Number.isFinite(num(a)) && Math.abs(num(a)) <= 1e15;
+  if (k === "topNav" || k === "contextMenu") {
+    const visible = s => typeof s === "string" && s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || typeof x.lines !== "string" ||
+        /\p{Cc}/u.test(x.title + x.lines.replace(/\n/g, "")) ||
+        n < 2 || n > 12 || n !== x.lines.split("\n").length ||
+        !r.every(row => row.length === 2 && row.every(visible))) return invalid();
+    const names = r.map(([label]) => label.normalize().toLowerCase());
+    return new Set(names).size === n ? "" : invalid();
+  }
+  if (k === "offlineIndicator" || k === "signaturePad") {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    return visible(x.title) && visible(x.body) ? "" : invalid();
+  }
+  if (k === "commentThread" || k === "promptInput") {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || !visible(x.body) || typeof x.value !== "string" ||
+        !/^(0|[1-9]\d{0,3})$/.test(x.value)) return invalid();
+    return (k === "commentThread" ? v <= 3 : v >= 1 && v <= 4000) ? "" : invalid();
+  }
+  if (k === "alarmPanel" || k === "modelSelector") {
+    const visible = s => s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || /\p{Cc}/u.test(x.title + x.lines.replace(/\n/g, "")) ||
+        !n || new Set(r.map(([id]) => id.toLowerCase())).size !== n ||
+        !r.every(row => /^[a-zA-Z0-9_-]{1,40}$/.test(row[0]) && row.every(visible)))
+      return invalid();
+    if (k === "alarmPanel")
+      return n <= 30 && r.every(row => {
+        const [, severity, utc, status] = row;
+        return row.length === 5 && ["critical", "high", "medium", "low", "info"].includes(severity) &&
+          ["active", "acknowledged"].includes(status) &&
+          /^[1-9]\d{3}-\d\d-\d\dT\d\d:\d\d:\d\dZ$/.test(utc) &&
+          Number.isFinite(Date.parse(utc)) && new Date(utc).toISOString() === utc.replace("Z", ".000Z");
+      }) ? "" : invalid();
+    return n >= 2 && n <= 20 && r.every(row => row.length === 3) &&
+      r.some(([id]) => id === x.body) &&
+      new Set(r.map(([, label, provider]) => (label + "|" + provider).normalize().toLowerCase())).size === n
+      ? "" : invalid();
+  }
+  if (k === "printLayout" || k === "reportPage") {
+    const visible = s => s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (![x.title, x.body].every(s => visible(s) && !/\p{Cc}/u.test(s)) ||
+        /\p{Cc}/u.test(x.lines.replace(/\n/g, "")) || !n) return invalid();
+    if (k === "printLayout")
+      return ["portrait", "landscape"].includes(x.body) && n <= 250 &&
+        visible(x.lines) && visible(x.alt) && !/\p{Cc}/u.test(x.alt) ? "" : invalid();
+    return n <= 20 && r.every(row =>
+      row.every(visible) && (row[0] === "kpi" ? row.length === 3 :
+        ["heading", "text"].includes(row[0]) && row.length === 2)) ? "" : invalid();
+  }
   if (r.some((row) => row.some((s) => !s))) return invalid();
   if ("lines" in d.fields && !n) return invalid();
   if (
@@ -577,6 +900,268 @@ export function problem(x, r, num) {
       return invalid();
     if (k === "filterPanel" && new Set(r.map(([, category]) => category)).size > 12)
       return invalid();
+  }
+  if (k === "audio" || k === "video") {
+    if (!x.title.trim() || !x.alt.trim()) return "Titre et description du média requis.";
+    return localMedia(x.type, x.media) ? "" : invalid();
+  }
+  if (k === "aircraftMarker" || k === "flightInstruments") {
+    const visible = s => !/\p{Cc}/u.test(s) && s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || !visible(x.body)) return invalid();
+    const within = (s, min, max) => /^[+-]?\d+$/.test(s) && num(s) >= min && num(s) <= max;
+    if (k === "aircraftMarker")
+      return ["jet", "propeller", "helicopter", "drone"].includes(x.body) &&
+        within(x.value, 0, 359) ? "" : invalid();
+    const limits = [[-90, 90], [-180, 180], [0, 359], [-9999, 99999], [0, 9999], [-9999, 9999]];
+    return n === 1 && r[0].length === limits.length &&
+      limits.every(([min, max], i) => within(r[0][i], min, max)) ? "" : invalid();
+  }
+  if (k === "image") {
+    if (!x.title.trim() || !x.alt.trim() || !/^[1-9]\d{1,3}$/.test(x.value) || v < 32 || v > 1600)
+      return invalid();
+    if (!isLocalRaster(x.image)) return "Image PNG, JPEG ou WebP intégrée requise.";
+    return "";
+  }
+  if (k === "fileUploader")
+    return x.title.trim() && ["txt", "md", "csv"].includes(x.body) &&
+      /^[1-9]\d?$/.test(x.value) && v <= 64 ? "" : invalid();
+  if (k === "flightProfile") {
+    if (!x.title.trim() || n < 2 || n > 50) return invalid();
+    const seen = new Set();
+    let previous = -1;
+    for (const [i, row] of r.entries()) {
+      const [name, minute, altitude] = row;
+      const key = name.normalize("NFC").replace(/\p{Default_Ignorable_Code_Point}/gu, "")
+        .trim().replace(/\s+/gu, " ").toLowerCase();
+      if (row.length !== 3 || !key || [...name].length > 40 || seen.has(key) ||
+          !/^\d+$/.test(minute) || !/^-?\d+$/.test(altitude) ||
+          num(minute) <= previous || num(minute) > 99999 ||
+          num(altitude) < -9999 || num(altitude) > 99999)
+        return "Point " + (i + 1) + " · " + invalid();
+      seen.add(key);
+      previous = num(minute);
+    }
+    return "";
+  }
+  if (k === "relationGraph") {
+    if (!x.title.trim() || n > 12) return invalid();
+    const nodes = new Map(), pairs = new Set();
+    for (const row of r) {
+      if (row.length !== 3 || row.some(s => s.length > 48 || !/[\p{L}\p{N}]/u.test(s))) return invalid();
+      const [from, , to] = row;
+      for (const name of [from, to]) {
+        const id = name.normalize("NFC").toLowerCase().replace(/\s+/g, " ");
+        if (nodes.has(id) && nodes.get(id) !== name) return invalid();
+        nodes.set(id, name);
+      }
+      // Opposite arrows would cover the same segment in this SVG.
+      const key = JSON.stringify([from, to].sort());
+      if (from === to || pairs.has(key) || nodes.size > 8) return invalid();
+      pairs.add(key);
+    }
+    return "";
+  }
+  if (["moonPhase", "celestialBody", "celestialScene"].includes(k)) {
+    if (!x.title.trim()) return invalid();
+    const decimal = s => /^-?\d+(?:[.,]\d+)?$/.test(s) && numeric(s);
+    const color = s => /^#[0-9a-f]{6}$/i.test(s);
+    const kind = s => ["star", "planet", "ringed", "moon", "asteroid", "black-hole"].includes(s);
+    if (k === "moonPhase")
+      return /^(0([.,]\d{1,8})?|1([.,]0{1,8})?)$/.test(x.value) &&
+        ["north", "south"].includes(x.body) ? "" : invalid();
+    if (k === "celestialBody")
+      return n === 1 && r[0].length === 1 && color(r[0][0]) && kind(x.body) &&
+        decimal(x.value) && Math.abs(v) <= 90 &&
+        (!v || x.body === "ringed" || x.body === "black-hole") ? "" : invalid();
+    const names = new Set(), points = new Set();
+    if (n > 12) return invalid();
+    for (const row of r) {
+      const [name, type, a, b, c, tint] = row;
+      const coords = [a, b, c];
+      const id = name.normalize("NFC").toLowerCase();
+      if (row.length !== 6 || name.length > 16 || names.has(id) || !kind(type) ||
+          !color(tint) || !coords.every(decimal)) return invalid();
+      const xyz = coords.map(num);
+      if (Math.hypot(...xyz) > 80 || points.has(xyz.join("|"))) return invalid();
+      names.add(id);
+      points.add(xyz.join("|"));
+    }
+    return "";
+  }
+  if (k === "pivotTable" || k === "dataExplorer" || k === "exportButton") {
+    const fold = s => s.normalize("NFC").toLowerCase();
+    const headers = r[0];
+    const width = headers.length;
+    if (n < 2 || n > 201 || r.some(row => row.length !== width) ||
+        new Set(headers.map(fold)).size !== width) return invalid();
+    if (k === "exportButton") {
+      if (!/^[A-Za-z0-9][A-Za-z0-9_-]{0,47}$/.test(x.body) ||
+          /^(con|prn|aux|nul|com[1-9]|lpt[1-9])$/i.test(x.body)) return invalid();
+      if (width > 12 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(x.lines) ||
+          headers.some(h => ["__proto__", "constructor", "prototype"].includes(fold(h)))) return invalid();
+      return "";
+    }
+    if (k === "dataExplorer") {
+      return width >= 2 && width <= 12 && /^[1-9]\d?$/.test(x.value) && v <= 50 ? "" : invalid();
+    }
+    if (width !== 3 || !["sum", "avg", "min", "max"].includes(x.body) ||
+        headers.some(h => fold(h) === "total")) return invalid();
+    const groups = new Map(), columns = new Map(), pairs = new Set();
+    function register(axis, label) {
+      const key = fold(label);
+      if (key === "total" || (axis.has(key) && axis.get(key) !== label)) return false;
+      axis.set(key, label);
+      return true;
+    }
+    for (const [group, column, value] of r.slice(1)) {
+      if (!register(groups, group) || !register(columns, column) ||
+          !/^[+-]?\d+$/.test(value) || Math.abs(Number(value)) > 1e9) return invalid();
+      pairs.add(JSON.stringify([group, column]));
+    }
+    if (groups.size > 30 || columns.size > 12) return invalid();
+    // Core's sum displays zero for absent cells. Never infer a zero observation.
+    if (x.body === "sum" && groups.size * columns.size !== pairs.size)
+      return "Somme impossible avec des couples absents. Compléter les mesures sans inventer de zéro.";
+    return "";
+  }
+  if (k === "airportBoard") {
+    const clock = /^(?:[01]\d|2[0-3]):[0-5]\d$/;
+    const seen = new Set();
+    if (!date(x.body) || x.body.startsWith("0000") || n > 20) return invalid();
+    for (const row of r) {
+      if (row.length !== 7) return invalid();
+      const [way, number, city, time, estimate, gate, status] = row;
+      const key = way + number.toUpperCase().replace(/\s/g, "");
+      if (!["A", "D"].includes(way) || !/^[a-z0-9]+(?: [a-z0-9]+)*$/i.test(number) ||
+          number.length > 12 || seen.has(key) || city === "-" || city.length > 40 ||
+          !clock.test(time) || (estimate !== "-" && !clock.test(estimate)) ||
+          gate.length > 12 || status.length > 40) return invalid();
+      seen.add(key);
+    }
+    return "";
+  }
+  if (k === "seatMap") {
+    if (!["simple", "multiple"].includes(x.body) || n > 12 || new Set(r.map(row => row[0])).size !== n)
+      return invalid();
+    for (const [id, ...cells] of r) {
+      if (!/^[1-9]\d?$/.test(id) || cells.length > 9) return invalid();
+      const labels = new Set();
+      for (const cell of cells) {
+        if (cell === "_") continue;
+        if (!/^[A-Z][+x-]$/.test(cell) || labels.has(cell[0])) return invalid();
+        labels.add(cell[0]);
+      }
+      if (!labels.size) return invalid();
+    }
+    return "";
+  }
+  if (k === "gantt") {
+    const seen = new Set(), ends = new Map();
+    if (n > 12) return invalid();
+    for (const [label, start, end, progress, previous, extra] of r) {
+      const key = label.normalize("NFC").toLowerCase();
+      if (extra !== undefined || label.length > 40 || seen.has(key) ||
+          !date(start) || !date(end) || end < start ||
+          !/^\d{1,3}(?:[.,]\d{1,2})?$/.test(progress) || num(progress) > 100 ||
+          (previous && (!ends.has(previous) || ends.get(previous) > start))) return invalid();
+      seen.add(key);
+      ends.set(label, end);
+    }
+    const span = Math.max(...r.map(row => Date.parse(row[2]))) - Math.min(...r.map(row => Date.parse(row[1])));
+    return span <= 366 * 86400000 ? "" : invalid();
+  }
+  if (k === "approvalFlow") {
+    const roles = r.map(([role]) => role.normalize("NFC").toLowerCase());
+    return n >= 2 && n <= 6 && new Set(roles).size === n &&
+      r.every(row => row.length === 1 && row[0].length <= 40)
+      ? "" : invalid();
+  }
+  if (k === "wizardForm") {
+    const distinct = labels => new Set(labels.map(s => s.normalize("NFC").toLowerCase())).size === labels.length;
+    return n >= 2 && n <= 5 && distinct(r.map(row => row[0])) &&
+      r.every(([label, ...choices]) => label.length <= 28 && choices.length >= 2 &&
+        choices.length <= 8 && distinct(choices) && choices.every(s => s.length <= 60))
+      ? "" : invalid();
+  }
+  if (["splitView", "flowDiagram", "stateMachine", "decisionTree"].includes(k)) {
+    const fold = s => s.normalize("NFC").toLowerCase();
+    if (k === "splitView") {
+      if (n !== 2 || r.some(row => row.length !== 2 || row.some(s => s.length > 80)) ||
+          fold(r[0][0]) === fold(r[1][0])) return invalid();
+      return "";
+    }
+    if (n > 10 || r.some(row => row.length !== 3)) return invalid();
+    const reached = new Map(), outgoing = new Map();
+    for (const [i, [from, action, to]] of r.entries()) {
+      if (["recommencer", "restart"].includes(fold(action))) return invalid();
+      if (from.length > 28 || to.length > 28 || action.length > 36) return invalid();
+      if (!i) reached.set(fold(from), from);
+      if (reached.get(fold(from)) !== from || from === to ||
+          (reached.has(fold(to)) && reached.get(fold(to)) !== to)) return invalid();
+      if (k === "decisionTree" && reached.has(fold(to))) return invalid();
+      if (k === "flowDiagram" && (reached.has(fold(to)) || (i && r[i-1][2] !== from)))
+        return invalid();
+      const edges = outgoing.get(from) || [];
+      if (edges.some(edge => edge.to === to || fold(edge.action) === fold(action)))
+        return invalid();
+      edges.push({ action, to });
+      outgoing.set(from, edges);
+      reached.set(fold(to), to);
+    }
+    if (k === "decisionTree" && [...outgoing.values()].some(edges => edges.length < 2))
+      return invalid();
+    return reached.size <= 6 ? "" : invalid();
+  }
+  if (k === "orgChart" || k === "drillDown") {
+    const org = k === "orgChart";
+    if (n > (org ? 30 : 100) || (org && n < 2) ||
+        r.some(row => row.length !== 3 || row.some(s => s.length > (org ? 48 : 80))))
+      return invalid();
+    const fold = s => s.normalize("NFC").toLowerCase();
+    const names = new Set();
+    if (org) {
+      // Requiring the parent first rules out orphans and cycles without recursion.
+      const depths = new Map([["—", 0]]);
+      for (const [name, , parent] of r) {
+        if (name === "—" || names.has(fold(name)) || !depths.has(parent) ||
+            (parent === "—" && names.size) || depths.get(parent) >= 5)
+          return invalid();
+        depths.set(name, depths.get(parent) + 1);
+        names.add(fold(name));
+      }
+    } else {
+      const groups = new Map();
+      for (const [group, item] of r) {
+        const key = JSON.stringify([group, fold(item)]);
+        const canonical = fold(group);
+        if (names.has(key) || (groups.has(canonical) && groups.get(canonical) !== group))
+          return invalid();
+        groups.set(canonical, group);
+        names.add(key);
+      }
+    }
+  }
+  if (k === "machineStatus" && !["running", "idle", "fault", "unknown"].includes(x.body))
+    return invalid();
+  if (["mapLegend", "sensorGrid", "treemap"].includes(k)) {
+    if (r.some(([name]) => name.length > 64) ||
+        new Set(r.map(([name]) => name.normalize("NFC").toLowerCase())).size !== n)
+      return invalid();
+    if (k === "mapLegend" && (n > 20 || r.some(row =>
+      row.length !== 3 || !/^#[a-fA-F0-9]{6}$/.test(row[1]) ||
+      !["point", "line", "area"].includes(row[2])))) return invalid();
+    if (k === "sensorGrid" && (n > 12 || r.some(row =>
+      row.length !== 4 || row[2].length > 24 ||
+      (row[3] === "offline" ? row[1] !== "—" :
+        !["ok", "warning", "error"].includes(row[3]) ||
+        !/^[+-]?\d{1,12}([.,]\d{1,8})?$/.test(row[1]))))) return invalid();
+    if (k === "treemap") {
+      if (n < 2 || n > 10 || r.some(row =>
+        row.length !== 2 || !/^[1-9]\d{0,6}$/.test(row[1]) || num(row[1]) > 1e6))
+        return invalid();
+      const total = r.reduce((sum, row) => sum + num(row[1]), 0);
+      if (r.some(row => num(row[1]) * 20 < total)) return invalid();
+    }
   }
   if (k === "jsonEditor") {
     try { JSON.parse(x.body); } catch { return invalid(); }

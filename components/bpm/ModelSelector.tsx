@@ -4,6 +4,8 @@ import React, { useState, useRef, useLayoutEffect } from "react";
 import { usePopupHost, usePopupEscape } from "./dialog-layer";
 import { useBpmLocale } from "./i18n";
 
+const usePopupLayout = typeof window === "undefined" ? React.useEffect : useLayoutEffect;
+
 const STRINGS = {
   fr: {
     selectModel: "Sélectionner un modèle",
@@ -73,21 +75,26 @@ export function ModelSelector({
     if (!acc[m.provider]) acc[m.provider] = [];
     acc[m.provider].push(m);
     return acc;
-  }, {});
+  }, Object.create(null));
 
-  useLayoutEffect(() => {
+  usePopupLayout(() => {
     const view = triggerRef.current?.ownerDocument.defaultView;
     if (!open || !view) return;
     const update = () => {
       if (!triggerRef.current) return;
       const rect = triggerRef.current.getBoundingClientRect();
-        setDropdownStyle({
+      const width = Math.min(400, Math.max(280, rect.width), view.innerWidth - 16);
+      const above = rect.top - 12;
+      const below = view.innerHeight - rect.bottom - 12;
+      const flip = below < 320 && above > below;
+      setDropdownStyle({
           position: "fixed",
-          top: rect.bottom + 4,
-          left: rect.left,
-          minWidth: Math.max(280, rect.width),
-          maxWidth: Math.min(400, view.innerWidth - rect.left - 16),
-          maxHeight: Math.min(320, view.innerHeight - rect.bottom - 16),
+          ...(flip ? { bottom: view.innerHeight - rect.top + 4 } : { top: rect.bottom + 4 }),
+          left: Math.max(8, Math.min(rect.left, view.innerWidth - width - 8)),
+          width,
+          boxSizing: "border-box",
+          overflowWrap: "anywhere",
+          maxHeight: Math.max(0, Math.min(320, flip ? above : below)),
           overflowY: "auto",
           overflowX: "hidden",
           border: "1px solid var(--bpm-border)",
@@ -142,9 +149,12 @@ export function ModelSelector({
                 {list.map((m) => (
                   <button
                     key={m.id}
+                    aria-label={m.label + " · " + provider}
+                    aria-pressed={m.id === selected}
                     type="button"
                     onClick={() => {
                       onChange(m.id);
+                      button.current?.focus();
                       setOpen(false);
                     }}
                     style={{
@@ -210,7 +220,7 @@ export function ModelSelector({
     <div
       ref={triggerRef}
       className={className ? `bpm-model-selector ${className}`.trim() : "bpm-model-selector"}
-      style={{ position: "relative", display: "inline-block" }}
+      style={{ position: "relative", display: "inline-block", maxWidth: "100%" }}
     >
       <button
         type="button"
@@ -228,7 +238,7 @@ export function ModelSelector({
           color: "var(--bpm-text)",
           fontSize: "var(--bpm-font-size-base)",
           cursor: "pointer",
-          minWidth: 180,
+          minWidth: "min(180px, 100%)", maxWidth: "100%", overflowWrap: "anywhere",
         }}
       >
         <span style={{ flex: 1, textAlign: "left" }}>

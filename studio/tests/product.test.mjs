@@ -236,3 +236,33 @@ test("Une page composée conserve le titre et masque seulement son doublon", () 
   p.pages[0].blocks[1].title = "Le détail";
   assert.doesNotMatch(render(p), /<section hidden="" class="mast">/);
 });
+
+test("syncStatus · simulation FR/EN et reprise du format historique", () => {
+  const cases = [
+    ["local", "Sur cet appareil", "On this device"],
+    ["queued", "En attente de synchronisation", "Waiting to sync"],
+    ["syncing", "Synchronisation…", "Syncing…"],
+    ["synced", "Synchronisé", "Synced"],
+    ["failed", "Échec de synchronisation", "Sync failed"],
+  ];
+  for (const en of [false, true]) {
+    const p = sample("app", en);
+    const item = block("syncStatus");
+    p.pages[0].blocks = [item];
+    for (const [state, fr, english] of cases) {
+      item.state = state;
+      const html = render(p, p.pages[0].id);
+      assert.ok(html.includes('role="status">' + (en ? english : fr) + "</span>"));
+      assert.ok(html.includes(en ? "no connected service" : "aucun service connecté"));
+      assert.doesNotMatch(html, /Réessayer|Retry/);
+    }
+    delete item.state;
+    const before = JSON.stringify(p);
+    assert.ok(render(validate(p), p.pages[0].id).includes(en ? cases[0][2] : cases[0][1]));
+    assert.equal(JSON.stringify(p), before);
+    for (const state of ["", "synced ", "SYNCED", "constructor", null, 1, false]) {
+      item.state = state;
+      assert.throws(() => validate(p), /Simulation sans service/);
+    }
+  }
+});

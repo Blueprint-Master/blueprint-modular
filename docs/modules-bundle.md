@@ -43,6 +43,10 @@ python3 -m bpm.webhooks --db /var/lib/modular/events.sqlite tick
 python3 -m bpm.scheduled_exports --db /var/lib/modular/exports.sqlite tick --reports /srv/rapports
 ```
 
+Les exports utilisent le fuseau IANA de chaque planification. `daily` reste actif sept jours sur sept. `weekdays` couvre le lundi au vendredi, jours fériés compris. `weekly` vise le lundi et `monthly` le premier jour du mois, même le week-end. Lors de la création ou de la reprise, une échéance encore à venir aujourd’hui est retenue. À l’heure exacte, la prochaine occurrence est choisie. Le simulateur utilise le fuseau du navigateur et ne déclenche aucun envoi.
+
+Pour utiliser `weekdays`, vérifier d’abord que le worker, la console et l’API sont de la même révision. Un ancien worker ne reconnaît pas cette valeur. Les planifications `daily` existantes restent inchangées.
+
 Les intégrations Webhooks sont définies avec la commande `subscribe` et alimentées par le producteur métier. L’onglet montre les abonnements et les 100 dernières tentatives, leur réponse HTTP et la prochaine reprise. Pour les exports, publier les rapports indiqués dans `/srv/rapports` ou utiliser le fournisseur Python documenté. L’onglet permet de programmer, suspendre, reprendre ou demander un envoi immédiat. **Actualiser** relit les 100 derniers reçus individuels. « Accepté par le relais SMTP » confirme la soumission au relais. Un envoi incertain se rapproche avec le journal du relais avant toute nouvelle soumission.
 
 ## Vérifier la version servie
@@ -101,3 +105,16 @@ L’application Next.js utilise PostgreSQL. Les modules Python s’installent av
 | Multi-langue | Charger des dictionnaires, interpoler et formater les valeurs avec repli par clé | React, entrée `./i18n` |
 | Catalogue produits | Gérer une variante et réconcilier deux demandes sur la dernière unité en stock | Python, SQLite |
 | Journal d’audit | Relire l’historique d’une tâche supprimée ou exporter des événements métier | Application et Python |
+
+## Vérifier ensemble les trois paquets avant diffusion
+
+Deux compilations successives peuvent conserver les mêmes numéros de version et proposer des composants différents. Garder le dossier `application` extrait du ZIP et les sorties locales de la compilation web, du Core et du moteur Python. Utiliser Python 3.9 ou ultérieur. Depuis ce dossier, définir `DIST` comme chemin absolu du répertoire contenant un seul ZIP versionné, une seule roue et un seul paquet npm issus de cette compilation.
+
+```bash
+python3 scripts/verify-module-distributions.py "$DIST"/blueprint-modules-v*.zip "$DIST"/*.whl "$DIST"/*.tgz
+python3 scripts/test-module-distributions.py "$DIST"/blueprint-modules-v*.zip "$DIST"/*.whl "$DIST"/*.tgz
+```
+
+Depuis un autre répertoire, indiquer le chemin des scripts et ajouter `--application /chemin/vers/application` aux commandes. La première compare les entrées et les documents des modules, les sources des composants et de Studio, les fichiers de distribution Core, le moteur Python embarqué et le catalogue Studio. La seconde vérifie que des copies volontairement incomplètes ou incohérentes sont refusées avec et sans optimisation Python. Elle utilise un répertoire temporaire et des liens symboliques locaux. En cas d’écart, retrouver les sorties du même build ou reconstruire les trois paquets dans un répertoire propre.
+
+Ces comparaisons vérifient la cohérence avec les fichiers locaux. Elles ne garantissent ni la provenance des paquets, ni le fonctionnement des services, ni la réussite de chaque parcours utilisateur.

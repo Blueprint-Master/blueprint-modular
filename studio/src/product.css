@@ -414,6 +414,7 @@ th button {
   font-weight: inherit;
 }
 main.extension {
+  --pad: clamp(16px, 5vw, 20px);
   max-width: 520px;
 }
 .desktop {
@@ -528,6 +529,20 @@ hr {
     animation: none !important;
     transition: none !important;
   }
+}
+.storage-warning {
+  padding: 0.75em 1em;
+  margin-bottom: 1em;
+  border-inline-start: 4px solid var(--accent);
+  background: var(--soft);
+  color: var(--text);
+}
+main > .storage-warning {
+  margin: 1em var(--pad);
+}
+.entries button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
 }
 .entries form {
   margin-bottom: 1.3em;
@@ -949,3 +964,426 @@ fieldset button {
 .essential .bpm-treeview [aria-expanded] {
   font-size: 1rem;
 }
+.ui_machineStatus .essential,
+.ui_sensorGrid .essential {
+  --bpm-radius: var(--radius, 12px);
+  --bpm-success: color-mix(in srgb, #168353 70%, var(--text));
+  --bpm-warning: color-mix(in srgb, #ad640a 70%, var(--text));
+  --bpm-error: color-mix(in srgb, #c23833 70%, var(--text));
+}
+.ui_treemap .essential {
+  --bpm-accent-soft: color-mix(in srgb, var(--accent) 18%, var(--paper));
+}
+.ui_treemap .essential ol {
+  margin: 0;
+  padding-inline-start: 1.5em;
+}
+.ui_mapLegend .essential span[aria-hidden] {
+  flex-shrink: 0;
+  outline: 1px solid var(--bpm-border);
+}
+@media (prefers-reduced-motion: reduce) {
+  .ui_machineStatus .essential span[aria-hidden] {
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+.ui_treemap .essential svg text {
+  font-size: 18px;
+  font-weight: 600;
+  transform: translateY(5px);
+}
+.ui_treemap .essential svg g:nth-child(even) rect {
+  fill: color-mix(in srgb, var(--accent) 8%, var(--paper));
+}
+.ui_mapLegend .essential section > strong {
+  font-size: 1.35em;
+  font-weight: 500;
+}
+
+.ui_drillDown .essential,
+.ui_orgChart .essential {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.ui_drillDown .bpm-drilldown-panel tr[role="button"]:is(:hover, :focus-visible) {
+  background: color-mix(in srgb, var(--bpm-accent) 10%, transparent);
+  outline: 2px solid var(--bpm-accent);
+  outline-offset: -2px;
+}
+.ui_orgChart .bpm-org-node {
+  width: min(210px, 100%);
+}
+
+.essential .split-pane,
+.essential .local-steps {
+  padding: 0.75rem;
+  overflow-wrap: anywhere;
+}
+.ui_splitView [role="separator"]:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 1px;
+}
+.essential .local-steps {
+  --bpm-border-strong: color-mix(in srgb, var(--text) 48%, var(--paper));
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr));
+  gap: 1rem;
+  background: var(--bpm-bg-secondary);
+  border-radius: var(--bpm-radius);
+}
+.local-steps [aria-current="step"] {
+  font-weight: bold;
+}
+.local-steps summary {
+  cursor: pointer;
+  text-decoration: underline;
+}
+.local-steps .steps-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.75rem;
+  justify-items: start;
+}
+.local-steps .bpm-flow-diagram svg {
+  max-width: 240px;
+}
+.local-steps svg text {
+  font-size: 15px;
+}
+.local-steps button {
+  max-width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--bpm-border-strong);
+  border-radius: var(--bpm-radius-sm);
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.local-steps .steps-actions > button:first-of-type {
+  background: var(--accent);
+  color: var(--on);
+}
+.ui_stateMachine .local-steps .steps-actions > button {
+  background: transparent;
+  color: var(--text);
+}
+
+.ui_dataExplorer .essential,
+.ui_pivotTable .essential {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  --bpm-border-strong: var(--bpm-border);
+  --bpm-accent-light: color-mix(in srgb, var(--accent) 12%, var(--paper));
+}
+.ui_dataExplorer .bpm-input-wrap {
+  min-width: 0;
+  max-width: 100%;
+}
+.ui_dataExplorer .bpm-data-explorer-toolbar button {
+  min-height: 44px;
+  padding: 8px 12px;
+  border: 1px solid var(--bpm-border);
+  border-radius: var(--bpm-radius-sm);
+}
+.ui_dataExplorer .essential :is(td, th) { min-width: 5rem; }
+.ui_pivotTable .essential :is(td, th) {
+  min-width: 4rem;
+}
+
+.essential .guided {
+  --bpm-radius: var(--radius, 12px);
+  --bpm-radius-sm: 8px;
+  --bpm-error: var(--text);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.guided > button {
+  justify-self: start;
+  border: 1px solid var(--bpm-border);
+  border-radius: var(--bpm-radius-sm);
+  padding: 8px 16px;
+  color: var(--text);
+}
+.guided button:disabled { cursor: default; }
+.guided > button:disabled { opacity: 0.6; }
+.guided [role="status"], .guided [role="alert"] { font-weight: 650; }
+.guided .bpm-wizard-form {
+  width: 100%;
+  min-width: 0;
+}
+.guided .bpm-stepper {
+  flex-wrap: nowrap;
+  align-items: flex-start;
+}
+.guided .bpm-stepper > div:has(button) { flex: 1; text-align: center; }
+.guided .bpm-stepper > div:not(:has(button)) { flex: 0 0 12px !important; }
+.guided .bpm-stepper button {
+  min-width: 44px !important;
+  min-height: 44px;
+  border: 1px solid;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+}
+.guided .bpm-stepper button:after { content: none; }
+.guided .bpm-stepper button + div { min-width: 0 !important; max-width: 100%; }
+.guided fieldset { border: 0; }
+.guided legend { font-weight: 600; padding: 8px 0; }
+.guided fieldset label, .guided dl div {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  min-height: 46px;
+  border-bottom: 1px solid var(--line);
+}
+.guided fieldset label { cursor: pointer; }
+.guided input[type="radio"] { flex: none; height: 20px; accent-color: var(--accent); }
+.guided dl div { justify-content: space-between; }
+.guided dd { margin: 0; font-weight: 600; }
+.guided .bpm-wizard-form > div:last-child { flex-wrap: wrap; gap: 8px; }
+@media (prefers-reduced-motion: reduce) {
+  .guided .bpm-wizard-step-body, .guided .bpm-stepper-current-dot { animation: none !important; }
+}
+.guided .bpm-wizard-form { container-type: inline-size; }
+@container (max-width: 480px) {
+  /* The current question stays visible in the legend. Keep the accessible names. */
+  .guided .bpm-stepper button + div { display: none; }
+}
+.guided .bpm-decision-branch:has(.bpm-decision-branch) {
+  border-inline-start: 2px solid var(--bpm-border);
+  padding: 8px;
+  max-width: 100%;
+}
+.guided .bpm-decision-branch { min-width: 0; }
+.guided .bpm-decision-branch button { max-width: 100%; }
+.local-approval {
+  --bpm-success: var(--accent);
+  --bpm-error: var(--text);
+  --bpm-radius-sm: var(--radius, 8px);
+  display: grid;
+  gap: 12px;
+  text-align: center;
+}
+.local-approval > p:first-child { padding: 8px; background: var(--soft); }
+.local-approval .bpm-approval-flow [aria-hidden] {
+  margin: 4px auto !important;
+  align-self: center !important;
+}
+.local-approval button { font-size: inherit !important; }
+.local-approval button:disabled { opacity: .55; cursor: default; }
+.local-approval [role="status"]:empty { margin: -6px 0; }
+.local-schedule { min-width: 0; --bpm-radius-sm: 5px; }
+.local-schedule button:is(:hover, :focus-visible) { background: var(--soft) !important; }
+.local-schedule [role="status"] { background: var(--soft); padding: 12px; margin-top: 10px; }
+
+.essential .local-board {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+  overflow-wrap: anywhere;
+}
+.local-board > label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.essential .local-board select {
+  width: auto;
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--bpm-radius, 8px);
+  border: 1px solid var(--bpm-border);
+  background: var(--bpm-surface);
+  color: var(--bpm-text-primary);
+  font: inherit;
+}
+
+.essential .local-export {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+  overflow-wrap: anywhere;
+}
+.local-export p { margin: 0; }
+.local-export details > div { max-height: 18rem; overflow: auto; }
+.local-export table { width: 100%; text-align: start; border-collapse: collapse; }
+.local-export :is(th, td) { padding: 8px; text-align: start; white-space: nowrap; border-bottom: 1px solid var(--bpm-border); }
+.local-export [role="group"] { display: flex; flex-wrap: wrap; gap: 8px; }
+.essential .local-export button,
+.essential .relations-controls button {
+  min-height: 44px;
+  padding: 10px 14px;
+  border: 1px solid var(--bpm-border);
+  border-radius: var(--bpm-radius, 8px);
+  background: var(--bpm-surface);
+  color: var(--bpm-text-primary);
+  font: inherit;
+  cursor: pointer;
+}
+.local-export summary { cursor: pointer; min-height: 44px; padding-block: 10px; }
+
+.essential .phase-disc, .essential .body-disc, .essential .sky-frame {
+  background: #060c1c;
+  border-radius: 16px;
+  color: #e2e8f0;
+  --bpm-text-primary: #e2e8f0;
+  --bpm-text-secondary: #bacbe4;
+  --bpm-border: #415579;
+  --bpm-surface: #101b33;
+}
+.essential .phase-disc, .essential .body-disc {
+  display: grid;
+  justify-items: center;
+  padding: 16px;
+  text-align: center;
+}
+.essential .phase-disc figure > svg {
+  background: transparent;
+  padding: 0;
+}
+.essential .phase-disc p { margin: 8px 0 0; color: #bacbe4; }
+.essential .sky-frame button { min-width: 44px; }
+.essential .sky-frame label { min-width: 0; }
+.essential .sky-frame svg text { fill: #e5edff; }
+
+.essential .relations { overflow-wrap: anywhere; }
+.essential .relations-controls {
+  display: flex;
+  align-items: end;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.essential .relations-controls label { display: grid; min-width: 0; gap: 4px; flex: 1 1 12rem; }
+.essential .relations-controls :is(select, button) { min-width: 0; width: 100%; min-height: 44px; }
+.essential .relations-controls button { width: auto; }
+.essential .relations [aria-hidden="true"] { max-width: 280px; margin: auto; }
+.essential .relations ul { padding-inline-start: 1.15em; }
+.essential .relations li + li { margin-top: 6px; }
+
+.essential .local-text-file pre {
+  max-height: 18rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  padding: 1rem;
+  border: 1px solid currentColor;
+  border-radius: .5rem;
+  text-align: start;
+}
+.essential .local-text-file [role="status"] { margin-block: .6rem; }
+
+.essential .flight-profile {
+  container-type: inline-size;
+  overflow-wrap: anywhere;
+}
+.essential .flight-profile > section {
+  --bpm-text-primary: #f1f5f9;
+  --bpm-text-secondary: #cbd5e1;
+  --bpm-border: #475569;
+  --bpm-surface: #101b33;
+}
+.essential .flight-profile :is(select, label) { width: 100%; min-width: 0; }
+.essential .flight-profile summary { cursor: pointer; min-height: 44px; padding-block: 12px; }
+.essential .flight-profile svg [role="button"]:focus-visible circle:last-child {
+  stroke: white; stroke-width: 4;
+}
+@container (max-width: 590px) {
+  .essential .flight-profile svg text { font-size: 19px; }
+  .essential .flight-profile svg g[role="button"] circle:last-child { r: 7px; }
+  .essential .flight-profile svg g[aria-pressed="true"] circle:last-child { r: 12px; }
+}
+
+.essential .local-media {
+  display: block;
+  width: 100%;
+  max-height: 60vh;
+  margin-bottom: .5em;
+}
+
+.ui_printLayout .bpm-print-header-block,
+.ui_reportPage .bpm-report-page > header {
+  min-height: 0;
+  padding-top: 0;
+}
+.ui_reportPage .bpm-report-page > header > div {
+  min-width: 0;
+}
+.ui_printLayout .essential,
+.ui_reportPage .essential {
+  overflow-wrap: anywhere;
+}
+@media print {
+  main:has(> .ui_printLayout),
+  .ui_printLayout .essential {
+    display: block;
+    min-height: 0;
+  }
+  section.ui_printLayout {
+    margin: 0;
+    padding: 0;
+  }
+}
+
+.essential :is(.local-thread, .local-prompt) {
+  overflow-wrap: anywhere;
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.essential :is(.local-thread, .local-prompt) :is(div, span, time, textarea) {
+  min-width: 0;
+  max-width: 100%;
+}
+.essential :is(.local-thread, .local-prompt) button { min-height: 44px; }
+.essential .local-prompt [role="status"] p { white-space: pre-wrap; }
+.essential .local-prompt .bpm-prompt-input:focus-within {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+}
+
+.essential :is(.local-nav, .local-menu) {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.essential .local-nav :is(nav, nav > div, ul, li, button) {
+  min-width: 0;
+  max-width: 100%;
+  padding: 0;
+}
+.essential .local-nav ul {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 0;
+  list-style: none;
+}
+.essential .local-nav nav button,
+.essential .local-menu button[aria-haspopup] {
+  border-radius: var(--bpm-radius-md);
+  padding: 8px 12px;
+  background: var(--soft);
+  white-space: normal;
+  min-height: 44px;
+}
+.essential .local-nav nav button[aria-pressed="true"]::after { left: 0; }
+.essential .local-menu [role="menu"] {
+  border-radius: var(--bpm-radius-md);
+  box-shadow: 0 8px 28px rgb(0 0 0 / 16%);
+}
+.essential .local-menu [role="menuitem"]:focus-visible { outline-offset: -3px; }
+.essential :is(.local-nav, .local-menu) [role="status"] { margin-top: 16px; }
+.essential :is(.local-nav, .local-menu) p { margin: 4px 0 0; }
+
+.essential .network-advice {
+  overflow-wrap: anywhere;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.essential .network-advice p { margin: 0; }

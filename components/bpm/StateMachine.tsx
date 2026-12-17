@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
+import { useBpmLocale } from "./i18n";
 
 /**
  * @component bpm.stateMachine
@@ -51,6 +52,7 @@ export function StateMachine({
   height = 420,
   className = "",
 }: StateMachineProps) {
+  const en = useBpmLocale() === "en";
   const cx = width / 2;
   const cy = height / 2;
   const r = Math.min(width, height) * 0.36;
@@ -73,7 +75,8 @@ export function StateMachine({
         viewBox={`0 0 ${width} ${height}`} width={width}
         height={height}
         style={{ maxWidth: "100%", height: "auto", background: "var(--bpm-bg-secondary)", borderRadius: "var(--bpm-radius)" }}
-        aria-label="Machine à états"
+        role="img"
+        aria-label={en ? "State machine" : "Machine à états"}
       >
         {transitions.map((t, i) => {
           const a = pos.get(t.from);
@@ -155,7 +158,7 @@ export function StateMachine({
             overflow: "auto",
           }}
         >
-          <strong style={{ color: "var(--bpm-text-primary)" }}>Historique :</strong>{" "}
+          <strong style={{ color: "var(--bpm-text-primary)" }}>{en ? "History" : "Historique"}</strong>{" "}
           {history.join(" → ")}
         </div>
       )}

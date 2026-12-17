@@ -53,17 +53,25 @@ def verify(work):
     html.write_bytes(bpm.studio_export(plan))
     errors = []
     with sync_playwright() as pw:
-        browser = pw.chromium.launch(executable_path=os.getenv("MODULAR_TEST_CHROMIUM"))
-        page = browser.new_page(offline=True)
-        page.set_default_timeout(5000)
-        page.on("pageerror", lambda e: errors.append(str(e)))
-        page.on("request", lambda r: errors.append(r.url[:100]) if r.url.startswith("http") else None)
+        # Bound renderer lifetime on small CI machines. Keep the error list
+        # across processes and preserve each scenario's session.
+        def start_browser():
+            browser = pw.chromium.launch(executable_path=os.getenv("MODULAR_TEST_CHROMIUM"))
+            page = browser.new_page(offline=True)
+            page.set_default_timeout(5000)
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.on("request", lambda r: errors.append(r.url[:100]) if r.url.startswith("http") else None)
+            return browser, page
+
+        browser, page = start_browser()
         page.goto(html.as_uri())
         exercise(page)
         assert page.locator("header:visible").count() == 0
         assert page.get_by_text("Un exemple <em>en texte</em>", exact=True).count() == 1
         renders = blocks = 0
         for target in catalog["targets"]:
+            browser.close()
+            browser, page = start_browser()
             for start in range(0, len(controls), 15):
                 names = controls[start:start + 15]
                 batch = dict(plan, target=target, components=[dict(name=n) for n in names])
@@ -97,6 +105,8 @@ def verify(work):
                     renders += 1
                     blocks += len(names)
         print(f"{len(controls)} controls · {renders} renders · {blocks} blocks", flush=True)
+        browser.close()
+        browser, page = start_browser()
         verify_server(browser, work, plan, missing, errors)
         browser.close()
     assert not errors, errors

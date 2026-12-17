@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { hasIdentity, ListFailure, useAnalysisList } from "@/lib/documents/analysis-list";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Button, Card, Spinner } from "@/components/bpm";
@@ -9,27 +9,19 @@ import { STR } from "../strings";
 
 interface ContractDemo { id: string; originalFilename: string; status: string; }
 
+function readDemo(row: unknown): ContractDemo {
+  if (!hasIdentity(row, "originalFilename", "status", ["done"])) {
+    throw new Error("Expected an analyzed contract");
+  }
+  return row as ContractDemo;
+}
+
 export default function ContractsSimulateurPage() {
   const router = useRouter();
   const { locale } = useI18n();
   const t = STR[locale].simulator;
-  const [contracts, setContracts] = useState<ContractDemo[]>([]);
-  const [loading, setLoading] = useState(true);
-
-  useEffect(() => {
-    fetch("/api/contracts?status=done", { credentials: "include" })
-      .then((r) => (r.ok ? r.json() : []))
-      .then((data) => {
-        const list = Array.isArray(data) ? data : [];
-        setContracts(list.slice(0, 10).map((c: { id: string; originalFilename: string; status: string }) => ({
-          id: c.id,
-          originalFilename: c.originalFilename,
-          status: c.status,
-        })));
-      })
-      .catch(() => setContracts([]))
-      .finally(() => setLoading(false));
-  }, []);
+  const { rows, loading, failure, refresh } = useAnalysisList("/api/contracts?status=done", readDemo);
+  const contracts = rows.slice(0, 10);
 
   const openDemo = (id: string) => {
     router.push(`/modules/contracts/${id}`);
@@ -50,7 +42,9 @@ export default function ContractsSimulateurPage() {
         {t.intro}
       </p>
 
-      {contracts.length > 0 ? (
+      {failure ? (
+        <ListFailure failure={failure} retry={refresh} />
+      ) : contracts.length > 0 ? (
         <Card variant="outlined" title={t.availableTitle} className="mt-6">
           <ul className="space-y-2">
             {contracts.map((c) => (

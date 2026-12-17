@@ -90,10 +90,10 @@ export const applications = {
     "description": "Track bottles, record tasting notes and find a wine to serve with dinner.",
     "url": "https://nidovino.fr",
     "icon": "/product-previews/nidovino-icon.webp",
-    "image": null,
-    "iconVersion": "2.0.0",
-    "imageVersion": null,
-    "imageKind": null,
+    "image": "/product-previews/nidovino-view.webp",
+    "iconVersion": "2.0.3",
+    "imageVersion": "2.0.3",
+    "imageKind": "web-build",
     "newerBuildKnown": false,
     "iconKind": "launcher"
   },
@@ -459,10 +459,10 @@ export const applications = {
     "description": "Combine components, test your interface and export a Studio project.",
     "url": "https://app.blueprint-modular.com/studio",
     "icon": "/product-previews/modular-icon.webp",
-    "image": null,
+    "image": "/product-previews/modular-view.webp",
     "iconVersion": "1.0.4",
-    "imageVersion": null,
-    "imageKind": null,
+    "imageVersion": "2.5.0-bc7e36b",
+    "imageKind": "local-server",
     "newerBuildKnown": false,
     "iconKind": "launcher"
   }
@@ -476,6 +476,7 @@ export const rights = {
 /** @param {{imageKind: string|null, imageVersion: string|null, newerBuildKnown: boolean}} product */
 export function previewLabel(product, en = false) {
   const kind = product.imageKind === "embedded-html" ? (en ? "Embedded HTML · offline" : "HTML embarqué · hors ligne")
+    : product.imageKind === "web-build" ? (en ? "Offline web build" : "Rendu web hors ligne")
     : product.imageKind === "local-server" ? (en ? "Local server screenshot" : "Capture du serveur local")
     : (en ? "Delivered screenshot" : "Capture de livraison");
   return `${kind} ${product.imageVersion}${product.newerBuildKnown ? (en ? " · Newer build reported" : " · Version plus récente signalée") : ""}`;

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { usePopupEscape } from "./dialog-layer";
 
 export interface ContextMenuItem {
   id: string;
@@ -42,61 +43,110 @@ export function ContextMenu({
 }: ContextMenuProps) {
   const wrapRef = useRef<HTMLDivElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
-  const [open, setOpen] = useState(false);
-  const [pos, setPos] = useState({ x: 0, y: 0 });
+  const opener = useRef<HTMLElement | null>(null);
+  // A click or keyboard request follows the button. Right clicks stay at the pointer.
+  const [position, setPosition] = useState<{ x: number; y: number } | "button" | null>(null);
+  const close = useCallback(() => setPosition(null), []);
+  usePopupEscape(opener, position !== null, close);
 
-  const close = useCallback(() => setOpen(false), []);
-
-  const openAt = useCallback((clientX: number, clientY: number) => {
-    setPos({ x: clientX, y: clientY });
-    setOpen(true);
-  }, []);
+  function show(e: React.SyntheticEvent<HTMLDivElement>, at: NonNullable<typeof position>) {
+    e.preventDefault();
+    opener.current = (e.target as Element).closest<HTMLElement>("button,a[href],input,[tabindex]") ?? e.currentTarget;
+    setPosition(at);
+  }
 
   useEffect(() => {
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      const m = menuRef.current;
-      const w = wrapRef.current;
-      if (m?.contains(e.target as Node) || w?.contains(e.target as Node)) return;
-      close();
+    const menu = menuRef.current;
+    const anchor = opener.current;
+    const doc = menu?.ownerDocument;
+    const view = doc?.defaultView;
+    if (!position || !menu || !anchor || !doc || !view) return;
+    const place = () => {
+      const r = anchor.getBoundingClientRect();
+      const { offsetWidth: width, offsetHeight: height } = menu;
+      const flip = r.bottom + height + 12 > view.innerHeight && r.top > view.innerHeight - r.bottom;
+      const x = position === "button" ? r.left : position.x;
+      const y = position === "button" ? (flip ? r.top - height - 4 : r.bottom + 4) : position.y;
+      menu.style.left = Math.max(8, Math.min(x, view.innerWidth - width - 8)) + "px";
+      menu.style.top = Math.max(8, Math.min(y, view.innerHeight - height - 8)) + "px";
+      menu.style.visibility = "visible";
     };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") close();
+    place();
+    (menu.querySelector<HTMLButtonElement>("button:enabled") ?? menu).focus({ preventScroll: true });
+    const outside = (e: Event) => {
+      if (!wrapRef.current?.contains(e.target as Node)) close();
     };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(place) : null;
+    observer?.observe(menu);
+    view.addEventListener("resize", place);
+    view.addEventListener("scroll", place, true);
+    doc.addEventListener("mousedown", outside, true);
+    doc.addEventListener("pointerdown", outside, true);
+    doc.addEventListener("focusin", outside);
     return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
+      observer?.disconnect();
+      view.removeEventListener("resize", place);
+      view.removeEventListener("scroll", place, true);
+      doc.removeEventListener("mousedown", outside, true);
+      doc.removeEventListener("pointerdown", outside, true);
+      doc.removeEventListener("focusin", outside);
     };
-  }, [open, close]);
+  }, [position, close]);
 
-  const onContext = (e: React.MouseEvent) => {
-    if (triggerOn !== "contextmenu") return;
+  function onMenuKey(e: React.KeyboardEvent<HTMLDivElement>) {
+    if (e.nativeEvent.isComposing) return;
+    if (e.key === "Tab") {
+      close();
+      return;
+    }
+    const buttons = Array.from(e.currentTarget.querySelectorAll<HTMLButtonElement>("button:enabled"));
+    if (!buttons.length) return;
+    const index = buttons.indexOf(e.target as HTMLButtonElement);
+    let next;
+    switch (e.key) {
+      case "Home": next = 0; break;
+      case "End": next = buttons.length - 1; break;
+      case "ArrowUp": next = index <= 0 ? buttons.length - 1 : index - 1; break;
+      case "ArrowDown": next = (index + 1) % buttons.length; break;
+      default: return;
+    }
     e.preventDefault();
-    openAt(e.clientX, e.clientY);
-  };
-
-  const onClick = (e: React.MouseEvent) => {
-    if (triggerOn !== "click") return;
-    e.preventDefault();
-    openAt(e.clientX, e.clientY);
-  };
+    buttons[next].focus();
+  }
 
   return (
     <div ref={wrapRef} className={className} style={{ position: "relative", display: "inline-block" }}>
-      <div onContextMenu={onContext} onClick={onClick}>
+      <div
+        tabIndex={-1}
+        onContextMenu={e => {
+          if (triggerOn === "contextmenu") show(e, { x: e.clientX, y: e.clientY });
+        }}
+        onClick={e => {
+          if (triggerOn === "click") position ? close() : show(e, "button");
+        }}
+        onKeyDown={e => {
+          if (e.key === "ContextMenu" || (e.shiftKey && e.key === "F10") ||
+              (triggerOn === "click" && e.key === "ArrowDown")) show(e, "button");
+        }}
+      >
         {trigger}
       </div>
-      {open && (
+      {position && (
         <div
           ref={menuRef}
           role="menu"
+          data-bpm-popup=""
+          tabIndex={-1}
+          onKeyDown={onMenuKey}
           style={{
             position: "fixed",
-            left: pos.x,
-            top: pos.y,
-            minWidth: 160,
+            visibility: "hidden",
+            boxSizing: "border-box",
+            width: "max-content",
+            minWidth: "min(160px, 100vw - 16px)",
+            maxWidth: "calc(100vw - 16px)",
+            maxHeight: "calc(100vh - 16px)",
+            overflow: "auto",
             zIndex: 10000,
             background: "var(--bpm-surface)",
             border: "1px solid var(--bpm-border)",
@@ -110,16 +160,21 @@ export function ContextMenu({
               key={it.id}
               type="button"
               role="menuitem"
+              tabIndex={-1}
               disabled={it.disabled}
               onClick={() => {
                 if (!it.disabled) {
-                  it.onSelect?.();
                   close();
+                  opener.current?.focus({ preventScroll: true });
+                  it.onSelect?.();
                 }
               }}
               style={{
                 display: "block",
                 width: "100%",
+                boxSizing: "border-box",
+                whiteSpace: "normal",
+                overflowWrap: "anywhere",
                 textAlign: "left",
                 padding: "8px 12px",
                 border: "none",

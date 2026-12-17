@@ -1,7 +1,7 @@
 # Blueprint Modular — Agent Context File
 # Version React (@blueprint-modular/core, npm) : 0.4.3
 # Version Python (blueprint-modular, PyPI)      : 0.1.55
-# Date    : 2026-12-15
+# Date    : 2026-12-17
 # URL canonique : https://blueprint-modular.com/llms.txt
 #
 # Ce fichier est la référence machine de @blueprint-modular/core.
@@ -169,7 +169,7 @@ INTERDIT : import { bpm.modal } ou tout autre destructuring
 ```
 
 ## bpm.approvalFlow
-@component bpm.approvalFlow @description Circuit de validation multi-étapes avec approbateurs, statuts et possibilité d'approuver/rejeter avec commentaire. @example bpm.approvalFlow({ steps: [{ id: "1", approver: "Marie", status: "approved" }, { id: "2", approver: "Jean", status: "pending" }] }) @param {object} props @param {ApprovalStep[]} props.steps - Liste des étapes d'approbation. Obligatoire. @param {function} [props.onApprove] - Callback appelé lors de l'approbation (stepId, comment). Optionnel. @param {function} [props.onReject] - Callback appelé lors du rejet (stepId, comment). Optionnel. @param {"horizontal"|"vertical"} [props.direction] - Direction d'affichage. Auto si non spécifié. Optionnel. @param {boolean} [props.showCommentInput=true] - Affiche le champ commentaire. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.stepper, bpm.timeline, bpm.workflow
+@component bpm.approvalFlow @description Circuit de validation successif avec approbateurs et commentaire. Une action locale cible uniquement la première étape en attente, après approbations ou dispenses explicites, hors rejet ou état incohérent. Le service métier contrôle les droits et la persistance. @example bpm.approvalFlow({ steps: [{ id: "1", approver: "Marie", status: "approved" }, { id: "2", approver: "Jean", status: "pending" }] }) @param {object} props @param {ApprovalStep[]} props.steps - Liste des étapes d'approbation. Obligatoire. @param {function} [props.onApprove] - Callback appelé lors de l'approbation (stepId, comment). Optionnel. @param {function} [props.onReject] - Callback appelé lors du rejet (stepId, comment). Optionnel. @param {"horizontal"|"vertical"} [props.direction] - Direction d'affichage. Auto si non spécifié. Optionnel. @param {boolean} [props.showCommentInput=true] - Affiche le champ commentaire. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.stepper, bpm.timeline, bpm.workflow
 @semantic role=composite frame=workflow status=proposed
 @guidance Présenter les approbateurs successifs et enregistrer leur décision avec un commentaire éventuel. Associer : bpm.statusTracker, bpm.commentThread, bpm.changelog. Éviter : Un parcours de saisie relève de bpm.wizardForm. Une validation visuelle ne confère aucun droit.
 @hint Identifier chaque étape et son responsable.
@@ -607,6 +607,7 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
   onPost*: (content: string, parentId?: string) => void | Promise<void>
   currentUser*: { id: string; name: string }
   maxDepth?: number
+  localLabels?: boolean  — Libellés pour un aperçu local. Le parent reste responsable des effets des callbacks.
   className?: string
 ```
 
@@ -909,6 +910,8 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
   columns?: ExportColumn<T>[]
   csvDelimiter?: ";" | ","
   csvBOM?: boolean
+  inline?: boolean  — Show the format choices in the document flow, without a popup.
+  protectCsvText?: boolean  — Prefix formula-like text with an apostrophe in CSV only.
   className?: string
 ```
 
@@ -1660,6 +1663,7 @@ INTERDIT : Carte cliquable : on n'ajoute JAMAIS le curseur seul. Une affordance 
 @hint Brancher la file de synchronisation utilisée par l’application. Distinguer une tentative de reprise d’une confirmation de traitement.
 ```
   demo?: boolean  — Affiche le composant même sans file (pour démo / page composants).
+  signal?: "fr" | "en"  — Afficher uniquement l’indication du navigateur dans la langue choisie, sans accéder à la file.
 ```
 
 ## bpm.orbitalSystem
@@ -1861,6 +1865,7 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
   header?: React.ReactNode
   footer?: React.ReactNode
   marginsMm?: PrintLayoutMarginsMm
+  embedded?: boolean  — In an existing document, constrain page rules to this block and avoid a nested main.
   className?: string
 ```
 
@@ -1909,6 +1914,7 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
   showTokenCount?: boolean
   minRows?: number
   maxRows?: number
+  localLabels?: boolean  — Libellés pour un aperçu local. Le parent reste responsable des effets des callbacks.
   className?: string
 ```
 
@@ -1988,7 +1994,7 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
 ```
 
 ## bpm.relationGraph
-@component bpm.relationGraph @description Graphe relationnel SVG interactif avec layouts force/grille/circulaire, zoom, panoramique et drag-and-drop des nœuds. @example bpm.relationGraph({ nodes: [{ id: "1", label: "A" }], edges: [{ from: "1", to: "2" }], layout: "force" }) @param {object} props @param {GraphNode[]} props.nodes - Liste des nœuds (id, label, width?, height?). Obligatoire. @param {GraphEdge[]} props.edges - Liste des arêtes (from, to). Obligatoire. @param {"force"|"grid"|"circular"} [props.layout="force"] - Algorithme de placement. Optionnel. @param {number} [props.width=640] - Largeur du SVG. Optionnel. @param {number} [props.height=420] - Hauteur du SVG. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.orgChart, bpm.treeview
+@component bpm.relationGraph @description Graphe relationnel SVG interactif avec layouts force/grille/circulaire, zoom, panoramique et drag-and-drop des nœuds. @example bpm.relationGraph({ nodes: [{ id: "1", label: "A" }, { id: "2", label: "B" }], edges: [{ from: "1", to: "2" }], layout: "force" }) @param {object} props @param {GraphNode[]} props.nodes - Liste des nœuds (id, label, width?, height?). Obligatoire. @param {GraphEdge[]} props.edges - Liste des arêtes (from, to). Obligatoire. @param {"force"|"grid"|"circular"} [props.layout="force"] - Algorithme de placement. Optionnel. @param {number} [props.width=640] - Largeur du SVG. Optionnel. @param {number} [props.height=420] - Hauteur du SVG. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.orgChart, bpm.treeview
 @semantic role=affichage frame=entity status=proposed
 @guidance Explorer les liens entre entités d’un réseau dont plusieurs chemins sont possibles. Associer : bpm.drawer, bpm.labelValue. Éviter : Une hiérarchie à parent unique se parcourt avec bpm.treeview.
 @hint Identifier chaque nœud et vérifier les deux extrémités de chaque lien. Prévoir une liste des relations pour les lectures précises.
@@ -2187,6 +2193,7 @@ INTERDIT : Never attach a verdict for another sample to the displayed reading.
   lineColor?: string
   className?: string
   onChangeDataUrl?: (dataUrl: string | null) => void
+  practice?: "fr" | "en"  — Dessin temporaire sans enregistrement, sérialisation ni rappel.
 ```
 
 ## bpm.skeleton

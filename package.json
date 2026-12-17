@@ -8,7 +8,7 @@
     "build": "node scripts/build-artifact.mjs && node scripts/build-studio.mjs && node scripts/generate-versions.mjs && node scripts/generate-changelog.mjs && node scripts/generate-component-examples.mjs && next build --webpack",
     "build:standalone": "node scripts/build-artifact.mjs && node scripts/build-studio.mjs && node scripts/generate-versions.mjs && node scripts/generate-changelog.mjs && node scripts/generate-component-examples.mjs && next build --webpack && bash deploy/copy-standalone-assets.sh",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint app components contexts hooks lib middleware.ts",
     "test": "vitest run",
     "postinstall": "prisma generate --schema=prisma/schema.prisma",
     "generate:changelog": "node scripts/generate-changelog.mjs",

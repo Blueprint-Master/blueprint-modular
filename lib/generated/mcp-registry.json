@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-15T13:13:06.333Z",
+  "generatedAt": "2026-12-17T07:51:33.292Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -2416,7 +2416,7 @@
       "description": "Flux de validation multi-étapes (approuvé / en attente / rejeté).",
       "category": "Affichage de données",
       "status": "uncurated",
-      "fullDescription": "Circuit de validation multi-étapes avec approbateurs, statuts et possibilité d'approuver/rejeter avec commentaire.",
+      "fullDescription": "Circuit de validation successif avec approbateurs et commentaire. Une action locale cible uniquement la première étape en attente, après approbations ou dispenses explicites, hors rejet ou état incohérent. Le service métier contrôle les droits et la persistance.",
       "props": "  steps*: ApprovalStep[]\n  onApprove?: (stepId: string, comment?: string) => void\n  onReject?: (stepId: string, comment?: string) => void\n  direction?: \"horizontal\" | \"vertical\"\n  showCommentInput?: boolean\n  className?: string",
       "example": "bpm.approvalFlow({ steps: [{ id: \"1\", approver: \"Marie\", status: \"approved\" }, { id: \"2\", approver: \"Jean\", status: \"pending\" }] })",
       "associated": [
@@ -2442,7 +2442,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.approvalFlow approvalflow Flux de validation multi-étapes (approuvé / en attente / rejeté). Affichage de données Circuit de validation multi-étapes avec approbateurs, statuts et possibilité d'approuver/rejeter avec commentaire.   steps*: ApprovalStep[]\n  onApprove?: (stepId: string, comment?: string) => void\n  onReject?: (stepId: string, comment?: string) => void\n  direction?: \"horizontal\" | \"vertical\"\n  showCommentInput?: boolean\n  className?: string bpm.stepper bpm.timeline bpm.workflow composite workflow Présenter les approbateurs successifs et enregistrer leur décision avec un commentaire éventuel. bpm.statusTracker bpm.commentThread bpm.changelog Un parcours de saisie relève de bpm.wizardForm. Une validation visuelle ne confère aucun droit. Identifier chaque étape et son responsable. Relier onApprove et onReject au service qui vérifie les droits et persiste la décision."
+      "_haystack": "bpm.approvalFlow approvalflow Flux de validation multi-étapes (approuvé / en attente / rejeté). Affichage de données Circuit de validation successif avec approbateurs et commentaire. Une action locale cible uniquement la première étape en attente, après approbations ou dispenses explicites, hors rejet ou état incohérent. Le service métier contrôle les droits et la persistance.   steps*: ApprovalStep[]\n  onApprove?: (stepId: string, comment?: string) => void\n  onReject?: (stepId: string, comment?: string) => void\n  direction?: \"horizontal\" | \"vertical\"\n  showCommentInput?: boolean\n  className?: string bpm.stepper bpm.timeline bpm.workflow composite workflow Présenter les approbateurs successifs et enregistrer leur décision avec un commentaire éventuel. bpm.statusTracker bpm.commentThread bpm.changelog Un parcours de saisie relève de bpm.wizardForm. Une validation visuelle ne confère aucun droit. Identifier chaque étape et son responsable. Relier onApprove et onReject au service qui vérifie les droits et persiste la décision."
     },
     {
       "slug": "orgchart",
@@ -3641,7 +3641,7 @@
       "category": "IA & Spécialisés",
       "status": "uncurated",
       "fullDescription": "Zone de saisie multi-lignes pour prompts IA avec auto-resize, compteur de tokens et envoi Ctrl+Enter.",
-      "props": "  value*: string\n  onChange*: (value: string) => void\n  onSubmit*: (value: string) => void\n  placeholder?: string\n  isLoading?: boolean\n  disabled?: boolean  — Désactive la zone de saisie et l’envoi (ex. chat désactivé).\n  maxLength?: number\n  showTokenCount?: boolean\n  minRows?: number\n  maxRows?: number\n  className?: string",
+      "props": "  value*: string\n  onChange*: (value: string) => void\n  onSubmit*: (value: string) => void\n  placeholder?: string\n  isLoading?: boolean\n  disabled?: boolean  — Désactive la zone de saisie et l’envoi (ex. chat désactivé).\n  maxLength?: number\n  showTokenCount?: boolean\n  minRows?: number\n  maxRows?: number\n  localLabels?: boolean  — Libellés pour un aperçu local. Le parent reste responsable des effets des callbacks.\n  className?: string",
       "example": "bpm.promptInput({ value: prompt, onChange: setPrompt, onSubmit: handleSend, placeholder: \"Posez votre question...\", isLoading: false })",
       "associated": [
         "bpm.modelSelector",
@@ -3667,7 +3667,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.promptInput promptinput Champ de saisie pour prompt IA (auto-resize, Cmd+Enter, tokens). IA & Spécialisés Zone de saisie multi-lignes pour prompts IA avec auto-resize, compteur de tokens et envoi Ctrl+Enter.   value*: string\n  onChange*: (value: string) => void\n  onSubmit*: (value: string) => void\n  placeholder?: string\n  isLoading?: boolean\n  disabled?: boolean  — Désactive la zone de saisie et l’envoi (ex. chat désactivé).\n  maxLength?: number\n  showTokenCount?: boolean\n  minRows?: number\n  maxRows?: number\n  className?: string bpm.modelSelector bpm.streamingText saisie ai Saisir une intention pour l'IA : auto-resize, Cmd+Enter, compteur de tokens — la saisie devient le prompt. bpm.chatInterface bpm.streamingText bpm.modelSelector Champ de formulaire métier (bpm.input, bpm.textarea) ou recherche dans un référentiel (bpm.autocomplete). La valeur est envoyée à un modèle ; le budget tokens cadre la saisie."
+      "_haystack": "bpm.promptInput promptinput Champ de saisie pour prompt IA (auto-resize, Cmd+Enter, tokens). IA & Spécialisés Zone de saisie multi-lignes pour prompts IA avec auto-resize, compteur de tokens et envoi Ctrl+Enter.   value*: string\n  onChange*: (value: string) => void\n  onSubmit*: (value: string) => void\n  placeholder?: string\n  isLoading?: boolean\n  disabled?: boolean  — Désactive la zone de saisie et l’envoi (ex. chat désactivé).\n  maxLength?: number\n  showTokenCount?: boolean\n  minRows?: number\n  maxRows?: number\n  localLabels?: boolean  — Libellés pour un aperçu local. Le parent reste responsable des effets des callbacks.\n  className?: string bpm.modelSelector bpm.streamingText saisie ai Saisir une intention pour l'IA : auto-resize, Cmd+Enter, compteur de tokens — la saisie devient le prompt. bpm.chatInterface bpm.streamingText bpm.modelSelector Champ de formulaire métier (bpm.input, bpm.textarea) ou recherche dans un référentiel (bpm.autocomplete). La valeur est envoyée à un modèle ; le budget tokens cadre la saisie."
     },
     {
       "slug": "streamingtext",
@@ -4205,7 +4205,7 @@
       "category": "Affichage de données",
       "status": "uncurated",
       "fullDescription": "Fil de commentaires récursif avec réponses inline, dates relatives et profondeur configurable.",
-      "props": "  comments*: Comment[]\n  onPost*: (content: string, parentId?: string) => void | Promise<void>\n  currentUser*: { id: string; name: string }\n  maxDepth?: number\n  className?: string",
+      "props": "  comments*: Comment[]\n  onPost*: (content: string, parentId?: string) => void | Promise<void>\n  currentUser*: { id: string; name: string }\n  maxDepth?: number\n  localLabels?: boolean  — Libellés pour un aperçu local. Le parent reste responsable des effets des callbacks.\n  className?: string",
       "example": "bpm.commentThread({ comments: [...], onPost: (content, parentId) => addComment(content, parentId), currentUser: { id: \"1\", name: \"Marie\" } })",
       "associated": [
         "bpm.activityFeed",
@@ -4227,7 +4227,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.commentThread commentthread Fil de commentaires récursif avec réponses inline, dates relatives et profondeur configurable. Affichage de données Fil de commentaires récursif avec réponses inline, dates relatives et profondeur configurable.   comments*: Comment[]\n  onPost*: (content: string, parentId?: string) => void | Promise<void>\n  currentUser*: { id: string; name: string }\n  maxDepth?: number\n  className?: string bpm.activityFeed bpm.chatInterface composite event Organiser les commentaires et réponses rattachés à une même fiche ou décision. bpm.avatar bpm.approvalFlow Une suite d’événements en lecture seule relève de bpm.timeline. Conserver les identifiants de parent, les auteurs et les dates. Limiter la profondeur avec maxDepth et persister les réponses via onPost."
+      "_haystack": "bpm.commentThread commentthread Fil de commentaires récursif avec réponses inline, dates relatives et profondeur configurable. Affichage de données Fil de commentaires récursif avec réponses inline, dates relatives et profondeur configurable.   comments*: Comment[]\n  onPost*: (content: string, parentId?: string) => void | Promise<void>\n  currentUser*: { id: string; name: string }\n  maxDepth?: number\n  localLabels?: boolean  — Libellés pour un aperçu local. Le parent reste responsable des effets des callbacks.\n  className?: string bpm.activityFeed bpm.chatInterface composite event Organiser les commentaires et réponses rattachés à une même fiche ou décision. bpm.avatar bpm.approvalFlow Une suite d’événements en lecture seule relève de bpm.timeline. Conserver les identifiants de parent, les auteurs et les dates. Limiter la profondeur avec maxDepth et persister les réponses via onPost."
     },
     {
       "slug": "comparison",
@@ -4526,7 +4526,7 @@
       "category": "Interaction",
       "status": "uncurated",
       "fullDescription": "Bouton d'export avec menu déroulant pour télécharger en CSV ou JSON avec configuration BOM/délimiteur.",
-      "props": "  data*: T[] | (() => T[])\n  filename*: string\n  formats?: (\"csv\" | \"json\")[]\n  columns?: ExportColumn<T>[]\n  csvDelimiter?: \";\" | \",\"\n  csvBOM?: boolean\n  className?: string",
+      "props": "  data*: T[] | (() => T[])\n  filename*: string\n  formats?: (\"csv\" | \"json\")[]\n  columns?: ExportColumn<T>[]\n  csvDelimiter?: \";\" | \",\"\n  csvBOM?: boolean\n  inline?: boolean  — Show the format choices in the document flow, without a popup.\n  protectCsvText?: boolean  — Prefix formula-like text with an apostrophe in CSV only.\n  className?: string",
       "example": "bpm.exportButton({ data: rows, filename: \"export\", formats: [\"csv\", \"json\"], csvDelimiter: \";\" })",
       "associated": [
         "bpm.table",
@@ -4549,7 +4549,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.exportButton exportbutton Bouton d'export avec menu déroulant pour télécharger en CSV ou JSON avec configuration BOM/délimiteur. Interaction Bouton d'export avec menu déroulant pour télécharger en CSV ou JSON avec configuration BOM/délimiteur.   data*: T[] | (() => T[])\n  filename*: string\n  formats?: (\"csv\" | \"json\")[]\n  columns?: ExportColumn<T>[]\n  csvDelimiter?: \";\" | \",\"\n  csvBOM?: boolean\n  className?: string bpm.table bpm.dataExplorer action entity Télécharger un jeu de données délimité en CSV ou en JSON. bpm.table bpm.filterPanel bpm.dataExplorer Pour une sortie paginée destinée à l’impression, préférer bpm.reportPage. Limiter data aux lignes autorisées et sélectionnées. Vérifier colonnes, séparateur et encodage dans le lecteur cible."
+      "_haystack": "bpm.exportButton exportbutton Bouton d'export avec menu déroulant pour télécharger en CSV ou JSON avec configuration BOM/délimiteur. Interaction Bouton d'export avec menu déroulant pour télécharger en CSV ou JSON avec configuration BOM/délimiteur.   data*: T[] | (() => T[])\n  filename*: string\n  formats?: (\"csv\" | \"json\")[]\n  columns?: ExportColumn<T>[]\n  csvDelimiter?: \";\" | \",\"\n  csvBOM?: boolean\n  inline?: boolean  — Show the format choices in the document flow, without a popup.\n  protectCsvText?: boolean  — Prefix formula-like text with an apostrophe in CSV only.\n  className?: string bpm.table bpm.dataExplorer action entity Télécharger un jeu de données délimité en CSV ou en JSON. bpm.table bpm.filterPanel bpm.dataExplorer Pour une sortie paginée destinée à l’impression, préférer bpm.reportPage. Limiter data aux lignes autorisées et sélectionnées. Vérifier colonnes, séparateur et encodage dans le lecteur cible."
     },
     {
       "slug": "flightinstruments",
@@ -5278,7 +5278,7 @@
       "category": "Feedback",
       "status": "uncurated",
       "fullDescription": "Indicateur de statut hors ligne avec compteur de requêtes en attente et bouton de synchronisation.",
-      "props": "  demo?: boolean  — Affiche le composant même sans file (pour démo / page composants).",
+      "props": "  demo?: boolean  — Affiche le composant même sans file (pour démo / page composants).\n  signal?: \"fr\" | \"en\"  — Afficher uniquement l’indication du navigateur dans la langue choisie, sans accéder à la file.",
       "example": "bpm.offlineIndicator({ demo: false })",
       "associated": [
         "bpm.toast",
@@ -5300,7 +5300,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.offlineIndicator offlineindicator Indicateur de statut hors ligne avec compteur de requêtes en attente et bouton de synchronisation. Feedback Indicateur de statut hors ligne avec compteur de requêtes en attente et bouton de synchronisation.   demo?: boolean  — Affiche le composant même sans file (pour démo / page composants). bpm.toast bpm.statusBox feedback connector Signaler une perte de connectivité ou des opérations locales à synchroniser. bpm.toast bpm.statusBox Pour un incident du serveur avec réseau disponible, utiliser bpm.message. L’état du navigateur ne prouve pas la disponibilité du service. Brancher la file de synchronisation utilisée par l’application. Distinguer une tentative de reprise d’une confirmation de traitement."
+      "_haystack": "bpm.offlineIndicator offlineindicator Indicateur de statut hors ligne avec compteur de requêtes en attente et bouton de synchronisation. Feedback Indicateur de statut hors ligne avec compteur de requêtes en attente et bouton de synchronisation.   demo?: boolean  — Affiche le composant même sans file (pour démo / page composants).\n  signal?: \"fr\" | \"en\"  — Afficher uniquement l’indication du navigateur dans la langue choisie, sans accéder à la file. bpm.toast bpm.statusBox feedback connector Signaler une perte de connectivité ou des opérations locales à synchroniser. bpm.toast bpm.statusBox Pour un incident du serveur avec réseau disponible, utiliser bpm.message. L’état du navigateur ne prouve pas la disponibilité du service. Brancher la file de synchronisation utilisée par l’application. Distinguer une tentative de reprise d’une confirmation de traitement."
     },
     {
       "slug": "orbitalsystem",
@@ -5524,7 +5524,7 @@
       "category": "Mise en page",
       "status": "uncurated",
       "fullDescription": "Mise en page optimisée pour l'impression A4 avec en-tête, pied de page et marges personnalisables.",
-      "props": "  children*: React.ReactNode\n  orientation?: \"portrait\" | \"landscape\"\n  header?: React.ReactNode\n  footer?: React.ReactNode\n  marginsMm?: PrintLayoutMarginsMm\n  className?: string",
+      "props": "  children*: React.ReactNode\n  orientation?: \"portrait\" | \"landscape\"\n  header?: React.ReactNode\n  footer?: React.ReactNode\n  marginsMm?: PrintLayoutMarginsMm\n  embedded?: boolean  — In an existing document, constrain page rules to this block and avoid a nested main.\n  className?: string",
       "example": "bpm.printLayout({ children: <Content />, orientation: \"portrait\", header: <Logo />, footer: \"Page 1\", marginsMm: { top: 20 } })",
       "associated": [
         "bpm.invoiceTemplate",
@@ -5546,7 +5546,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.printLayout printlayout Mise en page optimisée pour l'impression A4 avec en-tête, pied de page et marges personnalisables. Mise en page Mise en page optimisée pour l'impression A4 avec en-tête, pied de page et marges personnalisables.   children*: React.ReactNode\n  orientation?: \"portrait\" | \"landscape\"\n  header?: React.ReactNode\n  footer?: React.ReactNode\n  marginsMm?: PrintLayoutMarginsMm\n  className?: string bpm.invoiceTemplate bpm.reportPage conteneur section Organiser un document imprimable au format A4 avec orientation, marges et en-têtes définis. bpm.invoiceTemplate bpm.reportPage Pour une vue de navigation interactive, employer bpm.pageLayout. Définir les marges en millimètres et contrôler les sauts de page sur les textes et tableaux les plus longs."
+      "_haystack": "bpm.printLayout printlayout Mise en page optimisée pour l'impression A4 avec en-tête, pied de page et marges personnalisables. Mise en page Mise en page optimisée pour l'impression A4 avec en-tête, pied de page et marges personnalisables.   children*: React.ReactNode\n  orientation?: \"portrait\" | \"landscape\"\n  header?: React.ReactNode\n  footer?: React.ReactNode\n  marginsMm?: PrintLayoutMarginsMm\n  embedded?: boolean  — In an existing document, constrain page rules to this block and avoid a nested main.\n  className?: string bpm.invoiceTemplate bpm.reportPage conteneur section Organiser un document imprimable au format A4 avec orientation, marges et en-têtes définis. bpm.invoiceTemplate bpm.reportPage Pour une vue de navigation interactive, employer bpm.pageLayout. Définir les marges en millimètres et contrôler les sauts de page sur les textes et tableaux les plus longs."
     },
     {
       "slug": "progressring",
@@ -5678,7 +5678,7 @@
       "status": "uncurated",
       "fullDescription": "Graphe relationnel SVG interactif avec layouts force/grille/circulaire, zoom, panoramique et drag-and-drop des nœuds.",
       "props": "  nodes*: GraphNode[]\n  edges*: GraphEdge[]\n  layout?: RelationGraphLayout\n  width?: number\n  height?: number\n  className?: string",
-      "example": "bpm.relationGraph({ nodes: [{ id: \"1\", label: \"A\" }], edges: [{ from: \"1\", to: \"2\" }], layout: \"force\" })",
+      "example": "bpm.relationGraph({ nodes: [{ id: \"1\", label: \"A\" }, { id: \"2\", label: \"B\" }], edges: [{ from: \"1\", to: \"2\" }], layout: \"force\" })",
       "associated": [
         "bpm.orgChart",
         "bpm.treeview"
@@ -5997,7 +5997,7 @@
       "category": "Interaction",
       "status": "uncurated",
       "fullDescription": "Zone de signature canvas avec export data URL PNG et boutons effacer/enregistrer.",
-      "props": "  width?: number\n  height?: number\n  lineColor?: string\n  className?: string\n  onChangeDataUrl?: (dataUrl: string | null) => void",
+      "props": "  width?: number\n  height?: number\n  lineColor?: string\n  className?: string\n  onChangeDataUrl?: (dataUrl: string | null) => void\n  practice?: \"fr\" | \"en\"  — Dessin temporaire sans enregistrement, sérialisation ni rappel.",
       "example": "bpm.signaturePad({ width: 400, height: 160, onChangeDataUrl: setSignature })",
       "associated": [
         "bpm.fileUploader",
@@ -6019,7 +6019,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.signaturePad signaturepad Zone de signature canvas avec export data URL PNG et boutons effacer/enregistrer. Interaction Zone de signature canvas avec export data URL PNG et boutons effacer/enregistrer.   width?: number\n  height?: number\n  lineColor?: string\n  className?: string\n  onChangeDataUrl?: (dataUrl: string | null) => void bpm.fileUploader bpm.image saisie entity Recueillir un tracé manuscrit et restituer son image PNG. bpm.confirmModal bpm.filePreview Pour prouver une identité ou l’intégrité d’un document, employer un service de signature adapté. Prévoir l’effacement et la reprise avant enregistrement. L’image seule ne constitue pas un contrôle d’identité."
+      "_haystack": "bpm.signaturePad signaturepad Zone de signature canvas avec export data URL PNG et boutons effacer/enregistrer. Interaction Zone de signature canvas avec export data URL PNG et boutons effacer/enregistrer.   width?: number\n  height?: number\n  lineColor?: string\n  className?: string\n  onChangeDataUrl?: (dataUrl: string | null) => void\n  practice?: \"fr\" | \"en\"  — Dessin temporaire sans enregistrement, sérialisation ni rappel. bpm.fileUploader bpm.image saisie entity Recueillir un tracé manuscrit et restituer son image PNG. bpm.confirmModal bpm.filePreview Pour prouver une identité ou l’intégrité d’un document, employer un service de signature adapté. Prévoir l’effacement et la reprise avant enregistrement. L’image seule ne constitue pas un contrôle d’identité."
     },
     {
       "slug": "skymap",

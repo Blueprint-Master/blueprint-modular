@@ -29,11 +29,12 @@ export default function ExportPlanifieDocumentationPage() {
         <code>prochainEnvoi</code>
         {t.dataModelP3}
       </p>
+      <p className="mb-4">{t.calendarRule}</p>
       <CodeBlock
         code={`{
   "rapport": "Ventes — synthèse hebdomadaire",
   "format": "PDF",            // PDF | CSV
-  "frequence": "weekly",      // daily | weekly | monthly
+  "frequence": "weekly",      // daily | weekdays | weekly | monthly
   "heure": "08:00",
   "destinataires": ["dir.commerciale@acme.fr", "ventes@acme.fr"],
   "actif": true

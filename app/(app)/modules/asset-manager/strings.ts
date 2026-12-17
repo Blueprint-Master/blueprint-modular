@@ -61,6 +61,9 @@ const fr = {
 
   // Page de redirection / sélection de domaine + hub
   hub: {
+    forbidden: "Accès refusé à la gestion de parc.",
+    unavailable: "Impossible de charger la configuration du parc.",
+    retry: "Réessayer",
     noConfigDescription: "Aucune configuration de domaine disponible.",
     configRequiredTitle: "Configuration requise",
     noDomainConfiguredPrefix: "Aucun domaine n'est configuré. Vérifiez les fichiers ",
@@ -276,6 +279,9 @@ const en: typeof fr = {
   },
 
   hub: {
+    forbidden: "Access to asset management denied.",
+    unavailable: "Could not load the asset configuration.",
+    retry: "Retry",
     noConfigDescription: "No domain configuration available.",
     configRequiredTitle: "Configuration required",
     noDomainConfiguredPrefix: "No domain is configured. Check the ",

@@ -140,6 +140,23 @@ class _MetricRef:
         return False
 
 
+def _metric_scalar(value: Any):
+    """Display-only scalars must survive a strict JSON round trip to JavaScript."""
+    from decimal import Decimal
+    import math
+    if isinstance(value, str):
+        return value if value.strip() else None
+    if isinstance(value, bool):
+        return None
+    if isinstance(value, int):
+        return str(value) if abs(value) > 2**53 - 1 else value
+    if isinstance(value, float) and math.isfinite(value):
+        return value
+    if isinstance(value, Decimal) and value.is_finite():
+        return str(value)
+    return None
+
+
 def metric(
     label: str,
     value: Any,
@@ -151,12 +168,21 @@ def metric(
     """Affiche une métrique (valeur, label, delta optionnel). Si name est fourni, la métrique peut être référencée dans le chat IA via $metric:name ou @name."""
     props: dict[str, Any] = {"label": str(label), "value": value, "delta": delta}
     if name is not None:
+        if not isinstance(name, str):
+            raise ValueError("Expected a metric name string")
         props["name"] = name
     if context is not None:
         _instrument_number(value)
         if delta is not None:
             raise ValueError("Use the comparison context alone to avoid conflicting deltas")
         props.update(_comparison(context))
+    else:
+        props["value"] = _metric_scalar(value)
+        props["delta"] = _metric_scalar(delta)
+        if props["value"] is None:
+            props.update(value="—", delta=None, unavailable="value")
+        elif delta is not None and props["delta"] is None and not isinstance(delta, str):
+            props["unavailable"] = "delta"
     _node("metric", **props)
     return _MetricRef(_current_nodes[-1])
 
