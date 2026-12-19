@@ -97,7 +97,13 @@ export default defineConfig({
      */
     {
       name: 'assert-types-self-contained',
-      closeBundle() {
+      // Rollup exécute les hooks closeBundle en parallèle par défaut. La garde
+      // doit donc attendre le hook asynchrone de vite-plugin-dts, sinon un build
+      // rapide peut contrôler dist/ avant que les déclarations soient écrites.
+      closeBundle: {
+        order: 'post',
+        sequential: true,
+        handler() {
         const distDir = resolve(__dirname, 'dist')
         const files: string[] = []
         const walk = (dir: string) => {
@@ -139,6 +145,7 @@ export default defineConfig({
               `TS résout \`react\` depuis la RACINE du dépôt, donc \`npm ci\` y est requis avant de construire le core.`,
           )
         }
+        },
       },
     },
   ],
