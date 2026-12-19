@@ -4,6 +4,7 @@
  * Build : depuis la racine du repo, avec alias @ → repo root.
  */
 import React from "react";
+import { Page, type PageProps } from "../../../components/bpm/Page";
 import { wrap } from "./wrap";
 
 import { Title } from "./StudioTitle";
@@ -237,9 +238,7 @@ export type { TableColumn } from "../../../components/bpm/Table";
 
 // --- Types locaux (Page, Title, Chat) — API explicite en objet ---
 
-export interface PageProps {
-  children: React.ReactNode;
-}
+export type { PageProps } from "../../../components/bpm/Page";
 
 export interface TitleProps {
   children: React.ReactNode;
@@ -251,21 +250,6 @@ interface ChatProps {
 }
 
 // --- Composants locaux (implémentation actuelle conservée) ---
-
-function Page({ children }: PageProps) {
-  return (
-    <div
-      style={{
-        fontFamily: "system-ui, sans-serif",
-        maxWidth: 900,
-        margin: "0 auto",
-        padding: "2rem 1rem",
-      }}
-    >
-      {children}
-    </div>
-  );
-}
 
 function Chat({
   model = "llama3.2",

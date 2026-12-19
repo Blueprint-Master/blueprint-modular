@@ -1,5 +1,6 @@
 import {
   PenTool, Wifi, PanelTopClose, MenuSquare, MessagesSquare, SquarePen, Siren, BrainCircuit, Printer, NotepadText, Compass, Navigation, AudioLines, Video,
+  BookOpen, LayoutPanelLeft, Footprints,
   PlaneTakeoff, ImagePlus, FileUp, Share2, Moon, Orbit, Telescope, Download, Plane, Armchair, ChartGantt, Stamp, GitFork, ClipboardList,
   FileSearch, TableColumnsSplit,
   Waypoints, Workflow, SeparatorVertical, RectangleHorizontal,
@@ -243,6 +244,9 @@ export const blockIcons = Object.freeze({
   ui_commandPalette: Command,
   ui_predictiveChart: ChartSpline,
   ui_invoiceTemplate: ReceiptText,
+  ui_page: BookOpen,
+  ui_pageLayout: LayoutPanelLeft,
+  ui_tour: Footprints,
   ui_masterDetail: PanelRight,
   ui_filterPanel: Filter,
   ui_button: SquareMousePointer,

@@ -139,6 +139,24 @@ function studioInfo(item) {
     if ("constraints" in result) result.constraints = "Aucune conformité juridique ou comptable, émission, paiement, envoi, signature ou archivage.";
     if ("example" in result) result.example = "bpm.invoiceTemplate({ issuer, client, lines, taxRate })";
   }
+  if (item.name === "bpm.page") {
+    result.meaning = "Conteneur de largeur bornée pour un titre et un texte locaux.";
+    if ("use" in result) result.use = "Organiser un contenu de lecture déjà fourni.";
+    if ("constraints" in result) result.constraints = "Aucune publication, navigation, injection HTML, donnée distante ni effet métier.";
+    if ("example" in result) result.example = "bpm.page({ children: contenuLocal })";
+  }
+  if (item.name === "bpm.pageLayout") {
+    result.meaning = "Structure d’application avec rubriques et contenu fournis, navigable dans la vue.";
+    if ("use" in result) result.use = "Essayer une navigation locale entre plusieurs rubriques déclarées.";
+    if ("constraints" in result) result.constraints = "Aucune route, URL, permission, compte, synchronisation ou donnée distante.";
+    if ("example" in result) result.example = "bpm.pageLayout({ items, currentItem, onNavigate, children })";
+  }
+  if (item.name === "bpm.tour") {
+    result.meaning = "Visite temporaire de cibles locales générées dans la vue.";
+    if ("use" in result) result.use = "Parcourir des explications déjà fournies et fermer la visite.";
+    if ("constraints" in result) result.constraints = "Aucun sélecteur libre, analytics, suivi, persistance, navigation ou envoi.";
+    if ("example" in result) result.example = "bpm.tour({ steps, isActive, onClose })";
+  }
   return result;
 }
 export function info(name) {
@@ -151,6 +169,18 @@ export function find(query, target) {
   // Document renderers cannot send, publish or control a printer. Do not
   // substitute an unrelated local control for the requested side effect.
   const text = String(query).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const deniedRemote = /\b(server|serveur|remote|distant\w*|api|webhook|sync\w*|synchron\w*)\b/;
+  const deniedTracking = /\b(analytics?|tracking|track\w*|suivi|mesur\w*|telemetr\w*|progression persist\w*)\b/;
+  const negated = /\b(sans|without|no)\s+(?:analytics?|tracking|track\w*|suivi|mesur\w*|server|serveur|remote|distant\w*)\b/.test(text);
+  if (/\bbpm\.page\b/.test(text) && !/\bbpm\.pagelayout\b/.test(text) &&
+      /\b(publi\w*|deploy\w*|deploi\w*|internet|online|en ligne|route|redirect\w*|html|script)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.pagelayout\b/.test(text) || /\b(application shell|app shell)\b/.test(text)) &&
+      (/\b(route|redirect\w*|url|navigation externe|external navigation)\b/.test(text) || deniedRemote.test(text)))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.tour\b/.test(text) || /\b(visite guidee|guided tour)\b/.test(text)) &&
+      !negated && (deniedTracking.test(text) || deniedRemote.test(text)))
+    return { ...r, status: "unmatched", candidates: [] };
   if (/\b(command\w*|commande\w*|palette)\b/.test(text) &&
       /\b(systeme|system|shell|terminal|process\w*|execute\w*|lancer|launch|script|api|navigation|route|redirect\w*|autorisation|permission|metier|business|server|serveur|remote|distant\w*)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
@@ -360,7 +390,7 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
-    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate"].includes(name) &&
+    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour"].includes(name) &&
         Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&

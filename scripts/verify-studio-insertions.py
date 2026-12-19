@@ -32,6 +32,7 @@ def verify(browser, host, names):
         "markdown", "transition", "nfcBadge", "free", "streamingText", "theme", "fab", "toast",
         "addressInput", "notificationCenter", "filePreview",
         "commandPalette", "predictiveChart", "invoiceTemplate",
+        "page", "pageLayout", "tour",
         "container", "treeview", "scrollContainer",
         "dataExplorer", "pivotTable",
         "decisionTree", "wizardForm", "approvalFlow", "gantt", "seatMap", "airportBoard", "exportButton",
@@ -167,6 +168,26 @@ def verify(browser, host, names):
                     settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
                 component.get_by_text("Total TTC", exact=True).wait_for()
                 component.get_by_text("378.00", exact=True).wait_for()
+            if key == "page":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                component.get_by_text(value, exact=False).first.wait_for()
+                component.get_by_text("aucune publication", exact=False).wait_for()
+            if key == "pageLayout":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                component.get_by_role("button", name="Notes", exact=True).click()
+                block.get_by_role("status").filter(has_text="notes").wait_for()
+            if key == "tour":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                component.get_by_role("button", name=value, exact=True).click()
+                component.get_by_role("button", name="Suiv.", exact=True).click()
+                component.get_by_role("button", name="Fermer", exact=True).click()
+                block.get_by_role("status").filter(has_text="Visite fermée").wait_for()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             results.append(dict(width=width, component=name, block=block.get_attribute("class").split()[0],
                                 edited=name in changed))
@@ -184,7 +205,7 @@ if __name__ == "__main__":
     catalog = json.loads((public / "atelier/catalogue.json").read_text())
     names = [c["name"] for c in catalog["components"] if c["insertable"]]
     release = json.loads((public / "atelier/release.json").read_text())
-    assert len(set(names)) == len(names) == release["insertable"] >= 158
+    assert len(set(names)) == len(names) == release["insertable"] >= 161
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(public))) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:
@@ -194,3 +215,4 @@ if __name__ == "__main__":
                 browser.close()
         finally:
             server.shutdown()
+

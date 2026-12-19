@@ -405,6 +405,58 @@ function LocalInvoice({ title, header, rows, t }) {
   </div>;
 }
 
+function LocalPage({ title, content, t }) {
+  return bpm.page({ children: <section className="local-page-content">
+    <h2>{title}</h2>
+    <p>{content}</p>
+    <small>{t("Conteneur local · aucune publication ni injection HTML",
+      "Local container · no publishing or HTML injection")}</small>
+  </section> });
+}
+
+function LocalPageLayout({ title, initial, rows, t }) {
+  const [current, navigate] = useState(initial);
+  const active = rows.find(([id]) => id === current) ?? rows[0];
+  const items = rows.map(([key, label, icon]) => ({ key, label, icon }));
+  return <div style={{ height: 480, overflow: "hidden", border: "1px solid var(--bpm-border)", borderRadius: 12 }}>
+    {bpm.pageLayout({
+      title,
+      items,
+      currentItem: active[0],
+      onNavigate: key => rows.some(([id]) => id === key) && navigate(key),
+      defaultCollapsed: false,
+      children: <section style={{ padding: 24 }}>
+        <h2>{active[1]}</h2>
+        <p>{active[3]}</p>
+        <p role="status">{t("Navigation locale", "Local navigation")} · {active[0]}</p>
+      </section>,
+    })}
+  </div>;
+}
+
+function LocalTour({ label, rows, t }) {
+  const [active, setActive] = useState(false);
+  const prefix = React.useId().replace(/:/g, "");
+  const steps = rows.map(([id, title, content]) => ({
+    target: `#${prefix}-${id}`,
+    title,
+    content,
+  }));
+  return <div className="local-tour">
+    <p>{t("Progression temporaire · aucune mesure, transmission ni navigation",
+      "Temporary progress · no measurement, transmission or navigation")}</p>
+    <button type="button" onClick={() => setActive(true)}>{label}</button>
+    <div style={{ display: "grid", gap: 12, marginTop: 16 }}>
+      {rows.map(([id, title, content]) => <section id={`${prefix}-${id}`} key={id}
+        style={{ border: "1px solid var(--bpm-border)", borderRadius: 10, padding: 16 }}>
+        <h3>{title}</h3><p>{content}</p>
+      </section>)}
+    </div>
+    {bpm.tour({ steps, isActive: active, onClose: () => setActive(false) })}
+    <p role="status">{active ? t("Visite ouverte", "Tour open") : t("Visite fermée", "Tour closed")}</p>
+  </div>;
+}
+
 export function Essential({ x, p, t }) {
   const [state, set] = useState(null);
   const d = essentials[x.type],
@@ -745,6 +797,15 @@ export function Essential({ x, p, t }) {
       case "invoiceTemplate":
         return <LocalInvoice key={JSON.stringify([label, body, x.lines])}
           title={label} header={body} rows={r} t={t} />;
+      case "page":
+        return <LocalPage key={JSON.stringify([label, body])}
+          title={label} content={body} t={t} />;
+      case "pageLayout":
+        return wrap(<LocalPageLayout key={JSON.stringify([label, body, x.lines])}
+          title={label} initial={body} rows={r} t={t} />);
+      case "tour":
+        return wrap(<LocalTour key={JSON.stringify([label, x.lines])}
+          label={label} rows={r} t={t} />);
       case "masterDetail": {
         const items = r.map(([name, description]) => ({ id: name, name, description }));
         return wrap(bpm.masterDetail({

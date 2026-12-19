@@ -107,6 +107,9 @@ import { FilePreview } from "../../../../components/bpm/FilePreview";
 import { CommandPalette } from "../../../../components/bpm/CommandPalette";
 import { PredictiveChart } from "../../../../components/bpm/PredictiveChart";
 import { InvoiceTemplate } from "../../../../components/bpm/InvoiceTemplate";
+import { Page } from "../../../../components/bpm/Page";
+import { PageLayout } from "../../../../components/bpm/PageLayout";
+import { Tour } from "../../../../components/bpm/Tour";
 
 import { Title, Title1, Title2, Title3, Title4 } from "../../../../components/bpm/Title";
 import { Text } from "../../../../components/bpm/Text";
@@ -196,6 +199,9 @@ export const bpm = {
   commandPalette: wrap(CommandPalette),
   predictiveChart: wrap(PredictiveChart),
   invoiceTemplate: wrap(InvoiceTemplate),
+  page: wrap(Page),
+  pageLayout: wrap(PageLayout),
+  tour: wrap(Tour),
   title: wrap(StudioTitle),
   button: wrap(Button),
   container: wrap(Container),

@@ -371,6 +371,27 @@ const list = {
     "Titre, puis Numéro | date AAAA-MM-JJ | TVA en pourcentage. Les deux premières lignes sont issuer | texte et client | texte, suivies de 1 à 30 lignes line | désignation | quantité positive | prix unitaire positif à deux décimales. Brouillon et calcul arithmétique locaux seulement : aucune conformité comptable ou juridique, émission, paiement, envoi ni archivage.",
     { title: "Titre", body: "Numéro, date et TVA", lines: "Parties et lignes" },
   ],
+  page: [
+    "Page de lecture locale",
+    1,
+    { title: "Carnet d’atelier", body: "Ce cadre organise un contenu local sans ajouter de publication ni de navigation." },
+    "Titre et texte local. Ce conteneur borne la largeur du contenu ; il ne publie rien, n’injecte aucun HTML et n’ajoute aucune capacité distante.",
+    { title: "Titre", body: "Contenu local" },
+  ],
+  pageLayout: [
+    "Structure d’application locale",
+    4,
+    { title: "Atelier", body: "overview", lines: "overview | Vue d’ensemble | dashboard | Les repères essentiels de la séance.\nnotes | Notes | description | Les observations restent dans cette vue.\nreview | Relecture | fact_check | Vérifier les éléments avant de continuer." },
+    "Titre, identifiant initial, puis 2 à 8 lignes : identifiant portable unique | libellé | icône Material en snake_case | contenu local. La navigation change seulement le contenu visible ; aucune route, URL, permission ni donnée distante.",
+    { title: "Titre", body: "Rubrique initiale", lines: "Rubriques locales" },
+  ],
+  tour: [
+    "Visite guidée locale",
+    4,
+    { title: "Découvrir la vue", lines: "intro | Point de départ | Cette carte présente le parcours.\ndetail | Détail | Cette carte montre une seconde étape.\nfinish | Terminer | Fermez la visite pour revenir à la vue." },
+    "Titre du bouton puis 2 à 8 lignes : identifiant portable unique | titre | explication. Les cibles sont générées dans cet exemple, sans sélecteur libre. Progression temporaire : aucune mesure, analytics, persistance, navigation ni transmission.",
+    { title: "Bouton de départ", lines: "Étapes locales" },
+  ],
   masterDetail: [
     "Liste et détail",
     4,
@@ -915,6 +936,31 @@ export function problem(x, r, num) {
     n = r.length;
   const invalid = () => d.hint || "Données invalides";
   const numeric = (a) => Number.isFinite(num(a)) && Math.abs(num(a)) <= 1e15;
+  if (["page", "pageLayout", "tour"].includes(k)) {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    const portable = s => /^[A-Za-z][A-Za-z0-9_-]{0,39}$/.test(s);
+    const canonical = s => s.normalize("NFC")
+      .replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim().replace(/\s+/gu, " ").toLowerCase();
+    if (!visible(x.title) || [...x.title].length > 80) return invalid();
+    if (k === "page")
+      return visible(x.body) && [...x.body].length <= 1200 ? "" : invalid();
+    if (n < 2 || n > 8) return invalid();
+    const ids = r.map(([id]) => id);
+    if (new Set(ids).size !== n || r.some(row => row.length !== (k === "pageLayout" ? 4 : 3)))
+      return invalid();
+    if (k === "pageLayout") {
+      const labels = r.map(([, label]) => canonical(label));
+      return ids.includes(x.body) && new Set(labels).size === n &&
+        r.every(([id, label, icon, content]) => portable(id) && visible(label) &&
+          [...label].length <= 60 && /^[a-z][a-z0-9_]{0,39}$/.test(icon) &&
+          visible(content) && [...content].length <= 500) ? "" : invalid();
+    }
+    const titles = r.map(([, title]) => canonical(title));
+    return new Set(titles).size === n && r.every(([id, title, content]) =>
+      portable(id) && visible(title) && [...title].length <= 80 &&
+      visible(content) && [...content].length <= 500) ? "" : invalid();
+  }
   if (["commandPalette", "predictiveChart", "invoiceTemplate"].includes(k)) {
     const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
       s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
