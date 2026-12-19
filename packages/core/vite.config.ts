@@ -98,13 +98,16 @@ export default defineConfig({
     {
       name: 'assert-types-self-contained',
       // Rollup exécute les hooks closeBundle en parallèle par défaut. La garde
-      // doit donc attendre le hook asynchrone de vite-plugin-dts, sinon un build
-      // rapide peut contrôler dist/ avant que les déclarations soient écrites.
-      closeBundle: {
-        order: 'post',
-        sequential: true,
-        handler() {
+      // attend donc explicitement le hook asynchrone de vite-plugin-dts : sur
+      // un runner rapide, le JavaScript peut finir bien avant les déclarations.
+      async closeBundle() {
         const distDir = resolve(__dirname, 'dist')
+        const typesEntry = resolve(distDir, 'packages/core/src/index.d.ts')
+        const deadline = Date.now() + 120_000
+        while (!existsSync(typesEntry) && Date.now() < deadline) {
+          await new Promise((resolveWait) => setTimeout(resolveWait, 100))
+        }
+
         const files: string[] = []
         const walk = (dir: string) => {
           for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -115,7 +118,6 @@ export default defineConfig({
         }
         walk(distDir)
 
-        const typesEntry = resolve(distDir, 'packages/core/src/index.d.ts')
         if (!existsSync(typesEntry)) {
           throw new Error(
             `[types] l'entrée déclarée par package.json#types est absente : ${relative(distDir, typesEntry)}`,
@@ -145,7 +147,6 @@ export default defineConfig({
               `TS résout \`react\` depuis la RACINE du dépôt, donc \`npm ci\` y est requis avant de construire le core.`,
           )
         }
-        },
       },
     },
   ],
