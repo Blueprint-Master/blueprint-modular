@@ -14,6 +14,8 @@ export interface PageProps {
   children: React.ReactNode;
 }
 
+/** Local layout frame; it intentionally owns no routing or remote effect. */
+
 export function Page({ children }: PageProps) {
   return (
     <div
