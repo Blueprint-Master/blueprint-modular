@@ -7,8 +7,8 @@ import { bpm, BpmI18nProvider } from "../src/essentials";
 import { FIXTURES } from "./fixtures";
 describe("Studio and Core share renderers", () => {
   const keys = Object.keys(bpm) as (keyof typeof bpm)[];
-  it("has exactly 137 verified mappings in the essentials entry point", () => {
-    expect(keys).toHaveLength(137);
+  it("has exactly 140 verified mappings in the essentials entry point", () => {
+    expect(keys).toHaveLength(140);
     for (const key of ["signaturePad", "offlineIndicator", "audio", "video", "aircraftMarker", "flightInstruments", "printLayout", "reportPage", "topNav", "contextMenu", "commentThread", "promptInput", "alarmPanel", "modelSelector", "flightProfile", "image", "fileUploader", "relationGraph", "moonPhase", "celestialBody", "celestialScene", "exportButton", "airportBoard", "seatMap", "gantt", "approvalFlow", "decisionTree", "wizardForm", "dataExplorer", "pivotTable", "empty", "splitView", "flowDiagram", "stateMachine", "orgChart", "drillDown", "jsonEditor", "codeEditor", "markdown", "transition", "masterDetail", "filterPanel", "machineStatus", "sensorGrid", "mapLegend", "treemap", "nfcBadge", "free", "streamingText", "theme", "fab", "toast", "addressInput", "notificationCenter", "filePreview"] as const) {
       expect(keys).toContain(key);
       expect(FIXTURES).toHaveProperty(key);
@@ -139,3 +139,4 @@ it.each([
   expect(view.getByRole("button", { name: action })).toBeTruthy();
   expect(view.getByRole("button", { name: back })).toBeTruthy();
 });
+
