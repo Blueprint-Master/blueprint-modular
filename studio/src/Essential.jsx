@@ -457,6 +457,76 @@ function LocalTour({ label, rows, t }) {
   </div>;
 }
 
+function LocalPlotly({ title, kind, height, rows, t }) {
+  const trace = {
+    type: kind === "bar" ? "bar" : "scatter",
+    ...(kind === "bar" ? {} : { mode: kind === "line" ? "lines+markers" : "markers" }),
+    x: rows.map(([label]) => label),
+    y: rows.map(([, value]) => number(value)),
+    name: title,
+  };
+  return <div className="local-plotly">
+    <p>{t("Traces fournies · aucun chargement distant, calcul prédictif ou iframe",
+      "Supplied traces · no remote loading, predictive computation or iframe")}</p>
+    {bpm.plotlyChart({
+      data: [trace], height, layout: { title: { text: title } },
+      config: { displayModeBar: false, responsive: true },
+    })}
+    <p role="status">{t("Points fournis", "Supplied points")} · {rows.length}</p>
+  </div>;
+}
+
+function LocalScheduler({ title, view, startHour, endHour, rows, t }) {
+  const [selected, select] = useState("");
+  const now = new Date();
+  const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const dateFor = day => view === "day"
+    ? new Date(now.getFullYear(), now.getMonth(), now.getDate())
+    : view === "week"
+      ? new Date(monday.getFullYear(), monday.getMonth(), monday.getDate() + number(day) - 1)
+      : new Date(now.getFullYear(), now.getMonth(), number(day));
+  const atTime = (day, time) => {
+    const date = dateFor(day), [hour, minute] = time.split(":").map(Number);
+    date.setHours(hour, minute, 0, 0);
+    return date.toISOString();
+  };
+  const resources = [...new Set(rows.map(([, , , , resource]) => resource))]
+    .map((label, index) => ({ id: String(index + 1), label }));
+  const resourceId = label => resources.find(item => item.label === label).id;
+  const events = rows.map(([day, eventTitle, start, end, resource, color], index) => ({
+    id: String(index + 1), title: eventTitle, start: atTime(day, start), end: atTime(day, end),
+    resourceId: resourceId(resource), color,
+  }));
+  return <div className="local-scheduler">
+    <h3>{title}</h3>
+    <p>{t("Agenda relatif à la période affichée · aucun compte, invitation ou synchronisation",
+      "Schedule relative to the displayed period · no account, invitation or synchronization")}</p>
+    {bpm.scheduler({
+      view, events, resources, startHour, endHour, locale: t("fr-FR", "en-US"),
+      onEventClick: event => select(`${t("Événement", "Event")} · ${event.title}`),
+      onSlotClick: (date, hour) => select(`${t("Créneau", "Slot")} · ${date.toLocaleDateString()} · ${hour}:00`),
+    })}
+    <p role="status">{selected || `${t("Événements fournis", "Supplied events")} · ${events.length}`}</p>
+  </div>;
+}
+
+function LocalSkyMap({ title, unit, height, rows, t }) {
+  const [selected, select] = useState("");
+  const points = rows.map(([id, label, ra, dec]) => ({ id, label, ra: number(ra), dec: number(dec) }));
+  return <div className="local-sky-map">
+    <p>{t("Coordonnées équatoriales fournies · aucune visibilité, position courante ou donnée distante",
+      "Supplied equatorial coordinates · no visibility, current position or remote data")}</p>
+    {bpm.skyMap({
+      title, points, raUnit: unit, height,
+      onPointClick: (_index, point) => select(point.label || point.id || ""),
+    })}
+    <p role="status">{selected
+      ? `${t("Observation choisie", "Selected observation")} · ${selected}`
+      : `${t("Observations fournies", "Supplied observations")} · ${points.length}`}</p>
+  </div>;
+}
+
 export function Essential({ x, p, t }) {
   const [state, set] = useState(null);
   const d = essentials[x.type],
@@ -645,6 +715,15 @@ export function Essential({ x, p, t }) {
               scene: { height: 360 } },
           })}
         </div>;
+      case "plotlyChart":
+        return <LocalPlotly key={JSON.stringify([label, body, x.value, x.lines])}
+          title={label} kind={body} height={v} rows={r} t={t} />;
+      case "scheduler":
+        return <LocalScheduler key={JSON.stringify([label, body, x.value, x.alt, x.lines])}
+          title={label} view={body} startHour={v} endHour={number(x.alt)} rows={r} t={t} />;
+      case "skyMap":
+        return <LocalSkyMap key={JSON.stringify([label, body, x.value, x.lines])}
+          title={label} unit={body} height={v} rows={r} t={t} />;
       case "decisionTree":
         return wrap(<GuidedChoice key={x.lines} rows={r} t={t} />);
       case "airportBoard":

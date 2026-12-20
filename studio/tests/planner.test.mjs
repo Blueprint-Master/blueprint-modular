@@ -5,8 +5,8 @@ import { core, kit, auditProduct } from "../src/engine.js";
 import { names } from "@blueprint-modular/core/selection";
 test("exact links across targets", () => {
   assert.equal(names.length, 188);
-  assert.equal(names.filter((n) => info(n).studio.insertable).length, 164);
-  assert.equal(Object.keys(kit).length, 203);
+  assert.equal(names.filter((n) => info(n).studio.insertable).length, 167);
+  assert.equal(Object.keys(kit).length, 206);
   for (const target of ["site", "app", "desktop", "extension"]) {
     const mapped = Object.values(core);
     for (let i = 0; i < mapped.length; i += 50) {
@@ -23,7 +23,6 @@ test("exact links across targets", () => {
 });
 test("no silent substitution or execution", () => {
   for (const intent of [
-    "bpm.skyMap",
     "carte",
     "bpm.something",
     "bpm.syncStatus",
@@ -41,7 +40,6 @@ test("no silent substitution or execution", () => {
     2,
   );
   for (const item of [
-    { name: "bpm.skyMap" },
     { name: "bpm.x" },
     { name: "bpm.reviewCard", fields: { onReview: "eval()" } },
     { name: "bpm.reviewCard", fields: { body: 42 } },
@@ -114,15 +112,16 @@ import { brief, readPlan } from "../src/assistant.js";
 test("Le fichier pour IA permet de composer sans client MCP", () => {
   for (const t of ["site", "desktop", "app", "extension"]) {
     const b = brief(t);
-    assert.equal(b.controls.length, 164);
+    assert.equal(b.controls.length, 167);
     const raw = JSON.stringify(b.example);
     assert.equal(readPlan(raw).project.target, t);
     assert.equal(readPlan("```json\n" + raw + "\n```").entries.length, 3);
     assert.throws(() => readPlan(JSON.stringify({ ...b.example, extra: "x" })));
-    assert.throws(() =>
+    assert.equal(
       readPlan(
         JSON.stringify({ ...b.example, components: [{ name: "bpm.skyMap" }] }),
-      ),
+      ).entries[0].name,
+      "bpm.skyMap",
     );
     assert.throws(() =>
       readPlan(

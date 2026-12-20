@@ -165,6 +165,24 @@ const list = {
     "Titre, échelle schematic ou relative, vitesse de modèle de 0,1 à 100, puis une ligne : région all ou inner | temps de modèle fini. Préréglage illustratif aux tailles symboliques, sans positions datées ou en temps réel.",
     { body: "Échelle des distances", value: "Vitesse du modèle", lines: "Région et temps du modèle" },
   ],
+  plotlyChart: [
+    "Graphique interactif local", 4,
+    { title: "Production de l’atelier", body: "line", value: "360", lines: "Lundi | 18\nMardi | 24\nMercredi | 21\nJeudi | 32" },
+    "Titre, type line, bar ou scatter, hauteur entière de 240 à 600 px, puis 2 à 30 lignes Libellé | Valeur finie (±1 milliard). Libellés uniques. Traces fournies uniquement ; aucune iframe, URL, donnée distante, prévision ou inférence.",
+    { body: "Type de trace", value: "Hauteur (px)", lines: "Points fournis" },
+  ],
+  scheduler: [
+    "Agenda local relatif", 4,
+    { title: "Semaine de l’atelier", body: "week", value: "8", alt: "20", lines: "1 | Préparation | 09:00 | 10:00 | Atelier | #3b82f6\n3 | Relecture | 14:00 | 15:30 | Bureau | #f59e0b" },
+    "Vue day, week ou month. Première et dernière heures entières (0–23, fin strictement après début). Puis 1 à 20 lignes : jour relatif | titre | début HH:MM | fin HH:MM | ressource | #RRGGBB. day exige 0 ; week exige 1–7 (lundi–dimanche) ; month exige 1–28. Événements locaux, sans invitation, compte, notification ou synchronisation.",
+    { body: "Vue", value: "Première heure", alt: "Dernière heure", lines: "Événements fournis" },
+  ],
+  skyMap: [
+    "Carte équatoriale fournie", 4,
+    { title: "Observations relevées", body: "hours", value: "380", lines: "sirius | Sirius | 6.7525 | -16.7161\nvega | Véga | 18.6156 | 38.7837\nantares | Antarès | 16.4901 | -26.432" },
+    "Titre, unité de l’ascension droite degrees ou hours, hauteur entière de 280 à 600 px, puis 1 à 30 lignes : identifiant | libellé | ascension droite décimale | déclinaison décimale. RA : 0–360° ou 0–24 h ; déclinaison : −90 à 90°. Coordonnées fournies uniquement, sans catalogue, lieu, date, visibilité ni position en temps réel.",
+    { body: "Unité RA", value: "Hauteur (px)", lines: "Observations fournies" },
+  ],
   decisionTree: [
     "Arbre de décision", 4,
     { title: "Choisir un atelier", lines: "Envie ? | Dessiner | Croquis\nEnvie ? | Imprimer | Gravure" },
@@ -1325,6 +1343,54 @@ export function problem(x, r, num) {
       if (Math.hypot(...xyz) > 80 || points.has(xyz.join("|"))) return invalid();
       names.add(id);
       points.add(xyz.join("|"));
+    }
+    return "";
+  }
+  if (["plotlyChart", "scheduler", "skyMap"].includes(k)) {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    const decimal = s => /^-?\d+(?:[.,]\d+)?$/.test(s) && numeric(s);
+    if (!visible(x.title) || [...x.title].length > 80) return invalid();
+    if (k === "plotlyChart") {
+      if (!["line", "bar", "scatter"].includes(x.body) || !/^\d+$/.test(x.value) ||
+          v < 240 || v > 600 || n < 2 || n > 30 || r.some(row => row.length !== 2))
+        return invalid();
+      const labels = r.map(([label]) => label.normalize("NFC").trim().toLowerCase());
+      return new Set(labels).size === labels.length && r.every(([label, value]) =>
+        visible(label) && [...label].length <= 60 && decimal(value) && Math.abs(num(value)) <= 1e9)
+        ? "" : invalid();
+    }
+    if (k === "scheduler") {
+      if (!["day", "week", "month"].includes(x.body) || !/^\d+$/.test(x.value) ||
+          !/^\d+$/.test(x.alt) || v < 0 || v > 22 || num(x.alt) <= v || num(x.alt) > 23 ||
+          n < 1 || n > 20 || r.some(row => row.length !== 6)) return invalid();
+      const ids = new Set(), clock = /^([01]\d|2[0-3]):([0-5]\d)$/;
+      const maxDay = x.body === "day" ? 0 : x.body === "week" ? 7 : 28;
+      for (const [day, title, start, end, resource, color] of r) {
+        const startMatch = start.match(clock), endMatch = end.match(clock);
+        const dayNumber = num(day);
+        const minDay = x.body === "day" ? 0 : 1;
+        const id = [day, title, start].join("|").normalize("NFC").toLowerCase();
+        if (!/^\d+$/.test(day) || dayNumber < minDay || dayNumber > maxDay ||
+            !visible(title) || [...title].length > 80 || !visible(resource) || [...resource].length > 60 ||
+            !startMatch || !endMatch || start >= end || Number(start.slice(0, 2)) < v ||
+            Number(end.slice(0, 2)) > num(x.alt) ||
+            (Number(end.slice(0, 2)) === num(x.alt) && end.slice(3) !== "00") ||
+            !/^#[0-9a-f]{6}$/i.test(color) || ids.has(id))
+          return invalid();
+        ids.add(id);
+      }
+      return "";
+    }
+    if (!["degrees", "hours"].includes(x.body) || !/^\d+$/.test(x.value) ||
+        v < 280 || v > 600 || n < 1 || n > 30 || r.some(row => row.length !== 4)) return invalid();
+    const ids = new Set();
+    for (const [id, label, ra, dec] of r) {
+      if (!/^[A-Za-z][A-Za-z0-9_-]{0,39}$/.test(id) || ids.has(id) ||
+          !visible(label) || [...label].length > 60 || !decimal(ra) || !decimal(dec) ||
+          num(ra) < 0 || num(ra) > (x.body === "hours" ? 24 : 360) || Math.abs(num(dec)) > 90)
+        return invalid();
+      ids.add(id);
     }
     return "";
   }

@@ -113,6 +113,9 @@ import { InvoiceTemplate } from "../../../../components/bpm/InvoiceTemplate";
 import { Page } from "../../../../components/bpm/Page";
 import { PageLayout } from "../../../../components/bpm/PageLayout";
 import { Tour } from "../../../../components/bpm/Tour";
+import { PlotlyChart } from "../../../../components/bpm/PlotlyChart";
+import { Scheduler } from "../../../../components/bpm/Scheduler";
+import { SkyMap } from "../../../../components/bpm/SkyMap";
 
 import { Title, Title1, Title2, Title3, Title4 } from "../../../../components/bpm/Title";
 import { Text } from "../../../../components/bpm/Text";
@@ -208,6 +211,9 @@ export const bpm = {
   page: wrap(Page),
   pageLayout: wrap(PageLayout),
   tour: wrap(Tour),
+  plotlyChart: wrap(PlotlyChart),
+  scheduler: wrap(Scheduler),
+  skyMap: wrap(SkyMap),
   title: wrap(StudioTitle),
   button: wrap(Button),
   container: wrap(Container),

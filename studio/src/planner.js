@@ -175,6 +175,27 @@ function studioInfo(item) {
     if ("constraints" in result) result.constraints = "Aucune position datée, éphéméride, observation ou donnée en temps réel.";
     if ("example" in result) result.example = 'bpm.solarSystem({ distanceScale: "schematic", region: "all" })';
   }
+  if (item.name === "bpm.plotlyChart") {
+    result.meaning = "Graphique interactif local construit uniquement depuis des traces fournies.";
+    if ("use" in result) result.use = "Afficher des séries déjà calculées et explorer leurs points dans la vue.";
+    if ("constraints" in result) result.constraints = "Aucune iframe, URL, donnée distante, prévision, modèle ou inférence.";
+    if ("example" in result) result.example = "bpm.plotlyChart({ data: tracesFournies, layout })";
+    // The descriptive registry entry still needs human curation. This marker
+    // only records the narrower, executable Studio contract validated here.
+    result.studio.operationalContract = "local-supplied-traces-v1";
+  }
+  if (item.name === "bpm.scheduler") {
+    result.meaning = "Agenda relatif à la période affichée, composé d’événements fournis localement.";
+    if ("use" in result) result.use = "Explorer une vue jour, semaine ou mois sans quitter le projet.";
+    if ("constraints" in result) result.constraints = "Aucun compte, invitation, notification, synchronisation ou persistance.";
+    if ("example" in result) result.example = "bpm.scheduler({ view, events, onEventClick, onSlotClick })";
+  }
+  if (item.name === "bpm.skyMap") {
+    result.meaning = "Carte équatoriale tout-ciel de coordonnées d’observations déjà fournies.";
+    if ("use" in result) result.use = "Placer et sélectionner des ascensions droites et déclinaisons relevées.";
+    if ("constraints" in result) result.constraints = "Aucun catalogue distant, lieu, date, visibilité, éphéméride ou position courante.";
+    if ("example" in result) result.example = "bpm.skyMap({ points, raUnit })";
+  }
   return result;
 }
 export function info(name) {
@@ -191,6 +212,20 @@ export function find(query, target) {
   const deniedTracking = /\b(analytics?|tracking|track\w*|suivi|mesur\w*|telemetr\w*|progression persist\w*)\b/;
   const negated = /\b(sans|without|no)\s+(?:analytics?|tracking|track\w*|suivi|mesur\w*|server|serveur|remote|distant\w*)\b/.test(text);
   const celestialNegated = /\b(sans|without|no)\s+(?:catalog\w*|mesur\w*|observ\w*|ephemer\w*|live|temps reel|real[ -]?time|server|serveur|remote|distant\w*)\b/.test(text);
+  const plotlyNegated = /\b(sans|without|no)\s+(?:iframe|url|chargement|load\w*|remote|distant\w*|api|prevision\w*|forecast\w*|modele|model|ia|ai)\b/.test(text);
+  const schedulerNegated = /\b(sans|without|no)\s+(?:compte|account|invit\w*|notif\w*|sync\w*|synchron\w*|persist\w*|server|serveur|remote|distant\w*)\b/.test(text);
+  const skyNegated = /\b(sans|without|no)\s+(?:calcul\w* (?:du )?ciel|ciel visible|visible sky|catalog\w*|lieu|location|date|visibil\w*|ephemer\w*|position\w* courante\w*|current position|live|temps reel|real[ -]?time|remote|distant\w*)\b/.test(text);
+  if ((/\bbpm\.plotlychart\b/.test(text) || /\bplotly\b/.test(text)) && !plotlyNegated &&
+      /\b(iframe|url|charg\w*|load\w*|fetch\w*|api|server|serveur|remote|distant\w*|prevision\w*|forecast\w*|predict\w*|modele|model|ia|ai|inference)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.scheduler\b/.test(text) || /\b(agenda|scheduler|calendrier)\b/.test(text)) && !schedulerNegated &&
+      /\b(compte|account|invit\w*|notif\w*|sync\w*|synchron\w*|persist\w*|sauvegard\w*|server|serveur|remote|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (/\bbpm\.scheduler\b/.test(text) && /\b(date\w* invalide\w*|invalid date\w*|corrig\w* automatiquement|auto(?:matic)?(?:ally)? correct)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.skymap\b/.test(text) || /\b(carte equatoriale|sky map)\b/.test(text)) && !skyNegated &&
+      /\b(ciel visible|visible sky|ce soir|tonight|depuis [a-z]|from [a-z]|catalog\w*|actualis\w*|lieu|location|datee?s?|dated|visibil\w*|ephemer\w*|position\w* courante\w*|current position|live|temps reel|real[ -]?time|api|server|serveur|remote|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
   if (!celestialNegated && /\b(?:bpm\.galaxyview|galax\w*)\b/.test(text) &&
       /\b(catalog\w*|mesur\w*|observ\w*|live|direct|real[ -]?time|temps reel|api|server|serveur|remote|distant\w*)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
@@ -363,7 +398,8 @@ export function plan(intents, target) {
       top = r.candidates[0];
     const action = !top
       ? "unmatched"
-      : r.status === "ambiguous" || top.review === "needs-curation"
+      : r.status === "ambiguous" ||
+          (top.review === "needs-curation" && !top.studio.operationalContract)
         ? "review"
         : !top.studio.insertable
           ? "integrate"
