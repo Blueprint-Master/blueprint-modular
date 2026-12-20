@@ -201,6 +201,18 @@ const list = {
     "Titre, hauteur entière de 280 à 600 px et 1 à 12 zones : identifiant | libellé | #RRGGBB | au moins trois couples latitude,longitude séparés par ;. Édition temporaire des zones fournies ; aucun fond, GPS, surveillance, alerte, serveur, réseau ni provenance déduite.",
     { value: "Hauteur (px)", lines: "Zones fournies" },
   ],
+  locationField: [
+    "Lieu local modifiable", 4,
+    { title: "Atelier central", body: "12 rue des Ateliers, Paris", value: "420", lines: "48.854 | 2.347\n48.858 | 2.347\n48.858 | 2.354\n48.854 | 2.354" },
+    "Titre, adresse descriptive, hauteur entière de 280 à 600 px et soit un point, soit 3 à 20 sommets : latitude | longitude. Modification temporaire sans fond, géocodage, GPS, serveur, réseau ni provenance déduite.",
+    { body: "Adresse descriptive", value: "Hauteur (px)", lines: "Point ou contour fourni" },
+  ],
+  routePlanner: [
+    "Ordre local d’arrêts", 4,
+    { title: "Tournée fournie", value: "420", lines: "atelier | Atelier | 48.8566 | 2.3522\ndepot | Dépôt | 48.8662 | 2.3338\nquai | Quai | 48.8451 | 2.3742" },
+    "Titre, hauteur entière de 280 à 600 px et 2 à 20 arrêts : identifiant unique | libellé | latitude | longitude. Réorganisation temporaire et distance orthodromique entre points fournis ; aucun fond, route routière, trafic, navigation, serveur ou réseau.",
+    { value: "Hauteur (px)", lines: "Arrêts fournis" },
+  ],
   liveChart: [
     "Série temporelle locale", 4,
     { title: "Température de l’atelier", body: "°C", value: "120", alt: "24", lines: "-90 | 20.5\n-60 | 21.2\n-30 | 22.1\n0 | 22.8" },
@@ -1423,7 +1435,7 @@ export function problem(x, r, num) {
     }
     return "";
   }
-  if (["mapView", "cartographicMap", "geofence"].includes(k)) {
+  if (["mapView", "cartographicMap", "geofence", "locationField", "routePlanner"].includes(k)) {
     const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
       s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
     const decimal = s => /^-?\d+(?:[.,]\d+)?$/.test(s) && numeric(s);
@@ -1441,7 +1453,22 @@ export function problem(x, r, num) {
       return values;
     };
     if (!visible(x.title) || [...x.title].length > 80 || !/^\d+$/.test(x.value) ||
-        v < 280 || v > 600 || n < 1 || n > (k === "geofence" ? 12 : 30)) return invalid();
+        v < 280 || v > 600 || n < 1 || n > (["geofence", "locationField"].includes(k) ? 20 : 30)) return invalid();
+    if (k === "locationField") {
+      if (!visible(x.body) || [...x.body].length > 160 || (n !== 1 && (n < 3 || n > 20))) return invalid();
+      return r.every(row => row.length === 2 && row.every(decimal) && Math.abs(num(row[0])) <= 90 && Math.abs(num(row[1])) <= 180) &&
+        new Set(r.map(row => row.map(num).join(","))).size === n ? "" : invalid();
+    }
+    if (k === "routePlanner") {
+      if (n < 2 || n > 20) return invalid();
+      const ids = new Set();
+      for (const [id, label, lat, lon, ...rest] of r) {
+        if (rest.length || !portable(id) || ids.has(id) || !visible(label) || [...label].length > 60 ||
+            !decimal(lat) || !decimal(lon) || Math.abs(num(lat)) > 90 || Math.abs(num(lon)) > 180) return invalid();
+        ids.add(id);
+      }
+      return "";
+    }
     if (k === "mapView" && !["geographic", "simple"].includes(x.body)) return invalid();
     if (k === "cartographicMap" && !["geographic", "mercator"].includes(x.body)) return invalid();
     const ids = new Set();

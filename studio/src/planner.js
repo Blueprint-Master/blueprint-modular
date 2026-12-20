@@ -217,6 +217,20 @@ function studioInfo(item) {
     if ("example" in result) result.example = "bpm.geofence({ zones, center, baseLayer: false })";
     result.studio.operationalContract = "local-supplied-zones-v1";
   }
+  if (item.name === "bpm.locationField") {
+    result.meaning = "Champ de lieu local construit depuis un point ou un contour fourni.";
+    if ("use" in result) result.use = "Relire et modifier temporairement des coordonnées déjà fournies.";
+    if ("constraints" in result) result.constraints = "Aucun fond, géocodage, GPS, serveur, réseau, persistance ou fiabilité déduite.";
+    if ("example" in result) result.example = "bpm.locationField({ value, onChange, geocoding: false, baseLayer: false })";
+    result.studio.operationalContract = "local-supplied-place-v1";
+  }
+  if (item.name === "bpm.routePlanner") {
+    result.meaning = "Réorganisation locale d’arrêts fournis avec distances orthodromiques entre segments.";
+    if ("use" in result) result.use = "Essayer l’ordre d’une liste de points déjà fournis.";
+    if ("constraints" in result) result.constraints = "Aucun fond, graphe routier, optimisation, trafic, navigation, serveur, réseau ou fiabilité déduite.";
+    if ("example" in result) result.example = "bpm.routePlanner({ stops, onReorder, baseLayer: false })";
+    result.studio.operationalContract = "local-supplied-stop-order-v1";
+  }
   if (item.name === "bpm.html") {
     result.meaning = "Bloc de contenu local limité à un petit sous-ensemble HTML inactif.";
     if ("use" in result) result.use = "Afficher titres, paragraphes, listes, citations et emphases déjà fournis.";
@@ -361,6 +375,8 @@ export function find(query, target) {
     localMapSafe && /\bcarte locale\b/.test(text) && /\bmarqueur\w*|polygone\w*/.test(text) ? "bpm.mapView" :
       localMapSafe && /\bcarte cartographique\b/.test(text) ? "bpm.cartographicMap" :
         localMapSafe && /\b(?:editeur|edition) local\w* de zones?\b/.test(text) ? "bpm.geofence" :
+          suppliedLocal && /\bchamp de lieu local\b/.test(text) && /\b(?:coordonnees?|contour)\b/.test(text) ? "bpm.locationField" :
+            suppliedLocal && /\bordre local d.?arrets?\b/.test(text) && /\bdistance orthodromique\b/.test(text) ? "bpm.routePlanner" :
     suppliedLocal && /\bgraphique temporel local\b/.test(text) ? "bpm.liveChart" :
       flightOffline && /\bcarte de vols?\b/.test(text) ? "bpm.flightMap" :
         layerLocal && /\b(?:pile|controle) de calques?\b/.test(text) ? "bpm.mapLayerControl" : null;
@@ -564,8 +580,11 @@ export function plan(intents, target) {
   const steps = intents.map((query) => {
     const r = find(query, target),
       top = r.candidates[0];
-    const capabilityGap = top?.name === "bpm.mapLayerControl" &&
-      /\bitin[eé]raire\b/i.test(String(query));
+    const words = String(query).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+    const capabilityGap = (top?.name === "bpm.mapLayerControl" && /\bitineraire\b/.test(words)) ||
+      (top?.name === "bpm.locationField" && /\b(gps|geolocal\w*|arriere-plan|background|suiv\w*|track\w*)\b/.test(words)) ||
+      (top?.name === "bpm.routePlanner" && /\b(route|routier\w*|itineraire|optimis\w*|trafic|traffic|navigation|temps reel|real[ -]?time|en direct|live)\b/.test(words) &&
+        !(/\b(orthodromique|great[ -]?circle)\b/.test(words) && /\b(sans|without|no)\b/.test(words)));
     const action = !top
       ? "unmatched"
       : capabilityGap
@@ -626,7 +645,7 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
-    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour", "bpm.html", "bpm.richTextEditor", "bpm.emailComposer", "bpm.mapView", "bpm.cartographicMap", "bpm.geofence", "bpm.liveChart", "bpm.flightMap", "bpm.mapLayerControl", "bpm.chatInterface", "bpm.aiQueryBar", "bpm.assistantPanel"].includes(name) &&
+    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour", "bpm.html", "bpm.richTextEditor", "bpm.emailComposer", "bpm.mapView", "bpm.cartographicMap", "bpm.geofence", "bpm.locationField", "bpm.routePlanner", "bpm.liveChart", "bpm.flightMap", "bpm.mapLayerControl", "bpm.chatInterface", "bpm.aiQueryBar", "bpm.assistantPanel"].includes(name) &&
         Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&

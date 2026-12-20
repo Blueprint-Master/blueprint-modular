@@ -128,6 +128,8 @@ import { AssistantPanel } from "../../../../components/bpm/AssistantPanel";
 import { MapView } from "../../../../components/bpm/MapView";
 import { CartographicMap } from "../../../../components/bpm/CartographicMap";
 import { Geofence } from "../../../../components/bpm/Geofence";
+import { LocationField } from "../../../../components/bpm/LocationField";
+import { RoutePlanner } from "../../../../components/bpm/RoutePlanner";
 
 import { Title, Title1, Title2, Title3, Title4 } from "../../../../components/bpm/Title";
 import { Text } from "../../../../components/bpm/Text";
@@ -238,6 +240,8 @@ export const bpm = {
   mapView: wrap(MapView),
   cartographicMap: wrap(CartographicMap),
   geofence: wrap(Geofence),
+  locationField: wrap(LocationField),
+  routePlanner: wrap(RoutePlanner),
   title: wrap(StudioTitle),
   button: wrap(Button),
   container: wrap(Container),

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T06:21:45.008Z",
+  "generatedAt": "2026-12-20T07:01:22.511Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -5046,7 +5046,7 @@
       "category": "Utilitaires",
       "status": "uncurated",
       "fullDescription": "Champ de saisie d'un LIEU : recherche par adresse (géocodage Nominatim), tracé du contour sur la carte au clic, surface (ha) calculée automatiquement. Remplace toute saisie de latitude/longitude à la main.",
-      "props": "  value?: LocationValue\n  onChange?: (next: LocationValue) => void\n  defaultCenter?: [number, number]\n  height?: number | string\n  countryCodes?: string\n  className?: string",
+      "props": "  value?: LocationValue\n  onChange?: (next: LocationValue) => void\n  defaultCenter?: [number, number]\n  height?: number | string\n  countryCodes?: string\n  geocoding?: boolean\n  baseLayer?: boolean\n  className?: string",
       "example": "bpm.locationField({ value, onChange: setValue })",
       "associated": [
         "bpm.mapView",
@@ -5074,7 +5074,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.locationField locationfield Champ de saisie d'un LIEU : recherche par adresse (géocodage Nominatim), tracé du contour sur la carte au clic, surface (ha) calculée automatiquement. Utilitaires Champ de saisie d'un LIEU : recherche par adresse (géocodage Nominatim), tracé du contour sur la carte au clic, surface (ha) calculée automatiquement. Remplace toute saisie de latitude/longitude à la main.   value?: LocationValue\n  onChange?: (next: LocationValue) => void\n  defaultCenter?: [number, number]\n  height?: number | string\n  countryCodes?: string\n  className?: string bpm.mapView bpm.geofence saisie entity Rechercher un lieu par adresse, préciser son contour et lire la surface calculée en hectares. bpm.addressInput bpm.mapView Pour une adresse postale sans géocodage, employer bpm.addressInput. Préciser le pays de recherche et vérifier les conditions de transmission de l’adresse au géocodeur. Conserver la géométrie avec la mesure."
+      "_haystack": "bpm.locationField locationfield Champ de saisie d'un LIEU : recherche par adresse (géocodage Nominatim), tracé du contour sur la carte au clic, surface (ha) calculée automatiquement. Utilitaires Champ de saisie d'un LIEU : recherche par adresse (géocodage Nominatim), tracé du contour sur la carte au clic, surface (ha) calculée automatiquement. Remplace toute saisie de latitude/longitude à la main.   value?: LocationValue\n  onChange?: (next: LocationValue) => void\n  defaultCenter?: [number, number]\n  height?: number | string\n  countryCodes?: string\n  geocoding?: boolean\n  baseLayer?: boolean\n  className?: string bpm.mapView bpm.geofence saisie entity Rechercher un lieu par adresse, préciser son contour et lire la surface calculée en hectares. bpm.addressInput bpm.mapView Pour une adresse postale sans géocodage, employer bpm.addressInput. Préciser le pays de recherche et vérifier les conditions de transmission de l’adresse au géocodeur. Conserver la géométrie avec la mesure."
     },
     {
       "slug": "machinestatus",
@@ -5802,7 +5802,7 @@
       "category": "Média",
       "status": "uncurated",
       "fullDescription": "Planificateur d'itinéraire avec liste de points réordonnables, carte Leaflet et calcul de distance orthodromique.",
-      "props": "  stops*: RouteStop[]\n  onReorder?: (next: RouteStop[]) => void\n  showDistance?: boolean\n  mapHeight?: number | string\n  className?: string",
+      "props": "  stops*: RouteStop[]\n  onReorder?: (next: RouteStop[]) => void\n  showDistance?: boolean\n  mapHeight?: number | string\n  baseLayer?: boolean\n  className?: string",
       "example": "bpm.routePlanner({ stops: [{ id: \"1\", label: \"Paris\", position: [48.85, 2.35] }], onReorder: setStops, showDistance: true })",
       "associated": [
         "bpm.mapView",
@@ -5825,7 +5825,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.routePlanner routeplanner Planificateur d'itinéraire avec liste de points réordonnables, carte Leaflet et calcul de distance orthodromique. Média Planificateur d'itinéraire avec liste de points réordonnables, carte Leaflet et calcul de distance orthodromique.   stops*: RouteStop[]\n  onReorder?: (next: RouteStop[]) => void\n  showDistance?: boolean\n  mapHeight?: number | string\n  className?: string bpm.mapView bpm.gps bpm.timeline composite entity Réordonner des étapes géolocalisées et examiner la distance directe entre points successifs. bpm.mapView bpm.groupedList Pour des temps routiers ou un trajet sur voirie, utiliser un calculateur d’itinéraire externe. Valider les coordonnées et conserver le nouvel ordre avec onReorder. La distance orthodromique ne tient pas compte du réseau routier."
+      "_haystack": "bpm.routePlanner routeplanner Planificateur d'itinéraire avec liste de points réordonnables, carte Leaflet et calcul de distance orthodromique. Média Planificateur d'itinéraire avec liste de points réordonnables, carte Leaflet et calcul de distance orthodromique.   stops*: RouteStop[]\n  onReorder?: (next: RouteStop[]) => void\n  showDistance?: boolean\n  mapHeight?: number | string\n  baseLayer?: boolean\n  className?: string bpm.mapView bpm.gps bpm.timeline composite entity Réordonner des étapes géolocalisées et examiner la distance directe entre points successifs. bpm.mapView bpm.groupedList Pour des temps routiers ou un trajet sur voirie, utiliser un calculateur d’itinéraire externe. Valider les coordonnées et conserver le nouvel ordre avec onReorder. La distance orthodromique ne tient pas compte du réseau routier."
     },
     {
       "slug": "scheduler",

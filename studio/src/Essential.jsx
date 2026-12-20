@@ -583,6 +583,33 @@ function LocalGeofence({ title, height, rows, t }) {
   </section>;
 }
 
+function LocalLocationField({ title, address, height, rows, t }) {
+  const points = rows.map(([lat, lon]) => [number(lat), number(lon)]);
+  const initial = points.length === 1
+    ? { address, lat: points[0][0], lng: points[0][1] }
+    : { address, polygon: points };
+  const [place, setPlace] = useState(initial);
+  return <section className="local-location-field">
+    <h2>{title}</h2>
+    <p>{t("Coordonnées fournies et modification temporaire · aucun fond, géocodage, GPS, serveur ou réseau",
+      "Supplied coordinates and temporary editing · no basemap, geocoding, GPS, server or network")}</p>
+    {bpm.locationField({ value: place, onChange: setPlace, height, geocoding: false, baseLayer: false })}
+    <p role="status">{place.polygon?.length ?? (place.lat == null ? 0 : 1)} {t("point(s) local(aux)", "local point(s)")}</p>
+  </section>;
+}
+
+function LocalRoutePlanner({ title, height, rows, t }) {
+  const initial = rows.map(([id, label, lat, lon]) => ({ id, label, position: [number(lat), number(lon)] }));
+  const [stops, setStops] = useState(initial);
+  return <section className="local-route-planner">
+    <h2>{title}</h2>
+    <p>{t("Ordre et distances orthodromiques des arrêts fournis · aucun fond, calcul routier, trafic, navigation ou réseau",
+      "Order and great-circle distances for supplied stops · no basemap, road routing, traffic, navigation or network")}</p>
+    {bpm.routePlanner({ stops, onReorder: setStops, mapHeight: height, baseLayer: false })}
+    <p role="status">{t("Arrêts fournis", "Supplied stops")} · {stops.length}</p>
+  </section>;
+}
+
 function LocalLiveChart({ title, unit, bufferDuration, threshold, rows, t }) {
   const now = Date.now();
   const data = rows.map(([offset, value]) => ({
@@ -913,6 +940,12 @@ export function Essential({ x, p, t }) {
           title={label} projection={body} height={v} rows={r} t={t} />;
       case "geofence":
         return <LocalGeofence key={JSON.stringify([label, x.value, x.lines])}
+          title={label} height={v} rows={r} t={t} />;
+      case "locationField":
+        return <LocalLocationField key={JSON.stringify([label, body, x.value, x.lines])}
+          title={label} address={body} height={v} rows={r} t={t} />;
+      case "routePlanner":
+        return <LocalRoutePlanner key={JSON.stringify([label, x.value, x.lines])}
           title={label} height={v} rows={r} t={t} />;
       case "liveChart":
         return <LocalLiveChart key={JSON.stringify([label, body, x.value, x.alt, x.lines])}

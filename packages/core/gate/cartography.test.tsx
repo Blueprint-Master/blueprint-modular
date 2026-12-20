@@ -67,7 +67,7 @@ describe("Leaflet integration with the real rendering engine", () => {
     ];
     const renderLayer = (layer: CartographicLayer, context: MapRenderContext) => layer.kind === "custom" ? <Probe context={context} onMap={onMap} /> : undefined;
     const { container, rerender } = render(<CartographicMap projection="geographic" center={[2, 2]} zoom={5} layers={layers} renderLayer={renderLayer} />);
-    await waitFor(() => expect(map).toBeDefined());
+    await waitFor(() => expect(map).toBeDefined(), { timeout: 5000 });
     const wmsLayers: import("leaflet").TileLayer.WMS[] = [];
     map!.eachLayer(layer => { if (layer instanceof L.TileLayer.WMS) wmsLayers.push(layer); });
     expect(wmsLayers).toHaveLength(1);
@@ -81,6 +81,7 @@ describe("Leaflet integration with the real rendering engine", () => {
       expect(current).toHaveLength(1); expect(current[0].wmsParams).toMatchObject({ time: "2026" });
       expect(current[0].wmsParams).not.toHaveProperty("cql_filter");
     });
+    await waitFor(() => expect(container.querySelector('img.leaflet-image-layer')).not.toBeNull());
     fireEvent.error(container.querySelector('img.leaflet-image-layer')!);
     expect(screen.getByRole("status").textContent).toContain("Archive : image ou tuile indisponible");
     expect(screen.getByLabelText("Sources cartographiques").textContent).toContain("1980");

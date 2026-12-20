@@ -1389,7 +1389,7 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
 ```
 
 ## bpm.locationField
-@component bpm.locationField @description Champ de saisie d'un LIEU : recherche par adresse (géocodage Nominatim), tracé du contour sur la carte au clic, surface (ha) calculée automatiquement. Remplace toute saisie de latitude/longitude à la main. @example bpm.locationField({ value, onChange: setValue }) @param {object} props @param {LocationValue} [props.value] - Valeur contrôlée {address, lat, lng, polygon, surfaceHa}. Optionnel. @param {function} [props.onChange] - Callback à chaque modification. Optionnel. @param {[number, number]} [props.defaultCenter=[46.6,2.4]] - Centre initial si vide. Optionnel. @param {number|string} [props.height=360] - Hauteur de la carte. Optionnel. @param {string} [props.countryCodes="fr"] - Restriction pays du géocodage. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.mapView, bpm.geofence @parent bpm.form, bpm.card, bpm.modal, bpm.container
+@component bpm.locationField @description Champ de saisie d'un LIEU : recherche par adresse (géocodage Nominatim), tracé du contour sur la carte au clic, surface (ha) calculée automatiquement. Remplace toute saisie de latitude/longitude à la main. @example bpm.locationField({ value, onChange: setValue }) @param {object} props @param {LocationValue} [props.value] - Valeur contrôlée {address, lat, lng, polygon, surfaceHa}. Optionnel. @param {function} [props.onChange] - Callback à chaque modification. Optionnel. @param {[number, number]} [props.defaultCenter=[46.6,2.4]] - Centre initial si vide. Optionnel. @param {number|string} [props.height=360] - Hauteur de la carte. Optionnel. @param {string} [props.countryCodes="fr"] - Restriction pays du géocodage. Optionnel. @param {boolean} [props.geocoding=true] - Autorise la recherche Nominatim déclenchée par l'utilisateur. Optionnel. @param {boolean} [props.baseLayer=true] - Affiche le fond de tuiles de la carte. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.mapView, bpm.geofence @parent bpm.form, bpm.card, bpm.modal, bpm.container
 @semantic role=saisie frame=entity status=proposed
 @guidance Rechercher un lieu par adresse, préciser son contour et lire la surface calculée en hectares. Associer : bpm.addressInput, bpm.mapView. Éviter : Pour une adresse postale sans géocodage, employer bpm.addressInput.
 @hint Préciser le pays de recherche et vérifier les conditions de transmission de l’adresse au géocodeur. Conserver la géométrie avec la mesure.
@@ -1399,6 +1399,8 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
   defaultCenter?: [number, number]
   height?: number | string
   countryCodes?: string
+  geocoding?: boolean
+  baseLayer?: boolean
   className?: string
 ```
 
@@ -2052,7 +2054,7 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
 ```
 
 ## bpm.routePlanner
-@component bpm.routePlanner @description Planificateur d'itinéraire avec liste de points réordonnables, carte Leaflet et calcul de distance orthodromique. @example bpm.routePlanner({ stops: [{ id: "1", label: "Paris", position: [48.85, 2.35] }], onReorder: setStops, showDistance: true }) @param {object} props @param {RouteStop[]} props.stops - Points de l'itinéraire (id, label, position [lat, lng]). Obligatoire. @param {function} [props.onReorder] - Callback à la réorganisation. Optionnel. @param {boolean} [props.showDistance=true] - Affiche la distance totale. Optionnel. @param {number|string} [props.mapHeight=360] - Hauteur de la carte. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.mapView, bpm.gps, bpm.timeline
+@component bpm.routePlanner @description Planificateur d'itinéraire avec liste de points réordonnables, carte Leaflet et calcul de distance orthodromique. @example bpm.routePlanner({ stops: [{ id: "1", label: "Paris", position: [48.85, 2.35] }], onReorder: setStops, showDistance: true }) @param {object} props @param {RouteStop[]} props.stops - Points de l'itinéraire (id, label, position [lat, lng]). Obligatoire. @param {function} [props.onReorder] - Callback à la réorganisation. Optionnel. @param {boolean} [props.showDistance=true] - Affiche la distance totale. Optionnel. @param {number|string} [props.mapHeight=360] - Hauteur de la carte. Optionnel. @param {boolean} [props.baseLayer=true] - Affiche le fond de tuiles de la carte. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.mapView, bpm.gps, bpm.timeline
 @semantic role=composite frame=entity status=proposed
 @guidance Réordonner des étapes géolocalisées et examiner la distance directe entre points successifs. Associer : bpm.mapView, bpm.groupedList. Éviter : Pour des temps routiers ou un trajet sur voirie, utiliser un calculateur d’itinéraire externe.
 @hint Valider les coordonnées et conserver le nouvel ordre avec onReorder. La distance orthodromique ne tient pas compte du réseau routier.
@@ -2061,6 +2063,7 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
   onReorder?: (next: RouteStop[]) => void
   showDistance?: boolean
   mapHeight?: number | string
+  baseLayer?: boolean
   className?: string
 ```
 
