@@ -65,8 +65,10 @@ class PyPIReleaseRefTest(unittest.TestCase):
     def test_publish_workflow_invokes_guard_before_build(self):
         workflow = (ROOT / ".github/workflows/workflow.yml").read_text()
         guard = 'python scripts/verify-pypi-release-ref.py "$GITHUB_REF"'
+        build = "python scripts/package-python-wheel.py dist --release --check-reproducible"
         self.assertIn(guard, workflow)
-        self.assertLess(workflow.index(guard), workflow.index("python -m build"))
+        self.assertIn(build, workflow)
+        self.assertLess(workflow.index(guard), workflow.index(build))
 
 
 if __name__ == "__main__":
