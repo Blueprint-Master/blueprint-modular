@@ -24,7 +24,9 @@
 # second garde-fou, pas le contrat d'autorisation principal.
 #
 # Séquence identique au script local `npm run publish:core`
-# (cd packages/core && npm install && npm run build && npm publish).
+# (cd packages/core && npm ci --no-audit --no-fund && npm run build && npm publish).
+# `npm ci` refuse un manifeste desynchronise et n'actualise jamais le verrou
+# relu par l'operateur ; la publication consomme donc exactement sa resolution.
 
 name: Publish core to npm
 
