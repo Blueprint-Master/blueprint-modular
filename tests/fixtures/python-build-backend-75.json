@@ -1,0 +1,20 @@
+{
+  "lot": 75,
+  "frozenBeforeImplementation": true,
+  "baseline": {
+    "buildRequirement": "setuptools>=61.0",
+    "exactlyPinned": false,
+    "backendCanChangeWithoutSourceChange": true
+  },
+  "candidate": {
+    "buildRequirement": "setuptools==82.0.1",
+    "backendRequiresPython": ">=3.9",
+    "projectRequiresPython": ">=3.9",
+    "reason": "latest setuptools release verified on PyPI that preserves the declared Python 3.9 floor"
+  },
+  "limits": [
+    "An exact backend version does not hash-lock the downloaded file.",
+    "No Python 3.9 interpreter or material device is claimed by this protocol.",
+    "This protocol does not authorize publishing a wheel or source distribution."
+  ]
+}
