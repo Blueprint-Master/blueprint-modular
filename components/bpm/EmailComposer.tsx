@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import { RichTextEditor } from "./RichTextEditor";
+import { sanitizeLocalHtml } from "./sanitizeLocalHtml";
 
 export interface EmailTemplate {
   id: string;
@@ -56,7 +57,7 @@ export function EmailComposer({
   const fieldId = React.useId();
   const [to, setTo] = useState(toInit);
   const [subject, setSubject] = useState(subInit);
-  const [bodyHtml, setBodyHtml] = useState(bodyInit);
+  const [bodyHtml, setBodyHtml] = useState(() => sanitizeLocalHtml(bodyInit));
 
   const inputStyle: React.CSSProperties = {
     boxSizing: "border-box",
@@ -92,7 +93,7 @@ export function EmailComposer({
               const t = templates.find((x) => x.id === e.target.value);
               if (t) {
                 setSubject(t.subject);
-                setBodyHtml(t.bodyHtml);
+                setBodyHtml(sanitizeLocalHtml(t.bodyHtml));
               }
             }}
           >
@@ -130,7 +131,7 @@ export function EmailComposer({
         ) : (
           <textarea id={fieldId + "-4"}
             value={bodyHtml}
-            onChange={(e) => setBodyHtml(e.target.value)}
+            onChange={(e) => setBodyHtml(sanitizeLocalHtml(e.target.value))}
             rows={10}
             style={{
               ...inputStyle,

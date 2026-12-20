@@ -1209,7 +1209,7 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
 ```
 
 ## bpm.html
-@component bpm.html @description Affiche du HTML brut. À utiliser uniquement avec du contenu de confiance ou préalablement sanitisé. @example bpm.html({ html: "<p>Contenu <strong>HTML</strong></p>" }) @param {object} props @param {string} props.html - Contenu HTML brut à afficher. Obligatoire. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @param {React.CSSProperties} [props.style={}] - Styles inline additionnels. Optionnel. @parent bpm.card, bpm.container @associated bpm.markdown @forbidden Contenu non sanitisé — risque XSS ; préférer bpm.markdown
+@component bpm.html @description Affiche un sous-ensemble HTML local et inactif. Les attributs, URLs, formulaires, scripts et contenus embarqués sont supprimés. @example bpm.html({ html: "<p>Contenu <strong>HTML</strong></p>" }) @param {object} props @param {string} props.html - Contenu HTML brut à afficher. Obligatoire. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @param {React.CSSProperties} [props.style={}] - Styles inline additionnels. Optionnel. @parent bpm.card, bpm.container @associated bpm.markdown @forbidden Scripts, styles, attributs, URLs, formulaires et contenus embarqués
 @semantic role=affichage frame=section status=proposed
 @guidance Intégrer un contenu HTML externe isolé (iframe) : widget tiers, page embarquée. Associer : bpm.card, bpm.container. Éviter : Contenu rédactionnel (bpm.markdown) ou code à montrer (bpm.codeBlock) ; jamais de HTML non fiable sans sandbox.
 @hint Source de confiance uniquement ; le contenu échappe au design system.

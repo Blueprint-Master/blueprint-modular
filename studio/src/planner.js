@@ -196,6 +196,27 @@ function studioInfo(item) {
     if ("constraints" in result) result.constraints = "Aucun catalogue distant, lieu, date, visibilité, éphéméride ou position courante.";
     if ("example" in result) result.example = "bpm.skyMap({ points, raUnit })";
   }
+  if (item.name === "bpm.html") {
+    result.meaning = "Bloc de contenu local limité à un petit sous-ensemble HTML inactif.";
+    if ("use" in result) result.use = "Afficher titres, paragraphes, listes, citations et emphases déjà fournis.";
+    if ("constraints" in result) result.constraints = "Aucun attribut, URL, script, style, formulaire, iframe, SVG ou contenu embarqué.";
+    if ("example" in result) result.example = 'bpm.html({ html: "<p>Contenu local</p>" })';
+    result.studio.operationalContract = "local-safe-html-v1";
+  }
+  if (item.name === "bpm.richTextEditor") {
+    result.meaning = "Éditeur d’un brouillon enrichi conservé uniquement dans la vue.";
+    if ("use" in result) result.use = "Mettre en forme un texte local avec titres, listes et emphases.";
+    if ("constraints" in result) result.constraints = "Aucun lien, image, collage riche, sauvegarde, collaboration ou chargement distant.";
+    if ("example" in result) result.example = "bpm.richTextEditor({ defaultHtml, onChange })";
+    result.studio.operationalContract = "local-rich-draft-v1";
+  }
+  if (item.name === "bpm.emailComposer") {
+    result.meaning = "Formulaire local de préparation d’un brouillon de message.";
+    if ("use" in result) result.use = "Relire destinataire indicatif, objet et corps sans déclencher d’envoi.";
+    if ("constraints" in result) result.constraints = "Aucun envoi, compte, SMTP, API, suivi, pièce jointe, modèle distant ou sauvegarde.";
+    if ("example" in result) result.example = "bpm.emailComposer({ to, subject, body })";
+    result.studio.operationalContract = "local-email-draft-v1";
+  }
   return result;
 }
 export function info(name) {
@@ -215,6 +236,26 @@ export function find(query, target) {
   const plotlyNegated = /\b(sans|without|no)\s+(?:iframe|url|chargement|load\w*|remote|distant\w*|api|prevision\w*|forecast\w*|modele|model|ia|ai)\b/.test(text);
   const schedulerNegated = /\b(sans|without|no)\s+(?:compte|account|invit\w*|notif\w*|sync\w*|synchron\w*|persist\w*|server|serveur|remote|distant\w*)\b/.test(text);
   const skyNegated = /\b(sans|without|no)\s+(?:calcul\w* (?:du )?ciel|ciel visible|visible sky|catalog\w*|lieu|location|date|visibil\w*|ephemer\w*|position\w* courante\w*|current position|live|temps reel|real[ -]?time|remote|distant\w*)\b/.test(text);
+  const contentNegated = /\b(sans|without|no)\s+(?:script\w*|iframe\w*|url\w*|lien\w*|link\w*|image\w*|envoi\w*|send\w*|smtp\w*|api\w*|suivi\w*|track\w*|piece\w* jointe\w*|attachment\w*|sauvegard\w*|persist\w*|collabor\w*|remote\w*|distant\w*)\b/.test(text);
+  if ((/\bbpm\.html\b/.test(text) || /\bbloc html\b/.test(text)) && !contentNegated &&
+      /\b(script\w*|iframe\w*|url\w*|remote\w*|distant\w*|fetch\w*|api\w*|formulaire\w*|form\w*|svg\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.richtexteditor\b/.test(text) || /\bediteur riche\b/.test(text)) && !contentNegated &&
+      /\b(lien\w*|link\w*|image\w*|upload\w*|cloud\w*|sauvegard\w*|persist\w*|collabor\w*|remote\w*|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.emailcomposer\b/.test(text) || /\bcomposeur d.?email\b/.test(text)) && !contentNegated &&
+      /\b(envoy\w*|send\w*|smtp\w*|api\w*|track\w*|suivi\w*|ouverture\w*|piece\w* jointe\w*|attachment\w*|compte\w*|account\w*|sauvegard\w*|persist\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  const safeContentName = contentNegated && (
+    /\bbloc html local\b/.test(text) ? "bpm.html" :
+      /\bbrouillon de texte enrichi local\b/.test(text) ? "bpm.richTextEditor" :
+        /\bbrouillon d.?email local\b/.test(text) ? "bpm.emailComposer" : null
+  );
+  if (safeContentName) {
+    const option = select(safeContentName, { target, limit: 1 }).candidates[0];
+    r.status = "suggested";
+    r.candidates = option ? [option] : [];
+  }
   if ((/\bbpm\.plotlychart\b/.test(text) || /\bplotly\b/.test(text)) && !plotlyNegated &&
       /\b(iframe|url|charg\w*|load\w*|fetch\w*|api|server|serveur|remote|distant\w*|prevision\w*|forecast\w*|predict\w*|modele|model|ia|ai|inference)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
@@ -454,7 +495,7 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
-    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour"].includes(name) &&
+    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour", "bpm.html", "bpm.richTextEditor", "bpm.emailComposer"].includes(name) &&
         Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&

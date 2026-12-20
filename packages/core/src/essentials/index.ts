@@ -116,6 +116,9 @@ import { Tour } from "../../../../components/bpm/Tour";
 import { PlotlyChart } from "../../../../components/bpm/PlotlyChart";
 import { Scheduler } from "../../../../components/bpm/Scheduler";
 import { SkyMap } from "../../../../components/bpm/SkyMap";
+import { Html } from "../../../../components/bpm/Html";
+import { RichTextEditor } from "../../../../components/bpm/RichTextEditor";
+import { EmailComposer } from "../../../../components/bpm/EmailComposer";
 
 import { Title, Title1, Title2, Title3, Title4 } from "../../../../components/bpm/Title";
 import { Text } from "../../../../components/bpm/Text";
@@ -214,6 +217,9 @@ export const bpm = {
   plotlyChart: wrap(PlotlyChart),
   scheduler: wrap(Scheduler),
   skyMap: wrap(SkyMap),
+  html: wrap(Html),
+  richTextEditor: wrap(RichTextEditor),
+  emailComposer: wrap(EmailComposer),
   title: wrap(StudioTitle),
   button: wrap(Button),
   container: wrap(Container),

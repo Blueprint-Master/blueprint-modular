@@ -2,6 +2,7 @@
 
 import { useBpmLocale } from "./i18n";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { sanitizeLocalHtml } from "./sanitizeLocalHtml";
 
 export type RichTextExportFormat = "html" | "markdown";
 
@@ -71,12 +72,13 @@ export function RichTextEditor({
   const en = useBpmLocale() === "en";
   const ref = useRef<HTMLDivElement>(null);
   const [empty, setEmpty] = useState(true);
-  const [htmlSnap, setHtmlSnap] = useState(defaultHtml);
+  const [htmlSnap, setHtmlSnap] = useState(() => sanitizeLocalHtml(defaultHtml));
 
   const emit = useCallback(() => {
     const el = ref.current;
     if (!el || !onChange) return;
-    const html = el.innerHTML;
+    const html = sanitizeLocalHtml(el.innerHTML);
+    if (el.innerHTML !== html) el.innerHTML = html;
     setHtmlSnap(html);
     onChange({ html, markdown: htmlToBasicMarkdown(html) });
   }, [onChange]);
@@ -84,7 +86,7 @@ export function RichTextEditor({
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
-    const html = value ?? defaultHtml;
+    const html = sanitizeLocalHtml(value ?? defaultHtml);
     if (html && el.innerHTML !== html) el.innerHTML = html;
     setHtmlSnap(el.innerHTML);
     setEmpty(!el.textContent?.trim());
@@ -113,15 +115,6 @@ export function RichTextEditor({
   const onH2 = useCallback(() => run("formatBlock", "h2"), [run]);
   const onUl = useCallback(() => run("insertUnorderedList"), [run]);
   const onOl = useCallback(() => run("insertOrderedList"), [run]);
-  const onLink = useCallback(() => {
-    const url = typeof window !== "undefined" ? window.prompt("URL du lien", "https://") : null;
-    if (url) run("createLink", url);
-  }, [run]);
-  const onImage = useCallback(() => {
-    const url = typeof window !== "undefined" ? window.prompt("URL de l’image", "https://") : null;
-    if (url) run("insertImage", url);
-  }, [run]);
-
   const mdPreview = htmlToBasicMarkdown(htmlSnap);
 
   return (
@@ -156,8 +149,6 @@ export function RichTextEditor({
               ["H2", onH2, "Titre 2"],
               ["UL", onUl, "Liste"],
               ["OL", onOl, "Liste num."],
-              ["Link", onLink, "Lien"],
-              ["Img", onImage, "Image"],
             ] as const
           ).map(([label, fn, title]) => (
             <button
@@ -203,9 +194,17 @@ export function RichTextEditor({
           contentEditable={!readOnly}
           suppressContentEditableWarning
           onInput={() => {
-            if (ref.current) setHtmlSnap(ref.current.innerHTML);
+            if (ref.current) {
+              const safe = sanitizeLocalHtml(ref.current.innerHTML);
+              if (safe !== ref.current.innerHTML) ref.current.innerHTML = safe;
+              setHtmlSnap(safe);
+            }
             checkEmpty();
             emit();
+          }}
+          onPaste={(event) => {
+            event.preventDefault();
+            document.execCommand("insertText", false, event.clipboardData.getData("text/plain"));
           }}
           style={{
             minHeight,

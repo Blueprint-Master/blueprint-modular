@@ -175,6 +175,9 @@ import {
   Sparkles,
   Atom,
   Sun,
+  CodeXml,
+  NotebookTabs,
+  MailOpen,
 } from "lucide-react";
 export const blockIcons = Object.freeze({
   reviewCard: BookOpenCheck,
@@ -225,6 +228,9 @@ export const blockIcons = Object.freeze({
   ui_plotlyChart: ChartNoAxesCombined,
   ui_scheduler: CalendarClock,
   ui_skyMap: Sparkle,
+  ui_html: CodeXml,
+  ui_richTextEditor: NotebookTabs,
+  ui_emailComposer: MailOpen,
   ui_exportButton: Download,
   ui_airportBoard: Plane,
   ui_seatMap: Armchair,

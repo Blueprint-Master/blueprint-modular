@@ -183,6 +183,24 @@ const list = {
     "Titre, unité de l’ascension droite degrees ou hours, hauteur entière de 280 à 600 px, puis 1 à 30 lignes : identifiant | libellé | ascension droite décimale | déclinaison décimale. RA : 0–360° ou 0–24 h ; déclinaison : −90 à 90°. Coordonnées fournies uniquement, sans catalogue, lieu, date, visibilité ni position en temps réel.",
     { body: "Unité RA", value: "Hauteur (px)", lines: "Observations fournies" },
   ],
+  html: [
+    "Bloc HTML local sûr", 1,
+    { title: "Note structurée", lines: "<h2>Atelier</h2><p>Préparer les <strong>épreuves</strong>.</p><ul><li>Relire</li><li>Valider</li></ul>" },
+    "Sous-ensemble local : p, br, strong, b, em, i, u, h1–h3, ul, ol, li, blockquote et code, sans attribut. 8 000 caractères maximum. Aucun script, style, URL, formulaire, iframe, SVG ni contenu embarqué.",
+    { lines: "HTML local limité" },
+  ],
+  richTextEditor: [
+    "Brouillon enrichi local", 1,
+    { title: "Compte rendu", body: "Rédigez le brouillon", lines: "<p>Décisions de l’atelier</p><ul><li>Relire l’épreuve</li></ul>" },
+    "Titre, texte indicatif et HTML local limité à la mise en forme autorisée, 8 000 caractères maximum. Aucun lien, image, collage riche, sauvegarde, collaboration ni chargement distant.",
+    { body: "Texte indicatif", lines: "Brouillon initial" },
+  ],
+  emailComposer: [
+    "Brouillon d’email local", 1,
+    { title: "Préparer un message", body: "destinataire@example.invalid", alt: "Épreuve à relire", lines: "<p>Bonjour,</p><p>Voici le brouillon à relire.</p>" },
+    "Prépare localement destinataire, objet et corps limité à 8 000 caractères. Aucun envoi, compte, SMTP, API, suivi, pièce jointe, modèle distant ni sauvegarde.",
+    { body: "Destinataire indicatif", alt: "Objet", lines: "Corps du brouillon" },
+  ],
   decisionTree: [
     "Arbre de décision", 4,
     { title: "Choisir un atelier", lines: "Envie ? | Dessiner | Croquis\nEnvie ? | Imprimer | Gravure" },
@@ -923,6 +941,11 @@ const date = (s) =>
   /^\d{4}-\d{2}-\d{2}$/.test(s) &&
   Number.isFinite(Date.parse(s)) &&
   new Date(s).toISOString().slice(0, 10) === s;
+const localMarkup = (value) => {
+  if (typeof value !== "string" || value.length > 8000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)) return false;
+  const remainder = value.replace(/<\/?(?:p|br|strong|b|em|i|u|h1|h2|h3|ul|ol|li|blockquote|code)>/gi, "");
+  return !/[<>]/.test(remainder);
+};
 // Chromium may resolve decode() for a damaged IDAT and paint transparent pixels.
 // Check each PNG chunk before accepting it, including its type in the CRC-32.
 const crcTable = Uint32Array.from({ length: 256 }, (_, n) => {
@@ -1393,6 +1416,15 @@ export function problem(x, r, num) {
       ids.add(id);
     }
     return "";
+  }
+  if (["html", "richTextEditor", "emailComposer"].includes(k)) {
+    const text = s => typeof s === "string" && s.trim() && !/[\r\n\u0000-\u001f]/.test(s);
+    if (!text(x.title) || [...x.title].length > 80 || !localMarkup(x.lines)) return invalid();
+    if (k === "html") return x.lines.trim() ? "" : invalid();
+    if (k === "richTextEditor")
+      return text(x.body) && [...x.body].length <= 120 ? "" : invalid();
+    return text(x.body) && [...x.body].length <= 254 && text(x.alt) && [...x.alt].length <= 120
+      ? "" : invalid();
   }
   if (k === "pivotTable" || k === "dataExplorer" || k === "exportButton") {
     const fold = s => s.normalize("NFC").toLowerCase();

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T01:56:47.401Z",
+  "generatedAt": "2026-12-20T02:59:25.741Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -1785,7 +1785,7 @@
       "description": "Contenu HTML brut (iframe).",
       "category": "Média",
       "status": "uncurated",
-      "fullDescription": "Affiche du HTML brut. À utiliser uniquement avec du contenu de confiance ou préalablement sanitisé.",
+      "fullDescription": "Affiche un sous-ensemble HTML local et inactif. Les attributs, URLs, formulaires, scripts et contenus embarqués sont supprimés.",
       "props": "  html*: string  — HTML brut à afficher (équivalent st.html). À n'utiliser qu'avec du contenu de confiance ou sanitized.\n  className?: string\n  style?: React.CSSProperties",
       "example": "bpm.html({ html: \"<p>Contenu <strong>HTML</strong></p>\" })",
       "associated": [
@@ -1811,7 +1811,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.html html Contenu HTML brut (iframe). Média Affiche du HTML brut. À utiliser uniquement avec du contenu de confiance ou préalablement sanitisé.   html*: string  — HTML brut à afficher (équivalent st.html). À n'utiliser qu'avec du contenu de confiance ou sanitized.\n  className?: string\n  style?: React.CSSProperties bpm.markdown affichage section Intégrer un contenu HTML externe isolé (iframe) : widget tiers, page embarquée. bpm.card bpm.container Contenu rédactionnel (bpm.markdown) ou code à montrer (bpm.codeBlock) ; jamais de HTML non fiable sans sandbox. Source de confiance uniquement ; le contenu échappe au design system."
+      "_haystack": "bpm.html html Contenu HTML brut (iframe). Média Affiche un sous-ensemble HTML local et inactif. Les attributs, URLs, formulaires, scripts et contenus embarqués sont supprimés.   html*: string  — HTML brut à afficher (équivalent st.html). À n'utiliser qu'avec du contenu de confiance ou sanitized.\n  className?: string\n  style?: React.CSSProperties bpm.markdown affichage section Intégrer un contenu HTML externe isolé (iframe) : widget tiers, page embarquée. bpm.card bpm.container Contenu rédactionnel (bpm.markdown) ou code à montrer (bpm.codeBlock) ; jamais de HTML non fiable sans sandbox. Source de confiance uniquement ; le contenu échappe au design system."
     },
     {
       "slug": "linechart",

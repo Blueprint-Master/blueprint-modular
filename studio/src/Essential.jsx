@@ -527,6 +527,37 @@ function LocalSkyMap({ title, unit, height, rows, t }) {
   </div>;
 }
 
+function LocalHtml({ title, html, t }) {
+  return <section className="local-html">
+    <h2>{title}</h2>
+    <p>{t("Sous-ensemble HTML local · aucun attribut, script, lien ni contenu distant",
+      "Local HTML subset · no attributes, scripts, links or remote content")}</p>
+    {bpm.html({ html })}
+  </section>;
+}
+
+function LocalRichDraft({ title, placeholder, initial, t }) {
+  const [summary, setSummary] = useState("");
+  return <section className="local-rich-draft">
+    <h2>{title}</h2>
+    <p>{t("Brouillon temporaire · aucun lien, image, envoi, partage ou sauvegarde",
+      "Temporary draft · no links, images, sending, sharing or saving")}</p>
+    {bpm.richTextEditor({ defaultHtml: initial, placeholder,
+      onChange: ({ markdown }) => setSummary(`${markdown.length} ${t("caractères", "characters")}`) })}
+    <p role="status">{summary || t("Brouillon local prêt", "Local draft ready")}</p>
+  </section>;
+}
+
+function LocalEmailDraft({ title, to, subject, body, t }) {
+  return <section className="local-email-draft">
+    <h2>{title}</h2>
+    <p>{t("Préparation locale uniquement · aucun compte, envoi, suivi, pièce jointe ou sauvegarde",
+      "Local preparation only · no account, sending, tracking, attachment or saving")}</p>
+    {bpm.emailComposer({ to, subject, body, useRichText: true })}
+    <p role="status">{t("Brouillon non envoyé", "Draft not sent")}</p>
+  </section>;
+}
+
 export function Essential({ x, p, t }) {
   const [state, set] = useState(null);
   const d = essentials[x.type],
@@ -724,6 +755,14 @@ export function Essential({ x, p, t }) {
       case "skyMap":
         return <LocalSkyMap key={JSON.stringify([label, body, x.value, x.lines])}
           title={label} unit={body} height={v} rows={r} t={t} />;
+      case "html":
+        return <LocalHtml key={JSON.stringify([label, x.lines])} title={label} html={x.lines} t={t} />;
+      case "richTextEditor":
+        return <LocalRichDraft key={JSON.stringify([label, body, x.lines])}
+          title={label} placeholder={body} initial={x.lines} t={t} />;
+      case "emailComposer":
+        return <LocalEmailDraft key={JSON.stringify([label, body, x.alt, x.lines])}
+          title={label} to={body} subject={x.alt} body={x.lines} t={t} />;
       case "decisionTree":
         return wrap(<GuidedChoice key={x.lines} rows={r} t={t} />);
       case "airportBoard":
