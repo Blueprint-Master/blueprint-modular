@@ -39,6 +39,7 @@ def verify(browser, host, names):
         "signaturePad", "offlineIndicator", "topNav", "contextMenu", "commentThread", "promptInput", "alarmPanel", "modelSelector", "printLayout", "reportPage", "aircraftMarker", "flightInstruments", "audio", "video", "flightProfile", "image", "fileUploader", "relationGraph", "moonPhase", "celestialBody", "celestialScene",
         "empty", "splitView", "flowDiagram", "stateMachine",
         "orgChart", "drillDown", "machineStatus", "sensorGrid", "mapLegend", "treemap",
+        "chatInterface", "aiQueryBar", "assistantPanel",
     )}
     assert changed <= set(names)
     errors, results = [], []
@@ -188,6 +189,30 @@ def verify(browser, host, names):
                 component.get_by_role("button", name="Suiv.", exact=True).click()
                 component.get_by_role("button", name="Fermer", exact=True).click()
                 block.get_by_role("status").filter(has_text="Visite fermée").wait_for()
+            if key == "chatInterface":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                component.get_by_role("textbox").fill("Message local vérifié")
+                component.get_by_role("button", name="Envoyer", exact=True).click()
+                component.get_by_text("Message local vérifié", exact=True).wait_for()
+                block.get_by_role("status").filter(has_text="Messages locaux · 3").wait_for()
+            if key == "aiQueryBar":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                component.get_by_role("button", name="Quel est le statut ?", exact=True).click()
+                component.get_by_role("button", name="Envoyer", exact=True).click()
+                component.get_by_role("status").filter(has_text="Prêt pour relecture locale.").wait_for()
+            if key == "assistantPanel":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                component.get_by_role("button", name="Ouvrir l'assistant Production", exact=True).click()
+                dialog = component.get_by_role("dialog")
+                dialog.get_by_role("button", name="Pourquoi mon TRS est-il en baisse cette semaine ?", exact=True).click()
+                dialog.get_by_text("Le TRS est présenté sans analyse distante.", exact=True).wait_for()
+                dialog.get_by_role("button", name="Fermer", exact=True).click()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             results.append(dict(width=width, component=name, block=block.get_attribute("class").split()[0],
                                 edited=name in changed))
@@ -205,7 +230,7 @@ if __name__ == "__main__":
     catalog = json.loads((public / "atelier/catalogue.json").read_text())
     names = [c["name"] for c in catalog["components"] if c["insertable"]]
     release = json.loads((public / "atelier/release.json").read_text())
-    assert len(set(names)) == len(names) == release["insertable"] >= 173
+    assert len(set(names)) == len(names) == release["insertable"] >= 176
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(public))) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:

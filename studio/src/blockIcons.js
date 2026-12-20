@@ -181,6 +181,9 @@ import {
   Layers3,
   ChartCandlestick,
   Map as MapIcon,
+  BotMessageSquare,
+  SearchCode,
+  WandSparkles,
 } from "lucide-react";
 export const blockIcons = Object.freeze({
   reviewCard: BookOpenCheck,
@@ -237,6 +240,9 @@ export const blockIcons = Object.freeze({
   ui_liveChart: ChartCandlestick,
   ui_flightMap: MapIcon,
   ui_mapLayerControl: Layers3,
+  ui_chatInterface: BotMessageSquare,
+  ui_aiQueryBar: SearchCode,
+  ui_assistantPanel: WandSparkles,
   ui_exportButton: Download,
   ui_airportBoard: Plane,
   ui_seatMap: Armchair,

@@ -572,6 +572,55 @@ function LocalLayerControl({ title, reorderable, rows, t }) {
   </section>;
 }
 
+function LocalChatInterface({ title, placeholder, height, rows, t }) {
+  const [messages, setMessages] = useState(() => rows.map(([role, content], index) => ({
+    id: "provided-" + index, role, content,
+  })));
+  function onSend(content) {
+    setMessages(current => [...current, { id: "local-" + current.length, role: "user", content }]);
+  }
+  return <section className="local-chat-interface">
+    <p>{t("Messages fournis et saisie locale · aucun modèle, serveur, compte, synchronisation ou historique distant",
+      "Supplied messages and local input · no model, server, account, synchronisation or remote history")}</p>
+    {bpm.chatInterface({ messages, onSend, title, placeholder, height: height + "px" })}
+    <p role="status">{t("Messages locaux", "Local messages")} · {messages.length}</p>
+  </section>;
+}
+
+function LocalAIQueryBar({ title, placeholder, rows, t }) {
+  const normal = value => String(value).normalize("NFKC").trim().toLocaleLowerCase("fr");
+  const answers = new Map(rows.map(([question, answer]) => [normal(question), answer]));
+  const abstain = t("Aucune réponse locale fournie pour cette question.", "No local answer was supplied for this question.");
+  return <section className="local-ai-query-bar">
+    <h2>{title}</h2>
+    <p>{t("Réponses fournies uniquement · aucune IA, API, recherche ou base de données",
+      "Supplied answers only · no AI, API, search or database")}</p>
+    {bpm.aiQueryBar({
+      placeholder,
+      suggestions: rows.map(([question]) => question),
+      onQuery: async question => answers.get(normal(question)) ?? abstain,
+    })}
+    <p role="status">{t("Réponses locales fournies", "Supplied local answers")} · {rows.length}</p>
+  </section>;
+}
+
+function LocalAssistantPanel({ title, rows, t }) {
+  const questions = [
+    t("Pourquoi mon TRS est-il en baisse cette semaine ?", "Why is my OEE dropping this week?"),
+    t("Quelle ligne a le plus mauvais TRS ?", "Which line has the worst OEE?"),
+    t("Mes pertes matière sont-elles normales ?", "Are my material losses normal?"),
+    t("Que me recommandes-tu pour améliorer la performance ?", "What do you recommend to improve performance?"),
+  ];
+  const supplied = new Map(rows.map(([index, answer]) => [Number(index) - 1, answer]));
+  const demoAnswers = Object.fromEntries(questions.map((question, index) => [question, supplied.get(index)]));
+  return <section className="local-assistant-panel">
+    <p>{t("Quatre réponses statiques fournies · aucun modèle, serveur, flux, outil ou base de données",
+      "Four supplied static answers · no model, server, stream, tool or database")}</p>
+    {bpm.assistantPanel({ title, demoAnswers, demo: false })}
+    <p role="status">{t("Réponses statiques fournies", "Supplied static answers")} · {rows.length}</p>
+  </section>;
+}
+
 function LocalHtml({ title, html, t }) {
   return <section className="local-html">
     <h2>{title}</h2>
@@ -809,6 +858,15 @@ export function Essential({ x, p, t }) {
       case "mapLayerControl":
         return <LocalLayerControl key={JSON.stringify([label, body, x.lines])}
           title={label} reorderable={body === "yes"} rows={r} t={t} />;
+      case "chatInterface":
+        return <LocalChatInterface key={JSON.stringify([label, body, x.value, x.lines])}
+          title={label} placeholder={body} height={v} rows={r} t={t} />;
+      case "aiQueryBar":
+        return <LocalAIQueryBar key={JSON.stringify([label, body, x.lines])}
+          title={label} placeholder={body} rows={r} t={t} />;
+      case "assistantPanel":
+        return <LocalAssistantPanel key={JSON.stringify([label, x.lines])}
+          title={label} rows={r} t={t} />;
       case "html":
         return <LocalHtml key={JSON.stringify([label, x.lines])} title={label} html={x.lines} t={t} />;
       case "richTextEditor":

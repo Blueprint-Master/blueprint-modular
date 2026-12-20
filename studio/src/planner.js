@@ -238,6 +238,27 @@ function studioInfo(item) {
     if ("example" in result) result.example = "bpm.mapLayerControl({ layers, state, onChange })";
     result.studio.operationalContract = "local-layer-state-v1";
   }
+  if (item.name === "bpm.chatInterface") {
+    result.meaning = "Conversation locale construite depuis des messages fournis, avec ajout temporaire des saisies de l’utilisateur.";
+    if ("use" in result) result.use = "Relire un échange embarqué et essayer la saisie dans la vue.";
+    if ("constraints" in result) result.constraints = "Aucun modèle, API, serveur, compte, synchronisation, historique distant ou réponse inventée.";
+    if ("example" in result) result.example = "bpm.chatInterface({ messages: messagesFournis, onSend: ajoutLocal })";
+    result.studio.operationalContract = "local-supplied-conversation-v1";
+  }
+  if (item.name === "bpm.aiQueryBar") {
+    result.meaning = "Barre de questions locale qui restitue uniquement les réponses fournies avec le projet.";
+    if ("use" in result) result.use = "Interroger une petite table locale de questions et réponses déclarées.";
+    if ("constraints" in result) result.constraints = "Aucune IA, API, recherche, base de données, inférence ou réponse inventée ; toute question inconnue produit une abstention.";
+    if ("example" in result) result.example = "bpm.aiQueryBar({ suggestions, onQuery: rechercheLocale })";
+    result.studio.operationalContract = "local-supplied-answers-v1";
+  }
+  if (item.name === "bpm.assistantPanel") {
+    result.meaning = "Panneau de démonstration fermé au départ, avec quatre réponses statiques fournies.";
+    if ("use" in result) result.use = "Présenter des réponses explicites à quatre questions fixes sans accès extérieur.";
+    if ("constraints" in result) result.constraints = "Aucun modèle, API, serveur, streaming, outil, base de données ou autorisation distante.";
+    if ("example" in result) result.example = "bpm.assistantPanel({ demoAnswers: reponsesFournies, demo: false })";
+    result.studio.operationalContract = "local-supplied-assistant-answers-v1";
+  }
   return result;
 }
 export function info(name) {
@@ -260,6 +281,7 @@ export function find(query, target) {
   const contentNegated = /\b(sans|without|no)\s+(?:script\w*|iframe\w*|url\w*|lien\w*|link\w*|image\w*|envoi\w*|send\w*|smtp\w*|api\w*|suivi\w*|track\w*|piece\w* jointe\w*|attachment\w*|sauvegard\w*|persist\w*|collabor\w*|remote\w*|distant\w*)\b/.test(text);
   const suppliedLocal = /\b(fourn\w*|supplied|already provided|deja fourni\w*)\b/.test(text) &&
     /\b(local\w*|hors ligne|offline|sans|without|no)\b/.test(text);
+  const localAINegated = /\b(sans|without|no)\s+(?:modele|model|ia|ai|api|serveur|server|reseau|network|stream\w*|outil|tool|base de donnees|database)\b/.test(text);
   const liveRequested = /\b(capteur\w*|sensor\w*|connect\w*|brancher|collect\w*|stream\w*|websocket\w*|temps reel|real[ -]?time|en direct|live data|api|server|serveur|remote|distant\w*|predict\w*|prevision\w*|forecast\w*|modele|model|\bia\b|\bai\b)\b/.test(text);
   if ((/\bbpm\.livechart\b/.test(text) || /\bgraphique (?:temporel|en direct|live)\b/.test(text)) &&
       liveRequested && !suppliedLocal)
@@ -272,6 +294,18 @@ export function find(query, target) {
     /\b(sans|without|no)\b/.test(text);
   if ((/\bbpm\.maplayercontrol\b/.test(text) || /\b(?:pile|controle) de calques?\b/.test(text)) && !layerLocal &&
       /\b(wms|tuile\w*|tiles?|telecharg\w*|download\w*|fetch\w*|api|actualis\w*|update\w*|en ligne|online|remote|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.chatinterface\b/.test(text) || /\bconversation locale\b/.test(text)) &&
+      !localAINegated &&
+      /\b(modele|model|\bia\b|\bai\b|api|serveur|server|distant\w*|remote|envoy\w*|send\w*|sync\w*|synchron\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.aiquerybar\b/.test(text) || /\bbarre de questions? locale\b/.test(text)) &&
+      !localAINegated &&
+      /\b(modele|model|\bia\b|\bai\b|api|recherch\w*|search\w*|base de donnees|database|invent\w*|serveur|server|distant\w*|remote)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.assistantpanel\b/.test(text) || /\bpanneau assistant\b/.test(text)) &&
+      !localAINegated &&
+      /\b(modele|model|\bia\b|\bai\b|api|stream\w*|serveur|server|outil|tool|base de donnees|database|distant\w*|remote)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
   if ((/\bbpm\.html\b/.test(text) || /\bbloc html\b/.test(text)) && !contentNegated &&
       /\b(script\w*|iframe\w*|url\w*|remote\w*|distant\w*|fetch\w*|api\w*|formulaire\w*|form\w*|svg\w*)\b/.test(text))
@@ -298,6 +332,15 @@ export function find(query, target) {
         layerLocal && /\b(?:pile|controle) de calques?\b/.test(text) ? "bpm.mapLayerControl" : null;
   if (safeOperationName) {
     const option = select(safeOperationName, { target, limit: 1 }).candidates[0];
+    r.status = "suggested";
+    r.candidates = option ? [option] : [];
+  }
+  const safeAIName =
+    suppliedLocal && /\bconversation locale\b/.test(text) ? "bpm.chatInterface" :
+      suppliedLocal && /\bbarre de questions? locale\b/.test(text) ? "bpm.aiQueryBar" :
+        suppliedLocal && /\bpanneau assistant de demonstration\b/.test(text) ? "bpm.assistantPanel" : null;
+  if (safeAIName) {
+    const option = select(safeAIName, { target, limit: 1 }).candidates[0];
     r.status = "suggested";
     r.candidates = option ? [option] : [];
   }
@@ -549,7 +592,7 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
-    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour", "bpm.html", "bpm.richTextEditor", "bpm.emailComposer", "bpm.liveChart", "bpm.flightMap", "bpm.mapLayerControl"].includes(name) &&
+    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour", "bpm.html", "bpm.richTextEditor", "bpm.emailComposer", "bpm.liveChart", "bpm.flightMap", "bpm.mapLayerControl", "bpm.chatInterface", "bpm.aiQueryBar", "bpm.assistantPanel"].includes(name) &&
         Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&

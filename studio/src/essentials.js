@@ -201,6 +201,24 @@ const list = {
     "Titre et réorganisation yes ou no. Puis 1 à 20 lignes : identifiant unique | libellé | visibilité true ou false | opacité décimale de 0 à 1. Métadonnées de calques locaux uniquement ; aucun fond, rendu, téléchargement WMS, tuile ou donnée distante.",
     { body: "Réorganisation (yes/no)", lines: "Calques fournis" },
   ],
+  chatInterface: [
+    "Conversation locale", 4,
+    { title: "Échange de préparation", body: "Écrire un message local…", value: "360", lines: "system | Démonstration locale, sans modèle ni serveur\nassistant | Les messages ci-dessous sont fournis avec le projet." },
+    "Titre, aide de saisie et hauteur entière de 280 à 600 px. Puis 1 à 30 lignes : rôle system, user ou assistant | message fourni. L’envoi ajoute seulement un message utilisateur dans la vue locale ; aucun modèle, serveur, compte, synchronisation ou persistance.",
+    { body: "Aide de saisie", value: "Hauteur (px)", lines: "Messages fournis" },
+  ],
+  aiQueryBar: [
+    "Questions-réponses locales", 4,
+    { title: "Aide locale", body: "Choisir ou saisir une question fournie…", lines: "Quel est le statut ? | Prêt pour relecture locale.\nQuelles données sont utilisées ? | Uniquement les réponses fournies dans ce bloc." },
+    "Titre et aide de saisie. Puis 1 à 12 lignes : question unique | réponse locale fournie. Une question inconnue provoque une abstention explicite ; aucun modèle, API, recherche, base de données ou réponse inventée.",
+    { body: "Aide de saisie", lines: "Questions et réponses fournies" },
+  ],
+  assistantPanel: [
+    "Panneau d’assistance statique", 4,
+    { title: "Assistant de démonstration", lines: "1 | Le contexte fourni ne permet pas d’attribuer une cause.\n2 | Aucune comparaison de lignes n’est fournie.\n3 | Aucune norme de pertes n’est fournie.\n4 | Ajouter des mesures comparables avant toute recommandation." },
+    "Titre et exactement quatre lignes : numéro 1 à 4 | réponse statique fournie pour la question correspondante. Le panneau reste fermé au départ et n’appelle aucun modèle, API, serveur, flux, base de données ou outil.",
+    { lines: "Quatre réponses statiques fournies" },
+  ],
   html: [
     "Bloc HTML local sûr", 1,
     { title: "Note structurée", lines: "<h2>Atelier</h2><p>Préparer les <strong>épreuves</strong>.</p><ul><li>Relire</li><li>Valider</li></ul>" },
@@ -1430,6 +1448,41 @@ export function problem(x, r, num) {
       ids.add(id);
     }
     return "";
+  }
+  if (["chatInterface", "aiQueryBar", "assistantPanel"].includes(k)) {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || [...x.title].length > 80) return invalid();
+    if (k === "chatInterface") {
+      if (!visible(x.body) || [...x.body].length > 120 || !/^\d+$/.test(x.value) ||
+          v < 280 || v > 600 || n < 1 || n > 30 || r.some(row => row.length !== 2))
+        return invalid();
+      for (const [role, content] of r)
+        if (!["system", "user", "assistant"].includes(role) || !visible(content) || [...content].length > 500)
+          return invalid();
+      return "";
+    }
+    if (k === "aiQueryBar") {
+      if (!visible(x.body) || [...x.body].length > 120 || n < 1 || n > 12 || r.some(row => row.length !== 2))
+        return invalid();
+      const questions = new Set();
+      for (const [question, answer] of r) {
+        const key = question.normalize("NFKC").trim().toLocaleLowerCase("fr");
+        if (!visible(question) || [...question].length > 120 || questions.has(key) ||
+            !visible(answer) || [...answer].length > 1000)
+          return invalid();
+        questions.add(key);
+      }
+      return "";
+    }
+    if (n !== 4 || r.some(row => row.length !== 2)) return invalid();
+    const answers = new Set();
+    for (const [index, answer] of r) {
+      if (!/^[1-4]$/.test(index) || answers.has(index) || !visible(answer) || [...answer].length > 1000)
+        return invalid();
+      answers.add(index);
+    }
+    return answers.size === 4 ? "" : invalid();
   }
   if (["plotlyChart", "scheduler", "skyMap"].includes(k)) {
     const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
