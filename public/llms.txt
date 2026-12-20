@@ -704,18 +704,21 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
 ```
 
 ## bpm.crud
-@component bpm.crud @description Page CRUD complète avec table paginée, recherche, modales création/édition/suppression et appels API. @example bpm.crud({ title: "Clients", endpoint: "/api/clients", columns: [...], fields: [...] }) @param {object} props @param {string} props.title - Titre de la page. Obligatoire. @param {string} props.endpoint - URL de l'API CRUD. Obligatoire. @param {CrudColumn[]} props.columns - Colonnes du tableau {key, label, type?, sortable?}. Obligatoire. @param {CrudField[]} props.fields - Champs du formulaire {key, label, type, required?, options?}. Obligatoire. @param {string} [props.domain] - Domaine métier. Optionnel. @param {string} [props.semantic] - Sémantique du contenu. Optionnel. @param {string} [props.idKey="id"] - Clé d'identifiant pour les opérations. Optionnel. @associated bpm.table, bpm.modal, bpm.form @parent bpm.page, bpm.pageLayout @forbidden aucun
+@component bpm.crud @description Page CRUD complète avec table paginée, recherche et modales. `mode: "local"` fournit un brouillon éphémère sans appel API ; `remote` conserve les appels REST historiques. @example bpm.crud({ title: "Clients", endpoint: "/api/clients", columns: [...], fields: [...] }) @param {object} props @param {string} props.title - Titre de la page. Obligatoire. @param {string} [props.endpoint] - URL de l'API CRUD. Requise seulement en mode remote. @param {CrudColumn[]} props.columns - Colonnes du tableau {key, label, type?, sortable?}. Obligatoire. @param {CrudField[]} props.fields - Champs du formulaire {key, label, type, required?, options?}. Obligatoire. @param {string} [props.domain] - Domaine métier. Optionnel. @param {string} [props.semantic] - Sémantique du contenu. Optionnel. @param {string} [props.idKey="id"] - Clé d'identifiant pour les opérations. Optionnel. @param {"remote"|"local"} [props.mode="remote"] - Mode distant historique ou brouillon local éphémère. @param {object[]} [props.initialData=[]] - Lignes initiales du mode local, ni sauvegardées ni synchronisées. @param {function} [props.onDataChange] - Callback des mutations locales ; ne promet aucune persistance. @associated bpm.table, bpm.modal, bpm.form @parent bpm.page, bpm.pageLayout @forbidden aucun
 @semantic role=composite frame=entity status=proposed
 @guidance Gestion complète d'une Entity en un composant : liste, formulaire, colonnes, champs, endpoint (LayoutType crud-table). Associer : bpm.confirmModal, bpm.toast, bpm.filterPanel. Éviter : Écrans sur mesure où la composition fine est requise (bpm.table + bpm.modal + champs) ou exploration analytique (bpm.dataExplorer).
 @hint Entity avec Fields typés et endpoint REST ; les actions create/update/delete suivent les permissions (Role.actions).
 ```
   title*: string
-  endpoint*: string
+  endpoint?: string  — URL REST requise en mode `remote`; ignorée en mode `local`.
   columns*: CrudColumn[]
   fields*: CrudField[]
   domain?: string
   semantic?: string
   idKey?: string  — Champ utilisé comme identifiant pour GET/PUT/DELETE (défaut: "id").
+  mode?: "remote" | "local"  — Mode historique distant ou brouillon local sans requête réseau.
+  initialData?: Record<string, unknown>[]  — Lignes initiales du brouillon local. Elles ne sont ni sauvegardées ni synchronisées.
+  onDataChange?: (rows: Record<string, unknown>[]) => void  — Informe l'appelant après une mutation locale, sans promettre de persistance.
 ```
 
 ## bpm.dataExplorer

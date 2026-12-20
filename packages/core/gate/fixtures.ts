@@ -142,7 +142,7 @@ export const FIXTURES: Record<string, Record<string, unknown>> = {
     message: "Are you sure?",
   },
   contextMenu: { items: [], trigger: "click me" },
-  crud: { title: "Items", endpoint: "/api/items", columns: [], fields: [] },
+  crud: { title: "Items", mode: "local", initialData: [{ id: "one", name: "Example" }], columns: [{ key: "name", label: "Name" }], fields: [{ key: "name", label: "Name", type: "text" }] },
   dataExplorer: { data: [], columns: [] },
   decisionTree: { rootId: "root", nodes: [], onNodeClick: () => {} },
   diffViewer: { original: "old text", modified: "new text" },

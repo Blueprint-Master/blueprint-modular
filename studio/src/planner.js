@@ -259,6 +259,13 @@ function studioInfo(item) {
     if ("example" in result) result.example = "bpm.gps({ providedLocation, allowGeolocation: false, showMap: false })";
     result.studio.operationalContract = "local-supplied-gps-v1";
   }
+  if (item.name === "bpm.crud") {
+    result.meaning = "Registre fourni, modifiable temporairement dans la vue.";
+    if ("use" in result) result.use = "Essayer localement création, modification et suppression d’éléments fournis.";
+    if ("constraints" in result) result.constraints = "Aucun endpoint, API, compte, serveur, réseau, base distante, synchronisation ou sauvegarde ; les mutations disparaissent avec la vue.";
+    if ("example" in result) result.example = "bpm.crud({ mode: 'local', initialData, columns, fields })";
+    result.studio.operationalContract = "local-ephemeral-crud-v1";
+  }
   if (item.name === "bpm.routePlanner") {
     result.meaning = "Réorganisation locale d’arrêts fournis avec distances orthodromiques entre segments.";
     if ("use" in result) result.use = "Essayer l’ordre d’une liste de points déjà fournis.";
@@ -363,6 +370,12 @@ export function find(query, target) {
   const gpsSupplied = /\b(fourn\w*|supplied|deja fourni\w*|already provided|saisi\w*)\b/.test(text);
   const gpsUnsafe = /\b(position actuelle|current position|telephone|phone|permission|autorisation|capteur|sensor|openstreetmap|osm|tuile\w*|tiles?|carte|map|arriere-plan|background|suiv\w*|track\w*|serveur|server|envoy\w*|send\w*|certif\w*|fiable|reliable|precise|précise)\b/.test(text);
   const gpsNegated = /\b(sans|without|no)\s+(?:lecture|capteur|sensor|permission|autorisation|carte|map|tuile\w*|tiles?|reseau|network|geolocal\w*|suivi|tracking|serveur|server)\b/.test(text);
+  const crudNamed = /\bbpm\.crud\b|\b(?:registre|tableau) crud\b|\bcrud local\b/.test(text);
+  const crudUnsafe = /\b(endpoint|api|serveur|server|reseau|network|base de donnees|database|persist\w*|sauvegard\w*|save\w*|sync\w*|synchron\w*|compte|account|distant\w*|remote\w*)\b/.test(text);
+  const crudNegated = /\b(sans|without|no)\s+(?:endpoint|api|serveur|server|reseau|network|base de donnees|database|persistance|sauvegarde|sync\w*|synchron\w*|compte|account|stockage|storage)\b/.test(text);
+  const crudLocal = /\b(local\w*|temporaire\w*|ephemere\w*|éphémère\w*|brouillon\w*)\b/.test(text);
+  if (crudNamed && crudUnsafe && !crudNegated)
+    return { ...r, status: "unmatched", candidates: [] };
   if (gpsNamed && gpsUnsafe && !(gpsSupplied && gpsNegated))
     return { ...r, status: "unmatched", candidates: [] };
   if (plcNamed && plcUnsafe && !plcNegated)
@@ -424,6 +437,7 @@ export function find(query, target) {
   }
   const safeOperationName =
     plcNamed && /\b(?:brouillon|fiche|parametres?|configuration)\b/.test(text) && /\b(local\w*|fourn\w*|supplied)\b/.test(text) && plcNegated ? "bpm.plcConnector" :
+    crudNamed && crudLocal && crudNegated ? "bpm.crud" :
     gpsNamed && gpsSupplied && gpsNegated ? "bpm.gps" :
     suppliedLocal && /\bgraphique altair local\b/.test(text) && /\b(?:barres?|ligne|points?)\b/.test(text) && /\bsans (?:reseau|network)\b/.test(text) ? "bpm.altairChart" :
     localPdfSafe && /\blecteur pdf local\b/.test(text) && /\b(?:document|pdf)\b/.test(text) ? "bpm.pdfViewer" :
@@ -707,6 +721,8 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
+    if (name === "bpm.crud" && Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
+      throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (["bpm.gps", "bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour", "bpm.html", "bpm.richTextEditor", "bpm.emailComposer", "bpm.pdfViewer", "bpm.map", "bpm.mapView", "bpm.cartographicMap", "bpm.geofence", "bpm.locationField", "bpm.routePlanner", "bpm.liveChart", "bpm.flightMap", "bpm.mapLayerControl", "bpm.chatInterface", "bpm.aiQueryBar", "bpm.assistantPanel", "bpm.altairChart"].includes(name) &&
         Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");

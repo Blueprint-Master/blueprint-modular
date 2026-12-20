@@ -186,6 +186,7 @@ import {
   BotMessageSquare,
   SearchCode,
   WandSparkles,
+  Database,
 } from "lucide-react";
 export const blockIcons = Object.freeze({
   reviewCard: BookOpenCheck,
@@ -250,6 +251,7 @@ export const blockIcons = Object.freeze({
   ui_geofence: Fence,
   ui_locationField: LocateFixed,
   ui_gps: Crosshair,
+  ui_crud: Database,
   ui_routePlanner: Signpost,
   ui_map: MapPinPlus,
   ui_chatInterface: BotMessageSquare,

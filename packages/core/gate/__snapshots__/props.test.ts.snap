@@ -395,6 +395,9 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "domain",
     "semantic",
     "idKey",
+    "mode",
+    "initialData",
+    "onDataChange",
   ],
   "dataExplorer": [],
   "dateInput": [

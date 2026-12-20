@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T11:01:27.540Z",
+  "generatedAt": "2026-12-20T11:52:35.559Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -3375,8 +3375,8 @@
       "description": "Page CRUD (liste, formulaire, colonnes, champs, endpoint).",
       "category": "Utilitaires",
       "status": "uncurated",
-      "fullDescription": "Page CRUD complète avec table paginée, recherche, modales création/édition/suppression et appels API.",
-      "props": "  title*: string\n  endpoint*: string\n  columns*: CrudColumn[]\n  fields*: CrudField[]\n  domain?: string\n  semantic?: string\n  idKey?: string  — Champ utilisé comme identifiant pour GET/PUT/DELETE (défaut: \"id\").",
+      "fullDescription": "Page CRUD complète avec table paginée, recherche et modales. `mode: \"local\"` fournit un brouillon éphémère sans appel API ; `remote` conserve les appels REST historiques.",
+      "props": "  title*: string\n  endpoint?: string  — URL REST requise en mode `remote`; ignorée en mode `local`.\n  columns*: CrudColumn[]\n  fields*: CrudField[]\n  domain?: string\n  semantic?: string\n  idKey?: string  — Champ utilisé comme identifiant pour GET/PUT/DELETE (défaut: \"id\").\n  mode?: \"remote\" | \"local\"  — Mode historique distant ou brouillon local sans requête réseau.\n  initialData?: Record<string, unknown>[]  — Lignes initiales du brouillon local. Elles ne sont ni sauvegardées ni synchronisées.\n  onDataChange?: (rows: Record<string, unknown>[]) => void  — Informe l'appelant après une mutation locale, sans promettre de persistance.",
       "example": "bpm.crud({ title: \"Clients\", endpoint: \"/api/clients\", columns: [...], fields: [...] })",
       "associated": [
         "bpm.table",
@@ -3404,7 +3404,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.crud crud Page CRUD (liste, formulaire, colonnes, champs, endpoint). Utilitaires Page CRUD complète avec table paginée, recherche, modales création/édition/suppression et appels API.   title*: string\n  endpoint*: string\n  columns*: CrudColumn[]\n  fields*: CrudField[]\n  domain?: string\n  semantic?: string\n  idKey?: string  — Champ utilisé comme identifiant pour GET/PUT/DELETE (défaut: \"id\"). bpm.table bpm.modal bpm.form composite entity Gestion complète d'une Entity en un composant : liste, formulaire, colonnes, champs, endpoint (LayoutType crud-table). bpm.confirmModal bpm.toast bpm.filterPanel Écrans sur mesure où la composition fine est requise (bpm.table + bpm.modal + champs) ou exploration analytique (bpm.dataExplorer). Entity avec Fields typés et endpoint REST ; les actions create/update/delete suivent les permissions (Role.actions)."
+      "_haystack": "bpm.crud crud Page CRUD (liste, formulaire, colonnes, champs, endpoint). Utilitaires Page CRUD complète avec table paginée, recherche et modales. `mode: \"local\"` fournit un brouillon éphémère sans appel API ; `remote` conserve les appels REST historiques.   title*: string\n  endpoint?: string  — URL REST requise en mode `remote`; ignorée en mode `local`.\n  columns*: CrudColumn[]\n  fields*: CrudField[]\n  domain?: string\n  semantic?: string\n  idKey?: string  — Champ utilisé comme identifiant pour GET/PUT/DELETE (défaut: \"id\").\n  mode?: \"remote\" | \"local\"  — Mode historique distant ou brouillon local sans requête réseau.\n  initialData?: Record<string, unknown>[]  — Lignes initiales du brouillon local. Elles ne sont ni sauvegardées ni synchronisées.\n  onDataChange?: (rows: Record<string, unknown>[]) => void  — Informe l'appelant après une mutation locale, sans promettre de persistance. bpm.table bpm.modal bpm.form composite entity Gestion complète d'une Entity en un composant : liste, formulaire, colonnes, champs, endpoint (LayoutType crud-table). bpm.confirmModal bpm.toast bpm.filterPanel Écrans sur mesure où la composition fine est requise (bpm.table + bpm.modal + champs) ou exploration analytique (bpm.dataExplorer). Entity avec Fields typés et endpoint REST ; les actions create/update/delete suivent les permissions (Role.actions)."
     },
     {
       "slug": "gps",

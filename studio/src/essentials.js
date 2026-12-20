@@ -225,6 +225,12 @@ const list = {
     "Titre, note descriptive, précision déclarée en mètres de 0 à 100 000 et une ligne latitude | longitude. Position fournie uniquement ; aucune lecture du capteur, permission, carte, tuile, suivi, serveur, provenance ou fiabilité déduite.",
     { body: "Note descriptive", value: "Précision déclarée (m)", lines: "Coordonnée fournie" },
   ],
+  crud: [
+    "Registre local modifiable", 4,
+    { title: "Suivi local des éléments", lines: "item-1 | Premier élément | draft | À relire\nitem-2 | Deuxième élément | active | Prêt pour la revue" },
+    "De 1 à 30 lignes : identifiant unique (lettres ASCII, chiffres, _ ou -) | nom | état draft, active ou archived | note. Création, modification et suppression temporaires dans la vue ; aucun endpoint, compte, serveur, réseau, synchronisation ou sauvegarde.",
+    { lines: "Éléments fournis" },
+  ],
   routePlanner: [
     "Ordre local d’arrêts", 4,
     { title: "Tournée fournie", value: "420", lines: "atelier | Atelier | 48.8566 | 2.3522\ndepot | Dépôt | 48.8662 | 2.3338\nquai | Quai | 48.8451 | 2.3742" },
@@ -1098,6 +1104,17 @@ export function problem(x, r, num) {
     if (!visible(x.title) || [...x.title].length > 80 || !visible(x.body) || [...x.body].length > 120 ||
         !decimal(x.value) || num(x.value) < 0 || num(x.value) > 100000 || n !== 1 || r[0].length !== 2 ||
         !r[0].every(decimal) || Math.abs(num(r[0][0])) > 90 || Math.abs(num(r[0][1])) > 180)
+      return invalid();
+    return "";
+  }
+  if (k === "crud") {
+    const visible = (s, max) => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      !!s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim() && [...s].length <= max;
+    const portable = s => /^[A-Za-z][A-Za-z0-9_-]{0,39}$/.test(s);
+    if (!visible(x.title, 80) || n < 1 || n > 30 ||
+        r.some(row => row.length !== 4 || !portable(row[0]) || !visible(row[1], 80) ||
+          !["draft", "active", "archived"].includes(row[2]) || !visible(row[3], 160)) ||
+        new Set(r.map(row => row[0].toLowerCase())).size !== n)
       return invalid();
     return "";
   }

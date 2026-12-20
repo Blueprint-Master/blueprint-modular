@@ -987,6 +987,26 @@ export function Essential({ x, p, t }) {
           allowGeolocation: false,
           providedLocation: { lat: number(r[0][0]), lng: number(r[0][1]), accuracy: v },
         });
+      case "crud":
+        return <React.Fragment key={JSON.stringify([label, x.lines])}>{bpm.crud({
+          title: label,
+          mode: "local",
+          initialData: r.map(([id, name, status, note]) => ({ id, name, status, note })),
+          columns: [
+            { key: "name", label: t("Nom", "Name") },
+            { key: "status", label: t("État", "Status"), type: "badge" },
+            { key: "note", label: t("Note", "Note") },
+          ],
+          fields: [
+            { key: "name", label: t("Nom", "Name"), type: "text", required: true },
+            { key: "status", label: t("État", "Status"), type: "select", required: true, options: [
+              { value: "draft", label: t("Brouillon", "Draft") },
+              { value: "active", label: t("Actif", "Active") },
+              { value: "archived", label: t("Archivé", "Archived") },
+            ] },
+            { key: "note", label: t("Note", "Note"), type: "textarea", required: true },
+          ],
+        })}</React.Fragment>;
       case "routePlanner":
         return <LocalRoutePlanner key={JSON.stringify([label, x.value, x.lines])}
           title={label} height={v} rows={r} t={t} />;

@@ -1,14 +1,16 @@
 import { render, fireEvent } from "@testing-library/react";
 import React from "react";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { bpm as full } from "../src/bpm";
 import { bpm, BpmI18nProvider } from "../src/essentials";
 import { FIXTURES } from "./fixtures";
 describe("Studio and Core share renderers", () => {
   const keys = Object.keys(bpm) as (keyof typeof bpm)[];
-  it("has exactly 165 verified mappings in the essentials entry point", () => {
-    expect(keys).toHaveLength(165);
+  it("has exactly 166 verified mappings in the essentials entry point", () => {
+    expect(keys).toHaveLength(166);
+    expect(keys).toContain("crud");
+    expect(FIXTURES).toHaveProperty("crud");
     expect(keys).toContain("gps");
     expect(FIXTURES).toHaveProperty("gps");
     expect(keys).toContain("plcConnector");
@@ -129,6 +131,36 @@ it("renders a supplied GPS position without requesting permission", () => {
   expect(view.getByText("Position fournie · non vérifiée")).toBeTruthy();
   expect(view.getByText(/48\.856600, 2\.352200/)).toBeTruthy();
   expect(view.queryByRole("button")).toBeNull();
+});
+
+it("keeps local CRUD mutations in memory without a network request", () => {
+  const fetchSpy = vi.spyOn(globalThis, "fetch");
+  const changes = vi.fn();
+  const view = render(bpm.crud({
+    title: "Carnet local",
+    mode: "local",
+    initialData: [{ id: "a", name: "Alpha", status: "draft", note: "À relire" }],
+    columns: [
+      { key: "name", label: "Nom" },
+      { key: "status", label: "Statut", type: "badge" },
+      { key: "note", label: "Note" },
+    ],
+    fields: [
+      { key: "name", label: "Nom", type: "text", required: true },
+      { key: "status", label: "Statut", type: "select", options: [{ value: "draft", label: "Brouillon" }] },
+      { key: "note", label: "Note", type: "textarea" },
+    ],
+    onDataChange: changes,
+  }));
+  expect(view.getByRole("status").textContent).toContain("Brouillon local");
+  expect(view.getByText("Alpha")).toBeTruthy();
+  fireEvent.click(view.getByRole("button", { name: "Nouveau" }));
+  fireEvent.change(view.getByRole("textbox", { name: "Nom" }), { target: { value: "Beta" } });
+  fireEvent.click(view.getByRole("button", { name: "Enregistrer" }));
+  expect(view.getByText("Beta")).toBeTruthy();
+  expect(changes).toHaveBeenCalledTimes(1);
+  expect(fetchSpy).not.toHaveBeenCalled();
+  fetchSpy.mockRestore();
 });
 
 it("collapses and expands the root with its accessible control", () => {

@@ -135,6 +135,7 @@ import { Map } from "../../../../components/bpm/Map";
 import { PdfViewer } from "../../../../components/bpm/PdfViewer";
 import { PLCConnector } from "../../../../components/bpm/PLCConnector";
 import { Gps } from "../../../../components/bpm/Gps";
+import { CrudPage } from "../../../../components/bpm/CrudPage";
 
 import { Title, Title1, Title2, Title3, Title4 } from "../../../../components/bpm/Title";
 import { Text } from "../../../../components/bpm/Text";
@@ -252,6 +253,7 @@ export const bpm = {
   pdfViewer: wrap(PdfViewer),
   plcConnector: wrap(PLCConnector),
   gps: wrap(Gps),
+  crud: wrap(CrudPage),
   title: wrap(StudioTitle),
   button: wrap(Button),
   container: wrap(Container),
