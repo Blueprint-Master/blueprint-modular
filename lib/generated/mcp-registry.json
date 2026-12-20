@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T07:57:29.244Z",
+  "generatedAt": "2026-12-20T10:13:44.587Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -5445,7 +5445,7 @@
       "category": "IA & Spécialisés",
       "status": "uncurated",
       "fullDescription": "Formulaire de configuration de connexion automate industriel (Modbus, OPC UA, MQTT, EtherNet/IP).",
-      "props": "  className?: string",
+      "props": "  className?: string\n  title?: string\n  initialProtocol?: PLCProtocol\n  initialEndpoint?: string\n  initialTopics?: string[]\n  configurationOnly?: boolean\n  onConnect?: (configuration: PLCConfiguration) => Promise<PLCConnectorResult>\n  onTest?: (configuration: PLCConfiguration) => Promise<PLCConnectorResult>",
       "example": "bpm.plcConnector({ className: \"my-class\" })",
       "associated": [
         "bpm.machineStatus",
@@ -5468,7 +5468,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.plcConnector plcconnector Formulaire de configuration de connexion automate industriel (Modbus, OPC UA, MQTT, EtherNet/IP). IA & Spécialisés Formulaire de configuration de connexion automate industriel (Modbus, OPC UA, MQTT, EtherNet/IP).   className?: string bpm.machineStatus bpm.sensorGrid bpm.liveChart saisie connector Maquetter les réglages de protocole et de point de terminaison d’un automate industriel. bpm.machineStatus bpm.sensorGrid Ne pas interpréter le statut simulé comme une session réseau réelle ni une validation des paramètres. Utiliser des données fictives. Pour des mesures réelles, alimenter les composants de lecture depuis un service métier distinct."
+      "_haystack": "bpm.plcConnector plcconnector Formulaire de configuration de connexion automate industriel (Modbus, OPC UA, MQTT, EtherNet/IP). IA & Spécialisés Formulaire de configuration de connexion automate industriel (Modbus, OPC UA, MQTT, EtherNet/IP).   className?: string\n  title?: string\n  initialProtocol?: PLCProtocol\n  initialEndpoint?: string\n  initialTopics?: string[]\n  configurationOnly?: boolean\n  onConnect?: (configuration: PLCConfiguration) => Promise<PLCConnectorResult>\n  onTest?: (configuration: PLCConfiguration) => Promise<PLCConnectorResult> bpm.machineStatus bpm.sensorGrid bpm.liveChart saisie connector Maquetter les réglages de protocole et de point de terminaison d’un automate industriel. bpm.machineStatus bpm.sensorGrid Ne pas interpréter le statut simulé comme une session réseau réelle ni une validation des paramètres. Utiliser des données fictives. Pour des mesures réelles, alimenter les composants de lecture depuis un service métier distinct."
     },
     {
       "slug": "predictivechart",

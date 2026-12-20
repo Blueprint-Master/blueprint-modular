@@ -1810,6 +1810,13 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
 @hint Utiliser des données fictives. Pour des mesures réelles, alimenter les composants de lecture depuis un service métier distinct.
 ```
   className?: string
+  title?: string
+  initialProtocol?: PLCProtocol
+  initialEndpoint?: string
+  initialTopics?: string[]
+  configurationOnly?: boolean
+  onConnect?: (configuration: PLCConfiguration) => Promise<PLCConnectorResult>
+  onTest?: (configuration: PLCConfiguration) => Promise<PLCConnectorResult>
 ```
 
 ## bpm.plotlyChart
