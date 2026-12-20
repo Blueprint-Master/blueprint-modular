@@ -1,6 +1,8 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync, statSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
 import { bpm } from "@blueprint-modular/core/essentials";
 import { check } from "../src/bridge.js";
 import { compose, info, plan } from "../src/planner.js";
@@ -52,9 +54,19 @@ test("les lieux et arrêts refusent coordonnées, géométries et identifiants i
 });
 
 test("les cartes locales n’embarquent plus d’icône Leaflet distante", () => {
-  const source = readFileSync(new URL("../../components/bpm/MapView.tsx", import.meta.url), "utf8");
-  assert.doesNotMatch(source, /unpkg\.com\/leaflet|marker-icon(?:-2x)?\.png|marker-shadow\.png/);
-  assert.match(source, /data:image\/svg\+xml/);
+  const dist = dirname(fileURLToPath(import.meta.resolve("@blueprint-modular/core")));
+  const files = [];
+  const visit = dir => {
+    for (const name of readdirSync(dir)) {
+      const path = join(dir, name);
+      if (statSync(path).isDirectory()) visit(path);
+      else if (/\.(?:c|m)?js$/.test(name)) files.push(path);
+    }
+  };
+  visit(dist);
+  const installed = files.map(path => readFileSync(path, "utf8")).join("\n");
+  assert.doesNotMatch(installed, /unpkg\.com\/leaflet|marker-icon(?:-2x)?\.png|marker-shadow\.png/);
+  assert.match(installed, /data:image\/svg\+xml/);
 });
 
 test("le protocole gelé conserve sélections, abstentions et contre-exemples", () => {
