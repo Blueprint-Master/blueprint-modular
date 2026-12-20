@@ -29,6 +29,11 @@ class PyPIUploadActionTest(unittest.TestCase):
         self.assertIn(f"uses: {reference}", self.workflow)
         self.assertNotIn("actions/upload-artifact@v4", self.workflow)
 
+    def test_upstream_evidence_is_bound_to_the_official_repository(self):
+        candidate = self.protocol["candidate"]
+        self.assertEqual(candidate["repository"], "actions/upload-artifact")
+        self.assertRegex(candidate["upstreamActionBlob"], r"^[0-9a-f]{40}$")
+
     def test_qualified_wheel_payload_remains_identical(self):
         baseline = self.protocol["baseline"]
         self.assertRegex(
