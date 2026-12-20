@@ -980,6 +980,13 @@ export function Essential({ x, p, t }) {
       case "locationField":
         return <LocalLocationField key={JSON.stringify([label, body, x.value, x.lines])}
           title={label} address={body} height={v} rows={r} t={t} />;
+      case "gps":
+        return bpm.gps({
+          label,
+          showMap: false,
+          allowGeolocation: false,
+          providedLocation: { lat: number(r[0][0]), lng: number(r[0][1]), accuracy: v },
+        });
       case "routePlanner":
         return <LocalRoutePlanner key={JSON.stringify([label, x.value, x.lines])}
           title={label} height={v} rows={r} t={t} />;

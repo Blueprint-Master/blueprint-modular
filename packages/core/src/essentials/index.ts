@@ -134,6 +134,7 @@ import { RoutePlanner } from "../../../../components/bpm/RoutePlanner";
 import { Map } from "../../../../components/bpm/Map";
 import { PdfViewer } from "../../../../components/bpm/PdfViewer";
 import { PLCConnector } from "../../../../components/bpm/PLCConnector";
+import { Gps } from "../../../../components/bpm/Gps";
 
 import { Title, Title1, Title2, Title3, Title4 } from "../../../../components/bpm/Title";
 import { Text } from "../../../../components/bpm/Text";
@@ -250,6 +251,7 @@ export const bpm = {
   map: wrap(Map),
   pdfViewer: wrap(PdfViewer),
   plcConnector: wrap(PLCConnector),
+  gps: wrap(Gps),
   title: wrap(StudioTitle),
   button: wrap(Button),
   container: wrap(Container),

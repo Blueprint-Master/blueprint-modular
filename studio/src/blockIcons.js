@@ -1,5 +1,5 @@
 import {
-  PenTool, Wifi, PanelTopClose, MenuSquare, MessagesSquare, SquarePen, Siren, BrainCircuit, Printer, NotepadText, Compass, Navigation, AudioLines, Video, MapPin, LandPlot, Fence, LocateFixed, Signpost,
+  PenTool, Wifi, PanelTopClose, MenuSquare, MessagesSquare, SquarePen, Siren, BrainCircuit, Printer, NotepadText, Compass, Navigation, AudioLines, Video, MapPin, LandPlot, Fence, LocateFixed, Crosshair, Signpost,
   BookOpen, LayoutPanelLeft, Footprints,
   PlaneTakeoff, ImagePlus, FileUp, Share2, Moon, Orbit, Telescope, Download, Plane, Armchair, ChartGantt, Stamp, GitFork, ClipboardList,
   FileSearch, TableColumnsSplit,
@@ -249,6 +249,7 @@ export const blockIcons = Object.freeze({
   ui_cartographicMap: LandPlot,
   ui_geofence: Fence,
   ui_locationField: LocateFixed,
+  ui_gps: Crosshair,
   ui_routePlanner: Signpost,
   ui_map: MapPinPlus,
   ui_chatInterface: BotMessageSquare,

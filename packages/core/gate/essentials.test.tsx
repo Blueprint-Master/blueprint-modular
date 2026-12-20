@@ -7,8 +7,10 @@ import { bpm, BpmI18nProvider } from "../src/essentials";
 import { FIXTURES } from "./fixtures";
 describe("Studio and Core share renderers", () => {
   const keys = Object.keys(bpm) as (keyof typeof bpm)[];
-  it("has exactly 164 verified mappings in the essentials entry point", () => {
-    expect(keys).toHaveLength(164);
+  it("has exactly 165 verified mappings in the essentials entry point", () => {
+    expect(keys).toHaveLength(165);
+    expect(keys).toContain("gps");
+    expect(FIXTURES).toHaveProperty("gps");
     expect(keys).toContain("plcConnector");
     expect(FIXTURES).toHaveProperty("plcConnector");
     for (const key of ["signaturePad", "offlineIndicator", "audio", "video", "aircraftMarker", "flightInstruments", "printLayout", "reportPage", "topNav", "contextMenu", "commentThread", "promptInput", "alarmPanel", "modelSelector", "flightProfile", "image", "fileUploader", "relationGraph", "moonPhase", "celestialBody", "celestialScene", "galaxyView", "orbitalSystem", "solarSystem", "plotlyChart", "altairChart", "scheduler", "skyMap", "liveChart", "flightMap", "mapLayerControl", "chatInterface", "aiQueryBar", "assistantPanel", "map", "pdfViewer", "mapView", "cartographicMap", "geofence", "exportButton", "airportBoard", "seatMap", "gantt", "approvalFlow", "decisionTree", "wizardForm", "dataExplorer", "pivotTable", "empty", "splitView", "flowDiagram", "stateMachine", "orgChart", "drillDown", "jsonEditor", "codeEditor", "markdown", "transition", "masterDetail", "filterPanel", "machineStatus", "sensorGrid", "mapLegend", "treemap", "nfcBadge", "free", "streamingText", "theme", "fab", "toast", "addressInput", "notificationCenter", "filePreview"] as const) {
@@ -115,6 +117,18 @@ it("does not claim a PLC connection without an explicit adapter", () => {
   fireEvent.click(view.getByRole("button", { name: "Connecter" }));
   expect(view.getByText("Aucun adaptateur de connexion configuré")).toBeTruthy();
   expect(view.queryByText("Connecté")).toBeNull();
+});
+
+it("renders a supplied GPS position without requesting permission", () => {
+  const view = render(bpm.gps({
+    label: "Position fournie",
+    showMap: false,
+    allowGeolocation: false,
+    providedLocation: { lat: 48.8566, lng: 2.3522, accuracy: 18 },
+  }));
+  expect(view.getByText("Position fournie · non vérifiée")).toBeTruthy();
+  expect(view.getByText(/48\.856600, 2\.352200/)).toBeTruthy();
+  expect(view.queryByRole("button")).toBeNull();
 });
 
 it("collapses and expands the root with its accessible control", () => {

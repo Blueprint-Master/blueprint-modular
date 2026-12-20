@@ -345,7 +345,7 @@
   "gps": [
     "label",
     "showMap",
-    "height"
+    "providedLocation"
   ],
   "grid": [
     "cols",

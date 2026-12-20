@@ -219,6 +219,12 @@ const list = {
     "Titre, adresse descriptive, hauteur entière de 280 à 600 px et soit un point, soit 3 à 20 sommets : latitude | longitude. Modification temporaire sans fond, géocodage, GPS, serveur, réseau ni provenance déduite.",
     { body: "Adresse descriptive", value: "Hauteur (px)", lines: "Point ou contour fourni" },
   ],
+  gps: [
+    "Position GPS fournie", 4,
+    { title: "Position fournie du point de contrôle", body: "Relevé saisi dans le projet · non vérifié", value: "18", lines: "48.8566 | 2.3522" },
+    "Titre, note descriptive, précision déclarée en mètres de 0 à 100 000 et une ligne latitude | longitude. Position fournie uniquement ; aucune lecture du capteur, permission, carte, tuile, suivi, serveur, provenance ou fiabilité déduite.",
+    { body: "Note descriptive", value: "Précision déclarée (m)", lines: "Coordonnée fournie" },
+  ],
   routePlanner: [
     "Ordre local d’arrêts", 4,
     { title: "Tournée fournie", value: "420", lines: "atelier | Atelier | 48.8566 | 2.3522\ndepot | Dépôt | 48.8662 | 2.3338\nquai | Quai | 48.8451 | 2.3742" },
@@ -1085,6 +1091,16 @@ export function problem(x, r, num) {
     n = r.length;
   const invalid = () => d.hint || "Données invalides";
   const numeric = (a) => Number.isFinite(num(a)) && Math.abs(num(a)) <= 1e15;
+  if (k === "gps") {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    const decimal = s => /^-?\d+(?:[.,]\d+)?$/.test(s) && numeric(s);
+    if (!visible(x.title) || [...x.title].length > 80 || !visible(x.body) || [...x.body].length > 120 ||
+        !decimal(x.value) || num(x.value) < 0 || num(x.value) > 100000 || n !== 1 || r[0].length !== 2 ||
+        !r[0].every(decimal) || Math.abs(num(r[0][0])) > 90 || Math.abs(num(r[0][1])) > 180)
+      return invalid();
+    return "";
+  }
   if (["page", "pageLayout", "tour"].includes(k)) {
     const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
       s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();

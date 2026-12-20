@@ -61,7 +61,7 @@ export const FIXTURES: Record<string, Record<string, unknown>> = {
   fab: {},
   fileUploader: {},
   grid: {},
-  gps: {},
+  gps: { label: "Position fournie", showMap: false, allowGeolocation: false, providedLocation: { lat: 48.8566, lng: 2.3522, accuracy: 18 } },
   image: { src:"data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=", alt:"Échantillon" },
   input: { label:"Prénom" },
   loadingBar: {},

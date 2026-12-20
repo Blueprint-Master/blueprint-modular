@@ -73,7 +73,7 @@
   "galaxyview": "bpm.galaxyView({ title: \"Voie lactée · vue artistique\", morphology: \"barred\", arms: 4, seed: 42, landmarks: [{ id: \"sun\", label: \"Repère solaire illustratif\", x: 55, y: -20, radius: 4, color: \"#ffd58b\" }] })",
   "gantt": "bpm.gantt({ tasks: [...], viewMode: \"week\", onTaskClick: handleClick, showDependencies: true })",
   "geofence": "bpm.geofence({ zones: [...], center: [48.85, 2.35], onZonesChange: setZones })",
-  "gps": "bpm.gps({ label: \"Ma position\", onLocation: ({ lat, lng, accuracy }) => console.log(lat, lng, accuracy), })",
+  "gps": "bpm.gps({ label: \"Point fourni\", providedLocation: { lat: 48.8566, lng: 2.3522, accuracy: 18 }, allowGeolocation: false, showMap: false, })",
   "grid": "bpm.grid({ cols: 3, gap: 16, children: <> ... </> })",
   "groupedlist": "bpm.groupedList({ items: users, groupBy: \"department\", renderItem: (u) => <span>{u.name}</span>, collapsible: true })",
   "heatmap": "bpm.heatmap({ data: [[1,2],[3,4]], xLabels: [\"A\",\"B\"], yLabels: [\"X\",\"Y\"], colorScale: { min: \"#fff\", max: \"#f00\" } })",
