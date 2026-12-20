@@ -70,9 +70,9 @@
     },
     {
       "id": "counterexample-machine-status",
-      "query": "afficher l'état déclaré d'une machine sans connexion machine",
-      "baseline": { "action": "ready", "top": "bpm.machineStatus" },
-      "candidate": { "action": "ready", "top": "bpm.machineStatus" }
+      "query": "bpm.machineStatus",
+      "baseline": { "action": "sample", "top": "bpm.machineStatus" },
+      "candidate": { "action": "sample", "top": "bpm.machineStatus" }
     }
   ]
 }

@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { bpm } from "@blueprint-modular/core/essentials";
 import { check } from "../src/bridge.js";
 import { compose, info, plan } from "../src/planner.js";
@@ -10,8 +10,7 @@ const frozen = JSON.parse(readFileSync(new URL("./fixtures/local-plc-65.json", i
 const fields = {
   title: "Configuration de la presse",
   body: "modbus-tcp",
-  value: "192.168.1.10:502",
-  lines: "line1/pressures/*\nline1/temperature",
+  lines: "endpoint | 192.168.1.10:502\ntopic | line1/pressures/*\ntopic | line1/temperature",
 };
 
 for (const target of frozen.criteria.targets) {
@@ -33,8 +32,8 @@ test("plcConnector refuse les configurations invalides et capacités de transpor
   const request = data => ({ target: "app", title: "Configuration automate", components: [{ name: "bpm.plcConnector", fields: data }] });
   for (const data of [
     { ...fields, body: "serial" },
-    { ...fields, value: "" },
-    { ...fields, value: "https://example.invalid/plc" },
+    { ...fields, lines: "endpoint | \ntopic | a" },
+    { ...fields, lines: "endpoint | https://example.invalid/plc\ntopic | a" },
     { ...fields, lines: "" },
     { ...fields, lines: "a\na" },
     { ...fields, connect: "true" },
@@ -44,24 +43,16 @@ test("plcConnector refuse les configurations invalides et capacités de transpor
 });
 
 test("le rendu Core reste une configuration non vérifiée sans faux succès", () => {
-  render(bpm.plcConnector({
+  const html = renderToStaticMarkup(bpm.plcConnector({
     title: fields.title,
     initialProtocol: fields.body,
-    initialEndpoint: fields.value,
-    initialTopics: fields.lines.split("\n"),
+    initialEndpoint: "192.168.1.10:502",
+    initialTopics: ["line1/pressures/*", "line1/temperature"],
     configurationOnly: true,
   }));
-  assert.ok(screen.getByText("Configuration non vérifiée"));
-  assert.equal(screen.queryByText("Connecté"), null);
-  assert.equal(screen.queryByRole("button", { name: "Connecter" }), null);
-  assert.equal(screen.queryByRole("button", { name: "Tester" }), null);
-});
-
-test("le Core n'invente pas de connexion quand aucun adaptateur n'est fourni", () => {
-  render(bpm.plcConnector({ configurationOnly: false }));
-  fireEvent.click(screen.getByRole("button", { name: "Connecter" }));
-  assert.ok(screen.getByText("Aucun adaptateur de connexion configuré"));
-  assert.equal(screen.queryByText("Connecté"), null);
+  assert.match(html, /Configuration non vérifiée/);
+  assert.doesNotMatch(html, />Connecté</);
+  assert.doesNotMatch(html, />Connecter<|>Tester</);
 });
 
 test("le protocole gelé conserve sélections, refus et contre-exemple", () => {

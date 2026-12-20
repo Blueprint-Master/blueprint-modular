@@ -175,6 +175,13 @@ function studioInfo(item) {
     if ("constraints" in result) result.constraints = "Aucune position datée, éphéméride, observation ou donnée en temps réel.";
     if ("example" in result) result.example = 'bpm.solarSystem({ distanceScale: "schematic", region: "all" })';
   }
+  if (item.name === "bpm.plcConnector") {
+    result.meaning = "Brouillon local de paramètres d’automate, sans transport ni état matériel vérifié.";
+    if ("use" in result) result.use = "Préparer et relire un protocole, un point de terminaison et des tags/topics fournis.";
+    if ("constraints" in result) result.constraints = "Aucun transport, test, connexion, lecture, écriture, surveillance, broker ou état matériel.";
+    if ("example" in result) result.example = "bpm.plcConnector({ configurationOnly: true, initialProtocol, initialEndpoint, initialTopics })";
+    result.studio.operationalContract = "local-plc-configuration-v1";
+  }
   if (item.name === "bpm.plotlyChart") {
     result.meaning = "Graphique interactif local construit uniquement depuis des traces fournies.";
     if ("use" in result) result.use = "Afficher des séries déjà calculées et explorer leurs points dans la vue.";
@@ -342,6 +349,11 @@ export function find(query, target) {
     /\b(sans|without|no)\s+(?:telecharg\w*|download\w*|ocr|index\w*|recherch\w*|search\w*|analyse\w*|server|serveur|remote|distant\w*|reseau|network)\b/.test(text);
   const localAINegated = /\b(sans|without|no)\s+(?:modele|model|ia|ai|api|serveur|server|reseau|network|stream\w*|outil|tool|base de donnees|database)\b/.test(text);
   const liveRequested = /\b(capteur\w*|sensor\w*|connect\w*|brancher|collect\w*|stream\w*|websocket\w*|temps reel|real[ -]?time|en direct|live data|api|server|serveur|remote|distant\w*|predict\w*|prevision\w*|forecast\w*|modele|model|\bia\b|\bai\b)\b/.test(text);
+  const plcNamed = /\bbpm\.plcconnector\b|\b(?:automate|plc|modbus|opc[ -]?ua|ethernet[ -]?ip|mqtt)\b/.test(text);
+  const plcUnsafe = /\b(connect\w*|connexion|test(?:er)?|lire|lecture|read\w*|ecrire|écrire|write\w*|registre\w*|surveill\w*|monitor\w*|temps reel|real[ -]?time|en direct|broker|publ\w*|abonn\w*|subscribe\w*|transport)\b/.test(text);
+  const plcNegated = /\b(sans|without|no)\s+(?:transport|test|connexion|connect\w*|lecture|read\w*|ecriture|écriture|write\w*|surveill\w*|monitor\w*|broker|publication|abonn\w*|reseau|network)\b/.test(text);
+  if (plcNamed && plcUnsafe && !plcNegated)
+    return { ...r, status: "unmatched", candidates: [] };
   if ((/\bbpm\.altairchart\b/.test(text) || /\bgraphique altair\b/.test(text)) &&
       /\b(iframe|url|api|serveur|server|remote|distant\w*|transform\w*|expression\w*|signal\w*|plugin\w*|extension\w*|fetch\w*|telecharg\w*)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
@@ -398,6 +410,7 @@ export function find(query, target) {
     r.candidates = option ? [option] : [];
   }
   const safeOperationName =
+    plcNamed && /\b(?:brouillon|fiche|parametres?|configuration)\b/.test(text) && /\b(local\w*|fourn\w*|supplied)\b/.test(text) && plcNegated ? "bpm.plcConnector" :
     suppliedLocal && /\bgraphique altair local\b/.test(text) && /\b(?:barres?|ligne|points?)\b/.test(text) && /\bsans (?:reseau|network)\b/.test(text) ? "bpm.altairChart" :
     localPdfSafe && /\blecteur pdf local\b/.test(text) && /\b(?:document|pdf)\b/.test(text) ? "bpm.pdfViewer" :
       localMapSafe && /\bcarte locale simple\b/.test(text) && /\bcoordonnees?\b/.test(text) && !/\bmarqueur\w*|polygone\w*/.test(text) ? "bpm.map" :

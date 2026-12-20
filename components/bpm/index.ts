@@ -325,7 +325,7 @@ export { MapViewLeafletInner } from "./MapViewLeaflet";
 export type { MapViewLeafletInnerProps } from "./MapViewLeaflet";
 // —— P ——
 export { PLCConnector } from "./PLCConnector";
-export type { PLCConnectorProps, PLCProtocol } from "./PLCConnector";
+export type { PLCConnectorProps, PLCProtocol, PLCConfiguration, PLCConnectorResult } from "./PLCConnector";
 export { PivotTable } from "./PivotTable";
 export type { PivotAgg, PivotTableProps } from "./PivotTable";
 export { PredictiveChart } from "./PredictiveChart";

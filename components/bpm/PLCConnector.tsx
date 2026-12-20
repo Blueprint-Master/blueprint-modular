@@ -3,6 +3,12 @@
 import React, { useState } from "react";
 
 export type PLCProtocol = "modbus-tcp" | "opc-ua" | "mqtt" | "ethernet-ip";
+export interface PLCConfiguration {
+  protocol: PLCProtocol;
+  endpoint: string;
+  topics: string[];
+}
+export type PLCConnectorResult = { ok: boolean; message?: string };
 
 /**
  * @component bpm.plcConnector
@@ -17,14 +23,59 @@ export type PLCProtocol = "modbus-tcp" | "opc-ua" | "mqtt" | "ethernet-ip";
  */
 export interface PLCConnectorProps {
   className?: string;
+  title?: string;
+  initialProtocol?: PLCProtocol;
+  initialEndpoint?: string;
+  initialTopics?: string[];
+  configurationOnly?: boolean;
+  onConnect?: (configuration: PLCConfiguration) => Promise<PLCConnectorResult>;
+  onTest?: (configuration: PLCConfiguration) => Promise<PLCConnectorResult>;
 }
 
-export function PLCConnector({ className = "" }: PLCConnectorProps) {
+export function PLCConnector({
+  className = "",
+  title = "Configuration automate",
+  initialProtocol = "modbus-tcp",
+  initialEndpoint = "192.168.1.10:502",
+  initialTopics = ["line1/pressures/*"],
+  configurationOnly = true,
+  onConnect,
+  onTest,
+}: PLCConnectorProps) {
   const fieldId = React.useId();
-  const [protocol, setProtocol] = useState<PLCProtocol>("modbus-tcp");
-  const [endpoint, setEndpoint] = useState("192.168.1.10:502");
-  const [topics, setTopics] = useState("line1/pressures/*");
-  const [status, setStatus] = useState<"disconnected" | "connecting" | "connected">("disconnected");
+  const [protocol, setProtocol] = useState<PLCProtocol>(initialProtocol);
+  const [endpoint, setEndpoint] = useState(initialEndpoint);
+  const [topics, setTopics] = useState(initialTopics.join("\n"));
+  const [status, setStatus] = useState<"unverified" | "connecting" | "verified" | "connected" | "error">("unverified");
+  const [message, setMessage] = useState("");
+
+  const configuration = (): PLCConfiguration => ({
+    protocol,
+    endpoint: endpoint.trim(),
+    topics: topics.split("\n").map((topic) => topic.trim()).filter(Boolean),
+  });
+
+  const run = async (
+    action: PLCConnectorProps["onConnect"] | PLCConnectorProps["onTest"],
+    success: "connected" | "verified",
+    missing: string,
+  ) => {
+    if (!action) {
+      setStatus("error");
+      setMessage(missing);
+      return;
+    }
+    setStatus("connecting");
+    setMessage("");
+    try {
+      const result = await action(configuration());
+      setStatus(result.ok ? success : "error");
+      setMessage(result.message ?? "");
+    } catch (error) {
+      setStatus("error");
+      setMessage(error instanceof Error ? error.message : "Opération impossible");
+    }
+  };
 
   const field: React.CSSProperties = {
     boxSizing: "border-box",
@@ -38,10 +89,12 @@ export function PLCConnector({ className = "" }: PLCConnectorProps) {
   };
 
   const statusColor =
-    status === "connected"
+    status === "connected" || status === "verified"
       ? "var(--bpm-success-text)"
       : status === "connecting"
         ? "var(--bpm-warning-text)"
+        : status === "error"
+          ? "var(--bpm-danger-text)"
         : "var(--bpm-text-muted)";
 
   return (
@@ -58,7 +111,7 @@ export function PLCConnector({ className = "" }: PLCConnectorProps) {
         gap: 12,
       }}
     >
-      <div style={{ fontWeight: 700, color: "var(--bpm-text-primary)" }}>Connexion automate</div>
+      <div style={{ fontWeight: 700, color: "var(--bpm-text-primary)" }}>{title}</div>
       <div style={{ display: "flex", flexDirection: "column", gap: 4 }}>
         <label htmlFor={fieldId + "-1"} style={{ fontSize: 13, color: "var(--bpm-text-secondary)" }}>Protocole</label>
         <select id={fieldId + "-1"}
@@ -92,23 +145,24 @@ export function PLCConnector({ className = "" }: PLCConnectorProps) {
           style={{ ...field, resize: "vertical", fontFamily: "inherit" }}
         />
       </div>
-      <div style={{ fontSize: 13, color: statusColor }}>
+      <div style={{ fontSize: 13, color: statusColor }} aria-live="polite">
         État :{" "}
         <strong>
           {status === "connected"
             ? "Connecté"
+            : status === "verified"
+              ? "Configuration testée"
             : status === "connecting"
               ? "Connexion…"
-              : "Déconnecté"}
+              : status === "error"
+                ? message || "Opération impossible"
+                : "Configuration non vérifiée"}
         </strong>
       </div>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      {!configurationOnly ? <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
         <button
           type="button"
-          onClick={() => {
-            setStatus("connecting");
-            window.setTimeout(() => setStatus("connected"), 800);
-          }}
+          onClick={() => void run(onConnect, "connected", "Aucun adaptateur de connexion configuré")}
           style={{
             padding: "8px 14px",
             borderRadius: "var(--bpm-radius-sm)",
@@ -122,7 +176,10 @@ export function PLCConnector({ className = "" }: PLCConnectorProps) {
         </button>
         <button
           type="button"
-          onClick={() => setStatus("disconnected")}
+          onClick={() => {
+            setStatus("unverified");
+            setMessage("");
+          }}
           style={{
             padding: "8px 14px",
             borderRadius: "var(--bpm-radius-sm)",
@@ -136,7 +193,7 @@ export function PLCConnector({ className = "" }: PLCConnectorProps) {
         </button>
         <button
           type="button"
-          onClick={() => setStatus("connecting")}
+          onClick={() => void run(onTest, "verified", "Aucun adaptateur de test configuré")}
           style={{
             padding: "8px 14px",
             borderRadius: "var(--bpm-radius-sm)",
@@ -148,7 +205,7 @@ export function PLCConnector({ className = "" }: PLCConnectorProps) {
         >
           Tester
         </button>
-      </div>
+      </div> : null}
     </div>
   );
 }

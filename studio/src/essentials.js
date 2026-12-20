@@ -372,6 +372,12 @@ const list = {
     "État saisi manuellement. Choisir running, idle, fault ou unknown. Aucune connexion à la machine.",
     { body: "État déclaré" },
   ],
+  plcConnector: [
+    "Configuration automate locale", 2,
+    { title: "Configuration de la presse", body: "modbus-tcp", lines: "endpoint | 192.168.1.10:502\ntopic | line1/pressures/*\ntopic | line1/temperature" },
+    "Brouillon de configuration uniquement. Protocole modbus-tcp, opc-ua, mqtt ou ethernet-ip ; une ligne endpoint | valeur puis 1 à 20 lignes topic | valeur. Aucun transport, test, connexion, lecture, écriture, surveillance ou état matériel.",
+    { body: "Protocole déclaré", lines: "Point de terminaison et tags / topics fournis" },
+  ],
   sensorGrid: [
     "Relevés de capteurs", 2,
     { title: "Relevés de l’atelier", lines: "Salle | 19,5 | °C | ok\nRéserve | — | °C | offline" },
@@ -1808,6 +1814,18 @@ export function problem(x, r, num) {
   }
   if (k === "machineStatus" && !["running", "idle", "fault", "unknown"].includes(x.body))
     return invalid();
+  if (k === "plcConnector") {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || [...x.title].length > 80 ||
+        !["modbus-tcp", "opc-ua", "mqtt", "ethernet-ip"].includes(x.body) ||
+        n < 2 || n > 21 || r[0]?.[0] !== "endpoint" || r.slice(1).some(row => row[0] !== "topic") ||
+        r.some(row => row.length !== 2 || !visible(row[1]) || [...row[1]].length > 160) ||
+        /^(?:https?|wss?):\/\//i.test(r[0]?.[1] ?? ""))
+      return invalid();
+    const topics = r.slice(1).map(([, topic]) => topic.normalize("NFC").toLowerCase());
+    if (new Set(topics).size !== topics.length) return invalid();
+  }
   if (["mapLegend", "sensorGrid", "treemap"].includes(k)) {
     if (r.some(([name]) => name.length > 64) ||
         new Set(r.map(([name]) => name.normalize("NFC").toLowerCase())).size !== n)

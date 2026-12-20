@@ -1129,6 +1129,14 @@ export function Essential({ x, p, t }) {
           title: label, state: body,
           detail: t("État déclaré · sans connexion machine", "Declared state · no machine connection"),
         });
+      case "plcConnector":
+        return bpm.plcConnector({
+          title: label,
+          initialProtocol: body,
+          initialEndpoint: r[0][1],
+          initialTopics: r.slice(1).map(([, topic]) => topic),
+          configurationOnly: true,
+        });
       case "sensorGrid":
         return wrap(<>
           <small>{t("Relevés saisis · états déclarés", "Manual readings · declared states")}</small>
