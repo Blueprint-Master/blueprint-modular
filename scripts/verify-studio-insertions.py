@@ -76,10 +76,17 @@ def verify(browser, host, names):
                     page.get_by_label("Nom du fichier", exact=True).fill(value)
                     block.get_by_role("status").filter(has_text=value).wait_for()
                 else:
-                    page.locator("input:visible").first.fill(value)
+                    title_input = page.locator("input:visible").first
+                    title_input.fill(value)
                     # Some bounded adapters render their configurable heading
                     # in the local wrapper rather than the Core component.
-                    block.get_by_text(value, exact=False).first.wait_for()
+                    # AssistantPanel keeps the supplied title inside its closed
+                    # drawer. Check the edited control now and the visible
+                    # dialog title after the user opens it below.
+                    if key == "assistantPanel":
+                        assert title_input.input_value() == value
+                    else:
+                        block.get_by_text(value, exact=False).first.wait_for()
             if key in ("orgChart", "drillDown"):
                 lines = ("Base | Pilotage | —\nCuivre | Découpe | Base" if key == "orgChart"
                          else "Centre | Quai | 7 km\nSud | Rue | 1 km")
@@ -210,8 +217,9 @@ def verify(browser, host, names):
                     settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
                 component.get_by_role("button", name="Ouvrir l'assistant Production", exact=True).click()
                 dialog = component.get_by_role("dialog")
+                dialog.get_by_text(value, exact=True).wait_for()
                 dialog.get_by_role("button", name="Pourquoi mon TRS est-il en baisse cette semaine ?", exact=True).click()
-                dialog.get_by_text("Le TRS est présenté sans analyse distante.", exact=True).wait_for()
+                dialog.get_by_text("Le contexte fourni ne permet pas d’attribuer une cause.", exact=True).wait_for()
                 dialog.get_by_role("button", name="Fermer", exact=True).click()
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             results.append(dict(width=width, component=name, block=block.get_attribute("class").split()[0],
