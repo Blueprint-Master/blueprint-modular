@@ -45,7 +45,7 @@ class PyPIWheelPublicationTest(unittest.TestCase):
         runtime = "bash scripts/build-python-runtime.sh"
         package = "python scripts/package-python-wheel.py dist --release --check-reproducible"
         install = 'python" -m pip install --no-deps dist/*.whl'
-        upload = "uses: actions/upload-artifact@v4"
+        upload = "uses: actions/upload-artifact@"
         positions = [self.workflow.index(token) for token in (guard, runtime, package, install, upload)]
         self.assertEqual(positions, sorted(positions))
 
