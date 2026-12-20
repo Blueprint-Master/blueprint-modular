@@ -1419,7 +1419,7 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
 ```
 
 ## bpm.map
-@component bpm.map @description Carte OpenStreetMap embarquée en iframe. Utiliser MapView pour des fonctionnalités interactives. @example bpm.map({ lat: 48.8566, lng: 2.3522, height: 300 }) @param {object} props @param {string} [props.iframeSrc] - URL iframe personnalisée. Optionnel. @param {number} [props.lat] - Latitude du centre. Optionnel. @param {number} [props.lng] - Longitude du centre. Optionnel. @param {number|string} [props.width="100%"] - Largeur. Optionnel. @param {number|string} [props.height=400] - Hauteur. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.mapView, bpm.gps @parent bpm.card, bpm.container, bpm.modal @forbidden aucun
+@component bpm.map @description Repère local sans réseau avec baseLayer false. Le fond OpenStreetMap en iframe reste disponible pour compatibilité historique explicite. @example bpm.map({ lat: 48.8566, lng: 2.3522, height: 300, baseLayer: false }) @param {object} props @param {string} [props.iframeSrc] - URL iframe personnalisée. Optionnel. @param {number} [props.lat] - Latitude du centre. Optionnel. @param {number} [props.lng] - Longitude du centre. Optionnel. @param {boolean} [props.baseLayer=true] - Fond OpenStreetMap historique. Passer false pour un rendu local sans réseau. Optionnel. @param {number|string} [props.width="100%"] - Largeur. Optionnel. @param {number|string} [props.height=400] - Hauteur. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.mapView, bpm.gps @parent bpm.card, bpm.container, bpm.modal @forbidden Ne pas déduire une précision ou une provenance des coordonnées fournies
 @semantic role=affichage frame=entity status=proposed
 @guidance Situer géographiquement des entités (adresses, positions) sur un fond de carte. Associer : bpm.labelValue, bpm.card, bpm.gps. Éviter : Sélection/saisie d'une position (bpm.gps) ou données non géographiques.
 @hint Champ géo (lat/lng ou adresse) porté par l'Entity ; iframe OpenStreetMap, lecture seule.
@@ -1427,6 +1427,7 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
   iframeSrc?: string
   lat?: number
   lng?: number
+  baseLayer?: boolean  — Afficher le fond OpenStreetMap historique. Passer false pour un repère local sans réseau.
   width?: number | string
   height?: number | string
   className?: string
@@ -1775,7 +1776,7 @@ INTERDIT : Carte cliquable : on n'ajoute JAMAIS le curseur seul. Une affordance 
 ```
 
 ## bpm.pdfViewer
-@component bpm.pdfViewer @description Visionneuse PDF embarquée en iframe avec dimensions personnalisables. @example bpm.pdfViewer({ src: "/documents/rapport.pdf", title: "Rapport annuel", height: 600 }) @param {object} props @param {string} props.src - URL du fichier PDF. Obligatoire. @param {string} [props.title="PDF"] - Titre pour l'accessibilité. Optionnel. @param {number|string} [props.width="100%"] - Largeur. Optionnel. @param {number|string} [props.height="600px"] - Hauteur. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.filePreview, bpm.fileUploader @parent bpm.card, bpm.modal, bpm.drawer @forbidden Image simple — utiliser bpm.image
+@component bpm.pdfViewer @description Visionneuse PDF isolée en iframe. Préférer un data:application/pdf local contrôlé par l’application. @example bpm.pdfViewer({ src: pdfLocal, title: "Rapport annuel", height: 600 }) @param {object} props @param {string} props.src - Source du PDF, idéalement data:application/pdf locale. Obligatoire. @param {string} [props.title="PDF"] - Titre pour l'accessibilité. Optionnel. @param {number|string} [props.width="100%"] - Largeur. Optionnel. @param {number|string} [props.height="600px"] - Hauteur. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.filePreview, bpm.fileUploader @parent bpm.card, bpm.modal, bpm.drawer @forbidden Ne pas prétendre télécharger, analyser, indexer, OCRiser ou valider le document
 @semantic role=affichage frame=entity status=proposed
 @guidance Consulter un document PDF attaché (contrat, facture, rapport) sans quitter l'application. Associer : bpm.drawer, bpm.fileUploader, bpm.labelValue. Éviter : Aperçu multi-format (bpm.filePreview) ou contenu éditable.
 @hint URL de PDF accessible ; prévoir le téléchargement en secours.

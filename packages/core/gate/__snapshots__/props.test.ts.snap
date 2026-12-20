@@ -775,6 +775,7 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "iframeSrc",
     "lat",
     "lng",
+    "baseLayer",
     "width",
     "height",
     "className",

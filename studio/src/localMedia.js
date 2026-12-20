@@ -1,5 +1,9 @@
 export const mediaLimit = 1500000;
-export const mediaTypes = { ui_audio: "audio/wav", ui_video: "video/webm" };
+export const mediaTypes = {
+  ui_audio: "audio/wav",
+  ui_video: "video/webm",
+  ui_pdfViewer: "application/pdf",
+};
 
 // Structural checks only. Playback still depends on the browser and codec.
 function pcm(bytes) {
@@ -31,13 +35,17 @@ function pcm(bytes) {
 
 export function localMedia(type, uri) {
   const prefix = "data:" + mediaTypes[type] + ";base64,";
-  if (!uri.startsWith(prefix) || uri.length > prefix.length + mediaLimit * 4 / 3)
+  if (!mediaTypes[type] || typeof uri !== "string" || !uri.startsWith(prefix) ||
+      uri.length > prefix.length + mediaLimit * 4 / 3)
     return false;
   const raw = uri.slice(prefix.length);
   if (!/^[A-Za-z0-9+/]+={0,2}$/.test(raw) || raw.length % 4) return false;
   const bytes = atob(raw);
   if (btoa(bytes) !== raw) return false;
   if (type === "ui_audio") return pcm(bytes);
+  if (type === "ui_pdfViewer")
+    return bytes.startsWith("%PDF-") && bytes.trimEnd().endsWith("%%EOF") &&
+      !/\/(?:JavaScript|JS|Launch|OpenAction|EmbeddedFile|RichMedia|XFA)\b/.test(bytes);
   return type === "ui_video" && bytes.startsWith("\x1a\x45\xdf\xa3") &&
     bytes.slice(0, 256).includes("\x42\x82\x84webm") &&
     bytes.includes("\x18\x53\x80\x67") && bytes.includes("\x1f\x43\xb6\x75") &&
@@ -45,6 +53,7 @@ export function localMedia(type, uri) {
 }
 
 export function probeMedia(type, uri) {
+  if (type === "ui_pdfViewer") return Promise.resolve();
   return new Promise((resolve, reject) => {
     const video = type === "ui_video";
     const el = document.createElement(video ? "video" : "audio");

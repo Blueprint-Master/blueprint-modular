@@ -1,5 +1,5 @@
 import { localMedia } from "./localMedia.js";
-import { film, tone } from "./mediaSamples.js";
+import { film, pdf, tone } from "./mediaSamples.js";
 // One entry describes editable fields, their editor labels and their data contract.
 const at = "Une option par ligne, sans doublon.";
 const pair = "Une ligne par entrée au format Titre | Texte.";
@@ -104,6 +104,12 @@ const list = {
     { title: "Fondu", media: film, alt: "Un trait blanc apparaît sur un fond bleu." },
     "WebM VP8 ou VP9 de 1,5 Mo maximum. Décrire la vidéo après remplacement. Le fichier et ses métadonnées sont inclus dans le projet et les exports.",
     { media: "Vidéo", alt: "Description" },
+  ],
+  pdfViewer: [
+    "PDF local intégré", 4,
+    { title: "Rapport de démonstration", media: pdf, value: "480" },
+    "PDF local de 1,5 Mo maximum, sans JavaScript, action automatique, fichier joint, formulaire XFA ni chargement distant. Hauteur entière de 280 à 800 px. Le document fourni est inclus dans le projet et les exports ; aucun OCR, extraction, indexation ou contrôle de provenance.",
+    { media: "Document PDF", value: "Hauteur (px)" },
   ],
   image: [
     "Image intégrée", 1,
@@ -212,6 +218,12 @@ const list = {
     { title: "Tournée fournie", value: "420", lines: "atelier | Atelier | 48.8566 | 2.3522\ndepot | Dépôt | 48.8662 | 2.3338\nquai | Quai | 48.8451 | 2.3742" },
     "Titre, hauteur entière de 280 à 600 px et 2 à 20 arrêts : identifiant unique | libellé | latitude | longitude. Réorganisation temporaire et distance orthodromique entre points fournis ; aucun fond, route routière, trafic, navigation, serveur ou réseau.",
     { value: "Hauteur (px)", lines: "Arrêts fournis" },
+  ],
+  map: [
+    "Repère local simple", 4,
+    { title: "Atelier central", value: "360", lines: "48.8566 | 2.3522" },
+    "Titre, hauteur entière de 280 à 600 px et une coordonnée fournie : latitude | longitude. Repère schématique local sans fond, tuile, géocodage, GPS, suivi, route, trafic, serveur, réseau ni provenance déduite.",
+    { value: "Hauteur (px)", lines: "Coordonnée fournie" },
   ],
   liveChart: [
     "Série temporelle locale", 4,
@@ -1315,6 +1327,10 @@ export function problem(x, r, num) {
     if (!x.title.trim() || !x.alt.trim()) return "Titre et description du média requis.";
     return localMedia(x.type, x.media) ? "" : invalid();
   }
+  if (k === "pdfViewer") {
+    if (!x.title.trim() || !/^\d+$/.test(x.value) || v < 280 || v > 800) return invalid();
+    return localMedia(x.type, x.media) ? "" : invalid();
+  }
   if (k === "aircraftMarker" || k === "flightInstruments") {
     const visible = s => !/\p{Cc}/u.test(s) && s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
     if (!visible(x.title) || !visible(x.body)) return invalid();
@@ -1435,7 +1451,7 @@ export function problem(x, r, num) {
     }
     return "";
   }
-  if (["mapView", "cartographicMap", "geofence", "locationField", "routePlanner"].includes(k)) {
+  if (["map", "mapView", "cartographicMap", "geofence", "locationField", "routePlanner"].includes(k)) {
     const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
       s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
     const decimal = s => /^-?\d+(?:[.,]\d+)?$/.test(s) && numeric(s);
@@ -1453,7 +1469,10 @@ export function problem(x, r, num) {
       return values;
     };
     if (!visible(x.title) || [...x.title].length > 80 || !/^\d+$/.test(x.value) ||
-        v < 280 || v > 600 || n < 1 || n > (["geofence", "locationField"].includes(k) ? 20 : 30)) return invalid();
+        v < 280 || v > 600 || n < 1 || n > (["map"].includes(k) ? 1 : ["geofence", "locationField"].includes(k) ? 20 : 30)) return invalid();
+    if (k === "map")
+      return n === 1 && r[0].length === 2 && r[0].every(decimal) &&
+        Math.abs(num(r[0][0])) <= 90 && Math.abs(num(r[0][1])) <= 180 ? "" : invalid();
     if (k === "locationField") {
       if (!visible(x.body) || [...x.body].length > 160 || (n !== 1 && (n < 3 || n > 20))) return invalid();
       return r.every(row => row.length === 2 && row.every(decimal) && Math.abs(num(row[0])) <= 90 && Math.abs(num(row[1])) <= 180) &&

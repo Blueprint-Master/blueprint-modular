@@ -598,6 +598,16 @@ function LocalLocationField({ title, address, height, rows, t }) {
   </section>;
 }
 
+function LocalSimpleMap({ title, height, rows, t }) {
+  const [lat, lng] = rows[0].map(number);
+  return <section className="local-simple-map">
+    <h2>{title}</h2>
+    <p>{t("Coordonnée fournie sur un repère schématique · aucun fond, tuile, géocodage, GPS, serveur ou réseau",
+      "Supplied coordinate on a schematic marker · no basemap, tiles, geocoding, GPS, server or network")}</p>
+    {bpm.map({ lat, lng, height, baseLayer: false })}
+  </section>;
+}
+
 function LocalRoutePlanner({ title, height, rows, t }) {
   const initial = rows.map(([id, label, lat, lon]) => ({ id, label, position: [number(lat), number(lon)] }));
   const [stops, setStops] = useState(initial);
@@ -781,6 +791,8 @@ export function Essential({ x, p, t }) {
       case "audio":
       case "video":
         return wrap(<LocalMedia key={x.media} kind={k} x={x} t={t} />);
+      case "pdfViewer":
+        return wrap(<LocalPdf key={x.media} x={x} height={v} t={t} />);
       case "image":
         return wrap(<LocalImage key={x.image} x={x} width={v} t={t} />);
       case "fileUploader":
@@ -940,6 +952,9 @@ export function Essential({ x, p, t }) {
           title={label} projection={body} height={v} rows={r} t={t} />;
       case "geofence":
         return <LocalGeofence key={JSON.stringify([label, x.value, x.lines])}
+          title={label} height={v} rows={r} t={t} />;
+      case "map":
+        return <LocalSimpleMap key={JSON.stringify([label, x.value, x.lines])}
           title={label} height={v} rows={r} t={t} />;
       case "locationField":
         return <LocalLocationField key={JSON.stringify([label, body, x.value, x.lines])}
@@ -1747,6 +1762,19 @@ function LocalMedia({ kind, x, t }) {
       ) : bpm[kind]({ src: x.media, controls: true, className: "local-media" })}
       <figcaption>{x.alt}</figcaption>
     </figure>
+  );
+}
+
+function LocalPdf({ x, height, t }) {
+  const [failed, setFailed] = useState(false);
+  return failed ? (
+    <aside role="status">{t("PDF illisible. Remplacez le fichier.", "Cannot read PDF. Replace the file.")}</aside>
+  ) : (
+    <div onErrorCapture={() => setFailed(true)}>
+      {bpm.pdfViewer({ src: x.media, title: x.title, height })}
+      <p>{t("Document fourni et embarqué · aucun téléchargement, OCR ou indexation",
+        "Supplied embedded document · no download, OCR or indexing")}</p>
+    </div>
   );
 }
 

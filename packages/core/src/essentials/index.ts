@@ -130,6 +130,8 @@ import { CartographicMap } from "../../../../components/bpm/CartographicMap";
 import { Geofence } from "../../../../components/bpm/Geofence";
 import { LocationField } from "../../../../components/bpm/LocationField";
 import { RoutePlanner } from "../../../../components/bpm/RoutePlanner";
+import { Map } from "../../../../components/bpm/Map";
+import { PdfViewer } from "../../../../components/bpm/PdfViewer";
 
 import { Title, Title1, Title2, Title3, Title4 } from "../../../../components/bpm/Title";
 import { Text } from "../../../../components/bpm/Text";
@@ -242,6 +244,8 @@ export const bpm = {
   geofence: wrap(Geofence),
   locationField: wrap(LocationField),
   routePlanner: wrap(RoutePlanner),
+  map: wrap(Map),
+  pdfViewer: wrap(PdfViewer),
   title: wrap(StudioTitle),
   button: wrap(Button),
   container: wrap(Container),
