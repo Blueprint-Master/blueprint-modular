@@ -10,7 +10,7 @@ import { core } from "../src/engine.js";
 import { compose, info } from "../src/planner.js";
 
 const protocol = JSON.parse(readFileSync(
-  new URL("../../tests/fixtures/studio-runtime-routes-69.json", import.meta.url),
+  new URL("./fixtures/runtime-routes-69.json", import.meta.url),
 ));
 const routes = { artifact, essentials, portable };
 const sorted = values => [...values].sort();

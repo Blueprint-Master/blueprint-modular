@@ -5,29 +5,13 @@
   "expected": {
     "total": 188,
     "targets": ["app", "desktop", "extension", "site"],
-    "routes": {
-      "essentials": 167,
-      "portable": 16,
-      "artifact": 5
-    },
+    "routes": { "essentials": 167, "portable": 16, "artifact": 5 },
     "artifact": ["badge", "barChart", "lineChart", "metric", "metricRow"],
     "portable": [
-      "checklist",
-      "conflictResolver",
-      "copyField",
-      "creationMenu",
-      "errorSummary",
-      "fontSpecimen",
-      "passwordField",
-      "quantityStepper",
-      "reviewCard",
-      "searchField",
-      "segmentedControl",
-      "swatchPicker",
-      "syncStatus",
-      "tagEditor",
-      "undoNotice",
-      "worldClock"
+      "checklist", "conflictResolver", "copyField", "creationMenu",
+      "errorSummary", "fontSpecimen", "passwordField", "quantityStepper",
+      "reviewCard", "searchField", "segmentedControl", "swatchPicker",
+      "syncStatus", "tagEditor", "undoNotice", "worldClock"
     ]
   },
   "failureCases": [

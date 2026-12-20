@@ -9,7 +9,7 @@ import bpm
 
 ROOT = Path(__file__).resolve().parents[2]
 PROTOCOL = json.loads(
-    (ROOT / "tests/fixtures/studio-runtime-routes-69.json").read_text(encoding="utf-8")
+    (ROOT / "studio/tests/fixtures/runtime-routes-69.json").read_text(encoding="utf-8")
 )
 
 
