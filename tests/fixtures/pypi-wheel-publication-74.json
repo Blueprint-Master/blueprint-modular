@@ -1,0 +1,20 @@
+{
+  "lot": 74,
+  "frozenBeforeImplementation": true,
+  "baseline": {
+    "command": "python -m pip wheel . --no-deps --no-build-isolation",
+    "sameSourceBuildsByteIdentical": false,
+    "firstSha256": "b655d379cef36075e7d24b28e54423e2b940205a3c5cf29d84aef172e5fbd22d",
+    "secondSha256": "67d66f79f32f495a48d198c954cf9024fbe95563c7b983fd8fce91ffcce79931",
+    "observedDifference": "dist-info ZIP timestamps",
+    "workflowUsedGenericBuild": true,
+    "workflowInstalledUnpinnedBuildFrontend": true
+  },
+  "candidateCriteria": {
+    "releasePackager": "python scripts/package-python-wheel.py dist --release --check-reproducible",
+    "onlyWheelUploaded": true,
+    "installedOutsideCheckout": true,
+    "runtimeMetadataIdentity": true,
+    "noPublicationDuringQualification": true
+  }
+}
