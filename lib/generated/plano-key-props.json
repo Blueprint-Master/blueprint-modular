@@ -543,6 +543,11 @@
     "rowKey",
     "colKey"
   ],
+  "plcconnector": [
+    "title",
+    "initialProtocol",
+    "initialEndpoint"
+  ],
   "plotlychart": [
     "data",
     "layout",
