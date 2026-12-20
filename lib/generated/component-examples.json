@@ -26,7 +26,7 @@
   "celestialbody": "bpm.celestialBody({ label: \"Saturne\", kind: \"planet\", rings: true, color: \"#d9bb83\", tilt: -24 })",
   "celestialscene": "bpm.celestialScene({ title: \"Système binaire\", objects: [{ id: \"a\", label: \"Étoile A\", x: -35, y: 0, kind: \"star\", color: \"#ffc778\" }, { id: \"b\", label: \"Étoile B\", x: 35, y: 0, kind: \"star\", color: \"#85caff\" }] })",
   "changelog": "bpm.changelog({ changes: [{ field: \"prix\", before: 100, after: 120, actor: \"Marie\", date: \"2024-01-15T10:00:00Z\" }] })",
-  "chat": "bpm.chat({ placeholder: \"Votre question\" })",
+  "chat": "bpm.chat({ mode: \"demo\", demoAnswers: { \"Statut ?\": \"Prêt.\" } })",
   "chatinterface": "bpm.chatInterface({ messages: [{ id: \"1\", role: \"user\", content: \"Bonjour\" }], onSend: (msg) => sendMessage(msg) })",
   "checkbox": "bpm.checkbox({ label: \"J'accepte les conditions\", checked: false, onChange: setAccepted })",
   "checklist": "bpm.checklist({label:\"Départ\",items:[{id:\"a\",label:\"Passeport\"}],checked:[],onChange:()=>{}})",

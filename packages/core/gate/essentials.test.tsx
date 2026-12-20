@@ -7,8 +7,10 @@ import { bpm, BpmI18nProvider } from "../src/essentials";
 import { FIXTURES } from "./fixtures";
 describe("Studio and Core share renderers", () => {
   const keys = Object.keys(bpm) as (keyof typeof bpm)[];
-  it("has exactly 166 verified mappings in the essentials entry point", () => {
-    expect(keys).toHaveLength(166);
+  it("has exactly 167 verified mappings in the essentials entry point", () => {
+    expect(keys).toHaveLength(167);
+    expect(keys).toContain("chat");
+    expect(FIXTURES).toHaveProperty("chat");
     expect(keys).toContain("crud");
     expect(FIXTURES).toHaveProperty("crud");
     expect(keys).toContain("gps");

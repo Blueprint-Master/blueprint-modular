@@ -466,13 +466,16 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
 ```
 
 ## bpm.chat
-@description Chat Ollama local (démo). @example bpm.chat({ placeholder: "Votre question" })
+@description Chat Ollama local ou démonstration fermée avec réponses fournies. @example bpm.chat({ mode: "demo", demoAnswers: { "Statut ?": "Prêt." } })
 @semantic role=composite frame=ai status=proposed
 @guidance Essayer une conversation avec un modèle Ollama installé sur le poste qui exécute le navigateur. Associer : bpm.modelSelector. Éviter : Pour une messagerie déployée ou un service distant, employer bpm.chatInterface.
 @hint Vérifier le modèle installé et la disponibilité du service local sur le port 11434. Une URL localhost désigne le poste de l’utilisateur.
 ```
   model?: string
   placeholder?: string
+  title?: string
+  mode?: "ollama" | "demo"
+  demoAnswers?: Record<string, string>
 ```
 
 ## bpm.chatInterface

@@ -231,6 +231,12 @@ const list = {
     "De 1 à 30 lignes : identifiant unique (lettres ASCII, chiffres, _ ou -) | nom | état draft, active ou archived | note. Création, modification et suppression temporaires dans la vue ; aucun endpoint, compte, serveur, réseau, synchronisation ou sauvegarde.",
     { lines: "Éléments fournis" },
   ],
+  chat: [
+    "Chat de démonstration local", 4,
+    { title: "Aide locale fournie", body: "Saisir une question fournie…", lines: "Quel est le statut ? | Prêt pour relecture locale.\nQuelles données sont utilisées ? | Uniquement les réponses fournies dans ce bloc." },
+    "Titre, aide de saisie et 1 à 12 lignes : question unique | réponse locale fournie. Une question inconnue produit une abstention explicite ; aucun modèle, Ollama, API, serveur, réseau, compte, historique ou réponse inventée.",
+    { body: "Aide de saisie", lines: "Questions et réponses fournies" },
+  ],
   routePlanner: [
     "Ordre local d’arrêts", 4,
     { title: "Tournée fournie", value: "420", lines: "atelier | Atelier | 48.8566 | 2.3522\ndepot | Dépôt | 48.8662 | 2.3338\nquai | Quai | 48.8451 | 2.3742" },
@@ -1599,10 +1605,23 @@ export function problem(x, r, num) {
     }
     return "";
   }
-  if (["chatInterface", "aiQueryBar", "assistantPanel"].includes(k)) {
+  if (["chat", "chatInterface", "aiQueryBar", "assistantPanel"].includes(k)) {
     const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
       s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
     if (!visible(x.title) || [...x.title].length > 80) return invalid();
+    if (k === "chat") {
+      if (!visible(x.body) || [...x.body].length > 120 || n < 1 || n > 12 || r.some(row => row.length !== 2))
+        return invalid();
+      const questions = new Set();
+      for (const [question, answer] of r) {
+        const key = question.normalize("NFKC").trim().toLocaleLowerCase("fr");
+        if (!visible(question) || [...question].length > 120 || questions.has(key) ||
+            !visible(answer) || [...answer].length > 1000)
+          return invalid();
+        questions.add(key);
+      }
+      return "";
+    }
     if (k === "chatInterface") {
       if (!visible(x.body) || [...x.body].length > 120 || !/^\d+$/.test(x.value) ||
           v < 280 || v > 600 || n < 1 || n > 30 || r.some(row => row.length !== 2))

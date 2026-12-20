@@ -603,8 +603,8 @@ def main():
             components.append({
                 "name": "Chat",
                 "bpm_name": "chat",
-                "props": parse_interface_non_export(bpm_source_text, "ChatProps"),
-                "doc": '@description Chat Ollama local (démo). @example bpm.chat({ placeholder: "Votre question" })',
+                "props": parse_props_interface(bpm_source_text, "ChatProps"),
+                "doc": '@description Chat Ollama local ou démonstration fermée avec réponses fournies. @example bpm.chat({ mode: "demo", demoAnswers: { "Statut ?": "Prêt." } })',
                 "anti_patterns": [],
             })
             continue

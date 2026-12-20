@@ -1007,6 +1007,13 @@ export function Essential({ x, p, t }) {
             { key: "note", label: t("Note", "Note"), type: "textarea", required: true },
           ],
         })}</React.Fragment>;
+      case "chat":
+        return <React.Fragment key={JSON.stringify([label, body, x.lines])}>{bpm.chat({
+          title: label,
+          placeholder: body,
+          mode: "demo",
+          demoAnswers: Object.fromEntries(r),
+        })}</React.Fragment>;
       case "routePlanner":
         return <LocalRoutePlanner key={JSON.stringify([label, x.value, x.lines])}
           title={label} height={v} rows={r} t={t} />;

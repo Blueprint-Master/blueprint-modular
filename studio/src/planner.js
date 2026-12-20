@@ -266,6 +266,13 @@ function studioInfo(item) {
     if ("example" in result) result.example = "bpm.crud({ mode: 'local', initialData, columns, fields })";
     result.studio.operationalContract = "local-ephemeral-crud-v1";
   }
+  if (item.name === "bpm.chat") {
+    result.meaning = "Démonstration locale qui restitue seulement des réponses fournies avec le projet.";
+    if ("use" in result) result.use = "Essayer une petite conversation fermée sans exécuter de modèle.";
+    if ("constraints" in result) result.constraints = "Aucun modèle, Ollama, API, serveur, réseau, compte, historique distant ou réponse inventée ; toute question inconnue produit une abstention.";
+    if ("example" in result) result.example = "bpm.chat({ mode: 'demo', demoAnswers: reponsesFournies })";
+    result.studio.operationalContract = "local-supplied-chat-demo-v1";
+  }
   if (item.name === "bpm.routePlanner") {
     result.meaning = "Réorganisation locale d’arrêts fournis avec distances orthodromiques entre segments.";
     if ("use" in result) result.use = "Essayer l’ordre d’une liste de points déjà fournis.";
@@ -374,7 +381,12 @@ export function find(query, target) {
   const crudUnsafe = /\b(endpoint|api|serveur|server|reseau|network|base de donnees|database|persist\w*|sauvegard\w*|save\w*|sync\w*|synchron\w*|compte|account|distant\w*|remote\w*)\b/.test(text);
   const crudNegated = /\b(sans|without|no)\s+(?:endpoint|api|serveur|server|reseau|network|base de donnees|database|persistance|sauvegarde|sync\w*|synchron\w*|compte|account|stockage|storage)\b/.test(text);
   const crudLocal = /\b(local\w*|temporaire\w*|ephemere\w*|éphémère\w*|brouillon\w*)\b/.test(text);
+  const chatNamed = /\bbpm\.chat\b(?!interface)|\bdemonstration de chat\b|\bchat local\b/.test(text);
+  const chatUnsafe = /\b(ollama|localhost|modele|model|\bia\b|\bai\b|api|serveur|server|reseau|network|distant\w*|remote\w*|compte|account|historique|gener\w*|inference|stream\w*)\b/.test(text);
+  const chatNegated = /\b(sans|without|no)\s+(?:modele|model|ollama|ia|ai|api|serveur|server|reseau|network|compte|account|historique)\b/.test(text);
   if (crudNamed && crudUnsafe && !crudNegated)
+    return { ...r, status: "unmatched", candidates: [] };
+  if (chatNamed && chatUnsafe && !chatNegated)
     return { ...r, status: "unmatched", candidates: [] };
   if (gpsNamed && gpsUnsafe && !(gpsSupplied && gpsNegated))
     return { ...r, status: "unmatched", candidates: [] };
@@ -456,6 +468,7 @@ export function find(query, target) {
     r.candidates = option ? [option] : [];
   }
   const safeAIName =
+    chatNamed && /\b(demonstration|demo)\b/.test(text) && /\b(fourn\w*|supplied)\b/.test(text) && chatNegated ? "bpm.chat" :
     suppliedLocal && /\bconversation locale\b/.test(text) ? "bpm.chatInterface" :
       suppliedLocal && /\bbarre de questions? locale\b/.test(text) ? "bpm.aiQueryBar" :
         suppliedLocal && /\bpanneau assistant de demonstration\b/.test(text) ? "bpm.assistantPanel" : null;
@@ -657,7 +670,12 @@ export function plan(intents, target) {
     const mapGap = top?.name === "bpm.map" &&
       /\b(openstreetmap|osm|tuile\w*|tiles?|trafic|traffic|temps reel|real[ -]?time|en direct|live|suiv\w*|track\w*|gps|geolocal\w*|geocod\w*|rout\w*|itineraire\w*)\b/.test(words) &&
       !/\b(sans|without|no)\s+(?:fond|basemap|tuile\w*|tiles?|openstreetmap|osm|trafic|traffic|gps|geolocal\w*|geocod\w*|rout\w*|itineraire\w*|reseau|network)\b/.test(words);
-    const capabilityGap = pdfGap || mapGap || (top?.name === "bpm.mapLayerControl" && /\bitineraire\b/.test(words)) ||
+    const chatGap = top?.name === "bpm.chat" &&
+      /\b(en direct|live|conseiller|humain|human|ollama|localhost|modele|model|api|serveur|server|sync\w*|synchron\w*|compte|account|historique|gener\w*|inference)\b/.test(words) &&
+      !/\b(sans|without|no)\s+(?:modele|model|ollama|ia|ai|api|serveur|server|reseau|network|compte|account|historique)\b/.test(words);
+    const capabilityGap = pdfGap || mapGap ||
+      chatGap ||
+      (top?.name === "bpm.mapLayerControl" && /\bitineraire\b/.test(words)) ||
       (top?.name === "bpm.locationField" && /\b(gps|geolocal\w*|arriere-plan|background|suiv\w*|track\w*)\b/.test(words)) ||
       (top?.name === "bpm.routePlanner" && /\b(route|routier\w*|itineraire|optimis\w*|trafic|traffic|navigation|temps reel|real[ -]?time|en direct|live)\b/.test(words) &&
         !(/\b(orthodromique|great[ -]?circle)\b/.test(words) && /\b(sans|without|no)\b/.test(words)));
@@ -723,7 +741,7 @@ export function compose({ target, title, components }) {
       throw Error(name + " · champs Studio inconnus ou non textuels.");
     if (name === "bpm.crud" && Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
-    if (["bpm.gps", "bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour", "bpm.html", "bpm.richTextEditor", "bpm.emailComposer", "bpm.pdfViewer", "bpm.map", "bpm.mapView", "bpm.cartographicMap", "bpm.geofence", "bpm.locationField", "bpm.routePlanner", "bpm.liveChart", "bpm.flightMap", "bpm.mapLayerControl", "bpm.chatInterface", "bpm.aiQueryBar", "bpm.assistantPanel", "bpm.altairChart"].includes(name) &&
+    if (["bpm.gps", "bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour", "bpm.html", "bpm.richTextEditor", "bpm.emailComposer", "bpm.pdfViewer", "bpm.map", "bpm.mapView", "bpm.cartographicMap", "bpm.geofence", "bpm.locationField", "bpm.routePlanner", "bpm.liveChart", "bpm.flightMap", "bpm.mapLayerControl", "bpm.chat", "bpm.chatInterface", "bpm.aiQueryBar", "bpm.assistantPanel", "bpm.altairChart"].includes(name) &&
         Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&

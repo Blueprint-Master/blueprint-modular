@@ -136,6 +136,7 @@ import { PdfViewer } from "../../../../components/bpm/PdfViewer";
 import { PLCConnector } from "../../../../components/bpm/PLCConnector";
 import { Gps } from "../../../../components/bpm/Gps";
 import { CrudPage } from "../../../../components/bpm/CrudPage";
+import { Chat } from "../bpm";
 
 import { Title, Title1, Title2, Title3, Title4 } from "../../../../components/bpm/Title";
 import { Text } from "../../../../components/bpm/Text";
@@ -167,6 +168,7 @@ import { ConfirmModal } from "../../../../components/bpm/ConfirmModal";
 import { Title as StudioTitle } from "../StudioTitle";
 
 export const bpm = {
+  chat: wrap(Chat),
   audio: wrap(Audio),
   video: wrap(Video),
   signaturePad: wrap(SignaturePad),

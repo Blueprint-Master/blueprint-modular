@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T11:52:35.559Z",
+  "generatedAt": "2026-12-20T12:52:30.055Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -4146,12 +4146,12 @@
     {
       "slug": "chat",
       "name": "bpm.chat",
-      "description": "Chat Ollama local (démo).",
+      "description": "Chat Ollama local ou démonstration fermée avec réponses fournies.",
       "category": "IA & Spécialisés",
       "status": "uncurated",
-      "fullDescription": "Chat Ollama local (démo).",
-      "props": "  model?: string\n  placeholder?: string",
-      "example": "bpm.chat({ placeholder: \"Votre question\" })",
+      "fullDescription": "Chat Ollama local ou démonstration fermée avec réponses fournies.",
+      "props": "  model?: string\n  placeholder?: string\n  title?: string\n  mode?: \"ollama\" | \"demo\"\n  demoAnswers?: Record<string, string>",
+      "example": "bpm.chat({ mode: \"demo\", demoAnswers: { \"Statut ?\": \"Prêt.\" } })",
       "semantics": {
         "semanticRole": "composite",
         "frame": "ai",
@@ -4167,7 +4167,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.chat chat Chat Ollama local (démo). IA & Spécialisés Chat Ollama local (démo).   model?: string\n  placeholder?: string composite ai Essayer une conversation avec un modèle Ollama installé sur le poste qui exécute le navigateur. bpm.modelSelector Pour une messagerie déployée ou un service distant, employer bpm.chatInterface. Vérifier le modèle installé et la disponibilité du service local sur le port 11434. Une URL localhost désigne le poste de l’utilisateur."
+      "_haystack": "bpm.chat chat Chat Ollama local ou démonstration fermée avec réponses fournies. IA & Spécialisés Chat Ollama local ou démonstration fermée avec réponses fournies.   model?: string\n  placeholder?: string\n  title?: string\n  mode?: \"ollama\" | \"demo\"\n  demoAnswers?: Record<string, string> composite ai Essayer une conversation avec un modèle Ollama installé sur le poste qui exécute le navigateur. bpm.modelSelector Pour une messagerie déployée ou un service distant, employer bpm.chatInterface. Vérifier le modèle installé et la disponibilité du service local sur le port 11434. Une URL localhost désigne le poste de l’utilisateur."
     },
     {
       "slug": "checklist",

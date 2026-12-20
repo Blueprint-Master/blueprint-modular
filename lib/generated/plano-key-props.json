@@ -127,7 +127,8 @@
   ],
   "chat": [
     "model",
-    "placeholder"
+    "placeholder",
+    "title"
   ],
   "chatinterface": [
     "messages",
