@@ -103,3 +103,9 @@ Le simple chargement d’une page ne prouve ni l’insertion depuis la biblioth�
 ## D39 · 15 décembre 2026 · Refuser une géométrie invalide pendant les essais
 
 Le montage sans exception laissait passer deux attributs SVG invalides dans la donnée d’essai de l’histogramme. Utiliser les champs x et y attendus par Core. Vérifier les attributs des formes SVG à chaque montage du registre et refuser les valeurs non finies. Le contenu de decisions.md est inclus dans l’éditeur. Relancer la construction et les essais après mise à jour de ce texte.
+
+## D223 · 20 décembre 2026 · Trois scènes célestes restent des modèles illustratifs
+
+Raccorder `bpm.galaxyView`, `bpm.orbitalSystem` et `bpm.solarSystem` au Studio avec les composants React Core originaux sur les quatre cibles. La galaxie est générée localement à partir d’une graine, d’une morphologie et de paramètres bornés. Le système orbital calcule seulement une hiérarchie et des éléments fournis au temps du modèle. Le système solaire conserve son préréglage pédagogique, ses tailles symboliques et ses distances schématiques ou relatives. Aucun de ces parcours ne charge un catalogue, une éphéméride, une observation, une télémétrie ou une position datée.
+
+Le protocole de douze cas a été figé sur l’arbre parent avant implémentation. Le candidat doit rendre prêts les trois noms canoniques et trois formulations locales, s’abstenir sur catalogue distant, éphéméride exacte, positions réelles ou temps réel, et préserver le contre-exemple tabulaire. Ce jeu synthétique vérifie le routage et les refus ; il ne mesure ni tokens, coût LLM, exactitude astronomique, temps utilisateur, qualité générale d’une IA ou avantage concurrentiel. La couverture candidate attendue devient 164/188 ; les 24 références restantes demeurent non insérables sans adaptateur et recette propres.

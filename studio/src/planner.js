@@ -157,6 +157,24 @@ function studioInfo(item) {
     if ("constraints" in result) result.constraints = "Aucun sélecteur libre, analytics, suivi, persistance, navigation ou envoi.";
     if ("example" in result) result.example = "bpm.tour({ steps, isActive, onClose })";
   }
+  if (item.name === "bpm.galaxyView") {
+    result.meaning = "Galaxie procédurale déterministe construite localement à partir de paramètres fournis.";
+    if ("use" in result) result.use = "Illustrer une morphologie et des repères fictifs ou pédagogiques.";
+    if ("constraints" in result) result.constraints = "Aucun catalogue stellaire, mesure, position observée, flux ou chargement distant.";
+    if ("example" in result) result.example = "bpm.galaxyView({ morphology, seed, starCount })";
+  }
+  if (item.name === "bpm.orbitalSystem") {
+    result.meaning = "Système orbital local calculé depuis une hiérarchie et des éléments fournis.";
+    if ("use" in result) result.use = "Explorer un modèle orbital fictif ou pédagogique au temps du modèle.";
+    if ("constraints" in result) result.constraints = "Aucune date astronomique, éphéméride, observation, télémétrie ou position en temps réel.";
+    if ("example" in result) result.example = "bpm.orbitalSystem({ bodies, defaultTime })";
+  }
+  if (item.name === "bpm.solarSystem") {
+    result.meaning = "Préréglage illustratif du système solaire aux tailles symboliques.";
+    if ("use" in result) result.use = "Comparer une vue interne ou complète avec distances schématiques ou relatives.";
+    if ("constraints" in result) result.constraints = "Aucune position datée, éphéméride, observation ou donnée en temps réel.";
+    if ("example" in result) result.example = 'bpm.solarSystem({ distanceScale: "schematic", region: "all" })';
+  }
   return result;
 }
 export function info(name) {
@@ -172,6 +190,16 @@ export function find(query, target) {
   const deniedRemote = /\b(server|serveur|remote|distant\w*|api|webhook|sync\w*|synchron\w*)\b/;
   const deniedTracking = /\b(analytics?|tracking|track\w*|suivi|mesur\w*|telemetr\w*|progression persist\w*)\b/;
   const negated = /\b(sans|without|no)\s+(?:analytics?|tracking|track\w*|suivi|mesur\w*|server|serveur|remote|distant\w*)\b/.test(text);
+  const celestialNegated = /\b(sans|without|no)\s+(?:catalog\w*|mesur\w*|observ\w*|ephemer\w*|live|temps reel|real[ -]?time|server|serveur|remote|distant\w*)\b/.test(text);
+  if (!celestialNegated && /\b(?:bpm\.galaxyview|galax\w*)\b/.test(text) &&
+      /\b(catalog\w*|mesur\w*|observ\w*|live|direct|real[ -]?time|temps reel|api|server|serveur|remote|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (!celestialNegated && /\b(?:bpm\.orbitalsystem|orbital system|systeme orbital|orbites? personnalisees?)\b/.test(text) &&
+      /\b(ephemer\w*|datee?s?|dated|exact\w*|astronom\w*|observ\w*|live|real[ -]?time|temps reel|telemetr\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (!celestialNegated && /\b(?:bpm\.solarsystem|solar system|systeme solaire)\b/.test(text) &&
+      /\b(ephemer\w*|datee?s?|dated|exact\w*|observ\w*|live|real[ -]?time|temps reel|position\w* (?:reelles?|exactes?))\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
   if (/\bbpm\.page\b/.test(text) && !/\bbpm\.pagelayout\b/.test(text) &&
       /\b(publi\w*|deploy\w*|deploi\w*|internet|online|en ligne|route|redirect\w*|html|script)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };

@@ -169,6 +169,9 @@ import {
   Command,
   ChartSpline,
   ReceiptText,
+  Sparkles,
+  Atom,
+  Sun,
 } from "lucide-react";
 export const blockIcons = Object.freeze({
   reviewCard: BookOpenCheck,
@@ -213,6 +216,9 @@ export const blockIcons = Object.freeze({
   ui_moonPhase: Moon,
   ui_celestialBody: Orbit,
   ui_celestialScene: Telescope,
+  ui_galaxyView: Sparkles,
+  ui_orbitalSystem: Atom,
+  ui_solarSystem: Sun,
   ui_exportButton: Download,
   ui_airportBoard: Plane,
   ui_seatMap: Armchair,

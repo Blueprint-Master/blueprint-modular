@@ -21,6 +21,9 @@ import { RelationGraph } from "../../../../components/bpm/RelationGraph";
 import { MoonPhase } from "../../../../components/bpm/MoonPhase";
 import { CelestialBody } from "../../../../components/bpm/CelestialBody";
 import { CelestialScene } from "../../../../components/bpm/CelestialScene";
+import { GalaxyView } from "../../../../components/bpm/GalaxyView";
+import { OrbitalSystem } from "../../../../components/bpm/OrbitalSystem";
+import { SolarSystem } from "../../../../components/bpm/SolarSystem";
 import { ExportButton } from "../../../../components/bpm/ExportButton";
 import { AirportBoard } from "../../../../components/bpm/AirportBoard";
 import { SeatMap } from "../../../../components/bpm/SeatMap";
@@ -163,6 +166,9 @@ export const bpm = {
   moonPhase: wrap(MoonPhase),
   celestialBody: wrap(CelestialBody),
   celestialScene: wrap(CelestialScene),
+  galaxyView: wrap(GalaxyView),
+  orbitalSystem: wrap(OrbitalSystem),
+  solarSystem: wrap(SolarSystem),
   exportButton: wrap(ExportButton),
   airportBoard: wrap(AirportBoard),
   seatMap: wrap(SeatMap),

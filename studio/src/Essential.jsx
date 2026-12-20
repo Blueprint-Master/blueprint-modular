@@ -601,6 +601,50 @@ export function Essential({ x, p, t }) {
             })),
           })}
         </div>;
+      case "galaxyView": {
+        const [arms, starCount, radius, twist, thickness, seed, palette] = r[0];
+        return <div key={JSON.stringify([label, body, x.lines])} className="sky-frame">
+          {bpm.galaxyView({
+            title: label,
+            morphology: body,
+            arms: number(arms),
+            starCount: number(starCount),
+            radius: number(radius),
+            twist: number(twist),
+            thickness: number(thickness),
+            seed: number(seed),
+            palette: palette.split(",").map(item => item.trim()),
+            scene: { height: 360, caption: t("Génération locale illustrative · aucune mesure stellaire",
+              "Illustrative local generation · no stellar measurement") },
+          })}
+        </div>;
+      }
+      case "orbitalSystem": {
+        const bodies = r.map(([id, name, kind, parent, axis, eccentricity, period, inclination, phase, color, radius]) => ({
+          id, label: name, kind: kind === "ringed" ? "planet" : kind, rings: kind === "ringed",
+          color, radius: number(radius),
+          ...(parent === "-" ? {} : {
+            parentId: parent,
+            orbit: { semiMajorAxis: number(axis), eccentricity: number(eccentricity), period: number(period),
+              inclination: number(inclination), phase: number(phase) },
+          }),
+        }));
+        return <div key={JSON.stringify([label, body, x.lines])} className="sky-frame">
+          {bpm.orbitalSystem({
+            title: label, bodies, defaultTime: number(body), speed: 12, showPlayback: true,
+            scene: { height: 360, caption: t("Temps du modèle · éléments orbitaux fournis",
+              "Model time · supplied orbital elements") },
+          })}
+        </div>;
+      }
+      case "solarSystem":
+        return <div key={JSON.stringify([label, body, x.value, x.lines])} className="sky-frame">
+          {bpm.solarSystem({
+            title: label, distanceScale: body, region: r[0][0],
+            options: { defaultTime: number(r[0][1]), speed: v, showPlayback: true,
+              scene: { height: 360 } },
+          })}
+        </div>;
       case "decisionTree":
         return wrap(<GuidedChoice key={x.lines} rows={r} t={t} />);
       case "airportBoard":

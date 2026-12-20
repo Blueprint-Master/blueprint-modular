@@ -147,6 +147,24 @@ const list = {
     "De 1 à 12 objets. Nom unique (16 caractères max.) | type (planet, ringed, moon, star, asteroid ou black-hole) | X | Y | Z | #RRGGBB. Rayon de la scène limité à 80 unités. Positions schématiques.",
     { lines: "Objets et coordonnées" },
   ],
+  galaxyView: [
+    "Galaxie illustrative déterministe", 4,
+    { title: "Galaxie illustrative", body: "barred", lines: "4 | 900 | 100 | 3.8 | 6 | 42 | #91bcff,#dbe6ff,#e9c497" },
+    "Titre, morphologie spiral, barred, elliptical ou irregular, puis une ligne : bras (1–12) | étoiles (50–2000) | rayon (20–200) | torsion (0–12) | épaisseur (0–50, au plus le rayon) | graine entière | 1 à 6 couleurs #RRGGBB. Génération locale illustrative, sans catalogue stellaire ni mesure.",
+    { body: "Morphologie", lines: "Paramètres déterministes" },
+  ],
+  orbitalSystem: [
+    "Système orbital de modèle", 4,
+    { title: "Système orbital fictif", body: "0", lines: "star | Étoile | star | - | - | - | - | - | - | #ffc778 | 14\nplanet | Planète | planet | star | 70 | 0.2 | 30 | 4 | 0 | #78b7ff | 8\nmoon | Lune | moon | planet | 18 | 0.05 | 6 | 2 | 90 | #d8d1c9 | 4" },
+    "Titre, temps de modèle fini, puis 2 à 10 lignes. Corps racine : id | libellé | type | - | - | - | - | - | - | couleur | rayon. Corps orbital : id | libellé | type | parent déjà déclaré | demi-grand axe | excentricité 0–0,95 | période | inclinaison | phase | couleur | rayon. Modèle local, sans date ni éphéméride.",
+    { body: "Temps du modèle", lines: "Corps et orbites fournis" },
+  ],
+  solarSystem: [
+    "Système solaire illustratif", 4,
+    { title: "Système solaire illustratif", body: "schematic", value: "12", lines: "all | 0" },
+    "Titre, échelle schematic ou relative, vitesse de modèle de 0,1 à 100, puis une ligne : région all ou inner | temps de modèle fini. Préréglage illustratif aux tailles symboliques, sans positions datées ou en temps réel.",
+    { body: "Échelle des distances", value: "Vitesse du modèle", lines: "Région et temps du modèle" },
+  ],
   decisionTree: [
     "Arbre de décision", 4,
     { title: "Choisir un atelier", lines: "Envie ? | Dessiner | Croquis\nEnvie ? | Imprimer | Gravure" },
@@ -1246,7 +1264,7 @@ export function problem(x, r, num) {
     }
     return "";
   }
-  if (["moonPhase", "celestialBody", "celestialScene"].includes(k)) {
+  if (["moonPhase", "celestialBody", "celestialScene", "galaxyView", "orbitalSystem", "solarSystem"].includes(k)) {
     if (!x.title.trim()) return invalid();
     const decimal = s => /^-?\d+(?:[.,]\d+)?$/.test(s) && numeric(s);
     const color = s => /^#[0-9a-f]{6}$/i.test(s);
@@ -1258,6 +1276,43 @@ export function problem(x, r, num) {
       return n === 1 && r[0].length === 1 && color(r[0][0]) && kind(x.body) &&
         decimal(x.value) && Math.abs(v) <= 90 &&
         (!v || x.body === "ringed" || x.body === "black-hole") ? "" : invalid();
+    if (k === "galaxyView") {
+      if (!["spiral", "barred", "elliptical", "irregular"].includes(x.body) || n !== 1 || r[0].length !== 7)
+        return invalid();
+      const [arms, stars, radius, twist, thickness, seed, palette] = r[0];
+      const colors = palette.split(",").map(item => item.trim());
+      return /^\d+$/.test(arms) && num(arms) >= 1 && num(arms) <= 12 &&
+        /^\d+$/.test(stars) && num(stars) >= 50 && num(stars) <= 2000 &&
+        decimal(radius) && num(radius) >= 20 && num(radius) <= 200 &&
+        decimal(twist) && num(twist) >= 0 && num(twist) <= 12 &&
+        decimal(thickness) && num(thickness) >= 0 && num(thickness) <= Math.min(50, num(radius)) &&
+        /^\d+$/.test(seed) && num(seed) <= 1e9 && colors.length >= 1 && colors.length <= 6 && colors.every(color)
+        ? "" : invalid();
+    }
+    if (k === "orbitalSystem") {
+      if (!decimal(x.body) || n < 2 || n > 10) return invalid();
+      const ids = new Set();
+      for (const [index, row] of r.entries()) {
+        if (row.length !== 11) return invalid();
+        const [id, label, type, parent, axis, eccentricity, period, inclination, phase, tint, radius] = row;
+        if (!/^[A-Za-z][A-Za-z0-9_-]{0,39}$/.test(id) || ids.has(id) || !label.trim() ||
+            [...label].length > 40 || !kind(type) || !color(tint) || !decimal(radius) ||
+            num(radius) < 2 || num(radius) > 40) return invalid();
+        if (index === 0) {
+          if (parent !== "-" || [axis, eccentricity, period, inclination, phase].some(value => value !== "-"))
+            return invalid();
+        } else if (!ids.has(parent) || ![axis, eccentricity, period, inclination, phase].every(decimal) ||
+            num(axis) <= 0 || num(axis) > 10000 || num(eccentricity) < 0 || num(eccentricity) > 0.95 ||
+            num(period) <= 0 || num(period) > 1e9 || Math.abs(num(inclination)) > 180 || Math.abs(num(phase)) > 1e9)
+          return invalid();
+        ids.add(id);
+      }
+      return "";
+    }
+    if (k === "solarSystem")
+      return ["schematic", "relative"].includes(x.body) && decimal(x.value) && v >= 0.1 && v <= 100 &&
+        n === 1 && r[0].length === 2 && ["all", "inner"].includes(r[0][0]) && decimal(r[0][1])
+        ? "" : invalid();
     const names = new Set(), points = new Set();
     if (n > 12) return invalid();
     for (const row of r) {

@@ -32,7 +32,7 @@ def verify(browser, host, names):
         "markdown", "transition", "nfcBadge", "free", "streamingText", "theme", "fab", "toast",
         "addressInput", "notificationCenter", "filePreview",
         "commandPalette", "predictiveChart", "invoiceTemplate",
-        "page", "pageLayout", "tour",
+        "page", "pageLayout", "tour", "galaxyView", "orbitalSystem", "solarSystem",
         "container", "treeview", "scrollContainer",
         "dataExplorer", "pivotTable",
         "decisionTree", "wizardForm", "approvalFlow", "gantt", "seatMap", "airportBoard", "exportButton",
@@ -205,7 +205,7 @@ if __name__ == "__main__":
     catalog = json.loads((public / "atelier/catalogue.json").read_text())
     names = [c["name"] for c in catalog["components"] if c["insertable"]]
     release = json.loads((public / "atelier/release.json").read_text())
-    assert len(set(names)) == len(names) == release["insertable"] >= 161
+    assert len(set(names)) == len(names) == release["insertable"] >= 164
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(public))) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:
