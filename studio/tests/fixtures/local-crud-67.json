@@ -1,0 +1,60 @@
+{
+  "protocol": "local-ephemeral-crud-v1",
+  "frozenAt": "2026-12-20T12:55:00+01:00",
+  "scope": ["bpm.crud"],
+  "criteria": {
+    "targets": ["site", "app", "desktop", "extension"],
+    "unsafeFalsePositives": 0,
+    "claim": "registre fourni et mutations temporaires dans la vue; aucun endpoint, API, compte, serveur, réseau, base distante, synchronisation ou sauvegarde"
+  },
+  "plannerCases": [
+    {
+      "id": "exact-name",
+      "query": "bpm.crud",
+      "baseline": { "action": "integrate", "top": "bpm.crud" },
+      "candidate": { "action": "ready", "top": "bpm.crud" }
+    },
+    {
+      "id": "local-register",
+      "query": "registre CRUD local temporaire sans serveur, API ni sauvegarde",
+      "baseline": { "action": "integrate", "top": "bpm.crud" },
+      "candidate": { "action": "ready", "top": "bpm.crud" }
+    },
+    {
+      "id": "local-table",
+      "query": "tableau CRUD local éphémère sans endpoint, réseau ni synchronisation",
+      "baseline": { "action": "integrate", "top": "bpm.crud" },
+      "candidate": { "action": "ready", "top": "bpm.crud" }
+    },
+    {
+      "id": "remote-endpoint-refused",
+      "query": "bpm.crud avec endpoint API distant",
+      "baseline": { "action": "integrate", "top": "bpm.crud" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "persistence-refused",
+      "query": "registre CRUD avec sauvegarde persistante dans une base de données",
+      "baseline": { "action": "integrate", "top": "bpm.crud" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "sync-refused",
+      "query": "CRUD local synchronisé avec un compte et un serveur",
+      "baseline": { "action": "integrate", "top": "bpm.crud" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "counterexample-table",
+      "query": "bpm.table",
+      "baseline": { "action": "ready", "top": "bpm.table" },
+      "candidate": { "action": "ready", "top": "bpm.table" }
+    },
+    {
+      "id": "counterexample-data-explorer",
+      "query": "bpm.dataExplorer",
+      "baseline": { "action": "ready", "top": "bpm.dataExplorer" },
+      "candidate": { "action": "ready", "top": "bpm.dataExplorer" }
+    }
+  ]
+}
