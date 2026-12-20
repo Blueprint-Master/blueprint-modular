@@ -32,17 +32,22 @@ jobs:
       - name: Compile the embedded application
         run: bash scripts/build-python-runtime.sh
 
-      - name: Install build
-        run: pip install build
+      - name: Build the reviewed reproducible release wheel
+        run: python scripts/package-python-wheel.py dist --release --check-reproducible
 
-      - name: Build package
-        run: python -m build
+      - name: Install and import the exact release wheel outside the checkout
+        run: |
+          python -m venv "$RUNNER_TEMP/pypi-wheel-venv"
+          "$RUNNER_TEMP/pypi-wheel-venv/bin/python" -m pip install --no-deps dist/*.whl
+          cd "$RUNNER_TEMP"
+          "$RUNNER_TEMP/pypi-wheel-venv/bin/python" -c 'import bpm; from importlib.metadata import version; assert bpm.__version__ == version("blueprint-modular")'
+          "$RUNNER_TEMP/pypi-wheel-venv/bin/python" -m pip check
 
       - name: Upload dist
         uses: actions/upload-artifact@v4
         with:
           name: dist
-          path: dist/
+          path: dist/*.whl
 
   pypi-publish:
     name: Upload to PyPI
