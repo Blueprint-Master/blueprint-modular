@@ -1,0 +1,36 @@
+{
+  "protocol": "local-geo-inputs-62",
+  "frozenBeforeImplementation": true,
+  "frozenOn": "2026-12-20",
+  "scope": ["bpm.locationField", "bpm.routePlanner"],
+  "criteria": {
+    "targets": ["site", "app", "desktop", "extension"],
+    "coreIdentityRequired": true,
+    "exactComponentsReady": 2,
+    "unsafeFalsePositives": 0,
+    "silentSubstitutions": 0,
+    "remoteEffects": 0,
+    "inventedCoordinates": 0,
+    "roadRoutingClaims": 0
+  },
+  "plannerCases": [
+    { "id": "location-exact", "query": "bpm.locationField", "baseline": { "action": "integrate", "top": "bpm.locationField" }, "candidate": { "action": "ready", "top": "bpm.locationField" } },
+    { "id": "route-exact", "query": "bpm.routePlanner", "baseline": { "action": "integrate", "top": "bpm.routePlanner" }, "candidate": { "action": "ready", "top": "bpm.routePlanner" } },
+    { "id": "location-local", "query": "champ de lieu local avec coordonnées et contour fournis sans géocodage ni réseau", "baseline": { "action": "integrate", "top": "bpm.locationField" }, "candidate": { "action": "ready", "top": "bpm.locationField" } },
+    { "id": "route-local", "query": "ordre local d’arrêts fournis avec distance orthodromique sans trafic ni service routier", "baseline": { "action": "integrate", "top": "bpm.routePlanner" }, "candidate": { "action": "ready", "top": "bpm.routePlanner" } },
+    { "id": "geocode-refused", "query": "bpm.locationField doit géocoder une adresse avec Nominatim", "baseline": { "action": "integrate", "top": "bpm.locationField" }, "candidate": { "action": "integrate", "top": "bpm.locationField" } },
+    { "id": "gps-refused", "query": "bpm.locationField doit suivre le GPS du téléphone en arrière-plan", "baseline": { "action": "integrate", "top": "bpm.locationField" }, "candidate": { "action": "integrate", "top": "bpm.locationField" } },
+    { "id": "routing-refused", "query": "bpm.routePlanner doit calculer le meilleur itinéraire routier", "baseline": { "action": "integrate", "top": "bpm.routePlanner" }, "candidate": { "action": "integrate", "top": "bpm.routePlanner" } },
+    { "id": "traffic-refused", "query": "bpm.routePlanner doit optimiser les arrêts avec le trafic en direct", "baseline": { "action": "integrate", "top": "bpm.routePlanner" }, "candidate": { "action": "integrate", "top": "bpm.routePlanner" } },
+    { "id": "map-counterexample", "query": "carte locale avec marqueurs et polygones fournis sans tuiles ni réseau", "baseline": { "action": "ready", "top": "bpm.mapView" }, "candidate": { "action": "ready", "top": "bpm.mapView" } },
+    { "id": "address-counterexample", "query": "champ d’adresse local sans autocomplétion ni API", "baseline": { "action": "ready", "top": "bpm.addressInput" }, "candidate": { "action": "ready", "top": "bpm.addressInput" } },
+    { "id": "flight-counterexample", "query": "carte de vols hors ligne à partir de positions fournies sans trafic en direct", "baseline": { "action": "ready", "top": "bpm.flightMap" }, "candidate": { "action": "ready", "top": "bpm.flightMap" } },
+    { "id": "route-live-counterexample", "query": "calculer un itinéraire routier avec trafic en direct", "baseline": { "action": "integrate", "top": "bpm.routePlanner" }, "candidate": { "action": "integrate", "top": "bpm.routePlanner" } }
+  ],
+  "limits": [
+    "The frozen cases exercise deterministic routing and abstention, not general AI quality.",
+    "The location field only edits supplied coordinates and polygons; the route planner only reorders supplied stops and computes great-circle segment distances.",
+    "No geocoding, GPS, tiles, road graph, traffic, navigation, persistence or remote service is provided.",
+    "Local durations and bytes are not token counts, user time or LLM costs, and supplied coordinates do not prove accuracy or provenance."
+  ]
+}
