@@ -18,7 +18,7 @@
     "generate:mcp-registry": "node scripts/generate-mcp-registry.mjs",
     "generate:component-examples": "node scripts/generate-component-examples.mjs",
     "deploy": "echo 'Deploy: run .\\\\scripts\\\\deploy-vps-remote.ps1 (PowerShell) — une commande SSH qui lance deploy/deploy.sh sur le VPS'",
-    "publish:core": "cd packages/core && npm install && npm run build && npm publish --access public",
+    "publish:core": "cd packages/core && npm ci --no-audit --no-fund && npm run build && npm publish --access public",
     "version:sync": "node scripts/sync-version.js",
     "build:modules-bundle": "node scripts/build-modules-bundle.cjs",
     "seed:wiki": "node prisma/seed-wiki-procedures.cjs",
