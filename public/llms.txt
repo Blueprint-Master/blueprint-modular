@@ -1118,7 +1118,7 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
 ```
 
 ## bpm.geofence
-@component bpm.geofence @description Éditeur de zones géographiques sur carte avec polygones cliquables pour définir des périmètres. @example bpm.geofence({ zones: [...], center: [48.85, 2.35], onZonesChange: setZones }) @param {object} props @param {GeofenceZone[]} props.zones - Liste des zones {id, name?, positions, color?}. Obligatoire. @param {function} [props.onZonesChange] - Callback avec les zones modifiées. Optionnel. @param {[number, number]} props.center - Centre de la carte [lat, lng]. Obligatoire. @param {number} [props.zoom=14] - Niveau de zoom initial. Optionnel. @param {number|string} [props.height=400] - Hauteur de la carte. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.mapView, bpm.gps @parent bpm.card, bpm.modal, bpm.container @forbidden aucun
+@component bpm.geofence @description Éditeur de zones géographiques sur carte avec polygones cliquables pour définir des périmètres. @example bpm.geofence({ zones: [...], center: [48.85, 2.35], onZonesChange: setZones }) @param {object} props @param {GeofenceZone[]} props.zones - Liste des zones {id, name?, positions, color?}. Obligatoire. @param {function} [props.onZonesChange] - Callback avec les zones modifiées. Optionnel. @param {[number, number]} props.center - Centre de la carte [lat, lng]. Obligatoire. @param {number} [props.zoom=14] - Niveau de zoom initial. Optionnel. @param {number|string} [props.height=400] - Hauteur de la carte. Optionnel. @param {boolean} [props.baseLayer=true] - Afficher le fond cartographique. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.mapView, bpm.gps @parent bpm.card, bpm.modal, bpm.container @forbidden aucun
 @semantic role=saisie frame=entity status=proposed
 @guidance Dessiner et modifier des périmètres géographiques polygonaux sur une carte. Associer : bpm.mapView, bpm.locationField. Éviter : Pour afficher une position sans édition, employer bpm.mapView. Le dessin ne détecte pas à lui seul les entrées de zone.
 @hint Charger les zones enregistrées et contrôler les sommets avant de persister onZonesChange.
@@ -1128,6 +1128,7 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
   center*: [number, number]
   zoom?: number
   height?: number | string
+  baseLayer?: boolean  — Afficher le fond cartographique. Désactiver pour une vue strictement locale.
   className?: string
 ```
 

@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T04:03:43.702Z",
+  "generatedAt": "2026-12-20T06:21:45.008Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -4825,7 +4825,7 @@
       "category": "Média",
       "status": "uncurated",
       "fullDescription": "Éditeur de zones géographiques sur carte avec polygones cliquables pour définir des périmètres.",
-      "props": "  zones*: GeofenceZone[]\n  onZonesChange?: (next: GeofenceZone[]) => void\n  center*: [number, number]\n  zoom?: number\n  height?: number | string\n  className?: string",
+      "props": "  zones*: GeofenceZone[]\n  onZonesChange?: (next: GeofenceZone[]) => void\n  center*: [number, number]\n  zoom?: number\n  height?: number | string\n  baseLayer?: boolean  — Afficher le fond cartographique. Désactiver pour une vue strictement locale.\n  className?: string",
       "example": "bpm.geofence({ zones: [...], center: [48.85, 2.35], onZonesChange: setZones })",
       "associated": [
         "bpm.mapView",
@@ -4852,7 +4852,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.geofence geofence Éditeur de zones géographiques sur carte avec polygones cliquables pour définir des périmètres. Média Éditeur de zones géographiques sur carte avec polygones cliquables pour définir des périmètres.   zones*: GeofenceZone[]\n  onZonesChange?: (next: GeofenceZone[]) => void\n  center*: [number, number]\n  zoom?: number\n  height?: number | string\n  className?: string bpm.mapView bpm.gps saisie entity Dessiner et modifier des périmètres géographiques polygonaux sur une carte. bpm.mapView bpm.locationField Pour afficher une position sans édition, employer bpm.mapView. Le dessin ne détecte pas à lui seul les entrées de zone. Charger les zones enregistrées et contrôler les sommets avant de persister onZonesChange."
+      "_haystack": "bpm.geofence geofence Éditeur de zones géographiques sur carte avec polygones cliquables pour définir des périmètres. Média Éditeur de zones géographiques sur carte avec polygones cliquables pour définir des périmètres.   zones*: GeofenceZone[]\n  onZonesChange?: (next: GeofenceZone[]) => void\n  center*: [number, number]\n  zoom?: number\n  height?: number | string\n  baseLayer?: boolean  — Afficher le fond cartographique. Désactiver pour une vue strictement locale.\n  className?: string bpm.mapView bpm.gps saisie entity Dessiner et modifier des périmètres géographiques polygonaux sur une carte. bpm.mapView bpm.locationField Pour afficher une position sans édition, employer bpm.mapView. Le dessin ne détecte pas à lui seul les entrées de zone. Charger les zones enregistrées et contrôler les sommets avant de persister onZonesChange."
     },
     {
       "slug": "groupedlist",
