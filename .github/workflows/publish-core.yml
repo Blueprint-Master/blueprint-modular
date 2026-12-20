@@ -14,14 +14,14 @@
 # sur la machine qui n'existait pas, et 0.3.10 à 0.3.15 ont été publiées à la
 # main. Et npm n'accepte la publication de confiance que depuis les runners
 # HÉBERGÉS par GitHub (documentation npm, 13/11 : « Self-hosted runners are not
-# currently supported »). Le job tourne donc sur ubuntu-latest, depuis un
-# checkout propre de master.
+# currently supported »). Le job tourne donc sur ubuntu-latest.
 #
 # Déclenchement : onglet « Actions » → « Publish core to npm » → « Run
-# workflow », ou par un agent (workflow_dispatch). Publie la version telle
-# qu'elle est dans packages/core/package.json ; npm REFUSE de republier une
-# version déjà existante — c'est le garde-fou : bumper packages/core/package.json
-# AVANT.
+# workflow », ou par un agent (workflow_dispatch). L'operateur doit nommer la
+# version ET le SHA complet relus. Le workflow checkout exactement ce SHA et
+# refuse une divergence de manifeste, lock, checkout ou historique master avant
+# tout acces au registre. Le refus npm d'une version deja publiee reste un
+# second garde-fou, pas le contrat d'autorisation principal.
 #
 # Séquence identique au script local `npm run publish:core`
 # (cd packages/core && npm install && npm run build && npm publish).
@@ -30,6 +30,15 @@ name: Publish core to npm
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Version exacte relue (ex. 0.4.4)"
+        required: true
+        type: string
+      source_commit:
+        description: "SHA complet (40 caracteres) du commit master relu"
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -42,12 +51,27 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: master
+          ref: ${{ inputs.source_commit }}
+          fetch-depth: 0
+          persist-credentials: false
 
       - uses: actions/setup-node@v4
         with:
           node-version: "24"
           registry-url: "https://registry.npmjs.org"
+
+      - name: Identite relue et commit integre a master
+        run: |
+          ACTUAL_COMMIT="$(git rev-parse HEAD)"
+          node scripts/verify-npm-core-release.mjs \
+            "${{ inputs.version }}" \
+            "${{ inputs.source_commit }}" \
+            "${ACTUAL_COMMIT}"
+          git fetch --no-tags origin master:refs/remotes/origin/master
+          if ! git merge-base --is-ancestor "${ACTUAL_COMMIT}" origin/master; then
+            echo "✖ ${ACTUAL_COMMIT} n'est pas integre a master : publication refusee."
+            exit 1
+          fi
 
       - name: npm assez récent pour la publication de confiance (>= 11.5.1)
         run: |
