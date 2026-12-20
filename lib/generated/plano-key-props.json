@@ -209,8 +209,8 @@
   ],
   "crud": [
     "title",
-    "endpoint",
-    "columns"
+    "columns",
+    "fields"
   ],
   "dataexplorer": [
     "data",
