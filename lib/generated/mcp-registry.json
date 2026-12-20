@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T23:31:28.767Z",
+  "generatedAt": "2026-12-20T01:56:47.401Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -2709,7 +2709,7 @@
       "description": "Graphique Plotly (iframe ou placeholder).",
       "category": "Graphiques",
       "status": "uncurated",
-      "fullDescription": "Graphique interactif Plotly.js avec support de tous types de traces (bar, line, scatter, etc.).",
+      "fullDescription": "Graphique local portable pour traces Plotly bar, line et scatter déjà fournies.",
       "props": "  data?: object[]  — Tableau de traces Plotly (ex. [{type:'bar', x:[], y:[]}]). Obligatoire.\n  layout?: object  — Config layout Plotly (title, xaxis, yaxis, etc.).\n  config?: object  — Config Plotly (responsive, displayModeBar, etc.).\n  height?: number  — Hauteur en pixels. Default: 400.\n  width?: number | string\n  className?: string\n  iframeSrc?: string",
       "example": "bpm.plotlyChart({ data: [{ type: \"bar\", x: [\"A\", \"B\"], y: [10, 20] }], height: 400 })",
       "associated": [
@@ -2758,7 +2758,7 @@
         "status": "needs-curation",
         "curationQuestion": "plotlyChart est LE graphique des apps générées mais son sens dépend de la trace : faut-il décliner la sémantique par usage (sous-types tendance/distribution/jauge) plutôt qu'un indicatorType multiple avec direction/temporalité contextuelles ?"
       },
-      "_haystack": "bpm.plotlyChart plotlychart Graphique Plotly (iframe ou placeholder). Graphiques Graphique interactif Plotly.js avec support de tous types de traces (bar, line, scatter, etc.).   data?: object[]  — Tableau de traces Plotly (ex. [{type:'bar', x:[], y:[]}]). Obligatoire.\n  layout?: object  — Config layout Plotly (title, xaxis, yaxis, etc.).\n  config?: object  — Config Plotly (responsive, displayModeBar, etc.).\n  height?: number  — Hauteur en pixels. Default: 400.\n  width?: number | string\n  className?: string\n  iframeSrc?: string bpm.metric bpm.selectbox bpm.dateRangePicker indicateur kpi tendance distribution ratio contextuel contextuel Afficher les graphiques des applications Next générées avec une trace Plotly adaptée à la mesure, par exemple une courbe pour une tendance ou des barres pour des catégories. bpm.metric bpm.dateRangePicker bpm.dataExplorer Pour une valeur de synthèse isolée, employer bpm.metric. Le sens dépend de la trace Plotly choisie — expliciter type/direction dans la légende. Données conformes au schéma de la trace (séries, catégories, valeurs). Nommer axes et unités. Pour une série, préciser le pas de temps et les données manquantes. Pour une jauge, indiquer les bornes et la cible. contraste-avec bpm.metric vue détaillée d'une mesure vs scalaire de synthèse"
+      "_haystack": "bpm.plotlyChart plotlychart Graphique Plotly (iframe ou placeholder). Graphiques Graphique local portable pour traces Plotly bar, line et scatter déjà fournies.   data?: object[]  — Tableau de traces Plotly (ex. [{type:'bar', x:[], y:[]}]). Obligatoire.\n  layout?: object  — Config layout Plotly (title, xaxis, yaxis, etc.).\n  config?: object  — Config Plotly (responsive, displayModeBar, etc.).\n  height?: number  — Hauteur en pixels. Default: 400.\n  width?: number | string\n  className?: string\n  iframeSrc?: string bpm.metric bpm.selectbox bpm.dateRangePicker indicateur kpi tendance distribution ratio contextuel contextuel Afficher les graphiques des applications Next générées avec une trace Plotly adaptée à la mesure, par exemple une courbe pour une tendance ou des barres pour des catégories. bpm.metric bpm.dateRangePicker bpm.dataExplorer Pour une valeur de synthèse isolée, employer bpm.metric. Le sens dépend de la trace Plotly choisie — expliciter type/direction dans la légende. Données conformes au schéma de la trace (séries, catégories, valeurs). Nommer axes et unités. Pour une série, préciser le pas de temps et les données manquantes. Pour une jauge, indiquer les bornes et la cible. contraste-avec bpm.metric vue détaillée d'une mesure vs scalaire de synthèse"
     },
     {
       "slug": "map",
