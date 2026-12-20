@@ -38,15 +38,15 @@ class PyPIUploadActionTest(unittest.TestCase):
         baseline = self.protocol["baseline"]
         self.assertRegex(
             self.workflow,
-            rf"uses:\\s+actions/upload-artifact@[^\\s]+(?:\\s+#.*)?\\n"
-            rf"\\s+with:\\n"
-            rf"\\s+name:\\s+{re.escape(baseline['artifactName'])}\\n"
-            rf"\\s+path:\\s+{re.escape(baseline['artifactPath'])}",
+            rf"uses:\s+actions/upload-artifact@[^\s]+(?:\s+#.*)?\n"
+            rf"\s+with:\n"
+            rf"\s+name:\s+{re.escape(baseline['artifactName'])}\n"
+            rf"\s+path:\s+{re.escape(baseline['artifactPath'])}",
         )
 
     def test_release_label_remains_reviewable_beside_the_sha(self):
         release = self.protocol["candidate"]["release"]
-        expected = rf"uses:\\s+{re.escape(self.protocol['candidate']['reference'])}\\s+#\\s+{re.escape(release)}"
+        expected = rf"uses:\s+{re.escape(self.protocol['candidate']['reference'])}\s+#\s+{re.escape(release)}"
         self.assertRegex(self.workflow, expected)
 
 
