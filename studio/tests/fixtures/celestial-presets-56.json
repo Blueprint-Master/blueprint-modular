@@ -39,7 +39,7 @@
     },
     {
       "id": "orbital-model",
-      "query": "système orbital fictif avec temps modèle",
+      "query": "système orbital",
       "baseline": { "action": "integrate", "top": "bpm.orbitalSystem" },
       "candidate": { "action": "ready", "top": "bpm.orbitalSystem" }
     },
