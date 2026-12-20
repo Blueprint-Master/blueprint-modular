@@ -1,0 +1,28 @@
+{
+  "lot": 77,
+  "date": "2026-12-20",
+  "frozenBeforeImplementation": true,
+  "scope": "privileged-pypi-artifact-download",
+  "baseline": {
+    "reference": "actions/download-artifact@v4",
+    "immutable": false,
+    "oidcPermission": "id-token: write",
+    "risk": "The moving major tag can change code executed inside the OIDC-enabled publish job without a reviewed Modular diff."
+  },
+  "candidate": {
+    "reference": "actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093",
+    "release": "v4.3.0",
+    "upstreamActionBlob": "7fc4fb55c7d0c7b198b1c7466e1efd7c7d05fb26",
+    "repository": "actions/download-artifact"
+  },
+  "criteria": [
+    "The OIDC-enabled PyPI job contains no moving download-artifact reference.",
+    "The selected action reference is a full 40-character commit SHA read from the official repository.",
+    "A readable release comment remains adjacent to the immutable reference."
+  ],
+  "limits": [
+    "The publication job is not executed by this protocol.",
+    "This protocol does not claim that every action in every workflow is pinned.",
+    "No tag, package publication, merge or deployment is authorised."
+  ]
+}
