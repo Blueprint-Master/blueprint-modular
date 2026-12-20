@@ -527,6 +527,62 @@ function LocalSkyMap({ title, unit, height, rows, t }) {
   </div>;
 }
 
+const coordinatePairs = value => String(value).split(";").map(pair => pair.split(",").map(number));
+
+function LocalMapView({ title, projection, height, rows, t }) {
+  const markers = rows.filter(([type]) => type === "marker").map(([, id, label, , lat, lon], index) => ({
+    id, label, position: [number(lat), number(lon)], number: index + 1,
+  }));
+  const polygons = rows.filter(([type]) => type === "polygon").map(([, id, , color, points]) => ({
+    id, color, positions: coordinatePairs(points), fillOpacity: 0.2,
+  }));
+  const center = markers[0]?.position ?? polygons[0].positions[0];
+  return <section className="local-map-view">
+    <h2>{title}</h2>
+    <p>{t("Coordonnées fournies · aucun fond, tuile, WMS, GPS, géocodage ou réseau",
+      "Supplied coordinates · no basemap, tiles, WMS, GPS, geocoding or network")}</p>
+    {bpm.mapView({ center, zoom: projection === "simple" ? 0 : 13, height, markers, polygons,
+      baseLayer: false, projection })}
+    <p role="status">{t("Objets fournis", "Supplied objects")} · {markers.length + polygons.length}</p>
+  </section>;
+}
+
+function LocalCartographicMap({ title, projection, height, rows, t }) {
+  const layers = rows.map(([type, id, label, color, a, b]) => {
+    const geometry = type === "point"
+      ? { type: "Point", coordinates: [number(a), number(b)] }
+      : (() => { const ring = coordinatePairs(a); return { type: "Polygon", coordinates: [[...ring, ring[0]]] }; })();
+    return {
+      id, label, kind: "geojson", visible: true, interactive: true, labelField: "label", labels: "hover",
+      style: { color, fillColor: color, fillOpacity: 0.2, radius: 7 },
+      data: { type: "FeatureCollection", features: [{ type: "Feature", id, properties: { label }, geometry }] },
+    };
+  });
+  const first = rows[0], center = first[0] === "point"
+    ? [number(first[5]), number(first[4])]
+    : coordinatePairs(first[4])[0].slice().reverse();
+  return <section className="local-cartographic-map">
+    <p>{t("GeoJSON fourni · aucune URL, tuile, WMS, image ou source distante",
+      "Supplied GeoJSON · no URL, tile, WMS, image or remote source")}</p>
+    {bpm.cartographicMap({ title, projection, height, center, zoom: 13, layers,
+      showLayerControl: true, showLegend: true, defaultInteractive: false })}
+    <p role="status">{t("Objets GeoJSON fournis", "Supplied GeoJSON objects")} · {rows.length}</p>
+  </section>;
+}
+
+function LocalGeofence({ title, height, rows, t }) {
+  const initial = rows.map(([id, name, color, points]) => ({ id, name, color, positions: coordinatePairs(points) }));
+  const [zones, setZones] = useState(initial);
+  const center = zones[0].positions[0];
+  return <section className="local-geofence">
+    <h2>{title}</h2>
+    <p>{t("Zones fournies, modification temporaire · aucun fond, GPS, suivi, alerte, serveur ou réseau",
+      "Supplied zones, temporary editing · no basemap, GPS, tracking, alert, server or network")}</p>
+    {bpm.geofence({ zones, onZonesChange: setZones, center, zoom: 14, height, baseLayer: false })}
+    <p role="status">{t("Zones fournies", "Supplied zones")} · {zones.length} · {zones.reduce((sum, zone) => sum + zone.positions.length, 0)} {t("points", "points")}</p>
+  </section>;
+}
+
 function LocalLiveChart({ title, unit, bufferDuration, threshold, rows, t }) {
   const now = Date.now();
   const data = rows.map(([offset, value]) => ({
@@ -849,6 +905,15 @@ export function Essential({ x, p, t }) {
       case "skyMap":
         return <LocalSkyMap key={JSON.stringify([label, body, x.value, x.lines])}
           title={label} unit={body} height={v} rows={r} t={t} />;
+      case "mapView":
+        return <LocalMapView key={JSON.stringify([label, body, x.value, x.lines])}
+          title={label} projection={body} height={v} rows={r} t={t} />;
+      case "cartographicMap":
+        return <LocalCartographicMap key={JSON.stringify([label, body, x.value, x.lines])}
+          title={label} projection={body} height={v} rows={r} t={t} />;
+      case "geofence":
+        return <LocalGeofence key={JSON.stringify([label, x.value, x.lines])}
+          title={label} height={v} rows={r} t={t} />;
       case "liveChart":
         return <LocalLiveChart key={JSON.stringify([label, body, x.value, x.alt, x.lines])}
           title={label} unit={body} bufferDuration={v} threshold={x.alt} rows={r} t={t} />;

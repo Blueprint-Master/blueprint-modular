@@ -39,7 +39,7 @@ def verify(browser, host, names):
         "signaturePad", "offlineIndicator", "topNav", "contextMenu", "commentThread", "promptInput", "alarmPanel", "modelSelector", "printLayout", "reportPage", "aircraftMarker", "flightInstruments", "audio", "video", "flightProfile", "image", "fileUploader", "relationGraph", "moonPhase", "celestialBody", "celestialScene",
         "empty", "splitView", "flowDiagram", "stateMachine",
         "orgChart", "drillDown", "machineStatus", "sensorGrid", "mapLegend", "treemap",
-        "chatInterface", "aiQueryBar", "assistantPanel",
+        "chatInterface", "aiQueryBar", "assistantPanel", "mapView", "cartographicMap", "geofence",
     )}
     assert changed <= set(names)
     errors, results = [], []
@@ -221,6 +221,20 @@ def verify(browser, host, names):
                 dialog.get_by_role("button", name="Pourquoi mon TRS est-il en baisse cette semaine ?", exact=True).click()
                 dialog.get_by_text("Le contexte fourni ne permet pas d’attribuer une cause.", exact=True).wait_for()
                 dialog.get_by_role("button", name="Fermer", exact=True).click()
+            if key in ("mapView", "cartographicMap", "geofence"):
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                component.locator(".leaflet-container").wait_for()
+                assert component.locator(".leaflet-tile-pane img").count() == 0
+                assert component.locator('img[src^="http"]').count() == 0
+                if key == "geofence":
+                    zones = component.get_by_role("combobox", name="Zone à modifier")
+                    zones.select_option("zone-b")
+                    assert zones.input_value() == "zone-b"
+                if key == "cartographicMap":
+                    component.get_by_role("button", name="Déplacer la carte", exact=True).click()
+                    assert component.get_by_role("button", name="Navigation activée", exact=True).count() == 1
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             results.append(dict(width=width, component=name, block=block.get_attribute("class").split()[0],
                                 edited=name in changed))
@@ -238,7 +252,7 @@ if __name__ == "__main__":
     catalog = json.loads((public / "atelier/catalogue.json").read_text())
     names = [c["name"] for c in catalog["components"] if c["insertable"]]
     release = json.loads((public / "atelier/release.json").read_text())
-    assert len(set(names)) == len(names) == release["insertable"] >= 176
+    assert len(set(names)) == len(names) == release["insertable"] >= 179
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(public))) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:

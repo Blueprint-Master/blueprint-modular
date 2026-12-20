@@ -125,6 +125,9 @@ import { MapLayerControl } from "../../../../components/bpm/MapLayerControl";
 import { ChatInterface } from "../../../../components/bpm/ChatInterface";
 import { AIQueryBar } from "../../../../components/bpm/AIQueryBar";
 import { AssistantPanel } from "../../../../components/bpm/AssistantPanel";
+import { MapView } from "../../../../components/bpm/MapView";
+import { CartographicMap } from "../../../../components/bpm/CartographicMap";
+import { Geofence } from "../../../../components/bpm/Geofence";
 
 import { Title, Title1, Title2, Title3, Title4 } from "../../../../components/bpm/Title";
 import { Text } from "../../../../components/bpm/Text";
@@ -232,6 +235,9 @@ export const bpm = {
   chatInterface: wrap(ChatInterface),
   aiQueryBar: wrap(AIQueryBar),
   assistantPanel: wrap(AssistantPanel),
+  mapView: wrap(MapView),
+  cartographicMap: wrap(CartographicMap),
+  geofence: wrap(Geofence),
   title: wrap(StudioTitle),
   button: wrap(Button),
   container: wrap(Container),

@@ -196,6 +196,27 @@ function studioInfo(item) {
     if ("constraints" in result) result.constraints = "Aucun catalogue distant, lieu, date, visibilité, éphéméride ou position courante.";
     if ("example" in result) result.example = "bpm.skyMap({ points, raUnit })";
   }
+  if (item.name === "bpm.mapView") {
+    result.meaning = "Carte locale de marqueurs et polygones construite uniquement depuis des coordonnées fournies.";
+    if ("use" in result) result.use = "Afficher et explorer des objets géométriques fournis sans fond cartographique.";
+    if ("constraints" in result) result.constraints = "Aucun fond, tuile, WMS, GPS, géocodage, réseau, donnée en direct ou fiabilité déduite.";
+    if ("example" in result) result.example = "bpm.mapView({ center, markers, polygons, baseLayer: false })";
+    result.studio.operationalContract = "local-supplied-map-features-v1";
+  }
+  if (item.name === "bpm.cartographicMap") {
+    result.meaning = "Carte cartographique locale construite depuis des objets GeoJSON fournis.";
+    if ("use" in result) result.use = "Explorer une pile locale de points et polygones fournis.";
+    if ("constraints" in result) result.constraints = "Aucune URL, tuile, WMS, image, source distante, donnée en direct ou fiabilité déduite.";
+    if ("example" in result) result.example = "bpm.cartographicMap({ layers: couchesGeoJSONFournies })";
+    result.studio.operationalContract = "local-supplied-geojson-v1";
+  }
+  if (item.name === "bpm.geofence") {
+    result.meaning = "Éditeur temporaire de zones géographiques construites depuis des sommets fournis.";
+    if ("use" in result) result.use = "Sélectionner et modifier localement des périmètres fournis.";
+    if ("constraints" in result) result.constraints = "Aucun fond, GPS, surveillance, alerte, serveur, réseau, effet métier ou fiabilité déduite.";
+    if ("example" in result) result.example = "bpm.geofence({ zones, center, baseLayer: false })";
+    result.studio.operationalContract = "local-supplied-zones-v1";
+  }
   if (item.name === "bpm.html") {
     result.meaning = "Bloc de contenu local limité à un petit sous-ensemble HTML inactif.";
     if ("use" in result) result.use = "Afficher titres, paragraphes, listes, citations et emphases déjà fournis.";
@@ -281,10 +302,20 @@ export function find(query, target) {
   const contentNegated = /\b(sans|without|no)\s+(?:script\w*|iframe\w*|url\w*|lien\w*|link\w*|image\w*|envoi\w*|send\w*|smtp\w*|api\w*|suivi\w*|track\w*|piece\w* jointe\w*|attachment\w*|sauvegard\w*|persist\w*|collabor\w*|remote\w*|distant\w*)\b/.test(text);
   const suppliedLocal = /\b(fourn\w*|supplied|already provided|deja fourni\w*)\b/.test(text) &&
     /\b(local\w*|hors ligne|offline|sans|without|no)\b/.test(text);
+  const localMapSafe = suppliedLocal && /\b(sans|without|no)\s+(?:fond|basemap|tuile\w*|tiles?|wms|gps|geolocal\w*|reseau|network|service\w*|source\w*|remote|distant\w*)\b/.test(text);
   const localAINegated = /\b(sans|without|no)\s+(?:modele|model|ia|ai|api|serveur|server|reseau|network|stream\w*|outil|tool|base de donnees|database)\b/.test(text);
   const liveRequested = /\b(capteur\w*|sensor\w*|connect\w*|brancher|collect\w*|stream\w*|websocket\w*|temps reel|real[ -]?time|en direct|live data|api|server|serveur|remote|distant\w*|predict\w*|prevision\w*|forecast\w*|modele|model|\bia\b|\bai\b)\b/.test(text);
   if ((/\bbpm\.livechart\b/.test(text) || /\bgraphique (?:temporel|en direct|live)\b/.test(text)) &&
       liveRequested && !suppliedLocal)
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.mapview\b/.test(text) || /\bcarte locale\b/.test(text)) && !localMapSafe &&
+      /\b(tuile\w*|tiles?|openstreetmap|internet|wms|gps|geolocal\w*|api|reseau|network|remote|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.cartographicmap\b/.test(text) || /\bcarte cartographique\b/.test(text)) && !localMapSafe &&
+      /\b(wms|tuile\w*|tiles?|telecharg\w*|download\w*|url|api|source distante|remote)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.geofence\b/.test(text) || /\b(?:editeur|edition) local\w* de zones?\b/.test(text)) && !localMapSafe &&
+      /\b(gps|geolocal\w*|arriere-plan|background|surveill\w*|track\w*|alerte\w*|serveur|server|api|remote|distant\w*)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
   const flightOffline = /\b(hors ligne|offline)\b/.test(text) && /\b(fourn\w*|supplied)\b/.test(text);
   if ((/\bbpm\.flightmap\b/.test(text) || /\bcarte de vols?\b/.test(text)) && !flightOffline &&
@@ -327,6 +358,9 @@ export function find(query, target) {
     r.candidates = option ? [option] : [];
   }
   const safeOperationName =
+    localMapSafe && /\bcarte locale\b/.test(text) && /\bmarqueur\w*|polygone\w*/.test(text) ? "bpm.mapView" :
+      localMapSafe && /\bcarte cartographique\b/.test(text) ? "bpm.cartographicMap" :
+        localMapSafe && /\b(?:editeur|edition) local\w* de zones?\b/.test(text) ? "bpm.geofence" :
     suppliedLocal && /\bgraphique temporel local\b/.test(text) ? "bpm.liveChart" :
       flightOffline && /\bcarte de vols?\b/.test(text) ? "bpm.flightMap" :
         layerLocal && /\b(?:pile|controle) de calques?\b/.test(text) ? "bpm.mapLayerControl" : null;
@@ -592,7 +626,7 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
-    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour", "bpm.html", "bpm.richTextEditor", "bpm.emailComposer", "bpm.liveChart", "bpm.flightMap", "bpm.mapLayerControl", "bpm.chatInterface", "bpm.aiQueryBar", "bpm.assistantPanel"].includes(name) &&
+    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour", "bpm.html", "bpm.richTextEditor", "bpm.emailComposer", "bpm.mapView", "bpm.cartographicMap", "bpm.geofence", "bpm.liveChart", "bpm.flightMap", "bpm.mapLayerControl", "bpm.chatInterface", "bpm.aiQueryBar", "bpm.assistantPanel"].includes(name) &&
         Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&

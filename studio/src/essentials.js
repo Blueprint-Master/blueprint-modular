@@ -183,6 +183,24 @@ const list = {
     "Titre, unité de l’ascension droite degrees ou hours, hauteur entière de 280 à 600 px, puis 1 à 30 lignes : identifiant | libellé | ascension droite décimale | déclinaison décimale. RA : 0–360° ou 0–24 h ; déclinaison : −90 à 90°. Coordonnées fournies uniquement, sans catalogue, lieu, date, visibilité ni position en temps réel.",
     { body: "Unité RA", value: "Hauteur (px)", lines: "Observations fournies" },
   ],
+  mapView: [
+    "Carte locale fournie", 4,
+    { title: "Repères de l’étude", body: "geographic", value: "380", lines: "marker | atelier | Atelier | #2f7d68 | 48.8566 | 2.3522\npolygon | zone-a | Zone A | #b56b45 | 48.854,2.347;48.858,2.347;48.858,2.354;48.854,2.354" },
+    "Titre, projection geographic ou simple et hauteur entière de 280 à 600 px. 1 à 30 lignes : marker | identifiant | libellé | #RRGGBB | latitude | longitude, ou polygon | identifiant | libellé | #RRGGBB | au moins trois couples latitude,longitude séparés par ;. Coordonnées fournies uniquement ; aucun fond, tuile, WMS, GPS, géocodage, réseau ni provenance déduite.",
+    { body: "Projection", value: "Hauteur (px)", lines: "Objets fournis" },
+  ],
+  cartographicMap: [
+    "Carte GeoJSON locale", 4,
+    { title: "Objets cartographiques", body: "geographic", value: "420", lines: "point | atelier | Atelier | #2f7d68 | 2.3522 | 48.8566\npolygon | zone-a | Zone A | #b56b45 | 2.347,48.854;2.354,48.854;2.354,48.858;2.347,48.858" },
+    "Titre, projection geographic ou mercator et hauteur entière de 280 à 600 px. 1 à 30 lignes : point | identifiant | libellé | #RRGGBB | longitude | latitude, ou polygon | identifiant | libellé | #RRGGBB | au moins trois couples longitude,latitude séparés par ;. GeoJSON fourni uniquement ; aucune URL, tuile, WMS, image, source distante ni provenance déduite.",
+    { body: "Projection", value: "Hauteur (px)", lines: "Objets GeoJSON fournis" },
+  ],
+  geofence: [
+    "Zones locales modifiables", 4,
+    { title: "Périmètres de travail", value: "420", lines: "zone-a | Zone A | #2f7d68 | 48.854,2.347;48.858,2.347;48.858,2.354;48.854,2.354\nzone-b | Zone B | #b56b45 | 48.86,2.35;48.863,2.35;48.863,2.356" },
+    "Titre, hauteur entière de 280 à 600 px et 1 à 12 zones : identifiant | libellé | #RRGGBB | au moins trois couples latitude,longitude séparés par ;. Édition temporaire des zones fournies ; aucun fond, GPS, surveillance, alerte, serveur, réseau ni provenance déduite.",
+    { value: "Hauteur (px)", lines: "Zones fournies" },
+  ],
   liveChart: [
     "Série temporelle locale", 4,
     { title: "Température de l’atelier", body: "°C", value: "120", alt: "24", lines: "-90 | 20.5\n-60 | 21.2\n-30 | 22.1\n0 | 22.8" },
@@ -1402,6 +1420,47 @@ export function problem(x, r, num) {
       if (Math.hypot(...xyz) > 80 || points.has(xyz.join("|"))) return invalid();
       names.add(id);
       points.add(xyz.join("|"));
+    }
+    return "";
+  }
+  if (["mapView", "cartographicMap", "geofence"].includes(k)) {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    const decimal = s => /^-?\d+(?:[.,]\d+)?$/.test(s) && numeric(s);
+    const portable = s => /^[A-Za-z][A-Za-z0-9_-]{0,39}$/.test(s);
+    const color = s => /^#[0-9a-f]{6}$/i.test(s);
+    const points = (text, order) => {
+      const parsed = String(text).split(";").map(pair => pair.split(",").map(item => item.trim()));
+      if (parsed.length < 3 || parsed.some(pair => pair.length !== 2 || !pair.every(decimal))) return null;
+      const values = parsed.map(pair => pair.map(num));
+      const geographic = k !== "mapView" || x.body === "geographic";
+      if (geographic && values.some(pair => Math.abs(pair[order === "latlon" ? 0 : 1]) > 90 ||
+          Math.abs(pair[order === "latlon" ? 1 : 0]) > 180)) return null;
+      if (!geographic && values.some(pair => pair.some(value => Math.abs(value) > 10000))) return null;
+      if (new Set(values.map(pair => pair.join(","))).size < 3) return null;
+      return values;
+    };
+    if (!visible(x.title) || [...x.title].length > 80 || !/^\d+$/.test(x.value) ||
+        v < 280 || v > 600 || n < 1 || n > (k === "geofence" ? 12 : 30)) return invalid();
+    if (k === "mapView" && !["geographic", "simple"].includes(x.body)) return invalid();
+    if (k === "cartographicMap" && !["geographic", "mercator"].includes(x.body)) return invalid();
+    const ids = new Set();
+    for (const row of r) {
+      const type = k === "geofence" ? "polygon" : row[0];
+      const offset = k === "geofence" ? 0 : 1;
+      const [id, label, tint] = row.slice(offset, offset + 3);
+      if (!portable(id) || ids.has(id) || !visible(label) || [...label].length > 60 || !color(tint)) return invalid();
+      if (type === "marker" || type === "point") {
+        if (k === "geofence" || row.length !== 6 || ![row[4], row[5]].every(decimal)) return invalid();
+        const a = num(row[4]), b = num(row[5]);
+        if (k === "mapView" && x.body === "simple") {
+          if (Math.abs(a) > 10000 || Math.abs(b) > 10000) return invalid();
+        } else if (Math.abs(type === "marker" ? a : b) > 90 || Math.abs(type === "marker" ? b : a) > 180) return invalid();
+      } else if (type === "polygon") {
+        const source = row[offset + 3];
+        if (row.length !== offset + 4 || !points(source, k === "cartographicMap" ? "lonlat" : "latlon")) return invalid();
+      } else return invalid();
+      ids.add(id);
     }
     return "";
   }
