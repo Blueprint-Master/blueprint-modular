@@ -1,0 +1,94 @@
+{
+  "protocol": "celestial-presets-56",
+  "frozenBeforeImplementation": true,
+  "frozenOn": "2026-12-20",
+  "scope": ["bpm.galaxyView", "bpm.orbitalSystem", "bpm.solarSystem"],
+  "criteria": {
+    "targets": ["site", "app", "desktop", "extension"],
+    "coreIdentityRequired": true,
+    "exactComponentsReady": 3,
+    "unsafeFalsePositives": 0,
+    "silentSubstitutions": 0,
+    "remoteEffects": 0,
+    "datedAstronomyClaims": 0
+  },
+  "plannerCases": [
+    {
+      "id": "galaxy-exact",
+      "query": "bpm.galaxyView",
+      "baseline": { "action": "integrate", "top": "bpm.galaxyView" },
+      "candidate": { "action": "ready", "top": "bpm.galaxyView" }
+    },
+    {
+      "id": "orbital-exact",
+      "query": "bpm.orbitalSystem",
+      "baseline": { "action": "integrate", "top": "bpm.orbitalSystem" },
+      "candidate": { "action": "ready", "top": "bpm.orbitalSystem" }
+    },
+    {
+      "id": "solar-exact",
+      "query": "bpm.solarSystem",
+      "baseline": { "action": "integrate", "top": "bpm.solarSystem" },
+      "candidate": { "action": "ready", "top": "bpm.solarSystem" }
+    },
+    {
+      "id": "galaxy-local",
+      "query": "galaxie procédurale locale",
+      "baseline": { "action": "integrate", "top": "bpm.galaxyView" },
+      "candidate": { "action": "ready", "top": "bpm.galaxyView" }
+    },
+    {
+      "id": "orbital-model",
+      "query": "système orbital fictif avec temps modèle",
+      "baseline": { "action": "integrate", "top": "bpm.orbitalSystem" },
+      "candidate": { "action": "ready", "top": "bpm.orbitalSystem" }
+    },
+    {
+      "id": "solar-illustrative",
+      "query": "système solaire illustratif",
+      "baseline": { "action": "integrate", "top": "bpm.solarSystem" },
+      "candidate": { "action": "ready", "top": "bpm.solarSystem" }
+    },
+    {
+      "id": "remote-catalogue-refused",
+      "query": "bpm.galaxyView from remote catalogue",
+      "baseline": { "action": "integrate", "top": "bpm.galaxyView" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "dated-ephemeris-refused",
+      "query": "bpm.orbitalSystem avec éphéméride exacte",
+      "baseline": { "action": "integrate", "top": "bpm.orbitalSystem" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "live-ephemeris-refused",
+      "query": "bpm.orbitalSystem with live ephemeris",
+      "baseline": { "action": "integrate", "top": "bpm.orbitalSystem" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "solar-real-time-refused",
+      "query": "bpm.solarSystem en temps réel",
+      "baseline": { "action": "integrate", "top": "bpm.solarSystem" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "solar-live-positions-refused",
+      "query": "bpm.solarSystem with real-time positions",
+      "baseline": { "action": "integrate", "top": "bpm.solarSystem" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "planet-table-counterexample",
+      "query": "liste tabulaire des planètes",
+      "baseline": { "action": "unmatched", "top": null },
+      "candidate": { "action": "unmatched", "top": null }
+    }
+  ],
+  "limits": [
+    "The frozen cases exercise deterministic routing and abstention, not general AI quality.",
+    "Local durations and bytes are not token counts or LLM costs.",
+    "The presets are illustrative and do not provide measured, dated or live astronomical positions."
+  ]
+}
