@@ -119,6 +119,9 @@ import { SkyMap } from "../../../../components/bpm/SkyMap";
 import { Html } from "../../../../components/bpm/Html";
 import { RichTextEditor } from "../../../../components/bpm/RichTextEditor";
 import { EmailComposer } from "../../../../components/bpm/EmailComposer";
+import { LiveChart } from "../../../../components/bpm/LiveChart";
+import { FlightMap } from "../../../../components/bpm/FlightMap";
+import { MapLayerControl } from "../../../../components/bpm/MapLayerControl";
 
 import { Title, Title1, Title2, Title3, Title4 } from "../../../../components/bpm/Title";
 import { Text } from "../../../../components/bpm/Text";
@@ -220,6 +223,9 @@ export const bpm = {
   html: wrap(Html),
   richTextEditor: wrap(RichTextEditor),
   emailComposer: wrap(EmailComposer),
+  liveChart: wrap(LiveChart),
+  flightMap: wrap(FlightMap),
+  mapLayerControl: wrap(MapLayerControl),
   title: wrap(StudioTitle),
   button: wrap(Button),
   container: wrap(Container),

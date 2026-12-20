@@ -183,6 +183,24 @@ const list = {
     "Titre, unité de l’ascension droite degrees ou hours, hauteur entière de 280 à 600 px, puis 1 à 30 lignes : identifiant | libellé | ascension droite décimale | déclinaison décimale. RA : 0–360° ou 0–24 h ; déclinaison : −90 à 90°. Coordonnées fournies uniquement, sans catalogue, lieu, date, visibilité ni position en temps réel.",
     { body: "Unité RA", value: "Hauteur (px)", lines: "Observations fournies" },
   ],
+  liveChart: [
+    "Série temporelle locale", 4,
+    { title: "Température de l’atelier", body: "°C", value: "120", alt: "24", lines: "-90 | 20.5\n-60 | 21.2\n-30 | 22.1\n0 | 22.8" },
+    "Titre, unité affichée, fenêtre entière de 10 à 3 600 secondes et seuil décimal ou -. Puis 2 à 30 lignes : décalage entier en secondes (de −fenêtre à 0, strictement croissant) | valeur finie (±1 milliard). Mesures déjà fournies uniquement ; aucune connexion, collecte, prédiction ni actualisation distante.",
+    { body: "Unité affichée", value: "Fenêtre (secondes)", alt: "Seuil fourni ou -", lines: "Mesures fournies" },
+  ],
+  flightMap: [
+    "Carte de vols hors ligne", 4,
+    { title: "Vols de démonstration", body: "Positions fournies · aucune donnée en direct", value: "420", lines: "azur01 | Azur 01 | 48.8566 | 2.3522 | 82 | #7dd3fc\nambre02 | Ambre 02 | 43.6047 | 1.4442 | 310 | #f6c177" },
+    "Titre, légende et hauteur entière de 280 à 600 px. Puis 1 à 20 lignes : identifiant unique | libellé | latitude −90 à 90 | longitude −180 à 180 | cap 0 à 359 | couleur #RRGGBB. Positions fournies uniquement ; aucune API, radar, trafic ou géolocalisation en direct.",
+    { body: "Légende", value: "Hauteur (px)", lines: "Positions fournies" },
+  ],
+  mapLayerControl: [
+    "Pile de calques locale", 4,
+    { title: "Calques de l’étude", body: "yes", lines: "parcelles | Parcelles | true | 1\nrelief | Relief fourni | false | 0.65" },
+    "Titre et réorganisation yes ou no. Puis 1 à 20 lignes : identifiant unique | libellé | visibilité true ou false | opacité décimale de 0 à 1. Métadonnées de calques locaux uniquement ; aucun fond, rendu, téléchargement WMS, tuile ou donnée distante.",
+    { body: "Réorganisation (yes/no)", lines: "Calques fournis" },
+  ],
   html: [
     "Bloc HTML local sûr", 1,
     { title: "Note structurée", lines: "<h2>Atelier</h2><p>Préparer les <strong>épreuves</strong>.</p><ul><li>Relire</li><li>Valider</li></ul>" },
@@ -1366,6 +1384,50 @@ export function problem(x, r, num) {
       if (Math.hypot(...xyz) > 80 || points.has(xyz.join("|"))) return invalid();
       names.add(id);
       points.add(xyz.join("|"));
+    }
+    return "";
+  }
+  if (["liveChart", "flightMap", "mapLayerControl"].includes(k)) {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    const decimal = s => /^-?\d+(?:[.,]\d+)?$/.test(s) && numeric(s);
+    const portable = s => /^[A-Za-z][A-Za-z0-9_-]{0,39}$/.test(s);
+    if (!visible(x.title) || [...x.title].length > 80) return invalid();
+    if (k === "liveChart") {
+      if (!visible(x.body) || [...x.body].length > 20 || !/^\d+$/.test(x.value) ||
+          v < 10 || v > 3600 || (x.alt !== "-" && (!decimal(x.alt) || Math.abs(num(x.alt)) > 1e9)) ||
+          n < 2 || n > 30 || r.some(row => row.length !== 2)) return invalid();
+      let previous = -Infinity;
+      for (const [offset, value] of r) {
+        if (!/^-?\d+$/.test(offset) || num(offset) < -v || num(offset) > 0 ||
+            num(offset) <= previous || !decimal(value) || Math.abs(num(value)) > 1e9)
+          return invalid();
+        previous = num(offset);
+      }
+      return "";
+    }
+    if (k === "flightMap") {
+      if (!visible(x.body) || [...x.body].length > 160 || !/^\d+$/.test(x.value) ||
+          v < 280 || v > 600 || n < 1 || n > 20 || r.some(row => row.length !== 6))
+        return invalid();
+      const ids = new Set();
+      for (const [id, label, lat, lon, heading, color] of r) {
+        if (!portable(id) || ids.has(id) || !visible(label) || [...label].length > 60 ||
+            !decimal(lat) || Math.abs(num(lat)) > 90 || !decimal(lon) || Math.abs(num(lon)) > 180 ||
+            !/^\d+$/.test(heading) || num(heading) > 359 || !/^#[0-9a-f]{6}$/i.test(color))
+          return invalid();
+        ids.add(id);
+      }
+      return "";
+    }
+    if (!["yes", "no"].includes(x.body) || n < 1 || n > 20 || r.some(row => row.length !== 4))
+      return invalid();
+    const ids = new Set();
+    for (const [id, label, shown, opacity] of r) {
+      if (!portable(id) || ids.has(id) || !visible(label) || [...label].length > 60 ||
+          !["true", "false"].includes(shown) || !decimal(opacity) || num(opacity) < 0 || num(opacity) > 1)
+        return invalid();
+      ids.add(id);
     }
     return "";
   }

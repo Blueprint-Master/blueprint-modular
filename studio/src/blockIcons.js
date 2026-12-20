@@ -178,6 +178,9 @@ import {
   CodeXml,
   NotebookTabs,
   MailOpen,
+  Layers3,
+  ChartCandlestick,
+  Map as MapIcon,
 } from "lucide-react";
 export const blockIcons = Object.freeze({
   reviewCard: BookOpenCheck,
@@ -231,6 +234,9 @@ export const blockIcons = Object.freeze({
   ui_html: CodeXml,
   ui_richTextEditor: NotebookTabs,
   ui_emailComposer: MailOpen,
+  ui_liveChart: ChartCandlestick,
+  ui_flightMap: MapIcon,
+  ui_mapLayerControl: Layers3,
   ui_exportButton: Download,
   ui_airportBoard: Plane,
   ui_seatMap: Armchair,

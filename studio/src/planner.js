@@ -217,6 +217,27 @@ function studioInfo(item) {
     if ("example" in result) result.example = "bpm.emailComposer({ to, subject, body })";
     result.studio.operationalContract = "local-email-draft-v1";
   }
+  if (item.name === "bpm.liveChart") {
+    result.meaning = "Graphique local d’une série temporelle et d’un seuil déjà fournis.";
+    if ("use" in result) result.use = "Explorer des mesures horodatées relativement à l’ouverture de la vue.";
+    if ("constraints" in result) result.constraints = "Aucune connexion, collecte, prédiction, interprétation ou actualisation distante.";
+    if ("example" in result) result.example = "bpm.liveChart({ data, bufferDuration, thresholds })";
+    result.studio.operationalContract = "local-supplied-series-v1";
+  }
+  if (item.name === "bpm.flightMap") {
+    result.meaning = "Carte aérienne hors ligne construite depuis des positions déjà fournies.";
+    if ("use" in result) result.use = "Afficher et sélectionner des aéronefs sur une projection locale.";
+    if ("constraints" in result) result.constraints = "Aucune API, géolocalisation, radar, trafic ou position en direct.";
+    if ("example" in result) result.example = "bpm.flightMap({ flights })";
+    result.studio.operationalContract = "local-supplied-flight-positions-v1";
+  }
+  if (item.name === "bpm.mapLayerControl") {
+    result.meaning = "Contrôle local de visibilité, opacité et ordre de métadonnées de calques fournies.";
+    if ("use" in result) result.use = "Essayer une pile de calques applicatifs sans afficher de carte.";
+    if ("constraints" in result) result.constraints = "Aucun fond, rendu, téléchargement WMS, tuile, source distante ou actualisation.";
+    if ("example" in result) result.example = "bpm.mapLayerControl({ layers, state, onChange })";
+    result.studio.operationalContract = "local-layer-state-v1";
+  }
   return result;
 }
 export function info(name) {
@@ -237,6 +258,21 @@ export function find(query, target) {
   const schedulerNegated = /\b(sans|without|no)\s+(?:compte|account|invit\w*|notif\w*|sync\w*|synchron\w*|persist\w*|server|serveur|remote|distant\w*)\b/.test(text);
   const skyNegated = /\b(sans|without|no)\s+(?:calcul\w* (?:du )?ciel|ciel visible|visible sky|catalog\w*|lieu|location|date|visibil\w*|ephemer\w*|position\w* courante\w*|current position|live|temps reel|real[ -]?time|remote|distant\w*)\b/.test(text);
   const contentNegated = /\b(sans|without|no)\s+(?:script\w*|iframe\w*|url\w*|lien\w*|link\w*|image\w*|envoi\w*|send\w*|smtp\w*|api\w*|suivi\w*|track\w*|piece\w* jointe\w*|attachment\w*|sauvegard\w*|persist\w*|collabor\w*|remote\w*|distant\w*)\b/.test(text);
+  const suppliedLocal = /\b(fourn\w*|supplied|already provided|deja fourni\w*)\b/.test(text) &&
+    /\b(local\w*|hors ligne|offline|sans|without|no)\b/.test(text);
+  const liveRequested = /\b(capteur\w*|sensor\w*|connect\w*|brancher|collect\w*|stream\w*|websocket\w*|temps reel|real[ -]?time|en direct|live data|api|server|serveur|remote|distant\w*|predict\w*|prevision\w*|forecast\w*|modele|model|\bia\b|\bai\b)\b/.test(text);
+  if ((/\bbpm\.livechart\b/.test(text) || /\bgraphique (?:temporel|en direct|live)\b/.test(text)) &&
+      liveRequested && !suppliedLocal)
+    return { ...r, status: "unmatched", candidates: [] };
+  const flightOffline = /\b(hors ligne|offline)\b/.test(text) && /\b(fourn\w*|supplied)\b/.test(text);
+  if ((/\bbpm\.flightmap\b/.test(text) || /\bcarte de vols?\b/.test(text)) && !flightOffline &&
+      /\b(api|radar|trafic|traffic|temps reel|real[ -]?time|en direct|live|telecharg\w*|download\w*|gps|geolocal\w*|remote|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  const layerLocal = /\b(local\w*|fourn\w*|supplied)\b/.test(text) &&
+    /\b(sans|without|no)\b/.test(text);
+  if ((/\bbpm\.maplayercontrol\b/.test(text) || /\b(?:pile|controle) de calques?\b/.test(text)) && !layerLocal &&
+      /\b(wms|tuile\w*|tiles?|telecharg\w*|download\w*|fetch\w*|api|actualis\w*|update\w*|en ligne|online|remote|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
   if ((/\bbpm\.html\b/.test(text) || /\bbloc html\b/.test(text)) && !contentNegated &&
       /\b(script\w*|iframe\w*|url\w*|remote\w*|distant\w*|fetch\w*|api\w*|formulaire\w*|form\w*|svg\w*)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
@@ -253,6 +289,20 @@ export function find(query, target) {
   );
   if (safeContentName) {
     const option = select(safeContentName, { target, limit: 1 }).candidates[0];
+    r.status = "suggested";
+    r.candidates = option ? [option] : [];
+  }
+  const safeOperationName =
+    suppliedLocal && /\bgraphique temporel local\b/.test(text) ? "bpm.liveChart" :
+      flightOffline && /\bcarte de vols?\b/.test(text) ? "bpm.flightMap" :
+        layerLocal && /\b(?:pile|controle) de calques?\b/.test(text) ? "bpm.mapLayerControl" : null;
+  if (safeOperationName) {
+    const option = select(safeOperationName, { target, limit: 1 }).candidates[0];
+    r.status = "suggested";
+    r.candidates = option ? [option] : [];
+  }
+  if (/\bcalculer\b.*\bitineraire\b|\bitineraire\b.*\btrafic\b/.test(text)) {
+    const option = select("bpm.routePlanner", { target, limit: 1 }).candidates[0];
     r.status = "suggested";
     r.candidates = option ? [option] : [];
   }
@@ -437,8 +487,12 @@ export function plan(intents, target) {
   const steps = intents.map((query) => {
     const r = find(query, target),
       top = r.candidates[0];
+    const capabilityGap = top?.name === "bpm.mapLayerControl" &&
+      /\bitin[eé]raire\b/i.test(String(query));
     const action = !top
       ? "unmatched"
+      : capabilityGap
+        ? "integrate"
       : r.status === "ambiguous" ||
           (top.review === "needs-curation" && !top.studio.operationalContract)
         ? "review"
@@ -495,7 +549,7 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
-    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour", "bpm.html", "bpm.richTextEditor", "bpm.emailComposer"].includes(name) &&
+    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour", "bpm.html", "bpm.richTextEditor", "bpm.emailComposer", "bpm.liveChart", "bpm.flightMap", "bpm.mapLayerControl"].includes(name) &&
         Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&

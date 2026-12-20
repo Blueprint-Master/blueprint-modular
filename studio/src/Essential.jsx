@@ -527,6 +527,51 @@ function LocalSkyMap({ title, unit, height, rows, t }) {
   </div>;
 }
 
+function LocalLiveChart({ title, unit, bufferDuration, threshold, rows, t }) {
+  const now = Date.now();
+  const data = rows.map(([offset, value]) => ({
+    timestamp: now + number(offset) * 1000,
+    value: number(value),
+  }));
+  const thresholds = threshold === "-" ? [] : [{ value: number(threshold), label: threshold + " " + unit }];
+  return <section className="local-live-chart">
+    <h2>{title}</h2>
+    <p>{t("Mesures déjà fournies · aucune connexion, collecte, prédiction ou actualisation distante",
+      "Previously supplied measurements · no connection, collection, prediction or remote updates")}</p>
+    {bpm.liveChart({ data, bufferDuration, thresholds, width: 720, height: 260 })}
+    <p role="status">{t("Mesures fournies", "Supplied measurements")} · {data.length} · {unit}</p>
+  </section>;
+}
+
+function LocalFlightMap({ title, caption, height, rows, t }) {
+  const flights = rows.map(([id, label, lat, lon, heading, color]) => ({
+    id, label, lat: number(lat), lon: number(lon), heading: number(heading), color,
+  }));
+  return <section className="local-flight-map">
+    <p>{t("Positions fournies uniquement · aucune API, géolocalisation, radar ou donnée en direct",
+      "Supplied positions only · no API, geolocation, radar or live data")}</p>
+    {bpm.flightMap({ title, caption, height, flights })}
+    <p role="status">{t("Positions fournies", "Supplied positions")} · {flights.length}</p>
+  </section>;
+}
+
+function LocalLayerControl({ title, reorderable, rows, t }) {
+  const layers = rows.map(([id, label, visible, opacity]) => ({
+    id, label, kind: "custom", visible: visible === "true", opacity: number(opacity),
+  }));
+  const [layerState, setLayerState] = useState(() => ({
+    visible: Object.fromEntries(layers.map(layer => [layer.id, layer.visible])),
+    opacity: Object.fromEntries(layers.map(layer => [layer.id, layer.opacity])),
+  }));
+  const visibleCount = layers.filter(layer => layerState.visible?.[layer.id] !== false).length;
+  return <section className="local-layer-control">
+    <p>{t("État local fourni · aucun fond, rendu, téléchargement WMS, tuile ou donnée distante",
+      "Supplied local state · no basemap, rendering, WMS download, tile or remote data")}</p>
+    {bpm.mapLayerControl({ layers, state: layerState, onChange: setLayerState, title, reorderable })}
+    <p role="status">{t("Calques visibles", "Visible layers")} · {visibleCount} / {layers.length}</p>
+  </section>;
+}
+
 function LocalHtml({ title, html, t }) {
   return <section className="local-html">
     <h2>{title}</h2>
@@ -755,6 +800,15 @@ export function Essential({ x, p, t }) {
       case "skyMap":
         return <LocalSkyMap key={JSON.stringify([label, body, x.value, x.lines])}
           title={label} unit={body} height={v} rows={r} t={t} />;
+      case "liveChart":
+        return <LocalLiveChart key={JSON.stringify([label, body, x.value, x.alt, x.lines])}
+          title={label} unit={body} bufferDuration={v} threshold={x.alt} rows={r} t={t} />;
+      case "flightMap":
+        return <LocalFlightMap key={JSON.stringify([label, body, x.value, x.lines])}
+          title={label} caption={body} height={v} rows={r} t={t} />;
+      case "mapLayerControl":
+        return <LocalLayerControl key={JSON.stringify([label, body, x.lines])}
+          title={label} reorderable={body === "yes"} rows={r} t={t} />;
       case "html":
         return <LocalHtml key={JSON.stringify([label, x.lines])} title={label} html={x.lines} t={t} />;
       case "richTextEditor":
