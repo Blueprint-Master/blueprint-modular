@@ -184,6 +184,13 @@ function studioInfo(item) {
     // only records the narrower, executable Studio contract validated here.
     result.studio.operationalContract = "local-supplied-traces-v1";
   }
+  if (item.name === "bpm.altairChart") {
+    result.meaning = "Graphique Altair construit localement depuis une spécification déclarative restreinte et des valeurs fournies.";
+    if ("use" in result) result.use = "Afficher une série fournie avec une marque barres, ligne ou points.";
+    if ("constraints" in result) result.constraints = "Aucune URL, iframe, donnée distante, transformation, expression, signal, extension, prévision ou inférence.";
+    if ("example" in result) result.example = "bpm.altairChart({ spec: specificationLocaleRestreinte, height })";
+    result.studio.operationalContract = "local-restricted-vegalite-v1";
+  }
   if (item.name === "bpm.scheduler") {
     result.meaning = "Agenda relatif à la période affichée, composé d’événements fournis localement.";
     if ("use" in result) result.use = "Explorer une vue jour, semaine ou mois sans quitter le projet.";
@@ -335,6 +342,9 @@ export function find(query, target) {
     /\b(sans|without|no)\s+(?:telecharg\w*|download\w*|ocr|index\w*|recherch\w*|search\w*|analyse\w*|server|serveur|remote|distant\w*|reseau|network)\b/.test(text);
   const localAINegated = /\b(sans|without|no)\s+(?:modele|model|ia|ai|api|serveur|server|reseau|network|stream\w*|outil|tool|base de donnees|database)\b/.test(text);
   const liveRequested = /\b(capteur\w*|sensor\w*|connect\w*|brancher|collect\w*|stream\w*|websocket\w*|temps reel|real[ -]?time|en direct|live data|api|server|serveur|remote|distant\w*|predict\w*|prevision\w*|forecast\w*|modele|model|\bia\b|\bai\b)\b/.test(text);
+  if ((/\bbpm\.altairchart\b/.test(text) || /\bgraphique altair\b/.test(text)) &&
+      /\b(iframe|url|api|serveur|server|remote|distant\w*|transform\w*|expression\w*|signal\w*|plugin\w*|extension\w*|fetch\w*|telecharg\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
   if ((/\bbpm\.livechart\b/.test(text) || /\bgraphique (?:temporel|en direct|live)\b/.test(text)) &&
       liveRequested && !suppliedLocal)
     return { ...r, status: "unmatched", candidates: [] };
@@ -388,6 +398,7 @@ export function find(query, target) {
     r.candidates = option ? [option] : [];
   }
   const safeOperationName =
+    suppliedLocal && /\bgraphique altair local\b/.test(text) && /\b(?:barres?|ligne|points?)\b/.test(text) && /\bsans (?:reseau|network)\b/.test(text) ? "bpm.altairChart" :
     localPdfSafe && /\blecteur pdf local\b/.test(text) && /\b(?:document|pdf)\b/.test(text) ? "bpm.pdfViewer" :
       localMapSafe && /\bcarte locale simple\b/.test(text) && /\bcoordonnees?\b/.test(text) && !/\bmarqueur\w*|polygone\w*/.test(text) ? "bpm.map" :
     localMapSafe && /\bcarte locale\b/.test(text) && /\bmarqueur\w*|polygone\w*/.test(text) ? "bpm.mapView" :
@@ -669,7 +680,7 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
-    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour", "bpm.html", "bpm.richTextEditor", "bpm.emailComposer", "bpm.pdfViewer", "bpm.map", "bpm.mapView", "bpm.cartographicMap", "bpm.geofence", "bpm.locationField", "bpm.routePlanner", "bpm.liveChart", "bpm.flightMap", "bpm.mapLayerControl", "bpm.chatInterface", "bpm.aiQueryBar", "bpm.assistantPanel"].includes(name) &&
+    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour", "bpm.html", "bpm.richTextEditor", "bpm.emailComposer", "bpm.pdfViewer", "bpm.map", "bpm.mapView", "bpm.cartographicMap", "bpm.geofence", "bpm.locationField", "bpm.routePlanner", "bpm.liveChart", "bpm.flightMap", "bpm.mapLayerControl", "bpm.chatInterface", "bpm.aiQueryBar", "bpm.assistantPanel", "bpm.altairChart"].includes(name) &&
         Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&

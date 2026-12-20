@@ -52,7 +52,7 @@ export default defineConfig({
        * Le plugin réécrit les spécificateurs d'INSTRUCTION (`import … from "…"`)
        * vers leur emplacement émis, mais laisse tels quels les `import("…")` EN
        * LIGNE — ceux des positions de type, donc exactement ceux qui portent les
-       * props. Mesuré sur ce build : 162 références en ligne pointant six niveaux
+       * props. Mesuré sur ce build : 163 références en ligne pointant six niveaux
        * au-dessus de `dist/`, soit hors du paquet.
        *
        * On les ramène dans `dist/`. La réécriture est STRUCTURELLE (on retire les

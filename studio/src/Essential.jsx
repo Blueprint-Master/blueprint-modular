@@ -476,6 +476,24 @@ function LocalPlotly({ title, kind, height, rows, t }) {
   </div>;
 }
 
+function LocalAltair({ title, mark, height, rows, t }) {
+  const spec = {
+    title,
+    mark,
+    data: { values: rows.map(([label, value]) => ({ label, value: number(value) })) },
+    encoding: {
+      x: { field: "label", type: "nominal" },
+      y: { field: "value", type: "quantitative" },
+    },
+  };
+  return <div className="local-altair">
+    <p>{t("Spécification déclarative locale restreinte · aucune URL, transformation ou extension",
+      "Restricted local declarative specification · no URL, transform or extension")}</p>
+    {bpm.altairChart({ spec, height })}
+    <p role="status">{t("Valeurs fournies", "Supplied values")} · {rows.length}</p>
+  </div>;
+}
+
 function LocalScheduler({ title, view, startHour, endHour, rows, t }) {
   const [selected, select] = useState("");
   const now = new Date();
@@ -938,6 +956,9 @@ export function Essential({ x, p, t }) {
       case "plotlyChart":
         return <LocalPlotly key={JSON.stringify([label, body, x.value, x.lines])}
           title={label} kind={body} height={v} rows={r} t={t} />;
+      case "altairChart":
+        return <LocalAltair key={JSON.stringify([label, body, x.value, x.lines])}
+          title={label} mark={body} height={v} rows={r} t={t} />;
       case "scheduler":
         return <LocalScheduler key={JSON.stringify([label, body, x.value, x.alt, x.lines])}
           title={label} view={body} startHour={v} endHour={number(x.alt)} rows={r} t={t} />;

@@ -177,6 +177,12 @@ const list = {
     "Titre, type line, bar ou scatter, hauteur entière de 240 à 600 px, puis 2 à 30 lignes Libellé | Valeur finie (±1 milliard). Libellés uniques. Traces fournies uniquement ; aucune iframe, URL, donnée distante, prévision ou inférence.",
     { body: "Type de trace", value: "Hauteur (px)", lines: "Points fournis" },
   ],
+  altairChart: [
+    "Graphique Altair local", 4,
+    { title: "Production de l’atelier", body: "bar", value: "360", lines: "Lundi | 18\nMardi | 24\nMercredi | 21\nJeudi | 32" },
+    "Titre, marque bar, line ou point, hauteur entière de 240 à 600 px, puis 2 à 30 lignes Libellé | Valeur finie (±1 milliard). Le Studio construit une spécification déclarative locale restreinte ; aucune URL, iframe, donnée distante, transformation, expression, signal ou extension.",
+    { body: "Marque", value: "Hauteur (px)", lines: "Valeurs fournies" },
+  ],
   scheduler: [
     "Agenda local relatif", 4,
     { title: "Semaine de l’atelier", body: "week", value: "8", alt: "20", lines: "1 | Préparation | 09:00 | 10:00 | Atelier | #3b82f6\n3 | Relecture | 14:00 | 15:30 | Bureau | #f59e0b" },
@@ -1589,13 +1595,14 @@ export function problem(x, r, num) {
     }
     return answers.size === 4 ? "" : invalid();
   }
-  if (["plotlyChart", "scheduler", "skyMap"].includes(k)) {
+  if (["plotlyChart", "altairChart", "scheduler", "skyMap"].includes(k)) {
     const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
       s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
     const decimal = s => /^-?\d+(?:[.,]\d+)?$/.test(s) && numeric(s);
     if (!visible(x.title) || [...x.title].length > 80) return invalid();
-    if (k === "plotlyChart") {
-      if (!["line", "bar", "scatter"].includes(x.body) || !/^\d+$/.test(x.value) ||
+    if (["plotlyChart", "altairChart"].includes(k)) {
+      const kinds = k === "altairChart" ? ["line", "bar", "point"] : ["line", "bar", "scatter"];
+      if (!kinds.includes(x.body) || !/^\d+$/.test(x.value) ||
           v < 240 || v > 600 || n < 2 || n > 30 || r.some(row => row.length !== 2))
         return invalid();
       const labels = r.map(([label]) => label.normalize("NFC").trim().toLowerCase());

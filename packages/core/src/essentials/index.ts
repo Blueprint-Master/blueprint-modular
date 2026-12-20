@@ -114,6 +114,7 @@ import { Page } from "../../../../components/bpm/Page";
 import { PageLayout } from "../../../../components/bpm/PageLayout";
 import { Tour } from "../../../../components/bpm/Tour";
 import { PlotlyChart } from "../../../../components/bpm/PlotlyChart";
+import { AltairChart } from "../../../../components/bpm/AltairChart";
 import { Scheduler } from "../../../../components/bpm/Scheduler";
 import { SkyMap } from "../../../../components/bpm/SkyMap";
 import { Html } from "../../../../components/bpm/Html";
@@ -228,6 +229,7 @@ export const bpm = {
   pageLayout: wrap(PageLayout),
   tour: wrap(Tour),
   plotlyChart: wrap(PlotlyChart),
+  altairChart: wrap(AltairChart),
   scheduler: wrap(Scheduler),
   skyMap: wrap(SkyMap),
   html: wrap(Html),

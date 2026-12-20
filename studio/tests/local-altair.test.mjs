@@ -62,6 +62,26 @@ test("le rendu Core du sous-ensemble Altair est un SVG local, pas un conteneur f
   assert.doesNotMatch(html, /Passez <code>spec/);
 });
 
+test("le rendu Core s'abstient sur une spécification distante ou exécutable", () => {
+  for (const spec of [
+    {
+      mark: "bar",
+      data: { url: "https://example.invalid/data.json" },
+      encoding: { x: { field: "label", type: "nominal" }, y: { field: "value", type: "quantitative" } },
+    },
+    {
+      mark: "bar",
+      data: { values: [{ label: "A", value: 1 }, { label: "B", value: 2 }] },
+      transform: [{ calculate: "datum.value * 2", as: "value" }],
+      encoding: { x: { field: "label", type: "nominal" }, y: { field: "value", type: "quantitative" } },
+    },
+  ]) {
+    const html = renderToStaticMarkup(bpm.altairChart({ spec, height: 360 }));
+    assert.match(html, /data-status="abstain"/);
+    assert.doesNotMatch(html, /<svg|<iframe|https?:\/\//i);
+  }
+});
+
 test("le protocole gelé conserve sélections, refus et contre-exemples", () => {
   let falsePositives = 0;
   for (const row of frozen.plannerCases) {
