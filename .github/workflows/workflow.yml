@@ -61,8 +61,11 @@ jobs:
         uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: dist
+          path: dist
 
       - name: Publish to PyPI
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
-          packages-dir: .
+          # Jamais la racine : l'action y crée `.github/`, puis lit chaque
+          # entrée du dossier comme un fichier (IsADirectoryError, v0.1.55).
+          packages-dir: dist
