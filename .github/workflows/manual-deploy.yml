@@ -1,43 +1,70 @@
 # Déploiement manuel de Blueprint Modular sur le serveur de prod (bpm-prod).
 #
-# Calqué sur le manual-deploy.yml de blueprint-maker : MÊME mécanisme de
-# connexion, c'est-à-dire AUCUNE connexion distante. Le job s'exécute
-# directement sur un runner GitHub self-hosted installé sur bpm-prod
-# (`runs-on: [self-hosted, bpm-prod]`). Il n'y a donc :
-#   - pas de host / port,
-#   - pas d'étape Tailscale,
-#   - pas de secrets SSH (SSH_HOST / SSH_USER / SSH_PRIVATE_KEY / SSH_PORT),
-#   - pas de step appleboy/ssh-action.
-# Le runner EST le serveur : on opère sur le clone présent sur la machine.
+# Le job s'exécute directement sur le runner GitHub self-hosted de bpm-prod :
+# aucune connexion distante, aucun secret SSH et aucune action tierce.
 #
-# Déclenchement : onglet « Actions » → « Manual deploy (bpm-prod) » →
-# bouton « Run workflow » (tappable depuis mobile).
-#
-# Ce workflow ne modifie pas deploy-from-git.sh ni la logique applicative :
-# il met le clone du serveur à jour sur origin/master puis lance le script
-# de déploiement existant (qui gère vitrine, doc, build Next.js, Prisma
-# migrate et le service PM2 « blueprint-app »).
+# Le déclencheur exige la révision complète qui doit encore être la tête de
+# origin/master au moment de l'exécution, ainsi qu'une confirmation explicite.
+# Le script de déploiement reçoit ensuite cette révision déjà contrôlée et ne
+# refait pas de `git pull`, afin qu'un déplacement concurrent de master ne
+# change pas silencieusement le code effectivement déployé.
 
 name: Manual deploy (bpm-prod)
 
 on:
   workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: Révision complète (40 caractères) actuellement en tête de master
+        required: true
+        type: string
+      confirm:
+        description: Confirmer le déploiement manuel de cette révision sur bpm-prod
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: manual-deploy-bpm-prod
+  cancel-in-progress: false
 
 jobs:
   deploy:
     name: Deploy Blueprint Modular
     runs-on: [self-hosted, bpm-prod]
+    timeout-minutes: 45
     steps:
-      - name: Deploy
+      - name: Validate revision, back up and deploy
         env:
-          # Sans cela, `pm2 restart --update-env` transmet RUNNER_TRACKING_ID au process
-          # de l'app, et le runner le tue en fin de job comme « orphelin » (constaté le
-          # 19/11 : « Terminate orphan process … next-server », PM2 relance aussitôt).
+          DEPLOY_SHA: ${{ inputs.commit_sha }}
+          CONFIRM_DEPLOY: ${{ inputs.confirm }}
+          # Sans cela, le runner peut tuer le serveur redémarré par PM2 en fin de job.
           RUNNER_TRACKING_ID: ""
         run: |
+          set -euo pipefail
           cd ~/blueprint-modular
-          git fetch origin
-          git reset --hard origin/master  # reset --hard : prod doit refléter origin/master exactement, jamais avoir de commits locaux (cf. incident 04/06/2026 côté maker)
+
+          if [ "$CONFIRM_DEPLOY" != "true" ]; then
+            echo "Déploiement refusé : confirmation explicite absente." >&2
+            exit 1
+          fi
+          if [[ ! "$DEPLOY_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+            echo "Déploiement refusé : commit_sha doit être un SHA Git complet en minuscules." >&2
+            exit 1
+          fi
+
+          git fetch origin master
+          REMOTE_MASTER_SHA=$(git rev-parse refs/remotes/origin/master)
+          if [ "$DEPLOY_SHA" != "$REMOTE_MASTER_SHA" ]; then
+            echo "Déploiement refusé : la révision demandée n'est plus la tête de master." >&2
+            exit 1
+          fi
+          git cat-file -e "${DEPLOY_SHA}^{commit}"
+          git reset --hard "$DEPLOY_SHA"
+
           ./deploy/sauvegarde-avant-migration.sh
           chmod +x deploy/deploy-from-git.sh
-          ./deploy/deploy-from-git.sh
+          BPM_DEPLOY_EXACT_SHA="$DEPLOY_SHA" ./deploy/deploy-from-git.sh
