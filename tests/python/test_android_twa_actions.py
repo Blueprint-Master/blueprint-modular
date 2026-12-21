@@ -14,6 +14,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github" / "workflows" / "android-twa.yml"
 FIXTURE = ROOT / "tests" / "fixtures" / "android-twa-actions-81.json"
+# Blob IDs are audit evidence; only the full commit SHAs execute in the workflow.
 
 
 class AndroidTwaActionsTest(unittest.TestCase):
