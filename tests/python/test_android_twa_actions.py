@@ -1,4 +1,7 @@
-"""Lock the Android/TWA build boundary to reviewed action source identities.\n\nThe fixture records both the resolved commit and reviewed action.yml blob.\n"""
+"""Lock the Android/TWA build boundary to reviewed action source identities.
+
+The fixture records both the resolved commit and reviewed action.yml blob.
+"""
 
 from __future__ import annotations
 
