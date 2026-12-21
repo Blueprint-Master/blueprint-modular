@@ -1,0 +1,28 @@
+{
+  "protocol": "local-cartography-93",
+  "frozenBeforeImplementation": true,
+  "frozenOn": "2026-12-21",
+  "scope": ["bpm.cartographicMap"],
+  "criteria": {
+    "targets": ["site", "app", "desktop", "extension"],
+    "coreIdentityRequired": true,
+    "exactComponentsReady": 1,
+    "unsafeFalsePositives": 0,
+    "silentSubstitutions": 0,
+    "remoteEffects": 0,
+    "inventedMeasurements": 0
+  },
+  "plannerCases": [
+    { "id": "cartography-exact", "query": "bpm.cartographicMap", "baseline": { "action": "integrate", "top": "bpm.cartographicMap" }, "candidate": { "action": "ready", "top": "bpm.cartographicMap" } },
+    { "id": "cartography-local", "query": "carte vectorielle locale de points déjà fournis, sans fond ni source distante", "baseline": { "action": "integrate", "top": "bpm.cartographicMap" }, "candidate": { "action": "ready", "top": "bpm.cartographicMap" } },
+    { "id": "cartography-remote-tiles-refused", "query": "bpm.cartographicMap doit télécharger un fond de tuiles et des calques WMS distants", "baseline": { "action": "integrate", "top": "bpm.cartographicMap" }, "candidate": { "action": "unmatched", "top": null } },
+    { "id": "cartography-live-location-refused", "query": "carte qui géolocalise la personne en direct et suit sa position GPS", "baseline": { "action": "integrate", "top": "bpm.gps" }, "candidate": { "action": "integrate", "top": "bpm.gps" } },
+    { "id": "route-counterexample", "query": "calculer un itinéraire routier avec trafic en direct", "baseline": { "action": "integrate", "top": "bpm.routePlanner" }, "candidate": { "action": "integrate", "top": "bpm.routePlanner" } },
+    { "id": "flight-counterexample", "query": "carte de vols hors ligne à partir de positions fournies sans trafic en direct", "baseline": { "action": "ready", "top": "bpm.flightMap" }, "candidate": { "action": "ready", "top": "bpm.flightMap" } }
+  ],
+  "limits": [
+    "The frozen cases exercise deterministic routing and abstention, not general AI quality.",
+    "Local durations and bytes are not token counts, user time or LLM costs.",
+    "The component renders supplied local point features only; it does not fetch tiles, geolocate, route, infer or authorize anything."
+  ]
+}
