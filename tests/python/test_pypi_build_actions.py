@@ -1,8 +1,7 @@
 import json
 import re
+import unittest
 from pathlib import Path
-
-import pytest
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -19,35 +18,50 @@ def _build_job() -> str:
     return workflow.split("\n  pypi-publish:", 1)[0]
 
 
-def test_protocol_is_frozen_and_records_official_evidence() -> None:
+class PypiBuildActionsTest(unittest.TestCase):
     protocol = _protocol()
-    assert protocol["frozenBeforeImplementation"] is True
-    assert len(protocol["actions"]) == 3
-    for action in protocol["actions"]:
-        assert re.fullmatch(r"[0-9a-f]{40}", action["commit"])
-        assert re.fullmatch(r"[0-9a-f]{40}", action["actionBlob"])
-        assert action["commitUrl"].endswith(f"/commit/{action['commit']}")
 
+    def test_protocol_is_frozen_and_records_official_evidence(self) -> None:
+        self.assertIs(self.protocol["frozenBeforeImplementation"], True)
+        self.assertEqual(len(self.protocol["actions"]), 3)
+        for action in self.protocol["actions"]:
+            with self.subTest(action=action["name"]):
+                self.assertRegex(action["commit"], r"^[0-9a-f]{40}$")
+                self.assertRegex(action["actionBlob"], r"^[0-9a-f]{40}$")
+                self.assertTrue(action["commitUrl"].endswith(f"/commit/{action['commit']}"))
 
-@pytest.mark.parametrize("action", _protocol()["actions"], ids=lambda item: item["name"])
-def test_build_action_is_pinned_to_reviewed_commit(action: dict) -> None:
-    build = _build_job()
-    assert f"uses: {action['name']}@{action['commit']}" in build
-    assert f"{action['name']}@{action['previousRef']}" not in build
+    def _assert_action_is_pinned(self, name: str) -> None:
+        action = next(item for item in self.protocol["actions"] if item["name"] == name)
+        build = _build_job()
+        self.assertIn(f"uses: {action['name']}@{action['commit']}", build)
+        self.assertNotIn(f"{action['name']}@{action['previousRef']}", build)
 
+    def test_checkout_is_pinned_to_reviewed_commit(self) -> None:
+        self._assert_action_is_pinned("actions/checkout")
 
-def test_build_runtime_inputs_are_unchanged() -> None:
-    build = _build_job()
-    preserved = _protocol()["preservedInputs"]
-    assert f"python-version: '{preserved['python-version']}'" in build
-    assert f"node-version: '{preserved['node-version']}'" in build
+    def test_setup_python_is_pinned_to_reviewed_commit(self) -> None:
+        self._assert_action_is_pinned("actions/setup-python")
 
+    def test_setup_node_is_pinned_to_reviewed_commit(self) -> None:
+        self._assert_action_is_pinned("actions/setup-node")
 
-def test_build_steps_and_publisher_boundary_are_preserved() -> None:
-    workflow = WORKFLOW.read_text(encoding="utf-8")
-    build = _build_job()
-    assert "run: python scripts/verify-pypi-release-ref.py \"$GITHUB_REF\"" in build
-    assert "run: bash scripts/build-python-runtime.sh" in build
-    assert "run: python scripts/package-python-wheel.py dist --release --check-reproducible" in build
-    assert "permissions:\n      id-token: write" in workflow
-    assert "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086" in workflow
+    def test_build_runtime_inputs_are_unchanged(self) -> None:
+        build = _build_job()
+        preserved = self.protocol["preservedInputs"]
+        self.assertIn(f"python-version: '{preserved['python-version']}'", build)
+        self.assertIn(f"node-version: '{preserved['node-version']}'", build)
+
+    def test_build_steps_and_publisher_boundary_are_preserved(self) -> None:
+        workflow = WORKFLOW.read_text(encoding="utf-8")
+        build = _build_job()
+        self.assertIn('run: python scripts/verify-pypi-release-ref.py "$GITHUB_REF"', build)
+        self.assertIn("run: bash scripts/build-python-runtime.sh", build)
+        self.assertIn(
+            "run: python scripts/package-python-wheel.py dist --release --check-reproducible",
+            build,
+        )
+        self.assertIn("permissions:\n      id-token: write", workflow)
+        self.assertIn(
+            "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086",
+            workflow,
+        )
