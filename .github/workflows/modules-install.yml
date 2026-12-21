@@ -37,11 +37,11 @@ jobs:
           - 3306/tcp
         options: --health-cmd="mysqladmin ping -h 127.0.0.1" --health-interval=5s --health-timeout=5s --health-retries=20
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.3.0 + backport #2524
         with:
           # Qualify the exact candidate archive; keep the existing checkout for all other callers.
           ref: ${{ (github.base_ref == 'codex/qualification-chart-0a097121' || github.base_ref == 'codex/qualification-exports-0a097121' || github.base_ref == 'codex/qualification-gaps-c02850db' || github.base_ref == 'codex/qualification-signs-8e499a47' || github.base_ref == 'codex/qualification-scale-bbf646f9') && github.event.pull_request.head.sha || github.sha }}
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
       - name: Package and extract outside the repository
@@ -99,7 +99,7 @@ jobs:
           npm install --prefix "$consumer" --ignore-scripts --no-audit --no-fund --legacy-peer-deps "$RUNNER_TEMP/release/"*.tgz
           cp scripts/verify-packed-modules.mjs "$consumer/check.mjs"
           node "$consumer/check.mjs"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: blueprint-modules-${{ github.sha }}
           path: |
