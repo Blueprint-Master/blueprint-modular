@@ -1,7 +1,7 @@
 name: Newsletter publication dates on the installed archive
 on:
   pull_request:
-    branches: [codex/qualification-modular-4405e6f0]
+    branches: [master, codex/qualification-modular-4405e6f0]
     paths:
       - 'app/(app)/modules/newsletter/**'
       - 'scripts/verify-newsletter-publication.py'
@@ -19,17 +19,21 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: '1'
       EXPECTED_SHA: ${{ matrix.candidate && github.event.pull_request.head.sha || github.event.pull_request.base.sha }}
+      BASELINE_SHA: ${{ github.event.pull_request.base.sha }}
+      HISTORICAL_BASES: '4405e6f0e2fce5e046e028ab6942e52e79e1c5c4'
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out the regression oracle from the proposed commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - name: Check out the version to install
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ env.EXPECTED_SHA }}
           path: source
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
       - name: Build the standalone from the exact archive
@@ -65,16 +69,17 @@ jobs:
             sleep 1
           done
           cmd=("$RUNNER_TEMP/browser/bin/python" scripts/verify-newsletter-publication.py "$origin" "$(command -v google-chrome)")
-          if [[ "$CANDIDATE" == "false" ]]; then
+          if [[ "$CANDIDATE" == "false" && " $HISTORICAL_BASES " == *" $BASELINE_SHA "* ]]; then
             if "${cmd[@]}" >"$RUNNER_TEMP/red.log" 2>&1; then exit 1; fi
             grep -F "AssertionError: 01/11/2026" "$RUNNER_TEMP/red.log"
             "${cmd[@]}" --baseline
           else
             "${cmd[@]}"
           fi
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: matrix.candidate
         with:
           name: newsletter-${{ env.EXPECTED_SHA }}
           path: ${{ runner.temp }}/release/blueprint-modules-v*.zip
           if-no-files-found: error
+

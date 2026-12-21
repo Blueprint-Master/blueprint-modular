@@ -19,11 +19,26 @@ APP_PM2_NAME="blueprint-app"
 
 echo "==> Déploiement Blueprint Modular depuis Git"
 
-# Clone ou pull
+# Clone ou mise à jour. Le workflow manuel fournit BPM_DEPLOY_EXACT_SHA après
+# avoir vérifié que cette révision est la tête de origin/master. Dans ce cas,
+# aucun pull mutable ne doit pouvoir changer le code entre validation et build.
 if [ -d "$REPO_DIR/.git" ]; then
-  echo "--> Mise à jour du repo dans $REPO_DIR..."
+  echo "--> Vérification du repo dans $REPO_DIR..."
   cd "$REPO_DIR"
-  git pull
+  if [ -n "${BPM_DEPLOY_EXACT_SHA:-}" ]; then
+    if [[ ! "$BPM_DEPLOY_EXACT_SHA" =~ ^[0-9a-f]{40}$ ]]; then
+      echo "ERREUR — BPM_DEPLOY_EXACT_SHA doit être un SHA Git complet en minuscules." >&2
+      exit 1
+    fi
+    ACTUAL_SHA=$(git rev-parse HEAD)
+    if [ "$ACTUAL_SHA" != "$BPM_DEPLOY_EXACT_SHA" ]; then
+      echo "ERREUR — HEAD ($ACTUAL_SHA) diffère de la révision validée ($BPM_DEPLOY_EXACT_SHA)." >&2
+      exit 1
+    fi
+    echo "    Révision exacte validée : $ACTUAL_SHA"
+  else
+    git pull
+  fi
 else
   echo "--> Clonage du repo dans $REPO_DIR..."
   mkdir -p "$(dirname "$REPO_DIR")"
@@ -142,3 +157,5 @@ echo "     vitrine (/), docs (/docs), composants, modules, MCP — via nginx"
 echo "     (app./blueprint-modular.com et www → http://localhost:3000)."
 echo "   Pour Nginx: sudo cp $REPO_DIR/deploy/nginx.conf /etc/nginx/sites-available/blueprint-modular"
 echo "   Puis:       sudo nginx -t && sudo systemctl reload nginx"
+
+

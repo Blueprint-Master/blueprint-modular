@@ -1,7 +1,7 @@
 name: Wiki list on the installed archive
 on:
   pull_request:
-    branches: [codex/qualification-wiki-4405e6f0]
+    branches: [master, codex/qualification-wiki-4405e6f0]
     paths:
       - 'app/(app)/modules/wiki/**'
       - 'scripts/verify-wiki-list.py'
@@ -18,18 +18,22 @@ jobs:
         mode: [baseline, candidate]
     env:
       MODULAR_EXPECTED_SHA: ${{ matrix.mode == 'candidate' && github.event.pull_request.head.sha || github.event.pull_request.base.sha }}
+      BASELINE_SHA: ${{ github.event.pull_request.base.sha }}
+      HISTORICAL_BASES: 'fd84931d9e0ed0f2266052e247471749cedfa4ba'
       NEXT_TELEMETRY_DISABLED: '1'
     steps:
-      - uses: actions/checkout@v4
+      - name: Check out the regression oracle from the proposed commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
-      - uses: actions/checkout@v4
+      - name: Check out the version to install
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ env.MODULAR_EXPECTED_SHA }}
           path: source
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
       - name: Build the installed standalone and check the served version
@@ -52,8 +56,12 @@ jobs:
           set -euo pipefail
           python -m venv "$RUNNER_TEMP/wiki-browser"
           "$RUNNER_TEMP/wiki-browser/bin/pip" install playwright==1.56.0
-          MODULAR_TEST_CHROMIUM="$(command -v google-chrome)" "$RUNNER_TEMP/wiki-browser/bin/python" scripts/verify-wiki-list.py "$RUNNER_TEMP/install/application" "${{ matrix.mode }}"
-      - uses: actions/upload-artifact@v4
+          expectation=candidate
+          if [[ "${{ matrix.mode }}" == "baseline" && " $HISTORICAL_BASES " == *" $BASELINE_SHA "* ]]; then
+            expectation=baseline
+          fi
+          MODULAR_TEST_CHROMIUM="$(command -v google-chrome)" "$RUNNER_TEMP/wiki-browser/bin/python" scripts/verify-wiki-list.py "$RUNNER_TEMP/install/application" "$expectation"
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: matrix.mode == 'candidate'
         with:
           name: wiki-list-${{ env.MODULAR_EXPECTED_SHA }}
@@ -65,9 +73,10 @@ jobs:
         run: |
           set -euo pipefail
           tar --exclude='.env' --exclude='.env.*' -czf "$RUNNER_TEMP/wiki-standalone.tar.gz" BUILD-REVISION package.json .next/standalone
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: matrix.mode == 'candidate'
         with:
           name: wiki-standalone-${{ env.MODULAR_EXPECTED_SHA }}
           path: ${{ runner.temp }}/wiki-standalone.tar.gz
           if-no-files-found: error
+

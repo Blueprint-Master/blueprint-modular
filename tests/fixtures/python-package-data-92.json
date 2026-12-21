@@ -1,0 +1,35 @@
+{
+  "protocol": "python-package-data-92",
+  "frozenBeforeFix": true,
+  "baseline": {
+    "buildBackendWarnings": [
+      "bpm.frontend",
+      "bpm.frontend.src",
+      "bpm.static",
+      "bpm.static.assets"
+    ],
+    "wheelBuilds": true,
+    "payloadFiles": 38,
+    "frontendFiles": 10,
+    "staticFiles": 7
+  },
+  "candidate": {
+    "buildBackendWarnings": [],
+    "wheelBuilds": true,
+    "payloadMustMatchBaseline": true,
+    "installedImportMustWork": true
+  },
+  "requiredPaths": [
+    "bpm/frontend/index.html",
+    "bpm/frontend/package.json",
+    "bpm/frontend/src/main.tsx",
+    "bpm/static/index.html"
+  ],
+  "minimumAssetCount": 1,
+  "limits": {
+    "publication": false,
+    "pypiUpload": false,
+    "productionVerified": false
+  }
+}
+

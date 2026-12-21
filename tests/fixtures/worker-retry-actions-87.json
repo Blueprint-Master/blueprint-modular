@@ -1,0 +1,11 @@
+{
+  "workflow": ".github/workflows/worker-retry-qualification.yml",
+  "legacyBranch": "codex/qualification-exports-0a097121",
+  "historicalBase": "0a0971210666fb34bc8ada6b4864a6f4fe1cc5e7",
+  "actions": {
+    "checkout": "11d5960a326750d5838078e36cf38b85af677262",
+    "setupNode": "49933ea5288caeca8642d1e84afbd3f7d6820020",
+    "uploadArtifact": "ea165f8d65b6e75b540449e92b4886f43607fa02"
+  }
+}
+
