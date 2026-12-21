@@ -11,6 +11,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 WORKFLOW = ROOT / ".github" / "workflows" / "modules-install.yml"
 FIXTURE = ROOT / "tests" / "fixtures" / "modules-install-actions-82.json"
+# Blob IDs are audit evidence; only the full commit SHAs execute in the workflow.
 
 
 class ModulesInstallActionsTest(unittest.TestCase):
