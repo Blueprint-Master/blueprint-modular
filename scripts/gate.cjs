@@ -110,6 +110,15 @@ run("node scripts/generate-versions.mjs --check", {
   label: "versions.json vs sources",
 });
 
+// ── Step c quinquies: Studio runtime coverage ────────────────────────────────
+// The catalogue must not merely agree with its own release counter: all 188
+// Core references need one executable route on each of the four targets.
+step("Step c quinquies — Studio coverage (188/188, exact runtime routes)");
+run("node scripts/verify-studio-coverage.mjs", {
+  cwd: REPO_ROOT,
+  label: "verify-studio-coverage.mjs",
+});
+
 // ── Steps d + e: Vitest (smoke + prop snapshot) ───────────────────────────────
 step("Steps d+e — Smoke render + prop-surface snapshot (vitest)");
 run("npx vitest run gate/", { cwd: CORE_DIR, label: "vitest gate/" });
