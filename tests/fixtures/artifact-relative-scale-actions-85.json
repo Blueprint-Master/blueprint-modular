@@ -1,0 +1,37 @@
+{
+  "protocol": "artifact-relative-scale-actions-85",
+  "frozenBeforeImplementation": true,
+  "workflow": ".github/workflows/artifact-relative-scale.yml",
+  "baseBranch": "master",
+  "actions": [
+    {
+      "name": "actions/checkout",
+      "legacyRef": "v4",
+      "commit": "11d5960a326750d5838078e36cf38b85af677262",
+      "humanVersion": "v4.3.0 + backport #2524",
+      "actionBlob": "24e73e5a12126edc2adb9e5cd1bf245ce85bde56",
+      "expectedCount": 1
+    },
+    {
+      "name": "actions/setup-node",
+      "legacyRef": "v4",
+      "commit": "49933ea5288caeca8642d1e84afbd3f7d6820020",
+      "humanVersion": "v4.4.0",
+      "actionBlob": "ef58e69919a94e6a823d333159fad95e2720c896",
+      "expectedCount": 1
+    },
+    {
+      "name": "actions/upload-artifact",
+      "legacyRef": "v4",
+      "commit": "ea165f8d65b6e75b540449e92b4886f43607fa02",
+      "humanVersion": "v4.6.2",
+      "actionBlob": "2a0ecf19e8d0087dd2e5d1785dcf764811e79fae",
+      "expectedCount": 2
+    }
+  ],
+  "limits": [
+    "No arithmetic, interpretation, artifact or semantic behavior changes.",
+    "The baseline/candidate matrix and all five browser qualifications must remain present.",
+    "No merge, publication or deployment is authorised."
+  ]
+}
