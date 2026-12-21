@@ -1,0 +1,30 @@
+{
+  "lot": 78,
+  "date": "2026-12-20",
+  "frozenBeforeImplementation": true,
+  "scope": "pypi-release-artifact-upload",
+  "baseline": {
+    "reference": "actions/upload-artifact@v4",
+    "immutable": false,
+    "artifactName": "dist",
+    "artifactPath": "dist/*.whl",
+    "risk": "The moving major tag can change the bytes or metadata handed to the later OIDC-enabled publish job without a reviewed Modular diff."
+  },
+  "candidate": {
+    "reference": "actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02",
+    "release": "v4.6.2",
+    "upstreamActionBlob": "2a0ecf19e8d0087dd2e5d1785dcf764811e79fae",
+    "repository": "actions/upload-artifact"
+  },
+  "criteria": [
+    "The PyPI build job contains no moving upload-artifact reference.",
+    "The selected action reference is a full 40-character commit SHA read from the official repository.",
+    "The artifact name and wheel path remain unchanged.",
+    "A readable release comment remains adjacent to the immutable reference."
+  ],
+  "limits": [
+    "The publication job is not executed by this protocol.",
+    "This protocol pins the action that transfers the qualified wheel; it does not claim that every build action is pinned.",
+    "No tag, package publication, merge or deployment is authorised."
+  ]
+}

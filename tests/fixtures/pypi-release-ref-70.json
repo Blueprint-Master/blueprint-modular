@@ -1,0 +1,46 @@
+{
+  "protocol": "pypi-release-ref-70",
+  "frozenBeforeImplementation": true,
+  "purpose": "Empêcher qu'un tag v* publie sur PyPI une version différente de celle qu'il annonce.",
+  "cases": [
+    {
+      "id": "exact-tag",
+      "ref": "refs/tags/v0.1.55",
+      "projectVersion": "0.1.55",
+      "runtimeVersion": "0.1.55",
+      "accepted": true
+    },
+    {
+      "id": "tag-ahead-of-package",
+      "ref": "refs/tags/v0.1.56",
+      "projectVersion": "0.1.55",
+      "runtimeVersion": "0.1.55",
+      "accepted": false
+    },
+    {
+      "id": "runtime-drift",
+      "ref": "refs/tags/v0.1.55",
+      "projectVersion": "0.1.55",
+      "runtimeVersion": "0.1.54",
+      "accepted": false
+    },
+    {
+      "id": "branch-ref",
+      "ref": "refs/heads/master",
+      "projectVersion": "0.1.55",
+      "runtimeVersion": "0.1.55",
+      "accepted": false
+    },
+    {
+      "id": "loose-prefix",
+      "ref": "refs/tags/release-v0.1.55",
+      "projectVersion": "0.1.55",
+      "runtimeVersion": "0.1.55",
+      "accepted": false
+    }
+  ],
+  "limitations": [
+    "Le protocole vérifie l'identité de version et la forme de la référence, pas l'autorisation de publier.",
+    "Aucune publication PyPI, création de tag ou modification d'accès n'est effectuée."
+  ]
+}

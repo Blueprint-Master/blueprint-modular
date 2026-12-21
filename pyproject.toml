@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=61.0"]
+requires = ["setuptools==82.0.1"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -31,6 +31,12 @@ bpm = "bpm.cli:main"
 [project.urls]
 Homepage = "https://blueprint-modular.com"
 Documentation = "https://docs.blueprint-modular.com"
+
+[tool.setuptools]
+# Every non-Python runtime file is enumerated below. Disabling setuptools'
+# implicit data discovery keeps frontend/static directories as data instead of
+# ambiguously treating them as namespace packages during wheel builds.
+include-package-data = false
 
 [tool.setuptools.packages.find]
 where = ["."]
