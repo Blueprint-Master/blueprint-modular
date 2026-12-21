@@ -10,15 +10,16 @@ Pour construire depuis un checkout Git, exécuter `bash scripts/build-python-run
 ## Option 1 : Trusted Publishing (en place, sans token)
 
 1. **Sur PyPI** : section **Publishing** → Trusted publisher configuré avec :
-   - **Owner :** `Blueprint-Modular` (ou le propriétaire du dépôt GitHub)
+   - **Owner :** `Blueprint-Master`
    - **Repository name :** `blueprint-modular`
    - **Workflow name :** `workflow.yml`
    - **Environment name (optional) :** laisser vide ou `pypi` (le workflow n’utilise pas d’environnement GitHub)
 
-2. **Publier une nouvelle version** : incrémenter la version (voir ci-dessous), commit, puis pousser un tag `v*`. Le workflow `.github/workflows/workflow.yml` build et envoie sur PyPI.
+2. **Publier une nouvelle version** : incrémenter la version (voir ci-dessous), commit, puis pousser le tag qui porte **exactement** la même version. Le workflow `.github/workflows/workflow.yml` refuse un tag différent de `pyproject.toml` ou de `bpm.__version__`, puis build et envoie sur PyPI.
    ```bash
-   git tag v0.1.4
-   git push origin v0.1.4
+   python scripts/verify-pypi-release-ref.py refs/tags/v0.1.56
+   git tag v0.1.56
+   git push origin v0.1.56
    ```
 
 ## Option 2 : Publication manuelle (token)
@@ -70,18 +71,20 @@ Page du projet : https://pypi.org/project/blueprint-modular/
 
 ## Mise à jour de version
 
-1. Modifier la version dans :
-   - `pyproject.toml` : `version = "0.1.11"`
-   - `bpm/__init__.py` : `__version__ = "0.1.11"`
-   - `bpm/cli.py` : utilise `__version__` de `bpm`, pas de doublon
+1. Modifier `pyproject.toml`, source de vérité Python, puis propager et vérifier :
+   ```bash
+   node scripts/sync-version.js
+   python scripts/verify-pypi-release-ref.py refs/tags/v0.1.56
+   ```
+   `bpm/__init__.py` est dérivé par le script ; `bpm/cli.py` utilise cette version sans doublon.
 
 2. Commit + push, puis créer et pousser le tag (publication automatique via le workflow) :
    ```bash
-   git add pyproject.toml bpm/__init__.py
-   git commit -m "chore: version 0.1.11"
+   git add pyproject.toml bpm/__init__.py lib/generated/versions.json
+   git commit -m "chore: version 0.1.56"
    git push origin master
-   git tag v0.1.11
-   git push origin v0.1.11
+   git tag v0.1.56
+   git push origin v0.1.56
    ```
 
 PyPI n'accepte pas d'écraser une version existante : toujours incrémenter avant de re-publier.

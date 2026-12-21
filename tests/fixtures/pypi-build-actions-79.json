@@ -1,0 +1,41 @@
+{
+  "protocol": "pypi-build-actions-79",
+  "frozenBeforeImplementation": true,
+  "scope": ".github/workflows/workflow.yml build job only",
+  "actions": [
+    {
+      "name": "actions/checkout",
+      "previousRef": "v4",
+      "release": "v4 (4.3.0 line, backport #2524)",
+      "commit": "11d5960a326750d5838078e36cf38b85af677262",
+      "actionBlob": "24e73e5a12126edc2adb9e5cd1bf245ce85bde56",
+      "commitUrl": "https://github.com/actions/checkout/commit/11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "name": "actions/setup-python",
+      "previousRef": "v5",
+      "release": "v5.6.0",
+      "commit": "a26af69be951a213d495a4c3e4e4022e16d87065",
+      "actionBlob": "efa8de904209196588db1453bdb44079b3c393d7",
+      "commitUrl": "https://github.com/actions/setup-python/commit/a26af69be951a213d495a4c3e4e4022e16d87065"
+    },
+    {
+      "name": "actions/setup-node",
+      "previousRef": "v4",
+      "release": "v4.4.0",
+      "commit": "49933ea5288caeca8642d1e84afbd3f7d6820020",
+      "actionBlob": "ef58e69919a94e6a823d333159fad95e2720c896",
+      "commitUrl": "https://github.com/actions/setup-node/commit/49933ea5288caeca8642d1e84afbd3f7d6820020"
+    }
+  ],
+  "preservedInputs": {
+    "python-version": "3.11",
+    "node-version": "22"
+  },
+  "criteria": {
+    "mobileRefsInBuildJob": 0,
+    "changedBuildSteps": 0,
+    "changedPermissions": 0,
+    "publicationExecuted": false
+  }
+}
