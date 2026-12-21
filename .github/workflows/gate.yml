@@ -1,4 +1,5 @@
-# Convergence gate — runs `npm run gate` on every PR targeting master.
+# Convergence gate — runs `npm run gate` on every pull request, including
+# stacked reviews whose base is another candidate branch.
 # The gate (scripts/gate.cjs) is self-contained: it installs the packages/core
 # deps and minimal React types itself (with --ignore-scripts to skip the root
 # prisma postinstall), then chains tsc → vite build → doc-sync → vitest.
@@ -8,10 +9,6 @@ name: Convergence gate
 
 on:
   pull_request:
-    branches:
-      - master
-      - codex/modules-metier-fiabilite
-      - codex/modules-validation-distribution
   # Déclenchement explicite sur une branche : nécessaire pour les branches
   # poussées par un agent avec GITHUB_TOKEN — GitHub ne déclenche AUCUN
   # workflow sur ces pushes (garde anti-récursion), mais workflow_dispatch
