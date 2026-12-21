@@ -93,7 +93,10 @@ def verify(browser, host, names):
                 map_view = component.locator(".leaflet-container")
                 map_view.wait_for()
                 assert map_view.locator("img.leaflet-tile").count() == 0
-                assert component.get_by_role("link").count() == 0
+                # Leaflet keeps its own attribution link even without a base
+                # layer. The contract forbids links contributed by supplied
+                # cartographic sources, not the renderer's attribution.
+                assert component.locator('[aria-label="Sources cartographiques"] a').count() == 0
                 choices = component.get_by_role("combobox", name="Explorer les objets visibles")
                 labels = choices.locator("option").all_text_contents()
                 assert len(labels) == 4 and labels[1:] == [
