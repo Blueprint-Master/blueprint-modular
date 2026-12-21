@@ -20,12 +20,12 @@ jobs:
       matrix:
         revision: [baseline, candidate]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.3.0 + backport #2524
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
       - name: Build, extract and identify the precise archive
@@ -69,7 +69,7 @@ jobs:
       - name: Check existing chart label precision
         run: |
           "$RUNNER_TEMP/qa/bin/python" scripts/verify-artifact-chart-values.py "$RUNNER_TEMP/unpacked/application" --chrome "$(command -v google-chrome)"
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: relative-scale-${{ matrix.revision }}-${{ github.event.pull_request.head.sha }}
           path: ${{ runner.temp }}/dist/blueprint-modules-v*.zip
@@ -89,7 +89,7 @@ jobs:
       - name: Preserve the exact standalone build
         working-directory: ${{ runner.temp }}/unpacked/application
         run: tar --exclude='.env' --exclude='.env.*' -czf "$RUNNER_TEMP/standalone.tar.gz" BUILD-REVISION package.json .next/standalone
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: relative-scale-standalone-${{ matrix.revision }}-${{ github.event.pull_request.head.sha }}
           path: ${{ runner.temp }}/standalone.tar.gz
