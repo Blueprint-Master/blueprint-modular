@@ -1,0 +1,61 @@
+{
+  "actions": {
+    "checkout": "11d5960a326750d5838078e36cf38b85af677262",
+    "setupNode": "49933ea5288caeca8642d1e84afbd3f7d6820020",
+    "uploadArtifact": "ea165f8d65b6e75b540449e92b4886f43607fa02"
+  },
+  "workflows": [
+    {
+      "path": ".github/workflows/artifact-chart-values.yml",
+      "legacyBranch": "codex/qualification-chart-0a097121",
+      "historicalBases": [
+        "0a0971210666fb34bc8ada6b4864a6f4fe1cc5e7"
+      ],
+      "uploadCount": 2,
+      "evidence": [
+        "verify-artifact-chart-values.py",
+        "verify-wiki-list.py",
+        "verify-artifact-neutral-band.py"
+      ]
+    },
+    {
+      "path": ".github/workflows/artifact-gap-signs.yml",
+      "legacyBranch": "codex/qualification-signs-8e499a47",
+      "historicalBases": [
+        "8e499a47634c1eb5f6a9d2b629fe0a8a1b38ed04",
+        "a48853fa7207c40ee94aa30046f323d7fec16a76"
+      ],
+      "uploadCount": 2,
+      "evidence": [
+        "verify-artifact-gap-signs.py",
+        "verify-artifact-small-gaps.py",
+        "verify-artifact-chart-values.py"
+      ]
+    },
+    {
+      "path": ".github/workflows/artifact-neutral-band.yml",
+      "legacyBranch": "codex/qualification-modular-4405e6f0",
+      "historicalBases": [
+        "4405e6f0e2fce5e046e028ab6942e52e79e1c5c4"
+      ],
+      "uploadCount": 1,
+      "evidence": [
+        "verify-artifact-neutral-band.py"
+      ]
+    },
+    {
+      "path": ".github/workflows/artifact-small-gaps.yml",
+      "legacyBranch": "codex/qualification-gaps-c02850db",
+      "historicalBases": [
+        "0a0971210666fb34bc8ada6b4864a6f4fe1cc5e7",
+        "c02850db41f6b6d41acbcabc5fcceb9df3f34f0b",
+        "8e499a47634c1eb5f6a9d2b629fe0a8a1b38ed04"
+      ],
+      "uploadCount": 2,
+      "evidence": [
+        "verify-artifact-small-gaps.py",
+        "verify-artifact-chart-values.py"
+      ]
+    }
+  ]
+}
