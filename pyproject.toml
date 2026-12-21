@@ -32,6 +32,12 @@ bpm = "bpm.cli:main"
 Homepage = "https://blueprint-modular.com"
 Documentation = "https://docs.blueprint-modular.com"
 
+[tool.setuptools]
+# Frontend and static directories are package data, not Python namespace
+# packages.  Keep discovery explicit so future setuptools releases do not
+# silently change whether these runtime assets are shipped.
+include-package-data = false
+
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["bpm*"]
