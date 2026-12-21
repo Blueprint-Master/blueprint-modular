@@ -1,7 +1,7 @@
 name: Chart values on the installed archive
 on:
   pull_request:
-    branches: [codex/qualification-chart-0a097121]
+    branches: [master, codex/qualification-chart-0a097121]
     paths:
       - 'packages/core/bin/Dashboard.tsx'
       - 'scripts/verify-artifact-chart-values.py'
@@ -17,12 +17,12 @@ jobs:
       matrix:
         revision: [baseline, candidate]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.3.0 + backport #2524
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
       - name: Build, extract and identify the precise archive
@@ -45,14 +45,16 @@ jobs:
       - name: Compare chart values in static and mounted HTML against the exact input
         env:
           VARIANT: ${{ matrix.revision }}
+          BASELINE: ${{ github.event.pull_request.base.sha }}
+          HISTORICAL_BASES: "0a0971210666fb34bc8ada6b4864a6f4fe1cc5e7"
         run: |
           python -m venv "$RUNNER_TEMP/qa"
           "$RUNNER_TEMP/qa/bin/pip" install --quiet 'playwright==1.56.0'
           args=()
-          if [[ "$VARIANT" == baseline ]]; then args+=(--baseline); fi
+          if [[ "$VARIANT" == baseline && " $HISTORICAL_BASES " == *" $BASELINE "* ]]; then args+=(--baseline); fi
           "$RUNNER_TEMP/qa/bin/python" scripts/verify-artifact-chart-values.py "$RUNNER_TEMP/unpacked/application" --chrome "$(command -v google-chrome)" "${args[@]}"
       - if: matrix.revision == 'candidate'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: artifact-chart-values-${{ github.event.pull_request.head.sha }}
           path: ${{ runner.temp }}/dist/blueprint-modules-v*.zip
@@ -77,7 +79,7 @@ jobs:
       - name: Preserve the installed build for local preproduction
         working-directory: ${{ runner.temp }}/unpacked/application
         run: tar --exclude='.env' --exclude='.env.*' -czf "$RUNNER_TEMP/standalone.tar.gz" BUILD-REVISION package.json .next/standalone
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: standalone-${{ matrix.revision }}-${{ matrix.revision == 'candidate' && github.event.pull_request.head.sha || github.event.pull_request.base.sha }}
           path: ${{ runner.temp }}/standalone.tar.gz
