@@ -1,0 +1,33 @@
+{
+  "workflow": ".github/workflows/publish-core.yml",
+  "privilegedPermission": "id-token: write",
+  "actions": [
+    {
+      "name": "actions/checkout",
+      "legacyRef": "v4",
+      "commit": "11d5960a326750d5838078e36cf38b85af677262",
+      "humanVersion": "v4.3.0 + backport #2524",
+      "actionBlob": "24e73e5a12126edc2adb9e5cd1bf245ce85bde56",
+      "commitUrl": "https://github.com/actions/checkout/commit/11d5960a326750d5838078e36cf38b85af677262"
+    },
+    {
+      "name": "actions/setup-node",
+      "legacyRef": "v4",
+      "commit": "49933ea5288caeca8642d1e84afbd3f7d6820020",
+      "humanVersion": "v4.4.0",
+      "actionBlob": "ef58e69919a94e6a823d333159fad95e2720c896",
+      "commitUrl": "https://github.com/actions/setup-node/commit/49933ea5288caeca8642d1e84afbd3f7d6820020"
+    }
+  ],
+  "preservedInputs": {
+    "checkout": {
+      "ref": "${{ inputs.source_commit }}",
+      "fetch-depth": 0,
+      "persist-credentials": false
+    },
+    "setup-node": {
+      "node-version": "24",
+      "registry-url": "https://registry.npmjs.org"
+    }
+  }
+}
