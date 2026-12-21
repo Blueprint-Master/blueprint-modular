@@ -1,0 +1,21 @@
+{
+  "protocol": "android-apk-contract-91",
+  "registeredBeforeCorrection": true,
+  "baselineCommit": "79b1d0281cd6f5dec54d5e7311bafe332be5314a",
+  "scope": "qualification CI du binaire APK, sans signature, installation, publication ni test materiel",
+  "criteria": [
+    "chaque APK produit est lu par la qualification executable",
+    "paquet, versionName et versionCode correspondent au manifeste revu",
+    "launchUrl et chaque additionalTrustedOrigins correspondent au manifeste revu",
+    "un APK signe doit porter une empreinte presente dans assetlinks.json",
+    "un APK non signe n'est accepte qu'avec --allow-unsigned et reste declare non livrable",
+    "les sorties n'attestent ni production ni test materiel"
+  ],
+  "negativeCases": [
+    "identite APK divergente",
+    "URL de lancement divergente",
+    "origine de confiance absente",
+    "certificat signe divergent",
+    "APK non signe sans derogation explicite"
+  ]
+}

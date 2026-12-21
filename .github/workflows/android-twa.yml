@@ -6,7 +6,7 @@
 # Signature : posée seulement si les trois secrets ANDROID_KEYSTORE_B64 (keystore
 # en base64), ANDROID_KEYSTORE_PASSWORD et ANDROID_KEY_PASSWORD existent. Sans eux
 # l'artefact est un APK NON SIGNÉ, à signer hors CI avec la clé de release : la clé
-# ne doit jamais changer (mises à jour + Digital Asset Links, cf. public/.well-known/assetlinks.json).
+# ne doit jamais changer (mises a jour + Digital Asset Links, cf. public/.well-known/assetlinks.json).
 name: APK Android (TWA)
 
 on:
@@ -62,15 +62,14 @@ jobs:
           TWA_OUT_DIR: ${{ runner.temp }}/apk
         run: bash android/build-twa.sh
 
-      - name: Vérifier l'APK (paquet, versions, taille)
+      - name: Vérifier l'APK (identité, URL, confiance, alignement)
         run: |
-          AAPT2="$ANDROID_HOME/build-tools/36.1.0/aapt2"
-          APKSIGNER="$ANDROID_HOME/build-tools/36.1.0/apksigner"
+          set -euo pipefail
+          BUILD_TOOLS="$ANDROID_HOME/build-tools/36.1.0"
           for apk in "$RUNNER_TEMP"/apk/*.apk; do
             echo "== $apk ($(stat -c %s "$apk") octets)"
-            "$AAPT2" dump badging "$apk" | grep -E "^(package|sdkVersion|targetSdkVersion|application-label|launchable-activity)"
-            "$ANDROID_HOME/build-tools/36.1.0/zipalign" -c -P 16 -v 4 "$apk" | tail -1
-            "$APKSIGNER" verify --print-certs "$apk" || echo "(APK non signé : à signer hors CI)"
+            ANDROID_BUILD_TOOLS="$BUILD_TOOLS" node scripts/check-studio-android.mjs "$apk" --allow-unsigned
+            "$BUILD_TOOLS/zipalign" -c -P 16 -v 4 "$apk" | tail -1
           done
 
       - name: Publier l'APK
