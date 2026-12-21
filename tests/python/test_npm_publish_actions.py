@@ -1,3 +1,5 @@
+"""Lock the privileged npm workflow to reviewed action source identities."""
+
 from __future__ import annotations
 
 import json
