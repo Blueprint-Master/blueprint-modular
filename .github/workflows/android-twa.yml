@@ -6,7 +6,8 @@
 # Signature : posée seulement si les trois secrets ANDROID_KEYSTORE_B64 (keystore
 # en base64), ANDROID_KEYSTORE_PASSWORD et ANDROID_KEY_PASSWORD existent. Sans eux
 # l'artefact est un APK NON SIGNÉ, à signer hors CI avec la clé de release : la clé
-# ne doit jamais changer (mises a jour + Digital Asset Links, cf. public/.well-known/assetlinks.json).
+# ne doit jamais changer (mises à jour + Digital Asset Links, cf. public/.well-known/assetlinks.json).
+# Le contrôle de chaque binaire est porté par scripts/check-studio-android.mjs.
 name: APK Android (TWA)
 
 on:
