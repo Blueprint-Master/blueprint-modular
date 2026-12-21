@@ -1,0 +1,34 @@
+{
+  "protocol": "python-package-data-73",
+  "purpose": "Supprimer l'ambiguïté setuptools sans perdre ni ajouter de fichiers au wheel Python.",
+  "frozenBeforeImplementation": true,
+  "baseline": {
+    "command": "python -m pip wheel . --no-deps --wheel-dir <temp> -v",
+    "warningCount": 4,
+    "warningPackages": [
+      "bpm.frontend",
+      "bpm.frontend.src",
+      "bpm.static",
+      "bpm.static.assets"
+    ],
+    "wheelEntryCount": 45,
+    "frontendSourceEntryCount": 5,
+    "staticEntryCount": 7,
+    "nodeModulesEntryCount": 0
+  },
+  "candidateCriteria": {
+    "setuptoolsIncludePackageData": false,
+    "warningCount": 0,
+    "preserveAllBaselineMembers": true,
+    "exclude": [
+      "bpm/frontend/node_modules/",
+      "__pycache__/",
+      ".pyc"
+    ],
+    "repeatedCandidateWheelsMustMatchByteForByte": true
+  },
+  "limits": [
+    "Le protocole vérifie le contrat d'empaquetage local, pas une publication PyPI.",
+    "Le nombre de ressources statiques peut augmenter après une reconstruction du frontend ; l'égalité porte alors sur les sources reconstruites du même commit."
+  ]
+}

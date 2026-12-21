@@ -28,7 +28,7 @@ Utiliser des données fictives. Pour transmettre les fiches, copier ou télécha
 
 Le bouton Essayer un exemple permet de tester tout ce parcours sans assistant. Pour insérer un groupe dans le projet courant, ouvrir Bibliothèque puis Assemblages. Les six ensembles sont également accessibles par la commande `node modular.mjs recipes` et l’outil MCP `list_recipes`.
 
-Le fichier catalogue-ia.json couvre les 188 références. Seules les 158 fiches dont insertable est vrai peuvent servir à composer directement un plan Studio. Les autres sont destinées au développement avec le paquet React.
+Le fichier catalogue-ia.json couvre les 188 références Core et chacune possède une route React publique vérifiée sur les quatre supports. **Couverture exécutable : 188/188 · 167 Essentials · 16 Portable · 5 Artifact.** `insertable` atteste une composition et un rendu déterministes à partir des données locales fournies ; il ne prouve ni branchement métier, ni réseau, ni persistance. Les fiches `sampleOnly` restent des simulations explicitement signalées.
 
 Ouvrir le menu de projet en haut à gauche. Choisir un modèle, importer un JSON v2 ou partir d’une page vide. Le format principal se règle dans Paramètres. Le premier écran est l’accueil.
 

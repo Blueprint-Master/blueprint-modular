@@ -1,0 +1,21 @@
+{
+  "protocol": "lot-90-manual-deploy-safety",
+  "registeredBeforeCandidate": true,
+  "baseCommit": "79b1d0281cd6f5dec54d5e7311bafe332be5314a",
+  "controls": [
+    "explicit_exact_commit_input",
+    "explicit_boolean_confirmation",
+    "read_only_permissions_and_serialization",
+    "self_hosted_without_remote_transport",
+    "current_master_exact_match",
+    "backup_before_deploy",
+    "deploy_script_preserves_exact_revision",
+    "legacy_local_pull_fallback"
+  ],
+  "limits": [
+    "No workflow execution in this lot",
+    "No production or material-device claim",
+    "The reviewed SHA must still equal origin/master at execution time"
+  ]
+}
+

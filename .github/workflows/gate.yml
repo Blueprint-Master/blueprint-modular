@@ -1,4 +1,5 @@
-# Convergence gate — runs `npm run gate` on every PR targeting master.
+# Convergence gate — runs `npm run gate` on every pull request, including
+# stacked reviews whose base is another candidate branch.
 # The gate (scripts/gate.cjs) is self-contained: it installs the packages/core
 # deps and minimal React types itself (with --ignore-scripts to skip the root
 # prisma postinstall), then chains tsc → vite build → doc-sync → vitest.
@@ -8,10 +9,6 @@ name: Convergence gate
 
 on:
   pull_request:
-    branches:
-      - master
-      - codex/modules-metier-fiabilite
-      - codex/modules-validation-distribution
   # Déclenchement explicite sur une branche : nécessaire pour les branches
   # poussées par un agent avec GITHUB_TOKEN — GitHub ne déclenche AUCUN
   # workflow sur ces pushes (garde anti-récursion), mais workflow_dispatch
@@ -39,15 +36,15 @@ jobs:
           --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 10
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.3.0 + backport #2524
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
         with:
           node-version: '22'
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
         with:
           python-version: '3.12'
 
@@ -68,7 +65,7 @@ jobs:
           "$browser" --version
           MODULAR_TEST_CHROMIUM="$browser" python scripts/verify-skeleton-wheel.py
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: blueprint-modular-wheel
           path: ${{ runner.temp }}/modular-wheel/*.whl
@@ -118,14 +115,14 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - name: Checkout verifier
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.3.0 + backport #2524
       - name: Download gate wheel
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: blueprint-modular-wheel
           path: ${{ runner.temp }}/gate-wheel
       - name: Download module-install distributions
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: blueprint-modules-${{ github.sha }}
           path: ${{ runner.temp }}/module-distributions

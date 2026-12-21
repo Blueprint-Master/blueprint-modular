@@ -1,0 +1,19 @@
+{
+  "lot": 76,
+  "frozenBeforeImplementation": true,
+  "baseline": {
+    "reference": "pypa/gh-action-pypi-publish@release/v1",
+    "immutable": false,
+    "oidcPermission": "id-token: write"
+  },
+  "candidate": {
+    "reference": "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086",
+    "release": "v1.14.3",
+    "upstreamActionBlob": "f0b2c5066dd5e752990bc69b0109e84563bc8db1"
+  },
+  "limits": [
+    "The pinned publisher action is not executed because this protocol does not authorize a PyPI upload.",
+    "The SHA pin secures this action reference only; other workflow actions remain outside this lot.",
+    "A future publisher upgrade requires an explicit reviewed SHA change."
+  ]
+}
