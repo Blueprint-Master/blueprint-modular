@@ -1,0 +1,29 @@
+{
+  "protocol": "studio-runtime-routes-69",
+  "frozenBeforeImplementation": true,
+  "purpose": "Vérifier que les 188 références Core insérables ont exactement une route de rendu publique, sans confondre sous-ensemble Essentials et couverture Studio.",
+  "expected": {
+    "total": 188,
+    "targets": ["app", "desktop", "extension", "site"],
+    "routes": { "essentials": 167, "portable": 16, "artifact": 5 },
+    "artifact": ["badge", "barChart", "lineChart", "metric", "metricRow"],
+    "portable": [
+      "checklist", "conflictResolver", "copyField", "creationMenu",
+      "errorSummary", "fontSpecimen", "passwordField", "quantityStepper",
+      "reviewCard", "searchField", "segmentedControl", "swatchPicker",
+      "syncStatus", "tagEditor", "undoNotice", "worldClock"
+    ]
+  },
+  "failureCases": [
+    "une référence Core absente du catalogue Studio",
+    "une référence présente dans plusieurs routes",
+    "une route déclarée sans export React correspondant",
+    "une entrée Python embarquée avec un comptage ou une route différente",
+    "une cible d'export absente"
+  ],
+  "limitations": [
+    "Ce protocole vérifie le routage et la composition déterministes, pas la qualité visuelle de chaque composant.",
+    "Les comptages ne mesurent ni une qualité générale d'IA, ni des tokens, ni un coût LLM.",
+    "Les tests matériels et la publication des paquets restent hors périmètre."
+  ]
+}

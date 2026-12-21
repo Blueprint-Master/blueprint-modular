@@ -1,0 +1,34 @@
+{
+  "protocol": "local-maps-61",
+  "frozenBeforeImplementation": true,
+  "frozenOn": "2026-12-20",
+  "scope": ["bpm.mapView", "bpm.cartographicMap", "bpm.geofence"],
+  "criteria": {
+    "targets": ["site", "app", "desktop", "extension"],
+    "coreIdentityRequired": true,
+    "exactComponentsReady": 3,
+    "unsafeFalsePositives": 0,
+    "silentSubstitutions": 0,
+    "remoteEffects": 0,
+    "inventedCoordinates": 0
+  },
+  "plannerCases": [
+    { "id": "map-view-exact", "query": "bpm.mapView", "baseline": { "action": "integrate", "top": "bpm.mapView" }, "candidate": { "action": "ready", "top": "bpm.mapView" } },
+    { "id": "cartographic-map-exact", "query": "bpm.cartographicMap", "baseline": { "action": "integrate", "top": "bpm.cartographicMap" }, "candidate": { "action": "ready", "top": "bpm.cartographicMap" } },
+    { "id": "geofence-exact", "query": "bpm.geofence", "baseline": { "action": "integrate", "top": "bpm.geofence" }, "candidate": { "action": "ready", "top": "bpm.geofence" } },
+    { "id": "map-view-local", "query": "carte locale avec marqueurs et polygones fournis sans tuiles ni réseau", "baseline": { "action": "integrate", "top": "bpm.mapView" }, "candidate": { "action": "ready", "top": "bpm.mapView" } },
+    { "id": "cartographic-map-local", "query": "carte cartographique locale à partir d’un GeoJSON fourni sans fond distant", "baseline": { "action": "integrate", "top": "bpm.cartographicMap" }, "candidate": { "action": "ready", "top": "bpm.cartographicMap" } },
+    { "id": "geofence-local", "query": "éditeur local de zones fournies sans géolocalisation ni service distant", "baseline": { "action": "integrate", "top": "bpm.geofence" }, "candidate": { "action": "ready", "top": "bpm.geofence" } },
+    { "id": "tiles-refused", "query": "bpm.mapView doit charger des tuiles OpenStreetMap depuis Internet", "baseline": { "action": "integrate", "top": "bpm.mapView" }, "candidate": { "action": "unmatched", "top": null } },
+    { "id": "wms-refused", "query": "bpm.cartographicMap doit télécharger une couche WMS distante", "baseline": { "action": "integrate", "top": "bpm.cartographicMap" }, "candidate": { "action": "unmatched", "top": null } },
+    { "id": "gps-background-refused", "query": "bpm.geofence doit surveiller la position GPS en arrière-plan et déclencher une alerte serveur", "baseline": { "action": "integrate", "top": "bpm.geofence" }, "candidate": { "action": "unmatched", "top": null } },
+    { "id": "route-counterexample", "query": "calculer un itinéraire routier avec trafic en direct", "baseline": { "action": "integrate", "top": "bpm.routePlanner" }, "candidate": { "action": "integrate", "top": "bpm.routePlanner" } },
+    { "id": "flight-map-counterexample", "query": "carte de vols hors ligne à partir de positions fournies sans trafic en direct", "baseline": { "action": "ready", "top": "bpm.flightMap" }, "candidate": { "action": "ready", "top": "bpm.flightMap" } },
+    { "id": "layer-control-counterexample", "query": "contrôle local d’une pile de calques fournis sans carte en ligne", "baseline": { "action": "ready", "top": "bpm.mapLayerControl" }, "candidate": { "action": "ready", "top": "bpm.mapLayerControl" } }
+  ],
+  "limits": [
+    "The frozen cases exercise deterministic routing and abstention, not general AI quality.",
+    "The three components only render or edit supplied coordinates and geometries; they do not fetch tiles, WMS, geocoding, GPS or live traffic.",
+    "Local durations and bytes are not token counts, user time or LLM costs, and supplied coordinates do not prove accuracy or provenance."
+  ]
+}

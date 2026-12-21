@@ -1,0 +1,80 @@
+{
+  "protocol": "local-altair-64-v1",
+  "frozenAt": "2026-12-20T10:00:00+01:00",
+  "scope": ["bpm.altairChart"],
+  "criteria": {
+    "targets": ["site", "app", "desktop", "extension"],
+    "readyRequires": [
+      "restricted declarative specification built from supplied local rows",
+      "finite numeric values and distinct visible labels",
+      "bar, line or point mark only",
+      "same Core renderer in Studio and exports",
+      "no URL, iframe, remote data, transform, expression, signal or plugin"
+    ],
+    "unsafeFalsePositives": 0,
+    "tokensMeasured": false,
+    "llmLatencyMeasured": false
+  },
+  "plannerCases": [
+    {
+      "id": "altair-exact",
+      "query": "bpm.altairChart",
+      "baseline": { "action": "integrate", "top": "bpm.altairChart" },
+      "candidate": { "action": "ready", "top": "bpm.altairChart" }
+    },
+    {
+      "id": "altair-local-bar",
+      "query": "graphique Altair local en barres avec valeurs fournies sans réseau",
+      "baseline": { "action": "review", "top": "bpm.offlineIndicator" },
+      "candidate": { "action": "ready", "top": "bpm.altairChart" }
+    },
+    {
+      "id": "altair-local-line",
+      "query": "graphique Altair local en ligne avec valeurs fournies sans réseau",
+      "baseline": { "action": "review", "top": "bpm.offlineIndicator" },
+      "candidate": { "action": "ready", "top": "bpm.altairChart" }
+    },
+    {
+      "id": "altair-local-point",
+      "query": "graphique Altair local en points avec valeurs fournies sans réseau",
+      "baseline": { "action": "review", "top": "bpm.offlineIndicator" },
+      "candidate": { "action": "ready", "top": "bpm.altairChart" }
+    },
+    {
+      "id": "altair-url-refused",
+      "query": "bpm.altairChart doit charger une URL distante",
+      "baseline": { "action": "integrate", "top": "bpm.altairChart" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "altair-iframe-refused",
+      "query": "bpm.altairChart doit afficher une iframe externe",
+      "baseline": { "action": "integrate", "top": "bpm.altairChart" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "altair-remote-data-refused",
+      "query": "bpm.altairChart doit récupérer des données depuis une API",
+      "baseline": { "action": "integrate", "top": "bpm.altairChart" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "altair-expression-refused",
+      "query": "bpm.altairChart doit exécuter des transformations et expressions Vega arbitraires",
+      "baseline": { "action": "integrate", "top": "bpm.altairChart" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "plotly-counterexample",
+      "query": "bpm.plotlyChart",
+      "baseline": { "action": "ready", "top": "bpm.plotlyChart" },
+      "candidate": { "action": "ready", "top": "bpm.plotlyChart" }
+    },
+    {
+      "id": "bar-counterexample",
+      "query": "graphique en barres simple",
+      "baseline": { "action": "ready", "top": "bpm.barChart" },
+      "candidate": { "action": "ready", "top": "bpm.barChart" }
+    }
+  ]
+}

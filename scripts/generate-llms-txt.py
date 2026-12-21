@@ -572,6 +572,7 @@ def main():
     components = []
     skipped = []
     bpm_source_text = BPM_TSX.read_text(encoding="utf-8", errors="ignore")
+    page_source_text = (COMP_DIR / "Page.tsx").read_text(encoding="utf-8", errors="ignore")
 
     for bpm_key in barrel_names:
         if bpm_key in EXCLUDE:
@@ -582,7 +583,7 @@ def main():
             components.append({
                 "name": "Page",
                 "bpm_name": "page",
-                "props": parse_props_interface(bpm_source_text, "PageProps"),
+                "props": parse_props_interface(page_source_text, "PageProps"),
                 "doc": '@description Conteneur page (core). @example bpm.page({ children: bpm.title({ children: "Rapport" }) })',
                 "anti_patterns": [],
             })
@@ -602,8 +603,8 @@ def main():
             components.append({
                 "name": "Chat",
                 "bpm_name": "chat",
-                "props": parse_interface_non_export(bpm_source_text, "ChatProps"),
-                "doc": '@description Chat Ollama local (démo). @example bpm.chat({ placeholder: "Votre question" })',
+                "props": parse_props_interface(bpm_source_text, "ChatProps"),
+                "doc": '@description Chat Ollama local ou démonstration fermée avec réponses fournies. @example bpm.chat({ mode: "demo", demoAnswers: { "Statut ?": "Prêt." } })',
                 "anti_patterns": [],
             })
             continue
@@ -808,3 +809,4 @@ Titania and Triton: initial NASA maps with large black unmapped regions were rej
 
 if __name__ == "__main__":
     main()
+

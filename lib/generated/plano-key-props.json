@@ -127,7 +127,8 @@
   ],
   "chat": [
     "model",
-    "placeholder"
+    "placeholder",
+    "title"
   ],
   "chatinterface": [
     "messages",
@@ -209,8 +210,8 @@
   ],
   "crud": [
     "title",
-    "endpoint",
-    "columns"
+    "columns",
+    "fields"
   ],
   "dataexplorer": [
     "data",
@@ -345,7 +346,7 @@
   "gps": [
     "label",
     "showMap",
-    "height"
+    "providedLocation"
   ],
   "grid": [
     "cols",
@@ -542,6 +543,11 @@
     "data",
     "rowKey",
     "colKey"
+  ],
+  "plcconnector": [
+    "title",
+    "initialProtocol",
+    "initialEndpoint"
   ],
   "plotlychart": [
     "data",

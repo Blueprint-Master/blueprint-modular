@@ -1,5 +1,6 @@
 import "./variables.css";
 export { bpm } from "./bpm";
+export type { ChatProps } from "./bpm";
 export { interpret, judgmentLabel, judgmentColor, trendArrow } from "../../../components/bpm/interpret";
 export type { InterpretContext, InterpretValue, MeasureBasis, Judgment } from "../../../components/bpm/interpret";
 export type { TableColumn } from "./bpm";

@@ -58,7 +58,7 @@ test("Arbitrages, exemples et références nécessitant du code", () => {
   assert.equal(r.example, null);
   assert.deepEqual(
     r.steps.map((s) => s.action),
-    ["review", "integrate", "sample"],
+    ["review", "ready", "sample"],
   );
 });
 test("Une fiche par composant, deux blocs dans le bon ordre et les valeurs implicites visibles", () => {

@@ -31,9 +31,9 @@ with sync_playwright() as pw:
         summary = page.evaluate("view.context().observations")
         assert summary[1]["difference"] == -1.2 and summary[1]["differenceUnit"] == "pt" and summary[1]["assessment"] == "unfavorable"
         page.goto((directory / "plot.html").as_uri())
-        expect(page.locator(".barlayer .point path")).to_have_count(2)
+        expect(page.locator(".bpm-plotly-wrapper svg rect")).to_have_count(2)
         assert not errors and not remote, (errors, remote)
-        print(f"Offline HTML, one-script runtime and Plotly passed at {width}px.", flush=True)
+        print(f"Offline HTML, one-script runtime and portable plot passed at {width}px.", flush=True)
         ctx.close()
 
     ctx = browser.new_context()

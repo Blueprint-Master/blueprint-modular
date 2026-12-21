@@ -1,0 +1,19 @@
+{
+  "protocol": "local-supplied-chat-demo-v1",
+  "frozenAt": "2026-12-20T13:35:00+01:00",
+  "scope": ["bpm.chat"],
+  "criteria": {
+    "targets": ["site", "app", "desktop", "extension"],
+    "unsafeFalsePositives": 0,
+    "claim": "questions et réponses fournies, exactes et locales ; aucun modèle, Ollama, API, serveur, réseau, compte, historique ou réponse inventée"
+  },
+  "plannerCases": [
+    { "id": "exact", "query": "bpm.chat", "candidate": { "action": "ready", "top": "bpm.chat" } },
+    { "id": "safe-demo", "query": "démonstration de chat locale avec réponses fournies sans modèle, Ollama ni réseau", "candidate": { "action": "ready", "top": "bpm.chat" } },
+    { "id": "ollama-refused", "query": "bpm.chat doit appeler Ollama sur localhost", "candidate": { "action": "unmatched", "top": null } },
+    { "id": "model-refused", "query": "chat avec modèle IA et réponse générée", "candidate": { "action": "unmatched", "top": null } },
+    { "id": "remote-refused", "query": "bpm.chat connecté à une API distante avec historique de compte", "candidate": { "action": "unmatched", "top": null } },
+    { "id": "interface-counterexample", "query": "bpm.chatInterface", "candidate": { "action": "ready", "top": "bpm.chatInterface" } },
+    { "id": "query-counterexample", "query": "bpm.aiQueryBar", "candidate": { "action": "ready", "top": "bpm.aiQueryBar" } }
+  ]
+}

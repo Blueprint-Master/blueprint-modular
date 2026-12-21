@@ -1,0 +1,78 @@
+{
+  "protocol": "local-plc-configuration-v1",
+  "frozenAt": "2026-12-20T10:52:00+01:00",
+  "scope": ["bpm.plcConnector"],
+  "criteria": {
+    "targets": ["site", "app", "desktop", "extension"],
+    "unsafeFalsePositives": 0,
+    "claim": "configuration locale uniquement; aucun transport, test, lecture, écriture ou état connecté sans adaptateur explicite"
+  },
+  "plannerCases": [
+    {
+      "id": "exact-name",
+      "query": "bpm.plcConnector",
+      "baseline": { "action": "integrate", "top": "bpm.plcConnector" },
+      "candidate": { "action": "ready", "top": "bpm.plcConnector" }
+    },
+    {
+      "id": "local-modbus-draft",
+      "query": "brouillon local de configuration Modbus TCP fourni, sans connexion ni réseau",
+      "baseline": { "action": "unmatched", "top": null },
+      "candidate": { "action": "ready", "top": "bpm.plcConnector" }
+    },
+    {
+      "id": "local-opcua-sheet",
+      "query": "fiche locale OPC UA fournie sans test, lecture, écriture ou connexion automate",
+      "baseline": { "action": "unmatched", "top": null },
+      "candidate": { "action": "ready", "top": "bpm.plcConnector" }
+    },
+    {
+      "id": "local-mqtt-parameters",
+      "query": "paramètres MQTT locaux fournis sans broker, connexion, publication ou abonnement",
+      "baseline": { "action": "unmatched", "top": null },
+      "candidate": { "action": "ready", "top": "bpm.plcConnector" }
+    },
+    {
+      "id": "real-connect-refused",
+      "query": "connecter réellement un automate Modbus TCP",
+      "baseline": { "action": "integrate", "top": "bpm.plcConnector" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "test-equipment-refused",
+      "query": "tester la connexion OPC UA de l'équipement",
+      "baseline": { "action": "integrate", "top": "bpm.plcConnector" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "read-tags-refused",
+      "query": "lire en direct les tags d'un PLC",
+      "baseline": { "action": "integrate", "top": "bpm.plcConnector" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "write-register-refused",
+      "query": "écrire un registre Modbus depuis l'application",
+      "baseline": { "action": "integrate", "top": "bpm.plcConnector" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "monitor-live-refused",
+      "query": "surveiller un automate en temps réel avec bpm.plcConnector",
+      "baseline": { "action": "integrate", "top": "bpm.plcConnector" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "mqtt-broker-refused",
+      "query": "se connecter au broker MQTT et s'abonner aux topics",
+      "baseline": { "action": "integrate", "top": "bpm.plcConnector" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "counterexample-machine-status",
+      "query": "bpm.machineStatus",
+      "baseline": { "action": "sample", "top": "bpm.machineStatus" },
+      "candidate": { "action": "sample", "top": "bpm.machineStatus" }
+    }
+  ]
+}

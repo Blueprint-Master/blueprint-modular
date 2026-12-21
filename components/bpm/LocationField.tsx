@@ -38,6 +38,8 @@ export interface LocationValue {
  * @param {[number, number]} [props.defaultCenter=[46.6,2.4]] - Centre initial si vide. Optionnel.
  * @param {number|string} [props.height=360] - Hauteur de la carte. Optionnel.
  * @param {string} [props.countryCodes="fr"] - Restriction pays du géocodage. Optionnel.
+ * @param {boolean} [props.geocoding=true] - Autorise la recherche Nominatim déclenchée par l'utilisateur. Optionnel.
+ * @param {boolean} [props.baseLayer=true] - Affiche le fond de tuiles de la carte. Optionnel.
  * @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel.
  *
  * @associated bpm.mapView, bpm.geofence
@@ -49,6 +51,8 @@ export interface LocationFieldProps {
   defaultCenter?: [number, number];
   height?: number | string;
   countryCodes?: string;
+  geocoding?: boolean;
+  baseLayer?: boolean;
   className?: string;
 }
 
@@ -79,6 +83,8 @@ export function LocationField({
   defaultCenter = [46.6, 2.4],
   height = 360,
   countryCodes = "fr",
+  geocoding = true,
+  baseLayer = true,
   className = "",
 }: LocationFieldProps) {
   const controlled = onChange != null;
@@ -120,6 +126,7 @@ export function LocationField({
   );
 
   const handleGeocode = useCallback(async () => {
+    if (!geocoding) return;
     const q = address.trim();
     if (!q) return;
     setSearching(true);
@@ -133,7 +140,7 @@ export function LocationField({
     // L'adresse recentre et pose le point de départ ; le contour existant est conservé.
     emit(composeValue(points, res.displayName, { lat: res.lat, lng: res.lng }));
     setAddress(res.displayName);
-  }, [address, countryCodes, emit, composeValue, points]);
+  }, [address, countryCodes, emit, composeValue, points, geocoding]);
 
   const handleMapClick = useCallback(
     (latlng: LatLng) => {
@@ -185,7 +192,7 @@ export function LocationField({
           placeholder="Adresse ou référence…"
           onChange={(e) => setAddress(e.target.value)}
           onKeyDown={(e) => {
-            if (e.key === "Enter") {
+            if (geocoding && e.key === "Enter") {
               e.preventDefault();
               void handleGeocode();
             }
@@ -193,9 +200,9 @@ export function LocationField({
           style={INPUT_STYLE}
           aria-label="Adresse à localiser"
         />
-        <button type="button" onClick={() => void handleGeocode()} disabled={searching} style={BTN_STYLE}>
+        {geocoding && <button type="button" onClick={() => void handleGeocode()} disabled={searching} style={BTN_STYLE}>
           {searching ? "Recherche…" : "Localiser"}
-        </button>
+        </button>}
       </div>
 
       {searchError && (
@@ -204,7 +211,8 @@ export function LocationField({
         </p>
       )}
 
-      <MapView center={center} zoom={zoom} height={height} markers={markers} polygons={polygons} onMapClick={handleMapClick} />
+      <MapView center={center} zoom={zoom} height={height} markers={markers} polygons={polygons}
+        onMapClick={handleMapClick} baseLayer={baseLayer} />
 
       <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", justifyContent: "space-between" }}>
         <span style={{ fontSize: "0.82rem", color: "var(--bpm-text-secondary)" }}>

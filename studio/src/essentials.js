@@ -1,5 +1,5 @@
 import { localMedia } from "./localMedia.js";
-import { film, tone } from "./mediaSamples.js";
+import { film, pdf, tone } from "./mediaSamples.js";
 // One entry describes editable fields, their editor labels and their data contract.
 const at = "Une option par ligne, sans doublon.";
 const pair = "Une ligne par entrée au format Titre | Texte.";
@@ -105,6 +105,12 @@ const list = {
     "WebM VP8 ou VP9 de 1,5 Mo maximum. Décrire la vidéo après remplacement. Le fichier et ses métadonnées sont inclus dans le projet et les exports.",
     { media: "Vidéo", alt: "Description" },
   ],
+  pdfViewer: [
+    "PDF local intégré", 4,
+    { title: "Rapport de démonstration", media: pdf, value: "480" },
+    "PDF local de 1,5 Mo maximum, sans JavaScript, action automatique, fichier joint, formulaire XFA ni chargement distant. Hauteur entière de 280 à 800 px. Le document fourni est inclus dans le projet et les exports ; aucun OCR, extraction, indexation ou contrôle de provenance.",
+    { media: "Document PDF", value: "Hauteur (px)" },
+  ],
   image: [
     "Image intégrée", 1,
     { title: "Formes", image: pattern, alt: "Disque bleu et carré orange", value: "288" },
@@ -146,6 +152,156 @@ const list = {
     { title: "Archipel céleste", lines: "Orbe | star | -56 | 15 | 0 | #ffcf74\nHalo | ringed | 48 | -20 | 8 | #83ccff\nNacre | moon | 0 | 42 | -12 | #d8d1c9" },
     "De 1 à 12 objets. Nom unique (16 caractères max.) | type (planet, ringed, moon, star, asteroid ou black-hole) | X | Y | Z | #RRGGBB. Rayon de la scène limité à 80 unités. Positions schématiques.",
     { lines: "Objets et coordonnées" },
+  ],
+  galaxyView: [
+    "Galaxie illustrative déterministe", 4,
+    { title: "Galaxie illustrative", body: "barred", lines: "4 | 900 | 100 | 3.8 | 6 | 42 | #91bcff,#dbe6ff,#e9c497" },
+    "Titre, morphologie spiral, barred, elliptical ou irregular, puis une ligne : bras (1–12) | étoiles (50–2000) | rayon (20–200) | torsion (0–12) | épaisseur (0–50, au plus le rayon) | graine entière | 1 à 6 couleurs #RRGGBB. Génération locale illustrative, sans catalogue stellaire ni mesure.",
+    { body: "Morphologie", lines: "Paramètres déterministes" },
+  ],
+  orbitalSystem: [
+    "Système orbital de modèle", 4,
+    { title: "Système orbital fictif", body: "0", lines: "star | Étoile | star | - | - | - | - | - | - | #ffc778 | 14\nplanet | Planète | planet | star | 70 | 0.2 | 30 | 4 | 0 | #78b7ff | 8\nmoon | Lune | moon | planet | 18 | 0.05 | 6 | 2 | 90 | #d8d1c9 | 4" },
+    "Titre, temps de modèle fini, puis 2 à 10 lignes. Corps racine : id | libellé | type | - | - | - | - | - | - | couleur | rayon. Corps orbital : id | libellé | type | parent déjà déclaré | demi-grand axe | excentricité 0–0,95 | période | inclinaison | phase | couleur | rayon. Modèle local, sans date ni éphéméride.",
+    { body: "Temps du modèle", lines: "Corps et orbites fournis" },
+  ],
+  solarSystem: [
+    "Système solaire illustratif", 4,
+    { title: "Système solaire illustratif", body: "schematic", value: "12", lines: "all | 0" },
+    "Titre, échelle schematic ou relative, vitesse de modèle de 0,1 à 100, puis une ligne : région all ou inner | temps de modèle fini. Préréglage illustratif aux tailles symboliques, sans positions datées ou en temps réel.",
+    { body: "Échelle des distances", value: "Vitesse du modèle", lines: "Région et temps du modèle" },
+  ],
+  plotlyChart: [
+    "Graphique interactif local", 4,
+    { title: "Production de l’atelier", body: "line", value: "360", lines: "Lundi | 18\nMardi | 24\nMercredi | 21\nJeudi | 32" },
+    "Titre, type line, bar ou scatter, hauteur entière de 240 à 600 px, puis 2 à 30 lignes Libellé | Valeur finie (±1 milliard). Libellés uniques. Traces fournies uniquement ; aucune iframe, URL, donnée distante, prévision ou inférence.",
+    { body: "Type de trace", value: "Hauteur (px)", lines: "Points fournis" },
+  ],
+  altairChart: [
+    "Graphique Altair local", 4,
+    { title: "Production de l’atelier", body: "bar", value: "360", lines: "Lundi | 18\nMardi | 24\nMercredi | 21\nJeudi | 32" },
+    "Titre, marque bar, line ou point, hauteur entière de 240 à 600 px, puis 2 à 30 lignes Libellé | Valeur finie (±1 milliard). Le Studio construit une spécification déclarative locale restreinte ; aucune URL, iframe, donnée distante, transformation, expression, signal ou extension.",
+    { body: "Marque", value: "Hauteur (px)", lines: "Valeurs fournies" },
+  ],
+  scheduler: [
+    "Agenda local relatif", 4,
+    { title: "Semaine de l’atelier", body: "week", value: "8", alt: "20", lines: "1 | Préparation | 09:00 | 10:00 | Atelier | #3b82f6\n3 | Relecture | 14:00 | 15:30 | Bureau | #f59e0b" },
+    "Vue day, week ou month. Première et dernière heures entières (0–23, fin strictement après début). Puis 1 à 20 lignes : jour relatif | titre | début HH:MM | fin HH:MM | ressource | #RRGGBB. day exige 0 ; week exige 1–7 (lundi–dimanche) ; month exige 1–28. Événements locaux, sans invitation, compte, notification ou synchronisation.",
+    { body: "Vue", value: "Première heure", alt: "Dernière heure", lines: "Événements fournis" },
+  ],
+  skyMap: [
+    "Carte équatoriale fournie", 4,
+    { title: "Observations relevées", body: "hours", value: "380", lines: "sirius | Sirius | 6.7525 | -16.7161\nvega | Véga | 18.6156 | 38.7837\nantares | Antarès | 16.4901 | -26.432" },
+    "Titre, unité de l’ascension droite degrees ou hours, hauteur entière de 280 à 600 px, puis 1 à 30 lignes : identifiant | libellé | ascension droite décimale | déclinaison décimale. RA : 0–360° ou 0–24 h ; déclinaison : −90 à 90°. Coordonnées fournies uniquement, sans catalogue, lieu, date, visibilité ni position en temps réel.",
+    { body: "Unité RA", value: "Hauteur (px)", lines: "Observations fournies" },
+  ],
+  mapView: [
+    "Carte locale fournie", 4,
+    { title: "Repères de l’étude", body: "geographic", value: "380", lines: "marker | atelier | Atelier | #2f7d68 | 48.8566 | 2.3522\npolygon | zone-a | Zone A | #b56b45 | 48.854,2.347;48.858,2.347;48.858,2.354;48.854,2.354" },
+    "Titre, projection geographic ou simple et hauteur entière de 280 à 600 px. 1 à 30 lignes : marker | identifiant | libellé | #RRGGBB | latitude | longitude, ou polygon | identifiant | libellé | #RRGGBB | au moins trois couples latitude,longitude séparés par ;. Coordonnées fournies uniquement ; aucun fond, tuile, WMS, GPS, géocodage, réseau ni provenance déduite.",
+    { body: "Projection", value: "Hauteur (px)", lines: "Objets fournis" },
+  ],
+  cartographicMap: [
+    "Carte GeoJSON locale", 4,
+    { title: "Objets cartographiques", body: "geographic", value: "420", lines: "point | atelier | Atelier | #2f7d68 | 2.3522 | 48.8566\npolygon | zone-a | Zone A | #b56b45 | 2.347,48.854;2.354,48.854;2.354,48.858;2.347,48.858" },
+    "Titre, projection geographic ou mercator et hauteur entière de 280 à 600 px. 1 à 30 lignes : point | identifiant | libellé | #RRGGBB | longitude | latitude, ou polygon | identifiant | libellé | #RRGGBB | au moins trois couples longitude,latitude séparés par ;. GeoJSON fourni uniquement ; aucune URL, tuile, WMS, image, source distante ni provenance déduite.",
+    { body: "Projection", value: "Hauteur (px)", lines: "Objets GeoJSON fournis" },
+  ],
+  geofence: [
+    "Zones locales modifiables", 4,
+    { title: "Périmètres de travail", value: "420", lines: "zone-a | Zone A | #2f7d68 | 48.854,2.347;48.858,2.347;48.858,2.354;48.854,2.354\nzone-b | Zone B | #b56b45 | 48.86,2.35;48.863,2.35;48.863,2.356" },
+    "Titre, hauteur entière de 280 à 600 px et 1 à 12 zones : identifiant | libellé | #RRGGBB | au moins trois couples latitude,longitude séparés par ;. Édition temporaire des zones fournies ; aucun fond, GPS, surveillance, alerte, serveur, réseau ni provenance déduite.",
+    { value: "Hauteur (px)", lines: "Zones fournies" },
+  ],
+  locationField: [
+    "Lieu local modifiable", 4,
+    { title: "Atelier central", body: "12 rue des Ateliers, Paris", value: "420", lines: "48.854 | 2.347\n48.858 | 2.347\n48.858 | 2.354\n48.854 | 2.354" },
+    "Titre, adresse descriptive, hauteur entière de 280 à 600 px et soit un point, soit 3 à 20 sommets : latitude | longitude. Modification temporaire sans fond, géocodage, GPS, serveur, réseau ni provenance déduite.",
+    { body: "Adresse descriptive", value: "Hauteur (px)", lines: "Point ou contour fourni" },
+  ],
+  gps: [
+    "Position GPS fournie", 4,
+    { title: "Position fournie du point de contrôle", body: "Relevé saisi dans le projet · non vérifié", value: "18", lines: "48.8566 | 2.3522" },
+    "Titre, note descriptive, précision déclarée en mètres de 0 à 100 000 et une ligne latitude | longitude. Position fournie uniquement ; aucune lecture du capteur, permission, carte, tuile, suivi, serveur, provenance ou fiabilité déduite.",
+    { body: "Note descriptive", value: "Précision déclarée (m)", lines: "Coordonnée fournie" },
+  ],
+  crud: [
+    "Registre local modifiable", 4,
+    { title: "Suivi local des éléments", lines: "item-1 | Premier élément | draft | À relire\nitem-2 | Deuxième élément | active | Prêt pour la revue" },
+    "De 1 à 30 lignes : identifiant unique (lettres ASCII, chiffres, _ ou -) | nom | état draft, active ou archived | note. Création, modification et suppression temporaires dans la vue ; aucun endpoint, compte, serveur, réseau, synchronisation ou sauvegarde.",
+    { lines: "Éléments fournis" },
+  ],
+  chat: [
+    "Chat de démonstration local", 4,
+    { title: "Aide locale fournie", body: "Saisir une question fournie…", lines: "Quel est le statut ? | Prêt pour relecture locale.\nQuelles données sont utilisées ? | Uniquement les réponses fournies dans ce bloc." },
+    "Titre, aide de saisie et 1 à 12 lignes : question unique | réponse locale fournie. Une question inconnue produit une abstention explicite ; aucun modèle, Ollama, API, serveur, réseau, compte, historique ou réponse inventée.",
+    { body: "Aide de saisie", lines: "Questions et réponses fournies" },
+  ],
+  routePlanner: [
+    "Ordre local d’arrêts", 4,
+    { title: "Tournée fournie", value: "420", lines: "atelier | Atelier | 48.8566 | 2.3522\ndepot | Dépôt | 48.8662 | 2.3338\nquai | Quai | 48.8451 | 2.3742" },
+    "Titre, hauteur entière de 280 à 600 px et 2 à 20 arrêts : identifiant unique | libellé | latitude | longitude. Réorganisation temporaire et distance orthodromique entre points fournis ; aucun fond, route routière, trafic, navigation, serveur ou réseau.",
+    { value: "Hauteur (px)", lines: "Arrêts fournis" },
+  ],
+  map: [
+    "Repère local simple", 4,
+    { title: "Atelier central", value: "360", lines: "48.8566 | 2.3522" },
+    "Titre, hauteur entière de 280 à 600 px et une coordonnée fournie : latitude | longitude. Repère schématique local sans fond, tuile, géocodage, GPS, suivi, route, trafic, serveur, réseau ni provenance déduite.",
+    { value: "Hauteur (px)", lines: "Coordonnée fournie" },
+  ],
+  liveChart: [
+    "Série temporelle locale", 4,
+    { title: "Température de l’atelier", body: "°C", value: "120", alt: "24", lines: "-90 | 20.5\n-60 | 21.2\n-30 | 22.1\n0 | 22.8" },
+    "Titre, unité affichée, fenêtre entière de 10 à 3 600 secondes et seuil décimal ou -. Puis 2 à 30 lignes : décalage entier en secondes (de −fenêtre à 0, strictement croissant) | valeur finie (±1 milliard). Mesures déjà fournies uniquement ; aucune connexion, collecte, prédiction ni actualisation distante.",
+    { body: "Unité affichée", value: "Fenêtre (secondes)", alt: "Seuil fourni ou -", lines: "Mesures fournies" },
+  ],
+  flightMap: [
+    "Carte de vols hors ligne", 4,
+    { title: "Vols de démonstration", body: "Positions fournies · aucune donnée en direct", value: "420", lines: "azur01 | Azur 01 | 48.8566 | 2.3522 | 82 | #7dd3fc\nambre02 | Ambre 02 | 43.6047 | 1.4442 | 310 | #f6c177" },
+    "Titre, légende et hauteur entière de 280 à 600 px. Puis 1 à 20 lignes : identifiant unique | libellé | latitude −90 à 90 | longitude −180 à 180 | cap 0 à 359 | couleur #RRGGBB. Positions fournies uniquement ; aucune API, radar, trafic ou géolocalisation en direct.",
+    { body: "Légende", value: "Hauteur (px)", lines: "Positions fournies" },
+  ],
+  mapLayerControl: [
+    "Pile de calques locale", 4,
+    { title: "Calques de l’étude", body: "yes", lines: "parcelles | Parcelles | true | 1\nrelief | Relief fourni | false | 0.65" },
+    "Titre et réorganisation yes ou no. Puis 1 à 20 lignes : identifiant unique | libellé | visibilité true ou false | opacité décimale de 0 à 1. Métadonnées de calques locaux uniquement ; aucun fond, rendu, téléchargement WMS, tuile ou donnée distante.",
+    { body: "Réorganisation (yes/no)", lines: "Calques fournis" },
+  ],
+  chatInterface: [
+    "Conversation locale", 4,
+    { title: "Échange de préparation", body: "Écrire un message local…", value: "360", lines: "system | Démonstration locale, sans modèle ni serveur\nassistant | Les messages ci-dessous sont fournis avec le projet." },
+    "Titre, aide de saisie et hauteur entière de 280 à 600 px. Puis 1 à 30 lignes : rôle system, user ou assistant | message fourni. L’envoi ajoute seulement un message utilisateur dans la vue locale ; aucun modèle, serveur, compte, synchronisation ou persistance.",
+    { body: "Aide de saisie", value: "Hauteur (px)", lines: "Messages fournis" },
+  ],
+  aiQueryBar: [
+    "Questions-réponses locales", 4,
+    { title: "Aide locale", body: "Choisir ou saisir une question fournie…", lines: "Quel est le statut ? | Prêt pour relecture locale.\nQuelles données sont utilisées ? | Uniquement les réponses fournies dans ce bloc." },
+    "Titre et aide de saisie. Puis 1 à 12 lignes : question unique | réponse locale fournie. Une question inconnue provoque une abstention explicite ; aucun modèle, API, recherche, base de données ou réponse inventée.",
+    { body: "Aide de saisie", lines: "Questions et réponses fournies" },
+  ],
+  assistantPanel: [
+    "Panneau d’assistance statique", 4,
+    { title: "Assistant de démonstration", lines: "1 | Le contexte fourni ne permet pas d’attribuer une cause.\n2 | Aucune comparaison de lignes n’est fournie.\n3 | Aucune norme de pertes n’est fournie.\n4 | Ajouter des mesures comparables avant toute recommandation." },
+    "Titre et exactement quatre lignes : numéro 1 à 4 | réponse statique fournie pour la question correspondante. Le panneau reste fermé au départ et n’appelle aucun modèle, API, serveur, flux, base de données ou outil.",
+    { lines: "Quatre réponses statiques fournies" },
+  ],
+  html: [
+    "Bloc HTML local sûr", 1,
+    { title: "Note structurée", lines: "<h2>Atelier</h2><p>Préparer les <strong>épreuves</strong>.</p><ul><li>Relire</li><li>Valider</li></ul>" },
+    "Sous-ensemble local : p, br, strong, b, em, i, u, h1–h3, ul, ol, li, blockquote et code, sans attribut. 8 000 caractères maximum. Aucun script, style, URL, formulaire, iframe, SVG ni contenu embarqué.",
+    { lines: "HTML local limité" },
+  ],
+  richTextEditor: [
+    "Brouillon enrichi local", 1,
+    { title: "Compte rendu", body: "Rédigez le brouillon", lines: "<p>Décisions de l’atelier</p><ul><li>Relire l’épreuve</li></ul>" },
+    "Titre, texte indicatif et HTML local limité à la mise en forme autorisée, 8 000 caractères maximum. Aucun lien, image, collage riche, sauvegarde, collaboration ni chargement distant.",
+    { body: "Texte indicatif", lines: "Brouillon initial" },
+  ],
+  emailComposer: [
+    "Brouillon d’email local", 1,
+    { title: "Préparer un message", body: "destinataire@example.invalid", alt: "Épreuve à relire", lines: "<p>Bonjour,</p><p>Voici le brouillon à relire.</p>" },
+    "Prépare localement destinataire, objet et corps limité à 8 000 caractères. Aucun envoi, compte, SMTP, API, suivi, pièce jointe, modèle distant ni sauvegarde.",
+    { body: "Destinataire indicatif", alt: "Objet", lines: "Corps du brouillon" },
   ],
   decisionTree: [
     "Arbre de décision", 4,
@@ -234,6 +390,12 @@ const list = {
     "État saisi manuellement. Choisir running, idle, fault ou unknown. Aucune connexion à la machine.",
     { body: "État déclaré" },
   ],
+  plcConnector: [
+    "Configuration automate locale", 2,
+    { title: "Configuration de la presse", body: "modbus-tcp", lines: "endpoint | 192.168.1.10:502\ntopic | line1/pressures/*\ntopic | line1/temperature" },
+    "Brouillon de configuration uniquement. Protocole modbus-tcp, opc-ua, mqtt ou ethernet-ip ; une ligne endpoint | valeur puis 1 à 20 lignes topic | valeur. Aucun transport, test, connexion, lecture, écriture, surveillance ou état matériel.",
+    { body: "Protocole déclaré", lines: "Point de terminaison et tags / topics fournis" },
+  ],
   sensorGrid: [
     "Relevés de capteurs", 2,
     { title: "Relevés de l’atelier", lines: "Salle | 19,5 | °C | ok\nRéserve | — | °C | offline" },
@@ -262,6 +424,135 @@ const list = {
     { title: "Extrait", body: 'const heure = "18:42";' },
     "Texte modifiable localement, jamais exécuté.",
     { body: "Texte initial" },
+  ],
+  markdown: [
+    "Texte mis en forme",
+    1,
+    {
+      title: "Procédure de l’atelier",
+      body: "## Préparer le tirage\n\n1. Vérifier le papier\n2. Régler la presse\n3. Contrôler la première épreuve",
+    },
+    "Renseigner un titre et un contenu Markdown local. Le HTML brut reste inerte. Le rendu accepte titres, listes, emphase, liens et blocs de code. Les images Markdown sont refusées pour ne charger aucune ressource distante.",
+    { body: "Contenu Markdown" },
+  ],
+  transition: [
+    "Transition entre vues", 3,
+    {
+      title: "Parcours de découverte",
+      body: "fade",
+      lines: "Accueil | Comprendre le point de départ.\nDétail | Examiner l’étape suivante.",
+    },
+    "Deux à six vues distinctes, une par ligne au format Titre | Texte. 80 caractères par titre et 500 par texte. Variante fade, shimmer, border ou grid. Navigation locale, sans changement de page ni action externe.",
+    { body: "Variante", lines: "Vues" },
+  ],
+  nfcBadge: [
+    "Statut NFC déclaré",
+    2,
+    { title: "Compatible NFC", body: "default" },
+    "Libellé de statut déclaré, sans lecture, écriture ni détection NFC. Variante default, primary ou success.",
+    { title: "Libellé", body: "Variante" },
+  ],
+  free: [
+    "Zone de contenu bornée",
+    1,
+    { title: "Synthèse", body: "Cette zone isole son contenu sans ajouter de capacité." },
+    "Nom visible et contenu local. Le cadre borne la largeur et isole une erreur de rendu ; il n’injecte aucun HTML et n’ajoute aucune capacité.",
+    { title: "Nom de la zone", body: "Contenu" },
+  ],
+  streamingText: [
+    "Texte progressif local",
+    1,
+    {
+      title: "Réponse expliquée",
+      body: "markdown",
+      lines: "## Point de départ\nLe texte apparaît fragment par fragment.\nAucun modèle ni réseau n’est appelé.",
+    },
+    "Deux à douze fragments, un par ligne. Mode markdown ou plain. Lecture progressive locale, sans modèle, API, flux réseau ni sauvegarde. Les images Markdown sont refusées.",
+    { body: "Mode", lines: "Fragments" },
+  ],
+  theme: [
+    "Thème local du navigateur",
+    2,
+    { title: "Apparence", body: "select", lines: "Clair | Sombre" },
+    "Libellé, variante toggle ou select, puis une ligne Clair | Sombre. La préférence reste dans ce navigateur : aucun compte ni synchronisation entre appareils.",
+    { title: "Libellé", body: "Variante", lines: "Libellés clair et sombre" },
+  ],
+  fab: [
+    "Action flottante locale",
+    3,
+    { title: "Ajouter un repère", body: "bottom-right", lines: "Repère ajouté dans cette vue" },
+    "Libellé, position bottom-right, bottom-left, top-right ou top-left, puis résultat local visible. Le clic ne crée, n’envoie et ne modifie aucune donnée métier.",
+    { title: "Libellé", body: "Position", lines: "Résultat local" },
+  ],
+  toast: [
+    "Message temporaire local",
+    3,
+    { title: "Prévisualisation", body: "info", lines: "Le message est affiché dans cette vue." },
+    "Titre, type info, success, warning ou error, puis un message. Affichage local refermable, sans livraison, historique ni événement distant.",
+    { title: "Titre", body: "Type", lines: "Message" },
+  ],
+  addressInput: [
+    "Adresse saisie localement",
+    3,
+    { title: "Adresse de l’atelier", body: "fields", lines: "12 rue des Ateliers | Bâtiment B | 75011 | Paris" },
+    "Titre, mode fields ou single, puis une ligne Adresse | Complément | Code postal français | Ville. Saisie locale sans géocodage, suggestion, API ni sauvegarde.",
+    { title: "Titre", body: "Mode", lines: "Adresse locale" },
+  ],
+  notificationCenter: [
+    "Notifications locales",
+    3,
+    { title: "Journal local", lines: "n1 | info | 2026-12-17T09:00:00Z | unread | Épreuve prête | Vérifiez la mise en page.\nn2 | success | 2026-12-17T08:30:00Z | read | Contrôle terminé | Les champs sont complets." },
+    "1 à 20 lignes. Identifiant | type info, success, warning ou error | date UTC ISO | read ou unread | titre | message. Lecture et suppression restent dans cette vue, sans push, compte, synchronisation ni historique distant.",
+    { title: "Titre", lines: "Notifications" },
+  ],
+  filePreview: [
+    "Aperçu de texte embarqué",
+    1,
+    { title: "notes.md", body: "text/markdown", lines: "## Notes\nCe texte est embarqué dans le projet.\nAucun réseau n’est appelé." },
+    "Nom de fichier portable, type text/plain, text/markdown, text/typescript ou application/json, puis contenu UTF-8 local de 1 à 20 000 caractères. Aucun chemin, URL, PDF, image ou téléchargement distant.",
+    { title: "Nom du fichier", body: "Type MIME", lines: "Contenu local" },
+  ],
+  commandPalette: [
+    "Palette d’actions locales",
+    3,
+    { title: "Actions de l’atelier", body: "Rechercher une action locale…", lines: "summary | Afficher le résumé | Ouvre le résumé dans cette vue | Lecture | ⌘1\nexport | Préparer l’export | Affiche une confirmation locale | Données | ⌘2" },
+    "Titre, texte de recherche, puis 2 à 12 lignes. Identifiant portable unique | libellé | description | catégorie | raccourci facultatif. La sélection affiche seulement un résultat local : aucune commande système, navigation, API ni action métier.",
+    { title: "Titre", body: "Texte de recherche", lines: "Actions locales" },
+  ],
+  predictiveChart: [
+    "Prévision déjà calculée",
+    4,
+    { title: "Prévision fournie", body: "3.5", lines: "history | 1 | 18\nhistory | 2 | 21\nhistory | 3 | 20\nprediction | 4 | 23 | 20 | 26\nprediction | 5 | 25 | 21 | 29\nprediction | 6 | 27 | 22 | 32" },
+    "Titre, abscisse actuelle, puis 2 à 40 points historiques et 2 à 40 points prédits. history | x | y ; prediction | x | y | borne basse | borne haute. Abscisses strictement croissantes, prévision après l’historique et y dans son intervalle. Affiche uniquement les nombres fournis, sans modèle, inférence, jugement ni données en direct.",
+    { title: "Titre", body: "Abscisse actuelle", lines: "Séries fournies" },
+  ],
+  invoiceTemplate: [
+    "Brouillon de facture local",
+    4,
+    { title: "Brouillon de facture", body: "AT-2026-014 | 2026-12-17 | 20", lines: "issuer | Atelier Modular — Paris\nclient | Maison Exemple — Lyon\nline | Maquette | 2 | 120.00\nline | Relecture | 1 | 75.00" },
+    "Titre, puis Numéro | date AAAA-MM-JJ | TVA en pourcentage. Les deux premières lignes sont issuer | texte et client | texte, suivies de 1 à 30 lignes line | désignation | quantité positive | prix unitaire positif à deux décimales. Brouillon et calcul arithmétique locaux seulement : aucune conformité comptable ou juridique, émission, paiement, envoi ni archivage.",
+    { title: "Titre", body: "Numéro, date et TVA", lines: "Parties et lignes" },
+  ],
+  page: [
+    "Page de lecture locale",
+    1,
+    { title: "Carnet d’atelier", body: "Ce cadre organise un contenu local sans ajouter de publication ni de navigation." },
+    "Titre et texte local. Ce conteneur borne la largeur du contenu ; il ne publie rien, n’injecte aucun HTML et n’ajoute aucune capacité distante.",
+    { title: "Titre", body: "Contenu local" },
+  ],
+  pageLayout: [
+    "Structure d’application locale",
+    4,
+    { title: "Atelier", body: "overview", lines: "overview | Vue d’ensemble | dashboard | Les repères essentiels de la séance.\nnotes | Notes | description | Les observations restent dans cette vue.\nreview | Relecture | fact_check | Vérifier les éléments avant de continuer." },
+    "Titre, identifiant initial, puis 2 à 8 lignes : identifiant portable unique | libellé | icône Material en snake_case | contenu local. La navigation change seulement le contenu visible ; aucune route, URL, permission ni donnée distante.",
+    { title: "Titre", body: "Rubrique initiale", lines: "Rubriques locales" },
+  ],
+  tour: [
+    "Visite guidée locale",
+    4,
+    { title: "Découvrir la vue", lines: "intro | Point de départ | Cette carte présente le parcours.\ndetail | Détail | Cette carte montre une seconde étape.\nfinish | Terminer | Fermez la visite pour revenir à la vue." },
+    "Titre du bouton puis 2 à 8 lignes : identifiant portable unique | titre | explication. Les cibles sont générées dans cet exemple, sans sélecteur libre. Progression temporaire : aucune mesure, analytics, persistance, navigation ni transmission.",
+    { title: "Bouton de départ", lines: "Étapes locales" },
   ],
   masterDetail: [
     "Liste et détail",
@@ -758,6 +1049,11 @@ const date = (s) =>
   /^\d{4}-\d{2}-\d{2}$/.test(s) &&
   Number.isFinite(Date.parse(s)) &&
   new Date(s).toISOString().slice(0, 10) === s;
+const localMarkup = (value) => {
+  if (typeof value !== "string" || value.length > 8000 || /[\u0000-\u0008\u000b\u000c\u000e-\u001f]/.test(value)) return false;
+  const remainder = value.replace(/<\/?(?:p|br|strong|b|em|i|u|h1|h2|h3|ul|ol|li|blockquote|code)>/gi, "");
+  return !/[<>]/.test(remainder);
+};
 // Chromium may resolve decode() for a damaged IDAT and paint transparent pixels.
 // Check each PNG chunk before accepting it, including its type in the CRC-32.
 const crcTable = Uint32Array.from({ length: 256 }, (_, n) => {
@@ -807,6 +1103,183 @@ export function problem(x, r, num) {
     n = r.length;
   const invalid = () => d.hint || "Données invalides";
   const numeric = (a) => Number.isFinite(num(a)) && Math.abs(num(a)) <= 1e15;
+  if (k === "gps") {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    const decimal = s => /^-?\d+(?:[.,]\d+)?$/.test(s) && numeric(s);
+    if (!visible(x.title) || [...x.title].length > 80 || !visible(x.body) || [...x.body].length > 120 ||
+        !decimal(x.value) || num(x.value) < 0 || num(x.value) > 100000 || n !== 1 || r[0].length !== 2 ||
+        !r[0].every(decimal) || Math.abs(num(r[0][0])) > 90 || Math.abs(num(r[0][1])) > 180)
+      return invalid();
+    return "";
+  }
+  if (k === "crud") {
+    const visible = (s, max) => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      !!s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim() && [...s].length <= max;
+    const portable = s => /^[A-Za-z][A-Za-z0-9_-]{0,39}$/.test(s);
+    if (!visible(x.title, 80) || n < 1 || n > 30 ||
+        r.some(row => row.length !== 4 || !portable(row[0]) || !visible(row[1], 80) ||
+          !["draft", "active", "archived"].includes(row[2]) || !visible(row[3], 160)) ||
+        new Set(r.map(row => row[0].toLowerCase())).size !== n)
+      return invalid();
+    return "";
+  }
+  if (["page", "pageLayout", "tour"].includes(k)) {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    const portable = s => /^[A-Za-z][A-Za-z0-9_-]{0,39}$/.test(s);
+    const canonical = s => s.normalize("NFC")
+      .replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim().replace(/\s+/gu, " ").toLowerCase();
+    if (!visible(x.title) || [...x.title].length > 80) return invalid();
+    if (k === "page")
+      return visible(x.body) && [...x.body].length <= 1200 ? "" : invalid();
+    if (n < 2 || n > 8) return invalid();
+    const ids = r.map(([id]) => id);
+    if (new Set(ids).size !== n || r.some(row => row.length !== (k === "pageLayout" ? 4 : 3)))
+      return invalid();
+    if (k === "pageLayout") {
+      const labels = r.map(([, label]) => canonical(label));
+      return ids.includes(x.body) && new Set(labels).size === n &&
+        r.every(([id, label, icon, content]) => portable(id) && visible(label) &&
+          [...label].length <= 60 && /^[a-z][a-z0-9_]{0,39}$/.test(icon) &&
+          visible(content) && [...content].length <= 500) ? "" : invalid();
+    }
+    const titles = r.map(([, title]) => canonical(title));
+    return new Set(titles).size === n && r.every(([id, title, content]) =>
+      portable(id) && visible(title) && [...title].length <= 80 &&
+      visible(content) && [...content].length <= 500) ? "" : invalid();
+  }
+  if (["commandPalette", "predictiveChart", "invoiceTemplate"].includes(k)) {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || [...x.title].length > 80) return invalid();
+    if (k === "commandPalette") {
+      if (!visible(x.body) || [...x.body].length > 120 || n < 2 || n > 12 ||
+          r.some(row => row.length !== 5)) return invalid();
+      const ids = r.map(([id]) => id);
+      return new Set(ids).size === n && r.every(([id, label, description, category, shortcut]) =>
+        /^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/.test(id) && visible(label) && [...label].length <= 60 &&
+        (!description || (visible(description) && [...description].length <= 120)) &&
+        (!category || (visible(category) && [...category].length <= 40)) &&
+        (!shortcut || (visible(shortcut) && [...shortcut].length <= 16))) ? "" : invalid();
+    }
+    if (k === "predictiveChart") {
+      if (!numeric(x.body) || n < 4 || n > 80) return invalid();
+      const historical = r.filter(([kind]) => kind === "history");
+      const predicted = r.filter(([kind]) => kind === "prediction");
+      if (historical.length < 2 || predicted.length < 2 ||
+          historical.length + predicted.length !== n ||
+          historical.some(row => row.length !== 3 || !numeric(row[1]) || !numeric(row[2])) ||
+          predicted.some(row => row.length !== 5 || row.slice(1).some(value => !numeric(value))))
+        return invalid();
+      const increasing = data => data.every((row, i) => !i || num(row[1]) > num(data[i - 1][1]));
+      return increasing(historical) && increasing(predicted) &&
+        num(predicted[0][1]) > num(historical.at(-1)[1]) &&
+        predicted.every(([, , y, low, high]) => num(low) <= num(y) && num(y) <= num(high))
+        ? "" : invalid();
+    }
+    const header = String(x.body).split("|").map(value => value.trim());
+    const decimal = /^\d{1,12}(?:[.,]\d{1,4})?$/;
+    const money = /^\d{1,12}(?:[.,]\d{1,2})?$/;
+    if (header.length !== 3 || !/^[A-Za-z0-9][A-Za-z0-9_./-]{0,47}$/.test(header[0]) ||
+        !date(header[1]) || !money.test(header[2]) || num(header[2]) > 100 ||
+        n < 3 || n > 32 || r[0]?.[0] !== "issuer" || r[1]?.[0] !== "client" ||
+        r[0].length !== 2 || r[1].length !== 2 || !visible(r[0][1]) || !visible(r[1][1]) ||
+        [...r[0][1]].length > 240 || [...r[1][1]].length > 240) return invalid();
+    const lines = r.slice(2);
+    if (lines.some(row => row.length !== 4 || row[0] !== "line" || !visible(row[1]) ||
+        [...row[1]].length > 120 || !decimal.test(row[2]) || num(row[2]) <= 0 ||
+        !money.test(row[3]) || num(row[3]) > 1e9)) return invalid();
+    return lines.reduce((total, [, , quantity, price]) => total + num(quantity) * num(price), 0) <= 1e12
+      ? "" : invalid();
+  }
+  if (k === "markdown") {
+    const visible = s => typeof s === "string" &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    return visible(x.title) && visible(x.body) && !/!\s*\[/.test(x.body)
+      ? ""
+      : invalid();
+  }
+  if (k === "transition") {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    const canonical = s => s.normalize("NFC")
+      .replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim().replace(/\s+/gu, " ").toLowerCase();
+    const titles = r.map(([title]) => canonical(title));
+    return visible(x.title) && ["fade", "shimmer", "border", "grid"].includes(x.body) &&
+      r.length >= 2 && r.length <= 6 && r.every(row => row.length === 2 && row.every(visible) &&
+        [...row[0]].length <= 80 && [...row[1]].length <= 500) &&
+      new Set(titles).size === titles.length ? "" : invalid();
+  }
+  if (["addressInput", "notificationCenter", "filePreview"].includes(k)) {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || [...x.title].length > 80) return invalid();
+    if (k === "addressInput") {
+      if (!["single", "fields"].includes(x.body) || n !== 1 || r[0].length !== 4)
+        return invalid();
+      const [line1, line2, postal, city] = r[0];
+      return visible(line1) && [...line1].length <= 120 &&
+        (!line2 || (visible(line2) && [...line2].length <= 120)) &&
+        /^\d{5}$/.test(postal) && visible(city) && [...city].length <= 80 ? "" : invalid();
+    }
+    if (k === "notificationCenter") {
+      if (n < 1 || n > 20 || r.some(row => row.length !== 6)) return invalid();
+      const ids = r.map(([id]) => id);
+      const timestamp = s => /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z$/.test(s) &&
+        Number.isFinite(Date.parse(s)) && new Date(s).toISOString().replace(".000Z", "Z") === s;
+      return new Set(ids).size === ids.length && r.every(([id, type, at, read, title, message]) =>
+        /^[A-Za-z0-9][A-Za-z0-9_-]{0,39}$/.test(id) &&
+        ["info", "success", "warning", "error"].includes(type) && timestamp(at) &&
+        ["read", "unread"].includes(read) && visible(title) && [...title].length <= 80 &&
+        visible(message) && [...message].length <= 300) ? "" : invalid();
+    }
+    const mimeExt = {
+      "text/plain": "txt",
+      "text/markdown": "md",
+      "text/typescript": "ts",
+      "application/json": "json",
+    };
+    const filename = x.title;
+    const clean = typeof x.lines === "string" && x.lines.length >= 1 && x.lines.length <= 20000 &&
+      !/\p{Cc}/u.test(x.lines.replace(/[\n\t]/g, ""));
+    if (!Object.hasOwn(mimeExt, x.body) ||
+        !/^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/.test(filename) || filename.includes("..") ||
+        !filename.toLowerCase().endsWith("." + mimeExt[x.body]) || !clean) return invalid();
+    if (x.body === "application/json") {
+      try { JSON.parse(x.lines); } catch { return invalid(); }
+    }
+    return "";
+  }
+  if (["nfcBadge", "free", "streamingText", "theme", "fab", "toast"].includes(k)) {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || [...x.title].length > 80) return invalid();
+    if (k === "nfcBadge")
+      return ["default", "primary", "success"].includes(x.body) ? "" : invalid();
+    if (k === "free")
+      return visible(x.body) && [...x.body].length <= 1000 ? "" : invalid();
+    if (k === "theme") {
+      const labels = r[0] ?? [];
+      const canonical = s => s.normalize("NFC").trim().replace(/\s+/gu, " ").toLowerCase();
+      return ["toggle", "select"].includes(x.body) && n === 1 && labels.length === 2 &&
+        labels.every(label => visible(label) && [...label].length <= 60) &&
+        canonical(labels[0]) !== canonical(labels[1]) ? "" : invalid();
+    }
+    if (k === "fab")
+      return ["bottom-right", "bottom-left", "top-right", "top-left"].includes(x.body) &&
+        n === 1 && r[0].length === 1 && visible(r[0][0]) && [...r[0][0]].length <= 300
+        ? "" : invalid();
+    if (k === "toast")
+      return ["info", "success", "warning", "error"].includes(x.body) &&
+        n === 1 && r[0].length === 1 && visible(r[0][0]) && [...r[0][0]].length <= 300
+        ? "" : invalid();
+    const cleanLines = typeof x.lines === "string" ? x.lines.replace(/\n/g, "") : "";
+    return ["markdown", "plain"].includes(x.body) && n >= 2 && n <= 12 &&
+      x.lines.split("\n").length === n && !/\p{Cc}/u.test(cleanLines) &&
+      !/!\s*\[/.test(x.lines) && r.every(row => row.length === 1 && visible(row[0]) &&
+        [...row[0]].length <= 300) && [...x.lines].length <= 2000 ? "" : invalid();
+  }
   if (k === "topNav" || k === "contextMenu") {
     const visible = s => typeof s === "string" && s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
     if (!visible(x.title) || typeof x.lines !== "string" ||
@@ -905,6 +1378,10 @@ export function problem(x, r, num) {
     if (!x.title.trim() || !x.alt.trim()) return "Titre et description du média requis.";
     return localMedia(x.type, x.media) ? "" : invalid();
   }
+  if (k === "pdfViewer") {
+    if (!x.title.trim() || !/^\d+$/.test(x.value) || v < 280 || v > 800) return invalid();
+    return localMedia(x.type, x.media) ? "" : invalid();
+  }
   if (k === "aircraftMarker" || k === "flightInstruments") {
     const visible = s => !/\p{Cc}/u.test(s) && s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
     if (!visible(x.title) || !visible(x.body)) return invalid();
@@ -961,7 +1438,7 @@ export function problem(x, r, num) {
     }
     return "";
   }
-  if (["moonPhase", "celestialBody", "celestialScene"].includes(k)) {
+  if (["moonPhase", "celestialBody", "celestialScene", "galaxyView", "orbitalSystem", "solarSystem"].includes(k)) {
     if (!x.title.trim()) return invalid();
     const decimal = s => /^-?\d+(?:[.,]\d+)?$/.test(s) && numeric(s);
     const color = s => /^#[0-9a-f]{6}$/i.test(s);
@@ -973,6 +1450,43 @@ export function problem(x, r, num) {
       return n === 1 && r[0].length === 1 && color(r[0][0]) && kind(x.body) &&
         decimal(x.value) && Math.abs(v) <= 90 &&
         (!v || x.body === "ringed" || x.body === "black-hole") ? "" : invalid();
+    if (k === "galaxyView") {
+      if (!["spiral", "barred", "elliptical", "irregular"].includes(x.body) || n !== 1 || r[0].length !== 7)
+        return invalid();
+      const [arms, stars, radius, twist, thickness, seed, palette] = r[0];
+      const colors = palette.split(",").map(item => item.trim());
+      return /^\d+$/.test(arms) && num(arms) >= 1 && num(arms) <= 12 &&
+        /^\d+$/.test(stars) && num(stars) >= 50 && num(stars) <= 2000 &&
+        decimal(radius) && num(radius) >= 20 && num(radius) <= 200 &&
+        decimal(twist) && num(twist) >= 0 && num(twist) <= 12 &&
+        decimal(thickness) && num(thickness) >= 0 && num(thickness) <= Math.min(50, num(radius)) &&
+        /^\d+$/.test(seed) && num(seed) <= 1e9 && colors.length >= 1 && colors.length <= 6 && colors.every(color)
+        ? "" : invalid();
+    }
+    if (k === "orbitalSystem") {
+      if (!decimal(x.body) || n < 2 || n > 10) return invalid();
+      const ids = new Set();
+      for (const [index, row] of r.entries()) {
+        if (row.length !== 11) return invalid();
+        const [id, label, type, parent, axis, eccentricity, period, inclination, phase, tint, radius] = row;
+        if (!/^[A-Za-z][A-Za-z0-9_-]{0,39}$/.test(id) || ids.has(id) || !label.trim() ||
+            [...label].length > 40 || !kind(type) || !color(tint) || !decimal(radius) ||
+            num(radius) < 2 || num(radius) > 40) return invalid();
+        if (index === 0) {
+          if (parent !== "-" || [axis, eccentricity, period, inclination, phase].some(value => value !== "-"))
+            return invalid();
+        } else if (!ids.has(parent) || ![axis, eccentricity, period, inclination, phase].every(decimal) ||
+            num(axis) <= 0 || num(axis) > 10000 || num(eccentricity) < 0 || num(eccentricity) > 0.95 ||
+            num(period) <= 0 || num(period) > 1e9 || Math.abs(num(inclination)) > 180 || Math.abs(num(phase)) > 1e9)
+          return invalid();
+        ids.add(id);
+      }
+      return "";
+    }
+    if (k === "solarSystem")
+      return ["schematic", "relative"].includes(x.body) && decimal(x.value) && v >= 0.1 && v <= 100 &&
+        n === 1 && r[0].length === 2 && ["all", "inner"].includes(r[0][0]) && decimal(r[0][1])
+        ? "" : invalid();
     const names = new Set(), points = new Set();
     if (n > 12) return invalid();
     for (const row of r) {
@@ -987,6 +1501,215 @@ export function problem(x, r, num) {
       points.add(xyz.join("|"));
     }
     return "";
+  }
+  if (["map", "mapView", "cartographicMap", "geofence", "locationField", "routePlanner"].includes(k)) {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    const decimal = s => /^-?\d+(?:[.,]\d+)?$/.test(s) && numeric(s);
+    const portable = s => /^[A-Za-z][A-Za-z0-9_-]{0,39}$/.test(s);
+    const color = s => /^#[0-9a-f]{6}$/i.test(s);
+    const points = (text, order) => {
+      const parsed = String(text).split(";").map(pair => pair.split(",").map(item => item.trim()));
+      if (parsed.length < 3 || parsed.some(pair => pair.length !== 2 || !pair.every(decimal))) return null;
+      const values = parsed.map(pair => pair.map(num));
+      const geographic = k !== "mapView" || x.body === "geographic";
+      if (geographic && values.some(pair => Math.abs(pair[order === "latlon" ? 0 : 1]) > 90 ||
+          Math.abs(pair[order === "latlon" ? 1 : 0]) > 180)) return null;
+      if (!geographic && values.some(pair => pair.some(value => Math.abs(value) > 10000))) return null;
+      if (new Set(values.map(pair => pair.join(","))).size < 3) return null;
+      return values;
+    };
+    if (!visible(x.title) || [...x.title].length > 80 || !/^\d+$/.test(x.value) ||
+        v < 280 || v > 600 || n < 1 || n > (["map"].includes(k) ? 1 : ["geofence", "locationField"].includes(k) ? 20 : 30)) return invalid();
+    if (k === "map")
+      return n === 1 && r[0].length === 2 && r[0].every(decimal) &&
+        Math.abs(num(r[0][0])) <= 90 && Math.abs(num(r[0][1])) <= 180 ? "" : invalid();
+    if (k === "locationField") {
+      if (!visible(x.body) || [...x.body].length > 160 || (n !== 1 && (n < 3 || n > 20))) return invalid();
+      return r.every(row => row.length === 2 && row.every(decimal) && Math.abs(num(row[0])) <= 90 && Math.abs(num(row[1])) <= 180) &&
+        new Set(r.map(row => row.map(num).join(","))).size === n ? "" : invalid();
+    }
+    if (k === "routePlanner") {
+      if (n < 2 || n > 20) return invalid();
+      const ids = new Set();
+      for (const [id, label, lat, lon, ...rest] of r) {
+        if (rest.length || !portable(id) || ids.has(id) || !visible(label) || [...label].length > 60 ||
+            !decimal(lat) || !decimal(lon) || Math.abs(num(lat)) > 90 || Math.abs(num(lon)) > 180) return invalid();
+        ids.add(id);
+      }
+      return "";
+    }
+    if (k === "mapView" && !["geographic", "simple"].includes(x.body)) return invalid();
+    if (k === "cartographicMap" && !["geographic", "mercator"].includes(x.body)) return invalid();
+    const ids = new Set();
+    for (const row of r) {
+      const type = k === "geofence" ? "polygon" : row[0];
+      const offset = k === "geofence" ? 0 : 1;
+      const [id, label, tint] = row.slice(offset, offset + 3);
+      if (!portable(id) || ids.has(id) || !visible(label) || [...label].length > 60 || !color(tint)) return invalid();
+      if (type === "marker" || type === "point") {
+        if (k === "geofence" || row.length !== 6 || ![row[4], row[5]].every(decimal)) return invalid();
+        const a = num(row[4]), b = num(row[5]);
+        if (k === "mapView" && x.body === "simple") {
+          if (Math.abs(a) > 10000 || Math.abs(b) > 10000) return invalid();
+        } else if (Math.abs(type === "marker" ? a : b) > 90 || Math.abs(type === "marker" ? b : a) > 180) return invalid();
+      } else if (type === "polygon") {
+        const source = row[offset + 3];
+        if (row.length !== offset + 4 || !points(source, k === "cartographicMap" ? "lonlat" : "latlon")) return invalid();
+      } else return invalid();
+      ids.add(id);
+    }
+    return "";
+  }
+  if (["liveChart", "flightMap", "mapLayerControl"].includes(k)) {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    const decimal = s => /^-?\d+(?:[.,]\d+)?$/.test(s) && numeric(s);
+    const portable = s => /^[A-Za-z][A-Za-z0-9_-]{0,39}$/.test(s);
+    if (!visible(x.title) || [...x.title].length > 80) return invalid();
+    if (k === "liveChart") {
+      if (!visible(x.body) || [...x.body].length > 20 || !/^\d+$/.test(x.value) ||
+          v < 10 || v > 3600 || (x.alt !== "-" && (!decimal(x.alt) || Math.abs(num(x.alt)) > 1e9)) ||
+          n < 2 || n > 30 || r.some(row => row.length !== 2)) return invalid();
+      let previous = -Infinity;
+      for (const [offset, value] of r) {
+        if (!/^-?\d+$/.test(offset) || num(offset) < -v || num(offset) > 0 ||
+            num(offset) <= previous || !decimal(value) || Math.abs(num(value)) > 1e9)
+          return invalid();
+        previous = num(offset);
+      }
+      return "";
+    }
+    if (k === "flightMap") {
+      if (!visible(x.body) || [...x.body].length > 160 || !/^\d+$/.test(x.value) ||
+          v < 280 || v > 600 || n < 1 || n > 20 || r.some(row => row.length !== 6))
+        return invalid();
+      const ids = new Set();
+      for (const [id, label, lat, lon, heading, color] of r) {
+        if (!portable(id) || ids.has(id) || !visible(label) || [...label].length > 60 ||
+            !decimal(lat) || Math.abs(num(lat)) > 90 || !decimal(lon) || Math.abs(num(lon)) > 180 ||
+            !/^\d+$/.test(heading) || num(heading) > 359 || !/^#[0-9a-f]{6}$/i.test(color))
+          return invalid();
+        ids.add(id);
+      }
+      return "";
+    }
+    if (!["yes", "no"].includes(x.body) || n < 1 || n > 20 || r.some(row => row.length !== 4))
+      return invalid();
+    const ids = new Set();
+    for (const [id, label, shown, opacity] of r) {
+      if (!portable(id) || ids.has(id) || !visible(label) || [...label].length > 60 ||
+          !["true", "false"].includes(shown) || !decimal(opacity) || num(opacity) < 0 || num(opacity) > 1)
+        return invalid();
+      ids.add(id);
+    }
+    return "";
+  }
+  if (["chat", "chatInterface", "aiQueryBar", "assistantPanel"].includes(k)) {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || [...x.title].length > 80) return invalid();
+    if (k === "chat") {
+      if (!visible(x.body) || [...x.body].length > 120 || n < 1 || n > 12 || r.some(row => row.length !== 2))
+        return invalid();
+      const questions = new Set();
+      for (const [question, answer] of r) {
+        const key = question.normalize("NFKC").trim().toLocaleLowerCase("fr");
+        if (!visible(question) || [...question].length > 120 || questions.has(key) ||
+            !visible(answer) || [...answer].length > 1000)
+          return invalid();
+        questions.add(key);
+      }
+      return "";
+    }
+    if (k === "chatInterface") {
+      if (!visible(x.body) || [...x.body].length > 120 || !/^\d+$/.test(x.value) ||
+          v < 280 || v > 600 || n < 1 || n > 30 || r.some(row => row.length !== 2))
+        return invalid();
+      for (const [role, content] of r)
+        if (!["system", "user", "assistant"].includes(role) || !visible(content) || [...content].length > 500)
+          return invalid();
+      return "";
+    }
+    if (k === "aiQueryBar") {
+      if (!visible(x.body) || [...x.body].length > 120 || n < 1 || n > 12 || r.some(row => row.length !== 2))
+        return invalid();
+      const questions = new Set();
+      for (const [question, answer] of r) {
+        const key = question.normalize("NFKC").trim().toLocaleLowerCase("fr");
+        if (!visible(question) || [...question].length > 120 || questions.has(key) ||
+            !visible(answer) || [...answer].length > 1000)
+          return invalid();
+        questions.add(key);
+      }
+      return "";
+    }
+    if (n !== 4 || r.some(row => row.length !== 2)) return invalid();
+    const answers = new Set();
+    for (const [index, answer] of r) {
+      if (!/^[1-4]$/.test(index) || answers.has(index) || !visible(answer) || [...answer].length > 1000)
+        return invalid();
+      answers.add(index);
+    }
+    return answers.size === 4 ? "" : invalid();
+  }
+  if (["plotlyChart", "altairChart", "scheduler", "skyMap"].includes(k)) {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    const decimal = s => /^-?\d+(?:[.,]\d+)?$/.test(s) && numeric(s);
+    if (!visible(x.title) || [...x.title].length > 80) return invalid();
+    if (["plotlyChart", "altairChart"].includes(k)) {
+      const kinds = k === "altairChart" ? ["line", "bar", "point"] : ["line", "bar", "scatter"];
+      if (!kinds.includes(x.body) || !/^\d+$/.test(x.value) ||
+          v < 240 || v > 600 || n < 2 || n > 30 || r.some(row => row.length !== 2))
+        return invalid();
+      const labels = r.map(([label]) => label.normalize("NFC").trim().toLowerCase());
+      return new Set(labels).size === labels.length && r.every(([label, value]) =>
+        visible(label) && [...label].length <= 60 && decimal(value) && Math.abs(num(value)) <= 1e9)
+        ? "" : invalid();
+    }
+    if (k === "scheduler") {
+      if (!["day", "week", "month"].includes(x.body) || !/^\d+$/.test(x.value) ||
+          !/^\d+$/.test(x.alt) || v < 0 || v > 22 || num(x.alt) <= v || num(x.alt) > 23 ||
+          n < 1 || n > 20 || r.some(row => row.length !== 6)) return invalid();
+      const ids = new Set(), clock = /^([01]\d|2[0-3]):([0-5]\d)$/;
+      const maxDay = x.body === "day" ? 0 : x.body === "week" ? 7 : 28;
+      for (const [day, title, start, end, resource, color] of r) {
+        const startMatch = start.match(clock), endMatch = end.match(clock);
+        const dayNumber = num(day);
+        const minDay = x.body === "day" ? 0 : 1;
+        const id = [day, title, start].join("|").normalize("NFC").toLowerCase();
+        if (!/^\d+$/.test(day) || dayNumber < minDay || dayNumber > maxDay ||
+            !visible(title) || [...title].length > 80 || !visible(resource) || [...resource].length > 60 ||
+            !startMatch || !endMatch || start >= end || Number(start.slice(0, 2)) < v ||
+            Number(end.slice(0, 2)) > num(x.alt) ||
+            (Number(end.slice(0, 2)) === num(x.alt) && end.slice(3) !== "00") ||
+            !/^#[0-9a-f]{6}$/i.test(color) || ids.has(id))
+          return invalid();
+        ids.add(id);
+      }
+      return "";
+    }
+    if (!["degrees", "hours"].includes(x.body) || !/^\d+$/.test(x.value) ||
+        v < 280 || v > 600 || n < 1 || n > 30 || r.some(row => row.length !== 4)) return invalid();
+    const ids = new Set();
+    for (const [id, label, ra, dec] of r) {
+      if (!/^[A-Za-z][A-Za-z0-9_-]{0,39}$/.test(id) || ids.has(id) ||
+          !visible(label) || [...label].length > 60 || !decimal(ra) || !decimal(dec) ||
+          num(ra) < 0 || num(ra) > (x.body === "hours" ? 24 : 360) || Math.abs(num(dec)) > 90)
+        return invalid();
+      ids.add(id);
+    }
+    return "";
+  }
+  if (["html", "richTextEditor", "emailComposer"].includes(k)) {
+    const text = s => typeof s === "string" && s.trim() && !/[\r\n\u0000-\u001f]/.test(s);
+    if (!text(x.title) || [...x.title].length > 80 || !localMarkup(x.lines)) return invalid();
+    if (k === "html") return x.lines.trim() ? "" : invalid();
+    if (k === "richTextEditor")
+      return text(x.body) && [...x.body].length <= 120 ? "" : invalid();
+    return text(x.body) && [...x.body].length <= 254 && text(x.alt) && [...x.alt].length <= 120
+      ? "" : invalid();
   }
   if (k === "pivotTable" || k === "dataExplorer" || k === "exportButton") {
     const fold = s => s.normalize("NFC").toLowerCase();
@@ -1143,6 +1866,18 @@ export function problem(x, r, num) {
   }
   if (k === "machineStatus" && !["running", "idle", "fault", "unknown"].includes(x.body))
     return invalid();
+  if (k === "plcConnector") {
+    const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
+      s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
+    if (!visible(x.title) || [...x.title].length > 80 ||
+        !["modbus-tcp", "opc-ua", "mqtt", "ethernet-ip"].includes(x.body) ||
+        n < 2 || n > 21 || r[0]?.[0] !== "endpoint" || r.slice(1).some(row => row[0] !== "topic") ||
+        r.some(row => row.length !== 2 || !visible(row[1]) || [...row[1]].length > 160) ||
+        /^(?:https?|wss?):\/\//i.test(r[0]?.[1] ?? ""))
+      return invalid();
+    const topics = r.slice(1).map(([, topic]) => topic.normalize("NFC").toLowerCase());
+    if (new Set(topics).size !== topics.length) return invalid();
+  }
   if (["mapLegend", "sensorGrid", "treemap"].includes(k)) {
     if (r.some(([name]) => name.length > 64) ||
         new Set(r.map(([name]) => name.normalize("NFC").toLowerCase())).size !== n)

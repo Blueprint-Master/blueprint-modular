@@ -154,7 +154,7 @@ export type { NfcBadgeProps } from "./NfcBadge";
 export { Drawer } from "./Drawer";
 export type { DrawerProps } from "./Drawer";
 export { Gps } from "./Gps";
-export type { GpsProps, GpsStatus } from "./Gps";
+export type { GpsCoordinates, GpsProps, GpsStatus } from "./Gps";
 export { Pagination } from "./Pagination";
 export type { PaginationProps } from "./Pagination";
 export { OfflineIndicator } from "./OfflineIndicator";
@@ -325,7 +325,7 @@ export { MapViewLeafletInner } from "./MapViewLeaflet";
 export type { MapViewLeafletInnerProps } from "./MapViewLeaflet";
 // —— P ——
 export { PLCConnector } from "./PLCConnector";
-export type { PLCConnectorProps, PLCProtocol } from "./PLCConnector";
+export type { PLCConnectorProps, PLCProtocol, PLCConfiguration, PLCConnectorResult } from "./PLCConnector";
 export { PivotTable } from "./PivotTable";
 export type { PivotAgg, PivotTableProps } from "./PivotTable";
 export { PredictiveChart } from "./PredictiveChart";

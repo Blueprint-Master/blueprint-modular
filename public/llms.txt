@@ -1,7 +1,7 @@
 # Blueprint Modular — Agent Context File
 # Version React (@blueprint-modular/core, npm) : 0.4.3
 # Version Python (blueprint-modular, PyPI)      : 0.1.55
-# Date    : 2026-12-17
+# Date    : 2026-12-20
 # URL canonique : https://blueprint-modular.com/llms.txt
 #
 # Ce fichier est la référence machine de @blueprint-modular/core.
@@ -466,13 +466,16 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
 ```
 
 ## bpm.chat
-@description Chat Ollama local (démo). @example bpm.chat({ placeholder: "Votre question" })
+@description Chat Ollama local ou démonstration fermée avec réponses fournies. @example bpm.chat({ mode: "demo", demoAnswers: { "Statut ?": "Prêt." } })
 @semantic role=composite frame=ai status=proposed
 @guidance Essayer une conversation avec un modèle Ollama installé sur le poste qui exécute le navigateur. Associer : bpm.modelSelector. Éviter : Pour une messagerie déployée ou un service distant, employer bpm.chatInterface.
 @hint Vérifier le modèle installé et la disponibilité du service local sur le port 11434. Une URL localhost désigne le poste de l’utilisateur.
 ```
   model?: string
   placeholder?: string
+  title?: string
+  mode?: "ollama" | "demo"
+  demoAnswers?: Record<string, string>
 ```
 
 ## bpm.chatInterface
@@ -704,18 +707,21 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
 ```
 
 ## bpm.crud
-@component bpm.crud @description Page CRUD complète avec table paginée, recherche, modales création/édition/suppression et appels API. @example bpm.crud({ title: "Clients", endpoint: "/api/clients", columns: [...], fields: [...] }) @param {object} props @param {string} props.title - Titre de la page. Obligatoire. @param {string} props.endpoint - URL de l'API CRUD. Obligatoire. @param {CrudColumn[]} props.columns - Colonnes du tableau {key, label, type?, sortable?}. Obligatoire. @param {CrudField[]} props.fields - Champs du formulaire {key, label, type, required?, options?}. Obligatoire. @param {string} [props.domain] - Domaine métier. Optionnel. @param {string} [props.semantic] - Sémantique du contenu. Optionnel. @param {string} [props.idKey="id"] - Clé d'identifiant pour les opérations. Optionnel. @associated bpm.table, bpm.modal, bpm.form @parent bpm.page, bpm.pageLayout @forbidden aucun
+@component bpm.crud @description Page CRUD complète avec table paginée, recherche et modales. `mode: "local"` fournit un brouillon éphémère sans appel API ; `remote` conserve les appels REST historiques. @example bpm.crud({ title: "Clients", endpoint: "/api/clients", columns: [...], fields: [...] }) @param {object} props @param {string} props.title - Titre de la page. Obligatoire. @param {string} [props.endpoint] - URL de l'API CRUD. Requise seulement en mode remote. @param {CrudColumn[]} props.columns - Colonnes du tableau {key, label, type?, sortable?}. Obligatoire. @param {CrudField[]} props.fields - Champs du formulaire {key, label, type, required?, options?}. Obligatoire. @param {string} [props.domain] - Domaine métier. Optionnel. @param {string} [props.semantic] - Sémantique du contenu. Optionnel. @param {string} [props.idKey="id"] - Clé d'identifiant pour les opérations. Optionnel. @param {"remote"|"local"} [props.mode="remote"] - Mode distant historique ou brouillon local éphémère. @param {object[]} [props.initialData=[]] - Lignes initiales du mode local, ni sauvegardées ni synchronisées. @param {function} [props.onDataChange] - Callback des mutations locales ; ne promet aucune persistance. @associated bpm.table, bpm.modal, bpm.form @parent bpm.page, bpm.pageLayout @forbidden aucun
 @semantic role=composite frame=entity status=proposed
 @guidance Gestion complète d'une Entity en un composant : liste, formulaire, colonnes, champs, endpoint (LayoutType crud-table). Associer : bpm.confirmModal, bpm.toast, bpm.filterPanel. Éviter : Écrans sur mesure où la composition fine est requise (bpm.table + bpm.modal + champs) ou exploration analytique (bpm.dataExplorer).
 @hint Entity avec Fields typés et endpoint REST ; les actions create/update/delete suivent les permissions (Role.actions).
 ```
   title*: string
-  endpoint*: string
+  endpoint?: string  — URL REST requise en mode `remote`; ignorée en mode `local`.
   columns*: CrudColumn[]
   fields*: CrudField[]
   domain?: string
   semantic?: string
   idKey?: string  — Champ utilisé comme identifiant pour GET/PUT/DELETE (défaut: "id").
+  mode?: "remote" | "local"  — Mode historique distant ou brouillon local sans requête réseau.
+  initialData?: Record<string, unknown>[]  — Lignes initiales du brouillon local. Elles ne sont ni sauvegardées ni synchronisées.
+  onDataChange?: (rows: Record<string, unknown>[]) => void  — Informe l'appelant après une mutation locale, sans promettre de persistance.
 ```
 
 ## bpm.dataExplorer
@@ -1118,7 +1124,7 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
 ```
 
 ## bpm.geofence
-@component bpm.geofence @description Éditeur de zones géographiques sur carte avec polygones cliquables pour définir des périmètres. @example bpm.geofence({ zones: [...], center: [48.85, 2.35], onZonesChange: setZones }) @param {object} props @param {GeofenceZone[]} props.zones - Liste des zones {id, name?, positions, color?}. Obligatoire. @param {function} [props.onZonesChange] - Callback avec les zones modifiées. Optionnel. @param {[number, number]} props.center - Centre de la carte [lat, lng]. Obligatoire. @param {number} [props.zoom=14] - Niveau de zoom initial. Optionnel. @param {number|string} [props.height=400] - Hauteur de la carte. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.mapView, bpm.gps @parent bpm.card, bpm.modal, bpm.container @forbidden aucun
+@component bpm.geofence @description Éditeur de zones géographiques sur carte avec polygones cliquables pour définir des périmètres. @example bpm.geofence({ zones: [...], center: [48.85, 2.35], onZonesChange: setZones }) @param {object} props @param {GeofenceZone[]} props.zones - Liste des zones {id, name?, positions, color?}. Obligatoire. @param {function} [props.onZonesChange] - Callback avec les zones modifiées. Optionnel. @param {[number, number]} props.center - Centre de la carte [lat, lng]. Obligatoire. @param {number} [props.zoom=14] - Niveau de zoom initial. Optionnel. @param {number|string} [props.height=400] - Hauteur de la carte. Optionnel. @param {boolean} [props.baseLayer=true] - Afficher le fond cartographique. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.mapView, bpm.gps @parent bpm.card, bpm.modal, bpm.container @forbidden aucun
 @semantic role=saisie frame=entity status=proposed
 @guidance Dessiner et modifier des périmètres géographiques polygonaux sur une carte. Associer : bpm.mapView, bpm.locationField. Éviter : Pour afficher une position sans édition, employer bpm.mapView. Le dessin ne détecte pas à lui seul les entrées de zone.
 @hint Charger les zones enregistrées et contrôler les sommets avant de persister onZonesChange.
@@ -1128,11 +1134,12 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
   center*: [number, number]
   zoom?: number
   height?: number | string
+  baseLayer?: boolean  — Afficher le fond cartographique. Désactiver pour une vue strictement locale.
   className?: string
 ```
 
 ## bpm.gps
-@component bpm.gps @description Composant de géolocalisation avec carte Leaflet : affiche la position courante de l'utilisateur (mode `display`) ou permet de sélectionner un point sur la carte (mode `picker`). @example bpm.gps({ label: "Ma position", onLocation: ({ lat, lng, accuracy }) => console.log(lat, lng, accuracy), }) @example const [point, setPoint] = useState<{ lat: number; lng: number } | null>(null); bpm.gps({ mode: "picker", value: point, onChange: setPoint, height: 400, }) @param {object} props @param {string} [props.label] - Titre affiché au-dessus du bloc. Optionnel. @param {boolean} [props.showMap=true] - Affiche la carte Leaflet sous les contrôles. Optionnel. @param {function} [props.onLocation] - Callback appelé en mode `display` quand la position du navigateur est obtenue. Reçoit `{ lat, lng, accuracy }`. Optionnel. @param {number} [props.height=300] - Hauteur de la carte en pixels. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles appliquées au conteneur racine. Optionnel. @param {"display"|"picker"} [props.mode="display"] - Mode du composant : `display` pour afficher la position courante, `picker` pour sélectionner un point. Optionnel. @param {{lat:number,lng:number}|null} [props.value=null] - Position courante en mode `picker` (composant contrôlé). Optionnel. @param {function} [props.onChange] - Callback appelé en mode `picker` à chaque clic sur la carte ou déplacement du marqueur. Reçoit `{ lat, lng }`. Optionnel. @note SSR-safe : la carte Leaflet est chargée dynamiquement après le montage côté client. L'accès à `navigator.geolocation` est encapsulé dans un handler utilisateur, jamais exécuté pendant le rendu. @note Permission requise : le navigateur demande l'autorisation à l'utilisateur lors du premier clic sur « Localiser ». En cas de refus (code 1), le statut passe à `error` avec le message « Autorisation refusée ». @parent bpm.card, bpm.panel, bpm.modal @associated bpm.mapView, bpm.geofence, bpm.routePlanner, bpm.addressInput
+@component bpm.gps @description Affiche une position déjà fournie sans la vérifier. Le chemin historique de géolocalisation et la carte restent disponibles seulement si l'appelant les autorise explicitement. @example bpm.gps({ label: "Point fourni", providedLocation: { lat: 48.8566, lng: 2.3522, accuracy: 18 }, allowGeolocation: false, showMap: false, }) @example const [point, setPoint] = useState<{ lat: number; lng: number } | null>(null); bpm.gps({ mode: "picker", value: point, onChange: setPoint, height: 400, }) @param {object} props @param {string} [props.label] - Titre affiché au-dessus du bloc. Optionnel. @param {boolean} [props.showMap=true] - Affiche la carte Leaflet sous les contrôles. Optionnel. @param {function} [props.onLocation] - Callback appelé en mode `display` quand la position du navigateur est obtenue. Reçoit `{ lat, lng, accuracy }`. Optionnel. @param {number} [props.height=300] - Hauteur de la carte en pixels. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles appliquées au conteneur racine. Optionnel. @param {"display"|"picker"} [props.mode="display"] - Mode du composant : `display` pour afficher la position courante, `picker` pour sélectionner un point. Optionnel. @param {{lat:number,lng:number}|null} [props.value=null] - Position courante en mode `picker` (composant contrôlé). Optionnel. @param {function} [props.onChange] - Callback appelé en mode `picker` à chaque clic sur la carte ou déplacement du marqueur. Reçoit `{ lat, lng }`. Optionnel. @note SSR-safe : la carte Leaflet est chargée dynamiquement après le montage côté client. L'accès à `navigator.geolocation` est encapsulé dans un handler utilisateur et supprimé de l'interface quand `allowGeolocation` vaut false. @note Permission requise : le navigateur demande l'autorisation à l'utilisateur lors du premier clic sur « Localiser ». En cas de refus (code 1), le statut passe à `error` avec le message « Autorisation refusée ». @parent bpm.card, bpm.panel, bpm.modal @associated bpm.mapView, bpm.geofence, bpm.routePlanner, bpm.addressInput
 @semantic role=saisie frame=entity status=proposed
 @guidance Saisir ou afficher une position GPS (carte + picker) : géolocalisation d'une entité, pointage terrain. Associer : bpm.map, bpm.labelValue, bpm.wizardForm. Éviter : Pure consultation cartographique multi-points (bpm.map).
 @hint Champ position (lat/lng) de l'Entity ; la géolocalisation navigateur requiert le consentement.
@@ -1140,6 +1147,8 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
   label?: string  — Titre affiché au-dessus du bloc.
   showMap?: boolean  — Afficher une carte Leaflet. Default: true.
   onLocation?: (coords: { lat: number; lng: number; accuracy: number }) => void  — Callback appelé quand la position est obtenue (mode display).
+  providedLocation?: GpsCoordinates | null  — Position déjà fournie par l'appelant. Elle n'est ni mesurée ni vérifiée.
+  allowGeolocation?: boolean  — Autoriser le bouton qui demande la géolocalisation au navigateur. Default: true.
   height?: number  — Hauteur de la carte en px. Default: 300.
   className?: string  — Classes CSS additionnelles.
   mode?: "display" | "picker"  — Mode : 'display' = affichage position, 'picker' = sélection d'un point sur la carte. Default: 'display'.
@@ -1209,7 +1218,7 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
 ```
 
 ## bpm.html
-@component bpm.html @description Affiche du HTML brut. À utiliser uniquement avec du contenu de confiance ou préalablement sanitisé. @example bpm.html({ html: "<p>Contenu <strong>HTML</strong></p>" }) @param {object} props @param {string} props.html - Contenu HTML brut à afficher. Obligatoire. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @param {React.CSSProperties} [props.style={}] - Styles inline additionnels. Optionnel. @parent bpm.card, bpm.container @associated bpm.markdown @forbidden Contenu non sanitisé — risque XSS ; préférer bpm.markdown
+@component bpm.html @description Affiche un sous-ensemble HTML local et inactif. Les attributs, URLs, formulaires, scripts et contenus embarqués sont supprimés. @example bpm.html({ html: "<p>Contenu <strong>HTML</strong></p>" }) @param {object} props @param {string} props.html - Contenu HTML brut à afficher. Obligatoire. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @param {React.CSSProperties} [props.style={}] - Styles inline additionnels. Optionnel. @parent bpm.card, bpm.container @associated bpm.markdown @forbidden Scripts, styles, attributs, URLs, formulaires et contenus embarqués
 @semantic role=affichage frame=section status=proposed
 @guidance Intégrer un contenu HTML externe isolé (iframe) : widget tiers, page embarquée. Associer : bpm.card, bpm.container. Éviter : Contenu rédactionnel (bpm.markdown) ou code à montrer (bpm.codeBlock) ; jamais de HTML non fiable sans sandbox.
 @hint Source de confiance uniquement ; le contenu échappe au design system.
@@ -1388,7 +1397,7 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
 ```
 
 ## bpm.locationField
-@component bpm.locationField @description Champ de saisie d'un LIEU : recherche par adresse (géocodage Nominatim), tracé du contour sur la carte au clic, surface (ha) calculée automatiquement. Remplace toute saisie de latitude/longitude à la main. @example bpm.locationField({ value, onChange: setValue }) @param {object} props @param {LocationValue} [props.value] - Valeur contrôlée {address, lat, lng, polygon, surfaceHa}. Optionnel. @param {function} [props.onChange] - Callback à chaque modification. Optionnel. @param {[number, number]} [props.defaultCenter=[46.6,2.4]] - Centre initial si vide. Optionnel. @param {number|string} [props.height=360] - Hauteur de la carte. Optionnel. @param {string} [props.countryCodes="fr"] - Restriction pays du géocodage. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.mapView, bpm.geofence @parent bpm.form, bpm.card, bpm.modal, bpm.container
+@component bpm.locationField @description Champ de saisie d'un LIEU : recherche par adresse (géocodage Nominatim), tracé du contour sur la carte au clic, surface (ha) calculée automatiquement. Remplace toute saisie de latitude/longitude à la main. @example bpm.locationField({ value, onChange: setValue }) @param {object} props @param {LocationValue} [props.value] - Valeur contrôlée {address, lat, lng, polygon, surfaceHa}. Optionnel. @param {function} [props.onChange] - Callback à chaque modification. Optionnel. @param {[number, number]} [props.defaultCenter=[46.6,2.4]] - Centre initial si vide. Optionnel. @param {number|string} [props.height=360] - Hauteur de la carte. Optionnel. @param {string} [props.countryCodes="fr"] - Restriction pays du géocodage. Optionnel. @param {boolean} [props.geocoding=true] - Autorise la recherche Nominatim déclenchée par l'utilisateur. Optionnel. @param {boolean} [props.baseLayer=true] - Affiche le fond de tuiles de la carte. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.mapView, bpm.geofence @parent bpm.form, bpm.card, bpm.modal, bpm.container
 @semantic role=saisie frame=entity status=proposed
 @guidance Rechercher un lieu par adresse, préciser son contour et lire la surface calculée en hectares. Associer : bpm.addressInput, bpm.mapView. Éviter : Pour une adresse postale sans géocodage, employer bpm.addressInput.
 @hint Préciser le pays de recherche et vérifier les conditions de transmission de l’adresse au géocodeur. Conserver la géométrie avec la mesure.
@@ -1398,6 +1407,8 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
   defaultCenter?: [number, number]
   height?: number | string
   countryCodes?: string
+  geocoding?: boolean
+  baseLayer?: boolean
   className?: string
 ```
 
@@ -1416,7 +1427,7 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
 ```
 
 ## bpm.map
-@component bpm.map @description Carte OpenStreetMap embarquée en iframe. Utiliser MapView pour des fonctionnalités interactives. @example bpm.map({ lat: 48.8566, lng: 2.3522, height: 300 }) @param {object} props @param {string} [props.iframeSrc] - URL iframe personnalisée. Optionnel. @param {number} [props.lat] - Latitude du centre. Optionnel. @param {number} [props.lng] - Longitude du centre. Optionnel. @param {number|string} [props.width="100%"] - Largeur. Optionnel. @param {number|string} [props.height=400] - Hauteur. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.mapView, bpm.gps @parent bpm.card, bpm.container, bpm.modal @forbidden aucun
+@component bpm.map @description Repère local sans réseau avec baseLayer false. Le fond OpenStreetMap en iframe reste disponible pour compatibilité historique explicite. @example bpm.map({ lat: 48.8566, lng: 2.3522, height: 300, baseLayer: false }) @param {object} props @param {string} [props.iframeSrc] - URL iframe personnalisée. Optionnel. @param {number} [props.lat] - Latitude du centre. Optionnel. @param {number} [props.lng] - Longitude du centre. Optionnel. @param {boolean} [props.baseLayer=true] - Fond OpenStreetMap historique. Passer false pour un rendu local sans réseau. Optionnel. @param {number|string} [props.width="100%"] - Largeur. Optionnel. @param {number|string} [props.height=400] - Hauteur. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.mapView, bpm.gps @parent bpm.card, bpm.container, bpm.modal @forbidden Ne pas déduire une précision ou une provenance des coordonnées fournies
 @semantic role=affichage frame=entity status=proposed
 @guidance Situer géographiquement des entités (adresses, positions) sur un fond de carte. Associer : bpm.labelValue, bpm.card, bpm.gps. Éviter : Sélection/saisie d'une position (bpm.gps) ou données non géographiques.
 @hint Champ géo (lat/lng ou adresse) porté par l'Entity ; iframe OpenStreetMap, lecture seule.
@@ -1424,6 +1435,7 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
   iframeSrc?: string
   lat?: number
   lng?: number
+  baseLayer?: boolean  — Afficher le fond OpenStreetMap historique. Passer false pour un repère local sans réseau.
   width?: number | string
   height?: number | string
   className?: string
@@ -1772,7 +1784,7 @@ INTERDIT : Carte cliquable : on n'ajoute JAMAIS le curseur seul. Une affordance 
 ```
 
 ## bpm.pdfViewer
-@component bpm.pdfViewer @description Visionneuse PDF embarquée en iframe avec dimensions personnalisables. @example bpm.pdfViewer({ src: "/documents/rapport.pdf", title: "Rapport annuel", height: 600 }) @param {object} props @param {string} props.src - URL du fichier PDF. Obligatoire. @param {string} [props.title="PDF"] - Titre pour l'accessibilité. Optionnel. @param {number|string} [props.width="100%"] - Largeur. Optionnel. @param {number|string} [props.height="600px"] - Hauteur. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.filePreview, bpm.fileUploader @parent bpm.card, bpm.modal, bpm.drawer @forbidden Image simple — utiliser bpm.image
+@component bpm.pdfViewer @description Visionneuse PDF isolée en iframe. Préférer un data:application/pdf local contrôlé par l’application. @example bpm.pdfViewer({ src: pdfLocal, title: "Rapport annuel", height: 600 }) @param {object} props @param {string} props.src - Source du PDF, idéalement data:application/pdf locale. Obligatoire. @param {string} [props.title="PDF"] - Titre pour l'accessibilité. Optionnel. @param {number|string} [props.width="100%"] - Largeur. Optionnel. @param {number|string} [props.height="600px"] - Hauteur. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.filePreview, bpm.fileUploader @parent bpm.card, bpm.modal, bpm.drawer @forbidden Ne pas prétendre télécharger, analyser, indexer, OCRiser ou valider le document
 @semantic role=affichage frame=entity status=proposed
 @guidance Consulter un document PDF attaché (contrat, facture, rapport) sans quitter l'application. Associer : bpm.drawer, bpm.fileUploader, bpm.labelValue. Éviter : Aperçu multi-format (bpm.filePreview) ou contenu éditable.
 @hint URL de PDF accessible ; prévoir le téléchargement en secours.
@@ -1806,10 +1818,17 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
 @hint Utiliser des données fictives. Pour des mesures réelles, alimenter les composants de lecture depuis un service métier distinct.
 ```
   className?: string
+  title?: string
+  initialProtocol?: PLCProtocol
+  initialEndpoint?: string
+  initialTopics?: string[]
+  configurationOnly?: boolean
+  onConnect?: (configuration: PLCConfiguration) => Promise<PLCConnectorResult>
+  onTest?: (configuration: PLCConfiguration) => Promise<PLCConnectorResult>
 ```
 
 ## bpm.plotlyChart
-@component bpm.plotlyChart @description Graphique interactif Plotly.js avec support de tous types de traces (bar, line, scatter, etc.). @example bpm.plotlyChart({ data: [{ type: "bar", x: ["A", "B"], y: [10, 20] }], height: 400 }) @param {object} props @param {object[]} [props.data] - Tableau de traces Plotly. Optionnel. @param {object} [props.layout] - Config layout Plotly (title, axes). Optionnel. @param {object} [props.config] - Config Plotly (responsive, displayModeBar). Optionnel. @param {number} [props.height=400] - Hauteur en pixels. Optionnel. @param {number|string} [props.width="100%"] - Largeur. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @param {string} [props.iframeSrc] - URL iframe (compatibilité ascendante). Optionnel. @parent bpm.panel, bpm.card, bpm.tabs @associated bpm.metric, bpm.selectbox, bpm.dateRangePicker
+@component bpm.plotlyChart @description Graphique local portable pour traces Plotly bar, line et scatter déjà fournies. @example bpm.plotlyChart({ data: [{ type: "bar", x: ["A", "B"], y: [10, 20] }], height: 400 }) @param {object} props @param {object[]} [props.data] - Tableau de traces Plotly locales bornées. Optionnel. @param {object} [props.layout] - Titre de mise en page. Optionnel. @param {object} [props.config] - Réservé à la compatibilité ascendante. Optionnel. @param {number} [props.height=400] - Hauteur en pixels. Optionnel. @param {number|string} [props.width="100%"] - Largeur. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @param {string} [props.iframeSrc] - URL iframe (compatibilité ascendante). Optionnel. @parent bpm.panel, bpm.card, bpm.tabs @associated bpm.metric, bpm.selectbox, bpm.dateRangePicker
 @semantic role=indicateur frame=kpi type=tendance,distribution,ratio direction=contextuel temporalite=contextuel status=needs-curation
 @guidance Afficher les graphiques des applications Next générées avec une trace Plotly adaptée à la mesure, par exemple une courbe pour une tendance ou des barres pour des catégories. Associer : bpm.metric, bpm.dateRangePicker, bpm.dataExplorer. Éviter : Pour une valeur de synthèse isolée, employer bpm.metric.
 @hint Le sens dépend de la trace Plotly choisie — expliciter type/direction dans la légende.
@@ -2051,7 +2070,7 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
 ```
 
 ## bpm.routePlanner
-@component bpm.routePlanner @description Planificateur d'itinéraire avec liste de points réordonnables, carte Leaflet et calcul de distance orthodromique. @example bpm.routePlanner({ stops: [{ id: "1", label: "Paris", position: [48.85, 2.35] }], onReorder: setStops, showDistance: true }) @param {object} props @param {RouteStop[]} props.stops - Points de l'itinéraire (id, label, position [lat, lng]). Obligatoire. @param {function} [props.onReorder] - Callback à la réorganisation. Optionnel. @param {boolean} [props.showDistance=true] - Affiche la distance totale. Optionnel. @param {number|string} [props.mapHeight=360] - Hauteur de la carte. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.mapView, bpm.gps, bpm.timeline
+@component bpm.routePlanner @description Planificateur d'itinéraire avec liste de points réordonnables, carte Leaflet et calcul de distance orthodromique. @example bpm.routePlanner({ stops: [{ id: "1", label: "Paris", position: [48.85, 2.35] }], onReorder: setStops, showDistance: true }) @param {object} props @param {RouteStop[]} props.stops - Points de l'itinéraire (id, label, position [lat, lng]). Obligatoire. @param {function} [props.onReorder] - Callback à la réorganisation. Optionnel. @param {boolean} [props.showDistance=true] - Affiche la distance totale. Optionnel. @param {number|string} [props.mapHeight=360] - Hauteur de la carte. Optionnel. @param {boolean} [props.baseLayer=true] - Affiche le fond de tuiles de la carte. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @associated bpm.mapView, bpm.gps, bpm.timeline
 @semantic role=composite frame=entity status=proposed
 @guidance Réordonner des étapes géolocalisées et examiner la distance directe entre points successifs. Associer : bpm.mapView, bpm.groupedList. Éviter : Pour des temps routiers ou un trajet sur voirie, utiliser un calculateur d’itinéraire externe.
 @hint Valider les coordonnées et conserver le nouvel ordre avec onReorder. La distance orthodromique ne tient pas compte du réseau routier.
@@ -2060,6 +2079,7 @@ INTERDIT : Unknown minima, maxima and means never participate as zero.
   onReorder?: (next: RouteStop[]) => void
   showDistance?: boolean
   mapHeight?: number | string
+  baseLayer?: boolean
   className?: string
 ```
 

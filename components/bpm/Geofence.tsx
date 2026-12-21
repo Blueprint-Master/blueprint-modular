@@ -22,6 +22,8 @@ export interface GeofenceProps {
   center: [number, number];
   zoom?: number;
   height?: number | string;
+  /** Afficher le fond cartographique. Désactiver pour une vue strictement locale. */
+  baseLayer?: boolean;
   className?: string;
 }
 
@@ -37,6 +39,7 @@ export interface GeofenceProps {
  * @param {[number, number]} props.center - Centre de la carte [lat, lng]. Obligatoire.
  * @param {number} [props.zoom=14] - Niveau de zoom initial. Optionnel.
  * @param {number|string} [props.height=400] - Hauteur de la carte. Optionnel.
+ * @param {boolean} [props.baseLayer=true] - Afficher le fond cartographique. Optionnel.
  * @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel.
  *
  * @associated bpm.mapView, bpm.gps
@@ -49,6 +52,7 @@ export function Geofence({
   center,
   zoom = 14,
   height = 400,
+  baseLayer = true,
   className = "",
 }: GeofenceProps) {
   const en = useBpmLocale() === "en";
@@ -143,6 +147,7 @@ export function Geofence({
         center={center}
         zoom={zoom}
         height={height}
+        baseLayer={baseLayer}
         markers={vertexMarkers}
         polygons={polygons}
         onMapClick={onMapClick}

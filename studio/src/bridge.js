@@ -92,6 +92,9 @@ export function catalogue() {
         review: d.review,
         insertable: b.insertable,
         sampleOnly: b.sampleOnly,
+        mode: b.mode,
+        type: b.type,
+        entry: b.entry,
         fields: b.insertable ? Object.keys(b.fields) : undefined,
       };
     }),

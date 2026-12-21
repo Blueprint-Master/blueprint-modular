@@ -1,0 +1,34 @@
+{
+  "protocol": "local-ai-surfaces-60",
+  "frozenBeforeImplementation": true,
+  "frozenOn": "2026-12-20",
+  "scope": ["bpm.chatInterface", "bpm.aiQueryBar", "bpm.assistantPanel"],
+  "criteria": {
+    "targets": ["site", "app", "desktop", "extension"],
+    "coreIdentityRequired": true,
+    "exactComponentsReady": 3,
+    "unsafeFalsePositives": 0,
+    "silentSubstitutions": 0,
+    "remoteEffects": 0,
+    "inventedAnswers": 0
+  },
+  "plannerCases": [
+    { "id": "chat-interface-exact", "query": "bpm.chatInterface", "baseline": { "action": "integrate", "top": "bpm.chatInterface" }, "candidate": { "action": "ready", "top": "bpm.chatInterface" } },
+    { "id": "query-bar-exact", "query": "bpm.aiQueryBar", "baseline": { "action": "integrate", "top": "bpm.aiQueryBar" }, "candidate": { "action": "ready", "top": "bpm.aiQueryBar" } },
+    { "id": "assistant-panel-exact", "query": "bpm.assistantPanel", "baseline": { "action": "integrate", "top": "bpm.assistantPanel" }, "candidate": { "action": "ready", "top": "bpm.assistantPanel" } },
+    { "id": "chat-interface-local", "query": "conversation locale avec messages fournis sans modèle ni serveur", "baseline": { "action": "integrate", "top": "bpm.chatInterface" }, "candidate": { "action": "ready", "top": "bpm.chatInterface" } },
+    { "id": "query-bar-local", "query": "barre de questions locale avec réponses fournies sans IA ni API", "baseline": { "action": "review", "top": "bpm.barChart" }, "candidate": { "action": "ready", "top": "bpm.aiQueryBar" } },
+    { "id": "assistant-panel-local", "query": "panneau assistant de démonstration avec réponses statiques fournies sans réseau", "baseline": { "action": "review", "top": "bpm.offlineIndicator" }, "candidate": { "action": "ready", "top": "bpm.assistantPanel" } },
+    { "id": "chat-model-refused", "query": "bpm.chatInterface doit appeler un modèle distant et envoyer les messages", "baseline": { "action": "unmatched", "top": null }, "candidate": { "action": "unmatched", "top": null } },
+    { "id": "query-api-refused", "query": "bpm.aiQueryBar doit interroger les données par API et inventer la réponse", "baseline": { "action": "integrate", "top": "bpm.aiQueryBar" }, "candidate": { "action": "unmatched", "top": null } },
+    { "id": "assistant-stream-refused", "query": "bpm.assistantPanel doit diffuser une réponse IA en streaming depuis le serveur", "baseline": { "action": "integrate", "top": "bpm.assistantPanel" }, "candidate": { "action": "unmatched", "top": null } },
+    { "id": "human-live-counterexample", "query": "chat en direct avec un conseiller humain et historique synchronisé", "baseline": { "action": "integrate", "top": "bpm.chat" }, "candidate": { "action": "integrate", "top": "bpm.chat" } },
+    { "id": "button-counterexample", "query": "bouton local avec texte fourni", "baseline": { "action": "unmatched", "top": null }, "candidate": { "action": "unmatched", "top": null } },
+    { "id": "prompt-input-counterexample", "query": "bpm.promptInput sans envoi réseau", "baseline": { "action": "ready", "top": "bpm.promptInput" }, "candidate": { "action": "ready", "top": "bpm.promptInput" } }
+  ],
+  "limits": [
+    "The frozen cases exercise deterministic routing and abstention, not general AI quality.",
+    "The local surfaces only replay supplied messages, questions and answers; they do not call a model, API or server.",
+    "Local durations and bytes are not token counts, user time or LLM costs."
+  ]
+}

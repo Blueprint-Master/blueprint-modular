@@ -185,9 +185,11 @@ exact signifie que le nom a été reconnu. suggested est une piste lexicale. amb
 
 Les quatre nouveaux exports portables sont reviewCard, swatchPicker, checklist et worldClock. Le premier ne planifie pas les révisions. Le second attend des couleurs #RRGGBB nommées. Le troisième délègue le stockage des identifiants cochés à l’hôte. Le dernier attend des millisecondes et des zones IANA. Utiliser le CSS et le fournisseur de langue de la section précédente.
 
-## Composants supplémentaires de Studio · 0.4.3
+## Routes de rendu Studio · 0.4.3
 
-L’entrée @blueprint-modular/core/essentials regroupe 48 composants existants. Elle utilise les mêmes constructeurs React que l’entrée principale. Ce découpage évite de charger la cartographie et les vues 3D dans les produits composés avec ces contrôles. Il ne modifie aucun identifiant bpm.*.
+Studio rend les 188 références Core par trois entrées publiques exclusives : 167 composants via `@blueprint-modular/core/essentials`, 16 contrôles autonomes via `@blueprint-modular/core/portable` et 5 instruments via `@blueprint-modular/core/artifact`. Le nombre 167 décrit donc le sous-ensemble Essentials, pas une couverture incomplète : l’union des trois routes correspond exactement aux 188 références, sans doublon ni repli silencieux. Le catalogue embarqué dans la wheel Python expose pour chaque référence `mode`, `type` et `entry` afin que cette route soit vérifiable hors de Studio.
+
+L’entrée `@blueprint-modular/core/essentials` utilise les mêmes constructeurs React que l’entrée principale. Ce découpage évite de charger inutilement les contrôles portables ou les instruments spécialisés. Il ne modifie aucun identifiant `bpm.*`. Le protocole `studio-runtime-routes-69` bloque désormais toute omission, double route, export absent ou divergence de la wheel Python.
 
 ```jsx
 import { bpm, BpmI18nProvider } from "@blueprint-modular/core/essentials"

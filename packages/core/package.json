@@ -98,7 +98,7 @@
     "NOTICE"
   ],
   "scripts": {
-    "build": "vite build && node ../../scripts/build-artifact.mjs --package && node bin/check-package.mjs",
+    "build": "vite build && node bin/assert-types-self-contained.mjs && node ../../scripts/build-artifact.mjs --package && node bin/check-package.mjs",
     "dev": "vite build --watch",
     "gate:test": "vitest run gate/",
     "gate:types": "tsc --noEmit"
