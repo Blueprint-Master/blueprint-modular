@@ -52,7 +52,7 @@ class GateActionsTest(unittest.TestCase):
 
     def test_gate_execution_contract_is_preserved(self) -> None:
         required = (
-            "branches:\n      - master",
+            "on:\n  pull_request:",
             "uses: ./.github/workflows/modules-install.yml",
             "runs-on: ubuntu-24.04",
             "image: postgres:16",
@@ -66,6 +66,14 @@ class GateActionsTest(unittest.TestCase):
         for marker in required:
             with self.subTest(marker=marker):
                 self.assertIn(marker, self.workflow)
+
+        pull_request = re.search(
+            r"\n  pull_request:\s*\n(?P<body>[\s\S]*?)"
+            r"(?=\n  [a-zA-Z_]+:|\n\njobs:)",
+            self.workflow,
+        )
+        self.assertIsNotNone(pull_request)
+        self.assertNotRegex(pull_request.group("body"), r"^\s+branches:", re.MULTILINE)
 
     def test_wheel_identity_contract_is_preserved(self) -> None:
         required = (
