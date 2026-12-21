@@ -1,0 +1,10 @@
+{
+  "workflow": ".github/workflows/wiki-installed-list.yml",
+  "legacyBranch": "codex/qualification-wiki-4405e6f0",
+  "historicalBase": "fd84931d9e0ed0f2266052e247471749cedfa4ba",
+  "actions": {
+    "checkout": "11d5960a326750d5838078e36cf38b85af677262",
+    "setupNode": "49933ea5288caeca8642d1e84afbd3f7d6820020",
+    "uploadArtifact": "ea165f8d65b6e75b540449e92b4886f43607fa02"
+  }
+}
