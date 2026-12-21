@@ -2,6 +2,7 @@
 import io
 import json
 import os
+from collections import Counter
 from pathlib import Path
 import shutil
 import socket
@@ -29,8 +30,16 @@ def exercise(page):
 def verify(work):
     catalog = bpm.studio_catalogue()
     controls = [c["name"] for c in catalog["components"] if c["insertable"]]
-    missing = next(c["name"] for c in catalog["components"] if not c["insertable"])
-    assert len(controls) >= 100
+    routes = Counter(c["mode"] for c in catalog["components"] if c["insertable"])
+    assert routes == {"essentials": 167, "portable": 16, "artifact": 5}, routes
+    assert len(controls) == len(set(controls)) == 188
+    for component in catalog["components"]:
+        assert component["entry"] == f"@blueprint-modular/core/{component['mode']}"
+        assert component["type"]
+    # The catalogue is now complete. Keep an actually unknown canonical-looking
+    # reference as the refusal witness instead of relying on an unfinished row.
+    missing = "bpm.unknown"
+    assert len(controls) == 188
     plan = dict(target="app", title="Les étapes", components=[
         dict(name="bpm.autocomplete", fields=dict(lines="Lille\nParis\nLyon", title="Départ")),
         dict(name="bpm.pagination"), dict(name="bpm.spinner"),

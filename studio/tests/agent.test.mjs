@@ -77,15 +77,17 @@ test("MCP stdio · demande, inspection, plan, création, audit et refus", () => 
       .split("\n")
       .map((l) => JSON.parse(l).result);
     assert.equal(results.length, requests.length);
-    const [find, info, plan, project] = results
-      .slice(0, 4)
+    const [find, info, plan, project, skyProject] = results
+      .slice(0, 5)
       .map((r) => JSON.parse(r.content[0].text));
     assert.equal(find.candidates[0].name, info.name);
     assert.equal(info.name, "bpm.reviewCard");
     assert.equal(plan.components.length, 2);
     assert.equal(project.pages[0].blocks.at(-1).title, "Question");
     assert.deepEqual(auditProduct(project), []);
-    for (const r of results.slice(4)) assert.equal(r.isError, true);
+    assert.equal(skyProject.pages[0].blocks.at(-1).type, "ui_skyMap");
+    assert.deepEqual(auditProduct(skyProject), []);
+    for (const r of results.slice(5)) assert.equal(r.isError, true);
   } finally {
     rmSync(dir, { recursive: true, force: true });
   }

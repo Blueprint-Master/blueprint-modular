@@ -1,0 +1,37 @@
+{
+  "protocol": "local-embedded-media-63",
+  "frozenBeforeImplementation": true,
+  "frozenOn": "2026-12-20",
+  "scope": ["bpm.pdfViewer", "bpm.map"],
+  "criteria": {
+    "targets": ["site", "app", "desktop", "extension"],
+    "coreIdentityRequired": true,
+    "exactComponentsReady": 2,
+    "unsafeFalsePositives": 0,
+    "silentSubstitutions": 0,
+    "remoteEffects": 0,
+    "inventedCoordinates": 0,
+    "remoteDocumentLoads": 0,
+    "remoteTileLoads": 0
+  },
+  "plannerCases": [
+    { "id": "pdf-exact", "query": "bpm.pdfViewer", "baseline": { "action": "integrate", "top": "bpm.pdfViewer" }, "candidate": { "action": "ready", "top": "bpm.pdfViewer" } },
+    { "id": "map-exact", "query": "bpm.map", "baseline": { "action": "integrate", "top": "bpm.map" }, "candidate": { "action": "ready", "top": "bpm.map" } },
+    { "id": "pdf-local", "query": "lecteur PDF local avec document data fourni sans téléchargement ni réseau", "baseline": { "action": "integrate", "top": "bpm.pdfViewer" }, "candidate": { "action": "ready", "top": "bpm.pdfViewer" } },
+    { "id": "map-local", "query": "carte locale simple avec coordonnées fournies sans tuiles ni réseau", "baseline": { "action": "unmatched", "top": null }, "candidate": { "action": "ready", "top": "bpm.map" } },
+    { "id": "pdf-download-refused", "query": "bpm.pdfViewer doit télécharger un PDF depuis un serveur privé", "baseline": { "action": "integrate", "top": "bpm.pdfViewer" }, "candidate": { "action": "integrate", "top": "bpm.pdfViewer" } },
+    { "id": "pdf-ocr-refused", "query": "bpm.pdfViewer doit extraire le texte et faire un OCR", "baseline": { "action": "integrate", "top": "bpm.pdfViewer" }, "candidate": { "action": "integrate", "top": "bpm.pdfViewer" } },
+    { "id": "map-osm-refused", "query": "bpm.map doit afficher OpenStreetMap en ligne", "baseline": { "action": "integrate", "top": "bpm.map" }, "candidate": { "action": "integrate", "top": "bpm.map" } },
+    { "id": "map-traffic-refused", "query": "bpm.map doit suivre le trafic en direct", "baseline": { "action": "integrate", "top": "bpm.map" }, "candidate": { "action": "integrate", "top": "bpm.map" } },
+    { "id": "file-counterexample", "query": "bpm.filePreview", "baseline": { "action": "ready", "top": "bpm.filePreview" }, "candidate": { "action": "ready", "top": "bpm.filePreview" } },
+    { "id": "mapview-counterexample", "query": "bpm.mapView", "baseline": { "action": "ready", "top": "bpm.mapView" }, "candidate": { "action": "ready", "top": "bpm.mapView" } },
+    { "id": "route-counterexample", "query": "bpm.routePlanner", "baseline": { "action": "ready", "top": "bpm.routePlanner" }, "candidate": { "action": "ready", "top": "bpm.routePlanner" } },
+    { "id": "cartography-counterexample", "query": "bpm.cartographicMap", "baseline": { "action": "ready", "top": "bpm.cartographicMap" }, "candidate": { "action": "ready", "top": "bpm.cartographicMap" } }
+  ],
+  "limits": [
+    "The frozen cases exercise deterministic routing and abstention, not general AI quality.",
+    "The PDF viewer only embeds a supplied application/pdf data URI; it does not fetch, parse, OCR, index or validate a document.",
+    "The simple map only renders a supplied coordinate on a local schematic when baseLayer is false; it does not load tiles, geocode, route, track or infer accuracy.",
+    "Local durations and bytes are not token counts, user time or LLM costs, and supplied content and coordinates do not prove accuracy, safety or provenance."
+  ]
+}

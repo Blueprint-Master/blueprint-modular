@@ -9,9 +9,15 @@ const LeafletMap = React.lazy(() => import("./GpsMap").then(({ GpsMap }) => ({ d
 /** État du cycle de vie de la géolocalisation. */
 export type GpsStatus = "idle" | "loading" | "success" | "error";
 
+export interface GpsCoordinates {
+  lat: number;
+  lng: number;
+  accuracy?: number;
+}
+
 /**
  * @component bpm.gps
- * @description Affichage ou sélection de position GPS.
+ * @description Affichage local d'une position fournie, ou géolocalisation explicite si elle est autorisée.
  */
 export interface GpsProps {
   /** Titre affiché au-dessus du bloc. */
@@ -20,6 +26,10 @@ export interface GpsProps {
   showMap?: boolean;
   /** Callback appelé quand la position est obtenue (mode display). */
   onLocation?: (coords: { lat: number; lng: number; accuracy: number }) => void;
+  /** Position déjà fournie par l'appelant. Elle n'est ni mesurée ni vérifiée. */
+  providedLocation?: GpsCoordinates | null;
+  /** Autoriser le bouton qui demande la géolocalisation au navigateur. Default: true. */
+  allowGeolocation?: boolean;
   /** Hauteur de la carte en px. Default: 300. */
   height?: number;
   /** Classes CSS additionnelles. */
@@ -36,16 +46,18 @@ const DEFAULT_CENTER = { lat: 48.8566, lng: 2.3522 };
 
 /**
  * @component bpm.gps
- * @description Composant de géolocalisation avec carte Leaflet : affiche la position courante de l'utilisateur (mode `display`) ou permet de sélectionner un point sur la carte (mode `picker`).
+ * @description Affiche une position déjà fournie sans la vérifier. Le chemin historique de géolocalisation et la carte restent disponibles seulement si l'appelant les autorise explicitement.
  * @example
- * // Mode display : récupération et affichage de la position du navigateur
+ * // Position fournie : aucune permission ni carte
  * bpm.gps({
- *   label: "Ma position",
- *   onLocation: ({ lat, lng, accuracy }) => console.log(lat, lng, accuracy),
+ *   label: "Point fourni",
+ *   providedLocation: { lat: 48.8566, lng: 2.3522, accuracy: 18 },
+ *   allowGeolocation: false,
+ *   showMap: false,
  * })
  *
  * @example
- * // Mode picker : sélection contrôlée d'un point sur la carte
+ * // Mode historique : sélection contrôlée d'un point sur la carte
  * const [point, setPoint] = useState<{ lat: number; lng: number } | null>(null);
  * bpm.gps({
  *   mode: "picker",
@@ -64,7 +76,7 @@ const DEFAULT_CENTER = { lat: 48.8566, lng: 2.3522 };
  * @param {{lat:number,lng:number}|null} [props.value=null] - Position courante en mode `picker` (composant contrôlé). Optionnel.
  * @param {function} [props.onChange] - Callback appelé en mode `picker` à chaque clic sur la carte ou déplacement du marqueur. Reçoit `{ lat, lng }`. Optionnel.
  *
- * @note SSR-safe : la carte Leaflet est chargée dynamiquement après le montage côté client. L'accès à `navigator.geolocation` est encapsulé dans un handler utilisateur, jamais exécuté pendant le rendu.
+ * @note SSR-safe : la carte Leaflet est chargée dynamiquement après le montage côté client. L'accès à `navigator.geolocation` est encapsulé dans un handler utilisateur et supprimé de l'interface quand `allowGeolocation` vaut false.
  * @note Permission requise : le navigateur demande l'autorisation à l'utilisateur lors du premier clic sur « Localiser ». En cas de refus (code 1), le statut passe à `error` avec le message « Autorisation refusée ».
  *
  * @parent bpm.card, bpm.panel, bpm.modal
@@ -79,6 +91,8 @@ export function Gps({
   mode = "display",
   value = null,
   onChange,
+  providedLocation = null,
+  allowGeolocation = true,
 }: GpsProps) {
   const [mounted, setMounted] = useState(false);
   useEffect(() => setMounted(true), []);
@@ -89,10 +103,19 @@ export function Gps({
     accuracy: number;
   } | null>(null);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
-  const pickerCoords = value ?? (mode === "picker" ? null : coords);
+  const supplied = providedLocation && Number.isFinite(providedLocation.lat) && Number.isFinite(providedLocation.lng)
+    ? providedLocation
+    : null;
+  const displayCoords = coords ?? supplied;
+  const pickerCoords = value ?? (mode === "picker" ? supplied : displayCoords);
 
   const locate = useCallback(() => {
-    if (!navigator?.geolocation) {
+    if (!allowGeolocation) {
+      setErrorMessage("Géolocalisation désactivée");
+      setStatus("error");
+      return;
+    }
+    if (typeof navigator === "undefined" || !navigator.geolocation) {
       setErrorMessage("Géolocalisation non disponible");
       setStatus("error");
       return;
@@ -121,7 +144,7 @@ export function Gps({
       },
       { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
     );
-  }, [onLocation, mode, onChange]);
+  }, [allowGeolocation, onLocation, mode, onChange]);
 
   const handlePickerChange = useCallback(
     (lat: number, lng: number) => {
@@ -155,7 +178,7 @@ export function Gps({
       )}
       <div style={{ padding: 12 }}>
         <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginBottom: showMap ? 8 : 0 }}>
-          {(mode === "display" || mode === "picker") && (
+          {allowGeolocation && (mode === "display" || mode === "picker") && (
             <button
               type="button"
               onClick={locate}
@@ -177,6 +200,17 @@ export function Gps({
                 ? "Ma position"
                 : "Localiser"}
             </button>
+          )}
+          {mode === "display" && supplied && !coords && (
+            <div style={{ display: "grid", gap: 2 }}>
+              <p style={{ margin: 0, fontSize: "0.75rem", color: "var(--bpm-text-secondary)" }}>
+                Position fournie · non vérifiée
+              </p>
+              <p className="bpm-caption" style={{ margin: 0, fontSize: "0.875rem", color: "var(--bpm-text-secondary)" }}>
+                {supplied.lat.toFixed(6)}, {supplied.lng.toFixed(6)}
+                {Number.isFinite(supplied.accuracy) ? ` (±${Math.round(supplied.accuracy as number)} m déclarés)` : ""}
+              </p>
+            </div>
           )}
           {mode === "display" && status === "success" && coords && (
             <p
@@ -204,15 +238,15 @@ export function Gps({
               center={
                 mode === "picker" && pickerCoords
                   ? { lat: pickerCoords.lat, lng: pickerCoords.lng }
-                  : coords
-                  ? { lat: coords.lat, lng: coords.lng }
+                  : displayCoords
+                  ? { lat: displayCoords.lat, lng: displayCoords.lng }
                   : DEFAULT_CENTER
               }
               markerPosition={
                 mode === "picker" && pickerCoords
                   ? pickerCoords
-                  : coords
-                  ? { lat: coords.lat, lng: coords.lng }
+                  : displayCoords
+                  ? { lat: displayCoords.lat, lng: displayCoords.lng }
                   : null
               }
               onMarkerChange={handlePickerChange}

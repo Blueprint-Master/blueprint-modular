@@ -73,10 +73,13 @@ function fixLeafletDefaultIcons(L: typeof import("leaflet")) {
   type IconProto = { _getIconUrl?: string };
   const proto = L.Icon.Default.prototype as unknown as IconProto;
   delete proto._getIconUrl;
+  const marker = `data:image/svg+xml,${encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="25" height="41" viewBox="0 0 25 41"><path fill="#2563eb" stroke="#fff" stroke-width="2" d="M12.5 1C6.15 1 1 6.15 1 12.5 1 21.12 12.5 39.5 12.5 39.5S24 21.12 24 12.5C24 6.15 18.85 1 12.5 1Z"/><circle cx="12.5" cy="12.5" r="4" fill="#fff"/></svg>',
+  )}`;
   L.Icon.Default.mergeOptions({
-    iconUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png",
-    iconRetinaUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png",
-    shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
+    iconUrl: marker,
+    iconRetinaUrl: marker,
+    shadowUrl: undefined,
   });
 }
 

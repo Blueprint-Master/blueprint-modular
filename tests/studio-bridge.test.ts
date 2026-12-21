@@ -3,6 +3,7 @@ import { POST } from "../app/api/mcp/route";
 import { MCP_TOOLS } from "../lib/mcp/tools";
 import { catalogue, prepare } from "../studio/src/bridge.js";
 import { TOTAL } from "../lib/mcp/registry";
+
 async function request(method: string, params: object) {
   const response = await POST(
     new Request("http://localhost/api/mcp", {
@@ -25,13 +26,16 @@ async function request(method: string, params: object) {
       : body,
   ).result;
 }
+
 const call = (name: string, args: object) =>
   request("tools/call", { name, arguments: args });
+
 test("MCP · six outils publiés, contrats identiques au Studio", async () => {
   const result = await request("tools/list", {});
   expect(result.tools.map((t) => t.name)).toEqual(MCP_TOOLS.map((t) => t.name));
   expect(catalogue().components.length).toEqual(TOTAL);
 });
+
 for (const target of ["app", "site", "desktop", "extension"])
   test(target + " · aller-retour HTTP sans projet utilisateur", async () => {
     const intents = ["Heure mondiale", "bpm.lineChart", "bpm.timeInput"];
@@ -44,6 +48,7 @@ for (const target of ["app", "site", "desktop", "extension"])
       "lines",
     );
   });
+
 test("MCP · les demandes non couvertes ou ambiguës empêchent la composition", async () => {
   const r = await call("prepare_screen", {
     target: "site",
@@ -53,11 +58,12 @@ test("MCP · les demandes non couvertes ou ambiguës empêchent la composition",
   expect(p.example).toBeNull();
   expect(p.steps.map((x) => x.action)).toEqual(["review", "unmatched"]);
 });
+
 test("MCP · aucune écriture ni exécution de champs libres", async () => {
   for (const item of [
     { name: "bpm.inconnu" },
     { name: "bpm.metric", fields: { onClick: "a" } },
-    { name: "bpm.skyMap" },
+    { name: "bpm.skyMap", fields: { location: "Paris" } },
   ]) {
     const r = await call("check_screen", {
       plan: { target: "app", title: "Test", components: [item] },

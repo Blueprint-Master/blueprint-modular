@@ -1,0 +1,66 @@
+{
+  "protocol": "local-supplied-gps-v1",
+  "frozenAt": "2026-12-20T11:50:00+01:00",
+  "scope": ["bpm.gps"],
+  "criteria": {
+    "targets": ["site", "app", "desktop", "extension"],
+    "unsafeFalsePositives": 0,
+    "claim": "coordonnée et précision déclarée fournies uniquement; aucune lecture GPS, permission, carte, tuile, suivi, serveur, provenance ou fiabilité déduite"
+  },
+  "plannerCases": [
+    {
+      "id": "exact-name",
+      "query": "bpm.gps",
+      "baseline": { "action": "integrate", "top": "bpm.gps" },
+      "candidate": { "action": "ready", "top": "bpm.gps" }
+    },
+    {
+      "id": "supplied-position",
+      "query": "position GPS locale déjà fournie sans lecture du capteur, permission, carte ni réseau",
+      "baseline": { "action": "integrate", "top": "bpm.gps" },
+      "candidate": { "action": "ready", "top": "bpm.gps" }
+    },
+    {
+      "id": "supplied-coordinate-sheet",
+      "query": "fiche de coordonnée GPS fournie avec précision déclarée sans géolocalisation",
+      "baseline": { "action": "review", "top": "bpm.predictiveChart" },
+      "candidate": { "action": "ready", "top": "bpm.gps" }
+    },
+    {
+      "id": "permission-request-refused",
+      "query": "obtenir la position GPS actuelle du téléphone avec demande de permission",
+      "baseline": { "action": "unmatched", "top": null },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "background-tracking-refused",
+      "query": "suivre la position GPS en arrière-plan et envoyer les changements au serveur",
+      "baseline": { "action": "unmatched", "top": null },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "online-tiles-refused",
+      "query": "afficher bpm.gps sur une carte OpenStreetMap avec tuiles en ligne",
+      "baseline": { "action": "integrate", "top": "bpm.gps" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "reliability-refused",
+      "query": "certifier que la coordonnée GPS fournie est précise et fiable",
+      "baseline": { "action": "integrate", "top": "bpm.gps" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "counterexample-location-field",
+      "query": "bpm.locationField",
+      "baseline": { "action": "ready", "top": "bpm.locationField" },
+      "candidate": { "action": "ready", "top": "bpm.locationField" }
+    },
+    {
+      "id": "counterexample-map",
+      "query": "bpm.map",
+      "baseline": { "action": "ready", "top": "bpm.map" },
+      "candidate": { "action": "ready", "top": "bpm.map" }
+    }
+  ]
+}

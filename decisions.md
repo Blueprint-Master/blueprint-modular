@@ -117,3 +117,47 @@ Ce lot remplace ou ajoute 33 icônes et six captures de livraison vérifiées ; 
 ### Correction de la recette isolée (PR 325)
 
 Le contrôle CI `modules-install` a montré que le constructeur Studio copie les sources de l'éditeur dans un dossier temporaire mais pas les vignettes publiques partagées. Les contrôles d'existence des ressources échouaient donc hors dépôt alors que l'archive contenait les vignettes. Le constructeur réplique désormais `public/product-previews` à côté de l'éditeur temporaire avant les tests. Les vérifications restent strictes : une vignette manquante ou orpheline provoque toujours un échec. La copie de test ne fait pas partie des exports d'exercices ni de `editor/dist`.
+
+## D215 · 17 décembre 2026 · Intégrer le Markdown sans transport implicite
+
+Après la consolidation, 144 des 188 références Core étaient réellement composables dans Studio. Le prochain lot raccorde `bpm.markdown` au rendu React original, plutôt que de recréer un interpréteur ou d'assimiler le composant HTML libre à du Markdown. Le projet conserve deux champs texte : un titre de section et le contenu Markdown. Les quatre cibles réutilisent le même bloc et la même validation.
+
+Le rendu Core n'exécute pas le HTML brut. Studio refuse en plus la syntaxe d'image Markdown, car son rendu déclencherait le chargement d'une ressource sans l'embarquer dans le projet. Les liens restent visibles et ne sont suivis qu'à l'action de la personne. Le lot fait passer la couverture à 145/188 ; les 43 références restantes ne deviennent pas insérables par simple déclaration. Les services, cartes, connecteurs, flux et éditeurs riches exigent encore un contrat et une recette propres. Cette progression ne prouve ni équivalence native ni avantage d'une IA.
+
+## D216 · 17 décembre 2026 · Une transition est une navigation locale, pas un routage
+
+Raccorder `bpm.transition` au Studio comme conteneur de deux à six vues textuelles et réutiliser le composant React original sur les quatre cibles. L'adaptateur accepte les quatre variantes du Core, maintient un index borné et propose des commandes Précédent/Suivant utilisables sans service. Les titres doivent être distincts. La prise en charge du mouvement réduit reste celle du Core.
+
+Ce contrat ne change pas de page, ne lance pas d'action et n'exécute pas de callback fourni par un plan. Il est donc insérable et configurable, mais ne doit pas être présenté comme un routeur, un assistant de création ou un flux métier. Le lot porte la couverture à 146/188. Les 42 références restantes conservent leur statut jusqu'à l'existence d'un adaptateur et d'une recette propres. Aucun score sémantique, avantage IA ou diffusion n'en est déduit.
+
+## D217 · 17 décembre 2026 · Rendre trois affichages locaux sans leur prêter un service
+
+Raccorder `bpm.nfcBadge`, `bpm.free` et `bpm.streamingText` au Studio avec les composants React Core originaux. Le badge affiche un statut fourni par l'application ; il ne lit, n'écrit et ne détecte aucun tag. La zone libre est seulement un pare-feu de rendu et un confinement de largeur ; elle n'accepte ni HTML injecté ni capacité arbitraire. Le texte progressif rejoue deux à douze fragments fournis dans le plan ; aucun modèle, API, flux réseau ou stockage n'est appelé.
+
+Les requêtes naturelles qui demandent un scan NFC doivent rester à confirmer, et celles qui demandent un modèle ou un flux distant doivent s'abstenir. Les quatre cibles reçoivent le même contrat. La recette doit exercer la progression locale et vérifier le rendu du paquet extrait à 390 et 1440 px. La couverture attendue devient 149/188 ; les 39 références restantes restent non insérables. Aucun essai interne ne mesure des tokens, un coût LLM ou un avantage concurrentiel.
+
+## D218 · 17 décembre 2026 · Trois contrôles locaux ne valent ni continuité ni effet métier
+
+Raccorder `bpm.theme`, `bpm.fab` et `bpm.toast` au Studio avec les composants React Core originaux sur les quatre cibles. Le thème accepte les variantes toggle et select, mais sa préférence reste dans le stockage de ce navigateur : ce lot ne fournit ni compte ni continuité entre appareils. Le bouton flottant incrémente seulement un résultat visible dans la vue ; aucun plan ne peut fournir de callback, créer, supprimer, envoyer ou modifier une donnée métier. Le toast affiche un message refermable sans fournisseur, historique, HTML injecté ni événement distant.
+
+Les requêtes naturelles qui prêtent un effet au bouton ou une livraison au toast demandent confirmation ; une demande de synchronisation du thème doit s'abstenir. Les positions, types et libellés sont contrôlés avant export. La recette doit actionner les trois contrôles dans le paquet extrait à 390 et 1440 px. La couverture attendue devient 152/188 ; les 36 références restantes restent non insérables. Ce lot n'établit ni continuité réelle, ni efficacité d'une IA, ni avantage concurrentiel.
+
+## D219 · 17 décembre 2026 · Trois dossiers locaux sans géocodage, push ni fichier distant
+
+Raccorder `bpm.addressInput`, `bpm.notificationCenter` et `bpm.filePreview` au Studio avec les composants React Core originaux sur les quatre cibles. L'adresse est une saisie française bornée à quatre champs ; elle n'appelle ni autocomplétion, ni géocodage, ni API, et n'envoie ou ne conserve rien. Le centre affiche une liste fournie dans le projet et permet seulement de la marquer lue ou de la retirer dans la vue ; il ne fournit ni push, compte, synchronisation ou historique distant. L'aperçu accepte uniquement un texte, Markdown, TypeScript ou JSON UTF-8 embarqué. Studio construit lui-même son URI de données et interdit chemin, URL, PDF, image et téléchargement.
+
+Le protocole de douze demandes a été figé sur l'arbre parent avant l'implémentation. Le chemin précédent proposait huit intégrations, dont quatre dépassaient le contrat du lot ; le candidat conserve trois choix naturels en relecture, reconnaît les trois identifiants devenus disponibles, s'abstient sur quatre demandes de service et ne modifie ni le PDF distant ni le contre-exemple d'image distante. Ce jeu synthétique vérifie des décisions du planificateur ; il ne mesure ni tokens, coût LLM, temps utilisateur, qualité générale d'une IA ou avantage concurrentiel. La couverture attendue devient 155/188 ; les 33 références restantes demeurent non insérables sans adaptateur et recette propres.
+
+## D220 · 17 décembre 2026 · Trois outils de travail locaux ne deviennent pas des services
+
+Raccorder `bpm.commandPalette`, `bpm.predictiveChart` et `bpm.invoiceTemplate` au Studio avec les composants React Core originaux sur les quatre cibles. La palette reçoit une liste bornée et ne peut déclencher qu’un résultat local construit par l’adaptateur ; le plan ne fournit aucun callback, commande système, navigation, API, permission ou effet métier. Le graphique reçoit un historique, une prévision et des intervalles déjà calculés, comparables et finis. Studio n’envoie volontairement aucun contexte de jugement au Core : il n’entraîne ni n’appelle un modèle, ne produit pas de prévision et ne déduit pas de verdict. Le modèle de facture additionne des lignes et applique le taux fourni dans un brouillon A4 ; il ne garantit aucune règle juridique, comptable, fiscale ou d’arrondi, et n’émet, ne transmet, ne signe, ne paie ni n’archive le document.
+
+Le protocole de quatorze demandes a été figé sur l’arbre parent avant l’implémentation. Le candidat doit rendre prêts les trois noms canoniques, conserver cinq formulations naturelles en relecture, s’abstenir sur les demandes de commande système, modèle, entraînement, facture conforme ou envoyée, et laisser le contre-exemple tabulaire à `bpm.table`. Ce jeu synthétique teste le routage local ; il ne mesure ni tokens, coût LLM, temps utilisateur, qualité générale d’une IA, conformité de facture ou avantage concurrentiel. La couverture attendue devient 158/188 ; les 30 références restantes demeurent non insérables sans adaptateur et recette propres.
+
+## D221 · 17 décembre 2026 · Une candidate Python identifie son commit, pas seulement sa version publique
+
+Les artefacts des lots 52 et 53 ont révélé deux défauts distincts sous le même nom `blueprint_modular-0.1.55` : deux jobs du même workflow produisaient des octets ZIP différents malgré des membres extraits identiques, et deux commits Studio produisaient un contenu réellement différent sans changer l’identité de la roue. La version publique 0.1.55 ne doit donc pas être publiée ni considérée comme immuable dans cet état.
+
+Le protocole de sept cas est figé avant correction. Les candidates CI portent désormais une version locale PEP 440 `0.1.55+g<12 caractères du commit>`. Les sources publiques conservent 0.1.55 : choisir ou publier le prochain numéro reste une décision de release séparée. Le constructeur normalise l’ordre, les dates, les modes et la compression du conteneur, construit deux fois et compare les octets. Les jobs `gate` et `modules-install` doivent ensuite livrer exactement le même nom et les mêmes octets pour le SHA du workflow. Une différence de contenu reste une différence d’empreinte ; une révision absente, symbolique, courte ou non hexadécimale provoque une abstention.
+
+Le mode `--release` reste explicite et absent de la CI. Cette correction ne publie rien, ne garantit pas la reproductibilité entre toolchains arbitraires et ne transforme pas une provenance déclarée en preuve de fiabilité. Elle apporte une identité vérifiable aux artefacts d’essai et bloque la réutilisation silencieuse d’un même nom pour deux contenus.

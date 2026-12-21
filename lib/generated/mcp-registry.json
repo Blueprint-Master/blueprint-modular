@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T07:51:33.292Z",
+  "generatedAt": "2026-12-20T12:52:30.055Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -1785,7 +1785,7 @@
       "description": "Contenu HTML brut (iframe).",
       "category": "Média",
       "status": "uncurated",
-      "fullDescription": "Affiche du HTML brut. À utiliser uniquement avec du contenu de confiance ou préalablement sanitisé.",
+      "fullDescription": "Affiche un sous-ensemble HTML local et inactif. Les attributs, URLs, formulaires, scripts et contenus embarqués sont supprimés.",
       "props": "  html*: string  — HTML brut à afficher (équivalent st.html). À n'utiliser qu'avec du contenu de confiance ou sanitized.\n  className?: string\n  style?: React.CSSProperties",
       "example": "bpm.html({ html: \"<p>Contenu <strong>HTML</strong></p>\" })",
       "associated": [
@@ -1811,7 +1811,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.html html Contenu HTML brut (iframe). Média Affiche du HTML brut. À utiliser uniquement avec du contenu de confiance ou préalablement sanitisé.   html*: string  — HTML brut à afficher (équivalent st.html). À n'utiliser qu'avec du contenu de confiance ou sanitized.\n  className?: string\n  style?: React.CSSProperties bpm.markdown affichage section Intégrer un contenu HTML externe isolé (iframe) : widget tiers, page embarquée. bpm.card bpm.container Contenu rédactionnel (bpm.markdown) ou code à montrer (bpm.codeBlock) ; jamais de HTML non fiable sans sandbox. Source de confiance uniquement ; le contenu échappe au design system."
+      "_haystack": "bpm.html html Contenu HTML brut (iframe). Média Affiche un sous-ensemble HTML local et inactif. Les attributs, URLs, formulaires, scripts et contenus embarqués sont supprimés.   html*: string  — HTML brut à afficher (équivalent st.html). À n'utiliser qu'avec du contenu de confiance ou sanitized.\n  className?: string\n  style?: React.CSSProperties bpm.markdown affichage section Intégrer un contenu HTML externe isolé (iframe) : widget tiers, page embarquée. bpm.card bpm.container Contenu rédactionnel (bpm.markdown) ou code à montrer (bpm.codeBlock) ; jamais de HTML non fiable sans sandbox. Source de confiance uniquement ; le contenu échappe au design system."
     },
     {
       "slug": "linechart",
@@ -2636,9 +2636,9 @@
       "description": "Visualiseur PDF (iframe).",
       "category": "Média",
       "status": "uncurated",
-      "fullDescription": "Visionneuse PDF embarquée en iframe avec dimensions personnalisables.",
+      "fullDescription": "Visionneuse PDF isolée en iframe. Préférer un data:application/pdf local contrôlé par l’application.",
       "props": "  src*: string\n  title?: string\n  width?: number | string\n  height?: number | string\n  className?: string",
-      "example": "bpm.pdfViewer({ src: \"/documents/rapport.pdf\", title: \"Rapport annuel\", height: 600 })",
+      "example": "bpm.pdfViewer({ src: pdfLocal, title: \"Rapport annuel\", height: 600 })",
       "associated": [
         "bpm.filePreview",
         "bpm.fileUploader"
@@ -2665,7 +2665,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.pdfViewer pdfviewer Visualiseur PDF (iframe). Média Visionneuse PDF embarquée en iframe avec dimensions personnalisables.   src*: string\n  title?: string\n  width?: number | string\n  height?: number | string\n  className?: string bpm.filePreview bpm.fileUploader affichage entity Consulter un document PDF attaché (contrat, facture, rapport) sans quitter l'application. bpm.drawer bpm.fileUploader bpm.labelValue Aperçu multi-format (bpm.filePreview) ou contenu éditable. URL de PDF accessible ; prévoir le téléchargement en secours."
+      "_haystack": "bpm.pdfViewer pdfviewer Visualiseur PDF (iframe). Média Visionneuse PDF isolée en iframe. Préférer un data:application/pdf local contrôlé par l’application.   src*: string\n  title?: string\n  width?: number | string\n  height?: number | string\n  className?: string bpm.filePreview bpm.fileUploader affichage entity Consulter un document PDF attaché (contrat, facture, rapport) sans quitter l'application. bpm.drawer bpm.fileUploader bpm.labelValue Aperçu multi-format (bpm.filePreview) ou contenu éditable. URL de PDF accessible ; prévoir le téléchargement en secours."
     },
     {
       "slug": "autocomplete",
@@ -2709,7 +2709,7 @@
       "description": "Graphique Plotly (iframe ou placeholder).",
       "category": "Graphiques",
       "status": "uncurated",
-      "fullDescription": "Graphique interactif Plotly.js avec support de tous types de traces (bar, line, scatter, etc.).",
+      "fullDescription": "Graphique local portable pour traces Plotly bar, line et scatter déjà fournies.",
       "props": "  data?: object[]  — Tableau de traces Plotly (ex. [{type:'bar', x:[], y:[]}]). Obligatoire.\n  layout?: object  — Config layout Plotly (title, xaxis, yaxis, etc.).\n  config?: object  — Config Plotly (responsive, displayModeBar, etc.).\n  height?: number  — Hauteur en pixels. Default: 400.\n  width?: number | string\n  className?: string\n  iframeSrc?: string",
       "example": "bpm.plotlyChart({ data: [{ type: \"bar\", x: [\"A\", \"B\"], y: [10, 20] }], height: 400 })",
       "associated": [
@@ -2758,7 +2758,7 @@
         "status": "needs-curation",
         "curationQuestion": "plotlyChart est LE graphique des apps générées mais son sens dépend de la trace : faut-il décliner la sémantique par usage (sous-types tendance/distribution/jauge) plutôt qu'un indicatorType multiple avec direction/temporalité contextuelles ?"
       },
-      "_haystack": "bpm.plotlyChart plotlychart Graphique Plotly (iframe ou placeholder). Graphiques Graphique interactif Plotly.js avec support de tous types de traces (bar, line, scatter, etc.).   data?: object[]  — Tableau de traces Plotly (ex. [{type:'bar', x:[], y:[]}]). Obligatoire.\n  layout?: object  — Config layout Plotly (title, xaxis, yaxis, etc.).\n  config?: object  — Config Plotly (responsive, displayModeBar, etc.).\n  height?: number  — Hauteur en pixels. Default: 400.\n  width?: number | string\n  className?: string\n  iframeSrc?: string bpm.metric bpm.selectbox bpm.dateRangePicker indicateur kpi tendance distribution ratio contextuel contextuel Afficher les graphiques des applications Next générées avec une trace Plotly adaptée à la mesure, par exemple une courbe pour une tendance ou des barres pour des catégories. bpm.metric bpm.dateRangePicker bpm.dataExplorer Pour une valeur de synthèse isolée, employer bpm.metric. Le sens dépend de la trace Plotly choisie — expliciter type/direction dans la légende. Données conformes au schéma de la trace (séries, catégories, valeurs). Nommer axes et unités. Pour une série, préciser le pas de temps et les données manquantes. Pour une jauge, indiquer les bornes et la cible. contraste-avec bpm.metric vue détaillée d'une mesure vs scalaire de synthèse"
+      "_haystack": "bpm.plotlyChart plotlychart Graphique Plotly (iframe ou placeholder). Graphiques Graphique local portable pour traces Plotly bar, line et scatter déjà fournies.   data?: object[]  — Tableau de traces Plotly (ex. [{type:'bar', x:[], y:[]}]). Obligatoire.\n  layout?: object  — Config layout Plotly (title, xaxis, yaxis, etc.).\n  config?: object  — Config Plotly (responsive, displayModeBar, etc.).\n  height?: number  — Hauteur en pixels. Default: 400.\n  width?: number | string\n  className?: string\n  iframeSrc?: string bpm.metric bpm.selectbox bpm.dateRangePicker indicateur kpi tendance distribution ratio contextuel contextuel Afficher les graphiques des applications Next générées avec une trace Plotly adaptée à la mesure, par exemple une courbe pour une tendance ou des barres pour des catégories. bpm.metric bpm.dateRangePicker bpm.dataExplorer Pour une valeur de synthèse isolée, employer bpm.metric. Le sens dépend de la trace Plotly choisie — expliciter type/direction dans la légende. Données conformes au schéma de la trace (séries, catégories, valeurs). Nommer axes et unités. Pour une série, préciser le pas de temps et les données manquantes. Pour une jauge, indiquer les bornes et la cible. contraste-avec bpm.metric vue détaillée d'une mesure vs scalaire de synthèse"
     },
     {
       "slug": "map",
@@ -2766,9 +2766,9 @@
       "description": "Carte (OpenStreetMap iframe).",
       "category": "Média",
       "status": "uncurated",
-      "fullDescription": "Carte OpenStreetMap embarquée en iframe. Utiliser MapView pour des fonctionnalités interactives.",
-      "props": "  iframeSrc?: string\n  lat?: number\n  lng?: number\n  width?: number | string\n  height?: number | string\n  className?: string",
-      "example": "bpm.map({ lat: 48.8566, lng: 2.3522, height: 300 })",
+      "fullDescription": "Repère local sans réseau avec baseLayer false. Le fond OpenStreetMap en iframe reste disponible pour compatibilité historique explicite.",
+      "props": "  iframeSrc?: string\n  lat?: number\n  lng?: number\n  baseLayer?: boolean  — Afficher le fond OpenStreetMap historique. Passer false pour un repère local sans réseau.\n  width?: number | string\n  height?: number | string\n  className?: string",
+      "example": "bpm.map({ lat: 48.8566, lng: 2.3522, height: 300, baseLayer: false })",
       "associated": [
         "bpm.mapView",
         "bpm.gps"
@@ -2795,7 +2795,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.map map Carte (OpenStreetMap iframe). Média Carte OpenStreetMap embarquée en iframe. Utiliser MapView pour des fonctionnalités interactives.   iframeSrc?: string\n  lat?: number\n  lng?: number\n  width?: number | string\n  height?: number | string\n  className?: string bpm.mapView bpm.gps affichage entity Situer géographiquement des entités (adresses, positions) sur un fond de carte. bpm.labelValue bpm.card bpm.gps Sélection/saisie d'une position (bpm.gps) ou données non géographiques. Champ géo (lat/lng ou adresse) porté par l'Entity ; iframe OpenStreetMap, lecture seule."
+      "_haystack": "bpm.map map Carte (OpenStreetMap iframe). Média Repère local sans réseau avec baseLayer false. Le fond OpenStreetMap en iframe reste disponible pour compatibilité historique explicite.   iframeSrc?: string\n  lat?: number\n  lng?: number\n  baseLayer?: boolean  — Afficher le fond OpenStreetMap historique. Passer false pour un repère local sans réseau.\n  width?: number | string\n  height?: number | string\n  className?: string bpm.mapView bpm.gps affichage entity Situer géographiquement des entités (adresses, positions) sur un fond de carte. bpm.labelValue bpm.card bpm.gps Sélection/saisie d'une position (bpm.gps) ou données non géographiques. Champ géo (lat/lng ou adresse) porté par l'Entity ; iframe OpenStreetMap, lecture seule."
     },
     {
       "slug": "altairchart",
@@ -3375,8 +3375,8 @@
       "description": "Page CRUD (liste, formulaire, colonnes, champs, endpoint).",
       "category": "Utilitaires",
       "status": "uncurated",
-      "fullDescription": "Page CRUD complète avec table paginée, recherche, modales création/édition/suppression et appels API.",
-      "props": "  title*: string\n  endpoint*: string\n  columns*: CrudColumn[]\n  fields*: CrudField[]\n  domain?: string\n  semantic?: string\n  idKey?: string  — Champ utilisé comme identifiant pour GET/PUT/DELETE (défaut: \"id\").",
+      "fullDescription": "Page CRUD complète avec table paginée, recherche et modales. `mode: \"local\"` fournit un brouillon éphémère sans appel API ; `remote` conserve les appels REST historiques.",
+      "props": "  title*: string\n  endpoint?: string  — URL REST requise en mode `remote`; ignorée en mode `local`.\n  columns*: CrudColumn[]\n  fields*: CrudField[]\n  domain?: string\n  semantic?: string\n  idKey?: string  — Champ utilisé comme identifiant pour GET/PUT/DELETE (défaut: \"id\").\n  mode?: \"remote\" | \"local\"  — Mode historique distant ou brouillon local sans requête réseau.\n  initialData?: Record<string, unknown>[]  — Lignes initiales du brouillon local. Elles ne sont ni sauvegardées ni synchronisées.\n  onDataChange?: (rows: Record<string, unknown>[]) => void  — Informe l'appelant après une mutation locale, sans promettre de persistance.",
       "example": "bpm.crud({ title: \"Clients\", endpoint: \"/api/clients\", columns: [...], fields: [...] })",
       "associated": [
         "bpm.table",
@@ -3404,7 +3404,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.crud crud Page CRUD (liste, formulaire, colonnes, champs, endpoint). Utilitaires Page CRUD complète avec table paginée, recherche, modales création/édition/suppression et appels API.   title*: string\n  endpoint*: string\n  columns*: CrudColumn[]\n  fields*: CrudField[]\n  domain?: string\n  semantic?: string\n  idKey?: string  — Champ utilisé comme identifiant pour GET/PUT/DELETE (défaut: \"id\"). bpm.table bpm.modal bpm.form composite entity Gestion complète d'une Entity en un composant : liste, formulaire, colonnes, champs, endpoint (LayoutType crud-table). bpm.confirmModal bpm.toast bpm.filterPanel Écrans sur mesure où la composition fine est requise (bpm.table + bpm.modal + champs) ou exploration analytique (bpm.dataExplorer). Entity avec Fields typés et endpoint REST ; les actions create/update/delete suivent les permissions (Role.actions)."
+      "_haystack": "bpm.crud crud Page CRUD (liste, formulaire, colonnes, champs, endpoint). Utilitaires Page CRUD complète avec table paginée, recherche et modales. `mode: \"local\"` fournit un brouillon éphémère sans appel API ; `remote` conserve les appels REST historiques.   title*: string\n  endpoint?: string  — URL REST requise en mode `remote`; ignorée en mode `local`.\n  columns*: CrudColumn[]\n  fields*: CrudField[]\n  domain?: string\n  semantic?: string\n  idKey?: string  — Champ utilisé comme identifiant pour GET/PUT/DELETE (défaut: \"id\").\n  mode?: \"remote\" | \"local\"  — Mode historique distant ou brouillon local sans requête réseau.\n  initialData?: Record<string, unknown>[]  — Lignes initiales du brouillon local. Elles ne sont ni sauvegardées ni synchronisées.\n  onDataChange?: (rows: Record<string, unknown>[]) => void  — Informe l'appelant après une mutation locale, sans promettre de persistance. bpm.table bpm.modal bpm.form composite entity Gestion complète d'une Entity en un composant : liste, formulaire, colonnes, champs, endpoint (LayoutType crud-table). bpm.confirmModal bpm.toast bpm.filterPanel Écrans sur mesure où la composition fine est requise (bpm.table + bpm.modal + champs) ou exploration analytique (bpm.dataExplorer). Entity avec Fields typés et endpoint REST ; les actions create/update/delete suivent les permissions (Role.actions)."
     },
     {
       "slug": "gps",
@@ -3412,9 +3412,9 @@
       "description": "Affichage ou sélection de position GPS (carte, picker).",
       "category": "Média",
       "status": "uncurated",
-      "fullDescription": "Composant de géolocalisation avec carte Leaflet : affiche la position courante de l'utilisateur (mode `display`) ou permet de sélectionner un point sur la carte (mode `picker`).",
-      "props": "  label?: string  — Titre affiché au-dessus du bloc.\n  showMap?: boolean  — Afficher une carte Leaflet. Default: true.\n  onLocation?: (coords: { lat: number; lng: number; accuracy: number }) => void  — Callback appelé quand la position est obtenue (mode display).\n  height?: number  — Hauteur de la carte en px. Default: 300.\n  className?: string  — Classes CSS additionnelles.\n  mode?: \"display\" | \"picker\"  — Mode : 'display' = affichage position, 'picker' = sélection d'un point sur la carte. Default: 'display'.\n  value?: { lat: number; lng: number } | null  — Position courante (mode picker).\n  onChange?: (coords: { lat: number; lng: number }) => void  — Callback à chaque déplacement du marker ou clic sur la carte (mode picker).",
-      "example": "bpm.gps({ label: \"Ma position\", onLocation: ({ lat, lng, accuracy }) => console.log(lat, lng, accuracy), })",
+      "fullDescription": "Affiche une position déjà fournie sans la vérifier. Le chemin historique de géolocalisation et la carte restent disponibles seulement si l'appelant les autorise explicitement.",
+      "props": "  label?: string  — Titre affiché au-dessus du bloc.\n  showMap?: boolean  — Afficher une carte Leaflet. Default: true.\n  onLocation?: (coords: { lat: number; lng: number; accuracy: number }) => void  — Callback appelé quand la position est obtenue (mode display).\n  providedLocation?: GpsCoordinates | null  — Position déjà fournie par l'appelant. Elle n'est ni mesurée ni vérifiée.\n  allowGeolocation?: boolean  — Autoriser le bouton qui demande la géolocalisation au navigateur. Default: true.\n  height?: number  — Hauteur de la carte en px. Default: 300.\n  className?: string  — Classes CSS additionnelles.\n  mode?: \"display\" | \"picker\"  — Mode : 'display' = affichage position, 'picker' = sélection d'un point sur la carte. Default: 'display'.\n  value?: { lat: number; lng: number } | null  — Position courante (mode picker).\n  onChange?: (coords: { lat: number; lng: number }) => void  — Callback à chaque déplacement du marker ou clic sur la carte (mode picker).",
+      "example": "bpm.gps({ label: \"Point fourni\", providedLocation: { lat: 48.8566, lng: 2.3522, accuracy: 18 }, allowGeolocation: false, showMap: false, })",
       "associated": [
         "bpm.mapView",
         "bpm.geofence",
@@ -3443,7 +3443,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.gps gps Affichage ou sélection de position GPS (carte, picker). Média Composant de géolocalisation avec carte Leaflet : affiche la position courante de l'utilisateur (mode `display`) ou permet de sélectionner un point sur la carte (mode `picker`).   label?: string  — Titre affiché au-dessus du bloc.\n  showMap?: boolean  — Afficher une carte Leaflet. Default: true.\n  onLocation?: (coords: { lat: number; lng: number; accuracy: number }) => void  — Callback appelé quand la position est obtenue (mode display).\n  height?: number  — Hauteur de la carte en px. Default: 300.\n  className?: string  — Classes CSS additionnelles.\n  mode?: \"display\" | \"picker\"  — Mode : 'display' = affichage position, 'picker' = sélection d'un point sur la carte. Default: 'display'.\n  value?: { lat: number; lng: number } | null  — Position courante (mode picker).\n  onChange?: (coords: { lat: number; lng: number }) => void  — Callback à chaque déplacement du marker ou clic sur la carte (mode picker). bpm.mapView bpm.geofence bpm.routePlanner bpm.addressInput saisie entity Saisir ou afficher une position GPS (carte + picker) : géolocalisation d'une entité, pointage terrain. bpm.map bpm.labelValue bpm.wizardForm Pure consultation cartographique multi-points (bpm.map). Champ position (lat/lng) de l'Entity ; la géolocalisation navigateur requiert le consentement."
+      "_haystack": "bpm.gps gps Affichage ou sélection de position GPS (carte, picker). Média Affiche une position déjà fournie sans la vérifier. Le chemin historique de géolocalisation et la carte restent disponibles seulement si l'appelant les autorise explicitement.   label?: string  — Titre affiché au-dessus du bloc.\n  showMap?: boolean  — Afficher une carte Leaflet. Default: true.\n  onLocation?: (coords: { lat: number; lng: number; accuracy: number }) => void  — Callback appelé quand la position est obtenue (mode display).\n  providedLocation?: GpsCoordinates | null  — Position déjà fournie par l'appelant. Elle n'est ni mesurée ni vérifiée.\n  allowGeolocation?: boolean  — Autoriser le bouton qui demande la géolocalisation au navigateur. Default: true.\n  height?: number  — Hauteur de la carte en px. Default: 300.\n  className?: string  — Classes CSS additionnelles.\n  mode?: \"display\" | \"picker\"  — Mode : 'display' = affichage position, 'picker' = sélection d'un point sur la carte. Default: 'display'.\n  value?: { lat: number; lng: number } | null  — Position courante (mode picker).\n  onChange?: (coords: { lat: number; lng: number }) => void  — Callback à chaque déplacement du marker ou clic sur la carte (mode picker). bpm.mapView bpm.geofence bpm.routePlanner bpm.addressInput saisie entity Saisir ou afficher une position GPS (carte + picker) : géolocalisation d'une entité, pointage terrain. bpm.map bpm.labelValue bpm.wizardForm Pure consultation cartographique multi-points (bpm.map). Champ position (lat/lng) de l'Entity ; la géolocalisation navigateur requiert le consentement."
     },
     {
       "slug": "jsoneditor",
@@ -4146,12 +4146,12 @@
     {
       "slug": "chat",
       "name": "bpm.chat",
-      "description": "Chat Ollama local (démo).",
+      "description": "Chat Ollama local ou démonstration fermée avec réponses fournies.",
       "category": "IA & Spécialisés",
       "status": "uncurated",
-      "fullDescription": "Chat Ollama local (démo).",
-      "props": "  model?: string\n  placeholder?: string",
-      "example": "bpm.chat({ placeholder: \"Votre question\" })",
+      "fullDescription": "Chat Ollama local ou démonstration fermée avec réponses fournies.",
+      "props": "  model?: string\n  placeholder?: string\n  title?: string\n  mode?: \"ollama\" | \"demo\"\n  demoAnswers?: Record<string, string>",
+      "example": "bpm.chat({ mode: \"demo\", demoAnswers: { \"Statut ?\": \"Prêt.\" } })",
       "semantics": {
         "semanticRole": "composite",
         "frame": "ai",
@@ -4167,7 +4167,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.chat chat Chat Ollama local (démo). IA & Spécialisés Chat Ollama local (démo).   model?: string\n  placeholder?: string composite ai Essayer une conversation avec un modèle Ollama installé sur le poste qui exécute le navigateur. bpm.modelSelector Pour une messagerie déployée ou un service distant, employer bpm.chatInterface. Vérifier le modèle installé et la disponibilité du service local sur le port 11434. Une URL localhost désigne le poste de l’utilisateur."
+      "_haystack": "bpm.chat chat Chat Ollama local ou démonstration fermée avec réponses fournies. IA & Spécialisés Chat Ollama local ou démonstration fermée avec réponses fournies.   model?: string\n  placeholder?: string\n  title?: string\n  mode?: \"ollama\" | \"demo\"\n  demoAnswers?: Record<string, string> composite ai Essayer une conversation avec un modèle Ollama installé sur le poste qui exécute le navigateur. bpm.modelSelector Pour une messagerie déployée ou un service distant, employer bpm.chatInterface. Vérifier le modèle installé et la disponibilité du service local sur le port 11434. Une URL localhost désigne le poste de l’utilisateur."
     },
     {
       "slug": "checklist",
@@ -4825,7 +4825,7 @@
       "category": "Média",
       "status": "uncurated",
       "fullDescription": "Éditeur de zones géographiques sur carte avec polygones cliquables pour définir des périmètres.",
-      "props": "  zones*: GeofenceZone[]\n  onZonesChange?: (next: GeofenceZone[]) => void\n  center*: [number, number]\n  zoom?: number\n  height?: number | string\n  className?: string",
+      "props": "  zones*: GeofenceZone[]\n  onZonesChange?: (next: GeofenceZone[]) => void\n  center*: [number, number]\n  zoom?: number\n  height?: number | string\n  baseLayer?: boolean  — Afficher le fond cartographique. Désactiver pour une vue strictement locale.\n  className?: string",
       "example": "bpm.geofence({ zones: [...], center: [48.85, 2.35], onZonesChange: setZones })",
       "associated": [
         "bpm.mapView",
@@ -4852,7 +4852,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.geofence geofence Éditeur de zones géographiques sur carte avec polygones cliquables pour définir des périmètres. Média Éditeur de zones géographiques sur carte avec polygones cliquables pour définir des périmètres.   zones*: GeofenceZone[]\n  onZonesChange?: (next: GeofenceZone[]) => void\n  center*: [number, number]\n  zoom?: number\n  height?: number | string\n  className?: string bpm.mapView bpm.gps saisie entity Dessiner et modifier des périmètres géographiques polygonaux sur une carte. bpm.mapView bpm.locationField Pour afficher une position sans édition, employer bpm.mapView. Le dessin ne détecte pas à lui seul les entrées de zone. Charger les zones enregistrées et contrôler les sommets avant de persister onZonesChange."
+      "_haystack": "bpm.geofence geofence Éditeur de zones géographiques sur carte avec polygones cliquables pour définir des périmètres. Média Éditeur de zones géographiques sur carte avec polygones cliquables pour définir des périmètres.   zones*: GeofenceZone[]\n  onZonesChange?: (next: GeofenceZone[]) => void\n  center*: [number, number]\n  zoom?: number\n  height?: number | string\n  baseLayer?: boolean  — Afficher le fond cartographique. Désactiver pour une vue strictement locale.\n  className?: string bpm.mapView bpm.gps saisie entity Dessiner et modifier des périmètres géographiques polygonaux sur une carte. bpm.mapView bpm.locationField Pour afficher une position sans édition, employer bpm.mapView. Le dessin ne détecte pas à lui seul les entrées de zone. Charger les zones enregistrées et contrôler les sommets avant de persister onZonesChange."
     },
     {
       "slug": "groupedlist",
@@ -5046,7 +5046,7 @@
       "category": "Utilitaires",
       "status": "uncurated",
       "fullDescription": "Champ de saisie d'un LIEU : recherche par adresse (géocodage Nominatim), tracé du contour sur la carte au clic, surface (ha) calculée automatiquement. Remplace toute saisie de latitude/longitude à la main.",
-      "props": "  value?: LocationValue\n  onChange?: (next: LocationValue) => void\n  defaultCenter?: [number, number]\n  height?: number | string\n  countryCodes?: string\n  className?: string",
+      "props": "  value?: LocationValue\n  onChange?: (next: LocationValue) => void\n  defaultCenter?: [number, number]\n  height?: number | string\n  countryCodes?: string\n  geocoding?: boolean\n  baseLayer?: boolean\n  className?: string",
       "example": "bpm.locationField({ value, onChange: setValue })",
       "associated": [
         "bpm.mapView",
@@ -5074,7 +5074,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.locationField locationfield Champ de saisie d'un LIEU : recherche par adresse (géocodage Nominatim), tracé du contour sur la carte au clic, surface (ha) calculée automatiquement. Utilitaires Champ de saisie d'un LIEU : recherche par adresse (géocodage Nominatim), tracé du contour sur la carte au clic, surface (ha) calculée automatiquement. Remplace toute saisie de latitude/longitude à la main.   value?: LocationValue\n  onChange?: (next: LocationValue) => void\n  defaultCenter?: [number, number]\n  height?: number | string\n  countryCodes?: string\n  className?: string bpm.mapView bpm.geofence saisie entity Rechercher un lieu par adresse, préciser son contour et lire la surface calculée en hectares. bpm.addressInput bpm.mapView Pour une adresse postale sans géocodage, employer bpm.addressInput. Préciser le pays de recherche et vérifier les conditions de transmission de l’adresse au géocodeur. Conserver la géométrie avec la mesure."
+      "_haystack": "bpm.locationField locationfield Champ de saisie d'un LIEU : recherche par adresse (géocodage Nominatim), tracé du contour sur la carte au clic, surface (ha) calculée automatiquement. Utilitaires Champ de saisie d'un LIEU : recherche par adresse (géocodage Nominatim), tracé du contour sur la carte au clic, surface (ha) calculée automatiquement. Remplace toute saisie de latitude/longitude à la main.   value?: LocationValue\n  onChange?: (next: LocationValue) => void\n  defaultCenter?: [number, number]\n  height?: number | string\n  countryCodes?: string\n  geocoding?: boolean\n  baseLayer?: boolean\n  className?: string bpm.mapView bpm.geofence saisie entity Rechercher un lieu par adresse, préciser son contour et lire la surface calculée en hectares. bpm.addressInput bpm.mapView Pour une adresse postale sans géocodage, employer bpm.addressInput. Préciser le pays de recherche et vérifier les conditions de transmission de l’adresse au géocodeur. Conserver la géométrie avec la mesure."
     },
     {
       "slug": "machinestatus",
@@ -5445,7 +5445,7 @@
       "category": "IA & Spécialisés",
       "status": "uncurated",
       "fullDescription": "Formulaire de configuration de connexion automate industriel (Modbus, OPC UA, MQTT, EtherNet/IP).",
-      "props": "  className?: string",
+      "props": "  className?: string\n  title?: string\n  initialProtocol?: PLCProtocol\n  initialEndpoint?: string\n  initialTopics?: string[]\n  configurationOnly?: boolean\n  onConnect?: (configuration: PLCConfiguration) => Promise<PLCConnectorResult>\n  onTest?: (configuration: PLCConfiguration) => Promise<PLCConnectorResult>",
       "example": "bpm.plcConnector({ className: \"my-class\" })",
       "associated": [
         "bpm.machineStatus",
@@ -5468,7 +5468,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.plcConnector plcconnector Formulaire de configuration de connexion automate industriel (Modbus, OPC UA, MQTT, EtherNet/IP). IA & Spécialisés Formulaire de configuration de connexion automate industriel (Modbus, OPC UA, MQTT, EtherNet/IP).   className?: string bpm.machineStatus bpm.sensorGrid bpm.liveChart saisie connector Maquetter les réglages de protocole et de point de terminaison d’un automate industriel. bpm.machineStatus bpm.sensorGrid Ne pas interpréter le statut simulé comme une session réseau réelle ni une validation des paramètres. Utiliser des données fictives. Pour des mesures réelles, alimenter les composants de lecture depuis un service métier distinct."
+      "_haystack": "bpm.plcConnector plcconnector Formulaire de configuration de connexion automate industriel (Modbus, OPC UA, MQTT, EtherNet/IP). IA & Spécialisés Formulaire de configuration de connexion automate industriel (Modbus, OPC UA, MQTT, EtherNet/IP).   className?: string\n  title?: string\n  initialProtocol?: PLCProtocol\n  initialEndpoint?: string\n  initialTopics?: string[]\n  configurationOnly?: boolean\n  onConnect?: (configuration: PLCConfiguration) => Promise<PLCConnectorResult>\n  onTest?: (configuration: PLCConfiguration) => Promise<PLCConnectorResult> bpm.machineStatus bpm.sensorGrid bpm.liveChart saisie connector Maquetter les réglages de protocole et de point de terminaison d’un automate industriel. bpm.machineStatus bpm.sensorGrid Ne pas interpréter le statut simulé comme une session réseau réelle ni une validation des paramètres. Utiliser des données fictives. Pour des mesures réelles, alimenter les composants de lecture depuis un service métier distinct."
     },
     {
       "slug": "predictivechart",
@@ -5802,7 +5802,7 @@
       "category": "Média",
       "status": "uncurated",
       "fullDescription": "Planificateur d'itinéraire avec liste de points réordonnables, carte Leaflet et calcul de distance orthodromique.",
-      "props": "  stops*: RouteStop[]\n  onReorder?: (next: RouteStop[]) => void\n  showDistance?: boolean\n  mapHeight?: number | string\n  className?: string",
+      "props": "  stops*: RouteStop[]\n  onReorder?: (next: RouteStop[]) => void\n  showDistance?: boolean\n  mapHeight?: number | string\n  baseLayer?: boolean\n  className?: string",
       "example": "bpm.routePlanner({ stops: [{ id: \"1\", label: \"Paris\", position: [48.85, 2.35] }], onReorder: setStops, showDistance: true })",
       "associated": [
         "bpm.mapView",
@@ -5825,7 +5825,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.routePlanner routeplanner Planificateur d'itinéraire avec liste de points réordonnables, carte Leaflet et calcul de distance orthodromique. Média Planificateur d'itinéraire avec liste de points réordonnables, carte Leaflet et calcul de distance orthodromique.   stops*: RouteStop[]\n  onReorder?: (next: RouteStop[]) => void\n  showDistance?: boolean\n  mapHeight?: number | string\n  className?: string bpm.mapView bpm.gps bpm.timeline composite entity Réordonner des étapes géolocalisées et examiner la distance directe entre points successifs. bpm.mapView bpm.groupedList Pour des temps routiers ou un trajet sur voirie, utiliser un calculateur d’itinéraire externe. Valider les coordonnées et conserver le nouvel ordre avec onReorder. La distance orthodromique ne tient pas compte du réseau routier."
+      "_haystack": "bpm.routePlanner routeplanner Planificateur d'itinéraire avec liste de points réordonnables, carte Leaflet et calcul de distance orthodromique. Média Planificateur d'itinéraire avec liste de points réordonnables, carte Leaflet et calcul de distance orthodromique.   stops*: RouteStop[]\n  onReorder?: (next: RouteStop[]) => void\n  showDistance?: boolean\n  mapHeight?: number | string\n  baseLayer?: boolean\n  className?: string bpm.mapView bpm.gps bpm.timeline composite entity Réordonner des étapes géolocalisées et examiner la distance directe entre points successifs. bpm.mapView bpm.groupedList Pour des temps routiers ou un trajet sur voirie, utiliser un calculateur d’itinéraire externe. Valider les coordonnées et conserver le nouvel ordre avec onReorder. La distance orthodromique ne tient pas compte du réseau routier."
     },
     {
       "slug": "scheduler",

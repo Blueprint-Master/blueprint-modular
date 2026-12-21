@@ -21,6 +21,9 @@ import { RelationGraph } from "../../../../components/bpm/RelationGraph";
 import { MoonPhase } from "../../../../components/bpm/MoonPhase";
 import { CelestialBody } from "../../../../components/bpm/CelestialBody";
 import { CelestialScene } from "../../../../components/bpm/CelestialScene";
+import { GalaxyView } from "../../../../components/bpm/GalaxyView";
+import { OrbitalSystem } from "../../../../components/bpm/OrbitalSystem";
+import { SolarSystem } from "../../../../components/bpm/SolarSystem";
 import { ExportButton } from "../../../../components/bpm/ExportButton";
 import { AirportBoard } from "../../../../components/bpm/AirportBoard";
 import { SeatMap } from "../../../../components/bpm/SeatMap";
@@ -44,6 +47,7 @@ import { SensorGrid } from "../../../../components/bpm/SensorGrid";
 import { MapLegend } from "../../../../components/bpm/MapLegend";
 import { Treemap } from "../../../../components/bpm/Treemap";
 import { FilterPanel } from "../../../../components/bpm/FilterPanel";
+import { Markdown } from "../../../../components/bpm/Markdown";
 export { BpmI18nProvider } from "../../../../components/bpm/i18n";
 import { Accordion } from "../../../../components/bpm/Accordion";
 import { Tabs } from "../../../../components/bpm/Tabs";
@@ -93,6 +97,46 @@ import { QRCode } from "../../../../components/bpm/QRCode";
 import { Barcode } from "../../../../components/bpm/Barcode";
 import { Divider } from "../../../../components/bpm/Divider";
 import { Caption } from "../../../../components/bpm/Caption";
+import { Transition } from "../../../../components/bpm/Transition";
+import { NfcBadge } from "../../../../components/bpm/NfcBadge";
+import { FreeZone } from "../../../../components/bpm/FreeZone";
+import { StreamingText } from "../../../../components/bpm/StreamingText";
+import { Theme } from "../../../../components/bpm/Theme";
+import { FAB } from "../../../../components/bpm/FAB";
+import Toast from "../../../../components/bpm/Toast";
+import { AddressInput } from "../../../../components/bpm/AddressInput";
+import { NotificationCenter } from "../../../../components/bpm/NotificationCenter";
+import { FilePreview } from "../../../../components/bpm/FilePreview";
+import { CommandPalette } from "../../../../components/bpm/CommandPalette";
+import { PredictiveChart } from "../../../../components/bpm/PredictiveChart";
+import { InvoiceTemplate } from "../../../../components/bpm/InvoiceTemplate";
+import { Page } from "../../../../components/bpm/Page";
+import { PageLayout } from "../../../../components/bpm/PageLayout";
+import { Tour } from "../../../../components/bpm/Tour";
+import { PlotlyChart } from "../../../../components/bpm/PlotlyChart";
+import { AltairChart } from "../../../../components/bpm/AltairChart";
+import { Scheduler } from "../../../../components/bpm/Scheduler";
+import { SkyMap } from "../../../../components/bpm/SkyMap";
+import { Html } from "../../../../components/bpm/Html";
+import { RichTextEditor } from "../../../../components/bpm/RichTextEditor";
+import { EmailComposer } from "../../../../components/bpm/EmailComposer";
+import { LiveChart } from "../../../../components/bpm/LiveChart";
+import { FlightMap } from "../../../../components/bpm/FlightMap";
+import { MapLayerControl } from "../../../../components/bpm/MapLayerControl";
+import { ChatInterface } from "../../../../components/bpm/ChatInterface";
+import { AIQueryBar } from "../../../../components/bpm/AIQueryBar";
+import { AssistantPanel } from "../../../../components/bpm/AssistantPanel";
+import { MapView } from "../../../../components/bpm/MapView";
+import { CartographicMap } from "../../../../components/bpm/CartographicMap";
+import { Geofence } from "../../../../components/bpm/Geofence";
+import { LocationField } from "../../../../components/bpm/LocationField";
+import { RoutePlanner } from "../../../../components/bpm/RoutePlanner";
+import { Map } from "../../../../components/bpm/Map";
+import { PdfViewer } from "../../../../components/bpm/PdfViewer";
+import { PLCConnector } from "../../../../components/bpm/PLCConnector";
+import { Gps } from "../../../../components/bpm/Gps";
+import { CrudPage } from "../../../../components/bpm/CrudPage";
+import { Chat } from "../bpm";
 
 import { Title, Title1, Title2, Title3, Title4 } from "../../../../components/bpm/Title";
 import { Text } from "../../../../components/bpm/Text";
@@ -124,6 +168,7 @@ import { ConfirmModal } from "../../../../components/bpm/ConfirmModal";
 import { Title as StudioTitle } from "../StudioTitle";
 
 export const bpm = {
+  chat: wrap(Chat),
   audio: wrap(Audio),
   video: wrap(Video),
   signaturePad: wrap(SignaturePad),
@@ -146,6 +191,9 @@ export const bpm = {
   moonPhase: wrap(MoonPhase),
   celestialBody: wrap(CelestialBody),
   celestialScene: wrap(CelestialScene),
+  galaxyView: wrap(GalaxyView),
+  orbitalSystem: wrap(OrbitalSystem),
+  solarSystem: wrap(SolarSystem),
   exportButton: wrap(ExportButton),
   airportBoard: wrap(AirportBoard),
   seatMap: wrap(SeatMap),
@@ -168,6 +216,46 @@ export const bpm = {
   mapLegend: wrap(MapLegend),
   treemap: wrap(Treemap),
   filterPanel: wrap(FilterPanel),
+  markdown: wrap(Markdown),
+  transition: wrap(Transition),
+  nfcBadge: wrap(NfcBadge),
+  free: wrap(FreeZone),
+  streamingText: wrap(StreamingText),
+  theme: wrap(Theme),
+  fab: wrap(FAB),
+  toast: wrap(Toast),
+  addressInput: wrap(AddressInput),
+  notificationCenter: wrap(NotificationCenter),
+  filePreview: wrap(FilePreview),
+  commandPalette: wrap(CommandPalette),
+  predictiveChart: wrap(PredictiveChart),
+  invoiceTemplate: wrap(InvoiceTemplate),
+  page: wrap(Page),
+  pageLayout: wrap(PageLayout),
+  tour: wrap(Tour),
+  plotlyChart: wrap(PlotlyChart),
+  altairChart: wrap(AltairChart),
+  scheduler: wrap(Scheduler),
+  skyMap: wrap(SkyMap),
+  html: wrap(Html),
+  richTextEditor: wrap(RichTextEditor),
+  emailComposer: wrap(EmailComposer),
+  liveChart: wrap(LiveChart),
+  flightMap: wrap(FlightMap),
+  mapLayerControl: wrap(MapLayerControl),
+  chatInterface: wrap(ChatInterface),
+  aiQueryBar: wrap(AIQueryBar),
+  assistantPanel: wrap(AssistantPanel),
+  mapView: wrap(MapView),
+  cartographicMap: wrap(CartographicMap),
+  geofence: wrap(Geofence),
+  locationField: wrap(LocationField),
+  routePlanner: wrap(RoutePlanner),
+  map: wrap(Map),
+  pdfViewer: wrap(PdfViewer),
+  plcConnector: wrap(PLCConnector),
+  gps: wrap(Gps),
+  crud: wrap(CrudPage),
   title: wrap(StudioTitle),
   button: wrap(Button),
   container: wrap(Container),

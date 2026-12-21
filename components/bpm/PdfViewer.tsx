@@ -4,12 +4,12 @@ import React from "react";
 
 /**
  * @component bpm.pdfViewer
- * @description Visionneuse PDF embarquée en iframe avec dimensions personnalisables.
+ * @description Visionneuse PDF isolée en iframe. Préférer un data:application/pdf local contrôlé par l’application.
  * @example
- * bpm.pdfViewer({ src: "/documents/rapport.pdf", title: "Rapport annuel", height: 600 })
+ * bpm.pdfViewer({ src: pdfLocal, title: "Rapport annuel", height: 600 })
  *
  * @param {object} props
- * @param {string} props.src - URL du fichier PDF. Obligatoire.
+ * @param {string} props.src - Source du PDF, idéalement data:application/pdf locale. Obligatoire.
  * @param {string} [props.title="PDF"] - Titre pour l'accessibilité. Optionnel.
  * @param {number|string} [props.width="100%"] - Largeur. Optionnel.
  * @param {number|string} [props.height="600px"] - Hauteur. Optionnel.
@@ -17,7 +17,7 @@ import React from "react";
  *
  * @associated bpm.filePreview, bpm.fileUploader
  * @parent bpm.card, bpm.modal, bpm.drawer
- * @forbidden Image simple — utiliser bpm.image
+ * @forbidden Ne pas prétendre télécharger, analyser, indexer, OCRiser ou valider le document
  */
 export interface PdfViewerProps {
   src: string;
@@ -35,6 +35,9 @@ export function PdfViewer({ src, title, width = "100%", height = "600px", classN
     <iframe
       src={src}
       title={title ?? "PDF"}
+      sandbox=""
+      referrerPolicy="no-referrer"
+      loading="lazy"
       className={`bpm-pdf-viewer border-0 rounded-lg ${className}`.trim()}
       style={{
         width: w,

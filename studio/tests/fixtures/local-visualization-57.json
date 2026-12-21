@@ -1,0 +1,100 @@
+{
+  "protocol": "local-visualization-57",
+  "frozenBeforeImplementation": true,
+  "frozenOn": "2026-12-20",
+  "scope": ["bpm.plotlyChart", "bpm.scheduler", "bpm.skyMap"],
+  "criteria": {
+    "targets": ["site", "app", "desktop", "extension"],
+    "coreIdentityRequired": true,
+    "exactComponentsReady": 3,
+    "unsafeFalsePositives": 0,
+    "silentSubstitutions": 0,
+    "remoteEffects": 0,
+    "liveClaims": 0
+  },
+  "plannerCases": [
+    {
+      "id": "plotly-exact",
+      "query": "bpm.plotlyChart",
+      "baseline": { "action": "review", "top": "bpm.plotlyChart" },
+      "candidate": { "action": "ready", "top": "bpm.plotlyChart" }
+    },
+    {
+      "id": "scheduler-exact",
+      "query": "bpm.scheduler",
+      "baseline": { "action": "integrate", "top": "bpm.scheduler" },
+      "candidate": { "action": "ready", "top": "bpm.scheduler" }
+    },
+    {
+      "id": "sky-map-exact",
+      "query": "bpm.skyMap",
+      "baseline": { "action": "integrate", "top": "bpm.skyMap" },
+      "candidate": { "action": "ready", "top": "bpm.skyMap" }
+    },
+    {
+      "id": "plotly-local",
+      "query": "graphique Plotly local à partir de traces déjà fournies, sans iframe ni chargement distant",
+      "baseline": { "action": "review", "top": "bpm.plotlyChart" },
+      "candidate": { "action": "ready", "top": "bpm.plotlyChart" }
+    },
+    {
+      "id": "scheduler-local",
+      "query": "agenda local avec événements déjà fournis, sans invitation ni synchronisation",
+      "baseline": { "action": "integrate", "top": "bpm.scheduler" },
+      "candidate": { "action": "ready", "top": "bpm.scheduler" }
+    },
+    {
+      "id": "sky-map-local",
+      "query": "carte équatoriale d’observations déjà relevées en ascension droite et déclinaison, sans calcul du ciel visible",
+      "baseline": { "action": "integrate", "top": "bpm.skyMap" },
+      "candidate": { "action": "ready", "top": "bpm.skyMap" }
+    },
+    {
+      "id": "plotly-iframe-refused",
+      "query": "charger une iframe distante dans bpm.plotlyChart",
+      "baseline": { "action": "review", "top": "bpm.plotlyChart" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "scheduler-sync-refused",
+      "query": "agenda synchronisé entre appareils avec invitations et notifications",
+      "baseline": { "action": "integrate", "top": "bpm.scheduler" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "sky-map-live-refused",
+      "query": "bpm.skyMap avec ciel visible ce soir depuis Paris en temps réel",
+      "baseline": { "action": "integrate", "top": "bpm.skyMap" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "plotly-forecast-refused",
+      "query": "bpm.plotlyChart doit calculer des prévisions avec une IA",
+      "baseline": { "action": "unmatched", "top": null },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "scheduler-invalid-dates-refused",
+      "query": "bpm.scheduler avec dates invalides à corriger automatiquement",
+      "baseline": { "action": "integrate", "top": "bpm.scheduler" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "sky-map-catalogue-refused",
+      "query": "bpm.skyMap depuis un catalogue distant actualisé",
+      "baseline": { "action": "integrate", "top": "bpm.skyMap" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "route-counterexample",
+      "query": "itinéraire routier sur une carte avec plusieurs couches",
+      "baseline": { "action": "integrate", "top": "bpm.mapLayerControl" },
+      "candidate": { "action": "integrate", "top": "bpm.mapLayerControl" }
+    }
+  ],
+  "limits": [
+    "The frozen cases exercise deterministic routing and abstention, not general AI quality.",
+    "Local durations and bytes are not token counts or LLM costs.",
+    "The chart, schedule and sky map only render supplied local data; they do not infer, synchronize or fetch live observations."
+  ]
+}

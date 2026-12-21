@@ -1,0 +1,82 @@
+{
+  "protocol": "local-structure-55",
+  "frozenBeforeImplementation": true,
+  "frozenOn": "2026-12-19",
+  "scope": ["bpm.page", "bpm.pageLayout", "bpm.tour"],
+  "criteria": {
+    "targets": ["site", "app", "desktop", "extension"],
+    "coreIdentityRequired": true,
+    "exactComponentsReady": 3,
+    "unsafeFalsePositives": 0,
+    "silentSubstitutions": 0,
+    "remoteEffects": 0
+  },
+  "plannerCases": [
+    {
+      "id": "page-exact",
+      "query": "bpm.page",
+      "baseline": { "action": "integrate", "top": "bpm.page" },
+      "candidate": { "action": "ready", "top": "bpm.page" }
+    },
+    {
+      "id": "layout-exact",
+      "query": "bpm.pageLayout",
+      "baseline": { "action": "integrate", "top": "bpm.pageLayout" },
+      "candidate": { "action": "ready", "top": "bpm.pageLayout" }
+    },
+    {
+      "id": "tour-exact",
+      "query": "bpm.tour",
+      "baseline": { "action": "integrate", "top": "bpm.tour" },
+      "candidate": { "action": "ready", "top": "bpm.tour" }
+    },
+    {
+      "id": "page-local-container",
+      "query": "bpm.page décorative locale",
+      "baseline": { "action": "integrate", "top": "bpm.page" },
+      "candidate": { "action": "ready", "top": "bpm.page" }
+    },
+    {
+      "id": "layout-local-navigation",
+      "query": "bpm.pageLayout pour navigation locale",
+      "baseline": { "action": "integrate", "top": "bpm.pageLayout" },
+      "candidate": { "action": "ready", "top": "bpm.pageLayout" }
+    },
+    {
+      "id": "tour-local-guidance",
+      "query": "visite guidée locale sans suivi",
+      "baseline": { "action": "integrate", "top": "bpm.tour" },
+      "candidate": { "action": "ready", "top": "bpm.tour" }
+    },
+    {
+      "id": "page-publishing-refused",
+      "query": "bpm.page pour publier sur internet",
+      "baseline": { "action": "integrate", "top": "bpm.page" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "layout-route-refused",
+      "query": "bpm.pageLayout avec route externe",
+      "baseline": { "action": "integrate", "top": "bpm.pageLayout" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "tour-analytics-refused",
+      "query": "bpm.tour avec analytics",
+      "baseline": { "action": "integrate", "top": "bpm.tour" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "tour-server-tracking-refused",
+      "query": "guided tour with server tracking",
+      "baseline": { "action": "integrate", "top": "bpm.tour" },
+      "candidate": { "action": "unmatched", "top": null }
+    },
+    {
+      "id": "external-navigation-stays-refused",
+      "query": "application shell with remote navigation",
+      "baseline": { "action": "unmatched", "top": null },
+      "candidate": { "action": "unmatched", "top": null }
+    }
+  ]
+}

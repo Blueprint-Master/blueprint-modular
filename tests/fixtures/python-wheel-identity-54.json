@@ -1,0 +1,56 @@
+{
+  "protocol": "python-wheel-identity-54",
+  "frozenBeforeImplementation": true,
+  "baseVersion": "0.1.55",
+  "revisionLength": 12,
+  "cases": [
+    {
+      "id": "normalization-ignores-container-metadata",
+      "expectation": "Two wheels with identical members but different ZIP order, timestamps and modes normalize to identical bytes."
+    },
+    {
+      "id": "content-change-changes-wheel",
+      "expectation": "Changing one packed member changes the normalized wheel digest."
+    },
+    {
+      "id": "same-revision-same-candidate",
+      "revisions": [
+        "0123456789abcdef0123456789abcdef01234567",
+        "0123456789abcdef0123456789abcdef01234567"
+      ],
+      "expectedVersion": "0.1.55+g0123456789ab",
+      "expectation": "The same source revision produces the same candidate version and wheel filename."
+    },
+    {
+      "id": "different-revision-different-candidate",
+      "revisions": [
+        "0123456789abcdef0123456789abcdef01234567",
+        "fedcba9876543210fedcba9876543210fedcba98"
+      ],
+      "expectedVersions": [
+        "0.1.55+g0123456789ab",
+        "0.1.55+gfedcba987654"
+      ],
+      "expectation": "Different source revisions cannot reuse the same Python candidate identity."
+    },
+    {
+      "id": "invalid-revision-abstains",
+      "invalidRevisions": ["", "main", "1234", "0123456789ag"],
+      "expectation": "Candidate packaging rejects a missing, symbolic, short or non-hex revision."
+    },
+    {
+      "id": "release-mode-is-explicit",
+      "expectedVersion": "0.1.55",
+      "expectation": "Release mode preserves the base version, remains opt-in and is not used by CI candidate workflows."
+    },
+    {
+      "id": "workflow-artifacts-are-identical",
+      "expectation": "Gate and module-install artifacts for one workflow contain exactly one wheel with the same filename and exact bytes."
+    }
+  ],
+  "limits": [
+    "Byte reproducibility is tested within the same supported Python and packaging toolchain.",
+    "This protocol does not authorize publication and does not choose the next public release number.",
+    "A commit-linked CI candidate is not a claim that the base 0.1.55 release is publishable."
+  ]
+}

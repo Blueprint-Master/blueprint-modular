@@ -71,19 +71,26 @@ export interface CrudField {
 }
 
 /**
- * Page CRUD générique : table + filtres + modal de création/édition/détail
- * câblés sur un endpoint REST (GET/POST/PUT/DELETE). Utilise idKey pour les
- * routes par identifiant.
+ * Page CRUD générique : table + filtres + modal de création/édition/détail.
+ * Le mode historique `remote` utilise un endpoint REST ; le mode `local`
+ * modifie seulement les lignes en mémoire et ne déclenche aucune requête.
  */
 export interface CrudPageProps {
   title: string;
-  endpoint: string;
+  /** URL REST requise en mode `remote`; ignorée en mode `local`. */
+  endpoint?: string;
   columns: CrudColumn[];
   fields: CrudField[];
   domain?: string;
   semantic?: string;
   /** Champ utilisé comme identifiant pour GET/PUT/DELETE (défaut: "id"). */
   idKey?: string;
+  /** Mode historique distant ou brouillon local sans requête réseau. */
+  mode?: "remote" | "local";
+  /** Lignes initiales du brouillon local. Elles ne sont ni sauvegardées ni synchronisées. */
+  initialData?: Record<string, unknown>[];
+  /** Informe l'appelant après une mutation locale, sans promettre de persistance. */
+  onDataChange?: (rows: Record<string, unknown>[]) => void;
 }
 
 function formatCellValue(
@@ -102,18 +109,21 @@ function formatCellValue(
 
 /**
  * @component bpm.crudPage
- * @description Page CRUD complète avec table paginée, recherche, modales création/édition/suppression et appels API.
+ * @description Page CRUD complète avec table paginée, recherche et modales. `mode: "local"` fournit un brouillon éphémère sans appel API ; `remote` conserve les appels REST historiques.
  * @example
  * bpm.crudPage({ title: "Clients", endpoint: "/api/clients", columns: [...], fields: [...] })
  *
  * @param {object} props
  * @param {string} props.title - Titre de la page. Obligatoire.
- * @param {string} props.endpoint - URL de l'API CRUD. Obligatoire.
+ * @param {string} [props.endpoint] - URL de l'API CRUD. Requise seulement en mode remote.
  * @param {CrudColumn[]} props.columns - Colonnes du tableau {key, label, type?, sortable?}. Obligatoire.
  * @param {CrudField[]} props.fields - Champs du formulaire {key, label, type, required?, options?}. Obligatoire.
  * @param {string} [props.domain] - Domaine métier. Optionnel.
  * @param {string} [props.semantic] - Sémantique du contenu. Optionnel.
  * @param {string} [props.idKey="id"] - Clé d'identifiant pour les opérations. Optionnel.
+ * @param {"remote"|"local"} [props.mode="remote"] - Mode distant historique ou brouillon local éphémère.
+ * @param {object[]} [props.initialData=[]] - Lignes initiales du mode local, ni sauvegardées ni synchronisées.
+ * @param {function} [props.onDataChange] - Callback des mutations locales ; ne promet aucune persistance.
  *
  * @associated bpm.table, bpm.modal, bpm.form
  * @parent bpm.page, bpm.pageLayout
@@ -125,11 +135,16 @@ export function CrudPage({
   columns,
   fields,
   idKey = "id",
+  mode = "remote",
+  initialData = [],
+  onDataChange,
 }: CrudPageProps) {
   const bpmLocale = useBpmLocale();
   const t = STRINGS[bpmLocale];
-  const [data, setData] = useState<Record<string, unknown>[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [data, setData] = useState<Record<string, unknown>[]>(() =>
+    mode === "local" ? initialData.map((row) => ({ ...row })) : []
+  );
+  const [loading, setLoading] = useState(mode !== "local");
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
   const [modalMode, setModalMode] = useState<"create" | "edit" | "detail" | null>(null);
@@ -137,10 +152,16 @@ export function CrudPage({
   const [formValues, setFormValues] = useState<Record<string, unknown>>({});
   const [saving, setSaving] = useState(false);
   const [deleteConfirm, setDeleteConfirm] = useState<Record<string, unknown> | null>(null);
+  const nextLocalId = React.useRef(initialData.length + 1);
 
   const fetchData = useCallback(async () => {
+    if (mode === "local") {
+      setLoading(false);
+      return;
+    }
     setLoading(true);
     try {
+      if (!endpoint) throw new Error("Missing CRUD endpoint");
       const res = await fetch(endpoint, { credentials: "include" });
       const raw = await res.json().catch(() => []);
       const list = Array.isArray(raw) ? raw : (raw?.items ?? raw?.data ?? []);
@@ -150,7 +171,7 @@ export function CrudPage({
     } finally {
       setLoading(false);
     }
-  }, [endpoint]);
+  }, [endpoint, mode]);
 
   useEffect(() => {
     fetchData();
@@ -215,10 +236,29 @@ export function CrudPage({
     openEdit(row);
   };
 
+  const canSave = fields.every((field) => {
+    if (!field.required) return true;
+    const value = formValues[field.key];
+    return value !== null && value !== undefined &&
+      (typeof value !== "string" || value.trim().length > 0);
+  });
+
   const handleSubmit = async () => {
-    const id = selectedRow?.[idKey] as string | undefined;
-    const url = id ? `${endpoint.replace(/\/$/, "")}/${id}` : endpoint.replace(/\/$/, "");
-    const method = id ? "PUT" : "POST";
+    if (!canSave) return;
+    const id = selectedRow?.[idKey];
+    if (mode === "local") {
+      const next = id == null
+        ? [...data, { ...formValues, [idKey]: `local-${nextLocalId.current++}` }]
+        : data.map((row) => row[idKey] === id ? { ...row, ...formValues, [idKey]: id } : row);
+      setData(next);
+      onDataChange?.(next);
+      setModalMode(null);
+      setSelectedRow(null);
+      return;
+    }
+    if (!endpoint) return;
+    const url = id != null ? `${endpoint.replace(/\/$/, "")}/${encodeURIComponent(String(id))}` : endpoint.replace(/\/$/, "");
+    const method = id != null ? "PUT" : "POST";
     setSaving(true);
     try {
       const res = await fetch(url, {
@@ -240,9 +280,19 @@ export function CrudPage({
   const handleDelete = async (row: Record<string, unknown>) => {
     const id = row[idKey];
     if (id == null) return;
+    if (mode === "local") {
+      const next = data.filter((item) => item[idKey] !== id);
+      setData(next);
+      onDataChange?.(next);
+      setDeleteConfirm(null);
+      setModalMode(null);
+      setSelectedRow(null);
+      return;
+    }
+    if (!endpoint) return;
     setSaving(true);
     try {
-      const res = await fetch(`${endpoint.replace(/\/$/, "")}/${id}`, {
+      const res = await fetch(`${endpoint.replace(/\/$/, "")}/${encodeURIComponent(String(id))}`, {
         method: "DELETE",
         credentials: "include",
       });
@@ -327,7 +377,14 @@ export function CrudPage({
   const isForm = modalMode === "create" || modalMode === "edit";
 
   return (
-    <div className="bpm-crud-page" style={{ padding: 16 }}>
+    <div className="bpm-crud-page" data-crud-mode={mode} style={{ padding: 16 }}>
+      {mode === "local" && (
+        <p role="status" style={{ color: "var(--bpm-text-secondary)", margin: "0 0 12px" }}>
+          {bpmLocale === "fr"
+            ? "Brouillon local · modifications temporaires dans cette vue"
+            : "Local draft · temporary changes in this view"}
+        </p>
+      )}
       <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "space-between", gap: 16, marginBottom: 16 }}>
         <h1 className="text-xl font-bold" style={{ color: "var(--bpm-text-primary)", margin: 0 }}>
           {title}
@@ -388,7 +445,7 @@ export function CrudPage({
               <Button variant="secondary" size="small" onClick={() => setModalMode(null)}>
                 {t.cancel}
               </Button>
-              <Button variant="primary" size="small" onClick={handleSubmit} disabled={saving}>
+              <Button variant="primary" size="small" onClick={handleSubmit} disabled={saving || !canSave}>
                 {saving ? t.saving : t.save}
               </Button>
               {selectedRow && (

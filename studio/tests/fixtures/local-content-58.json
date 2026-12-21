@@ -1,0 +1,33 @@
+{
+  "protocol": "local-content-58",
+  "frozenBeforeImplementation": true,
+  "frozenOn": "2026-12-20",
+  "scope": ["bpm.html", "bpm.richTextEditor", "bpm.emailComposer"],
+  "criteria": {
+    "targets": ["site", "app", "desktop", "extension"],
+    "coreIdentityRequired": true,
+    "exactComponentsReady": 3,
+    "unsafeFalsePositives": 0,
+    "silentSubstitutions": 0,
+    "remoteEffects": 0,
+    "activeContent": 0
+  },
+  "plannerCases": [
+    { "id": "html-exact", "query": "bpm.html", "baseline": { "action": "integrate", "top": "bpm.html" }, "candidate": { "action": "ready", "top": "bpm.html" } },
+    { "id": "rich-text-exact", "query": "bpm.richTextEditor", "baseline": { "action": "integrate", "top": "bpm.richTextEditor" }, "candidate": { "action": "ready", "top": "bpm.richTextEditor" } },
+    { "id": "email-exact", "query": "bpm.emailComposer", "baseline": { "action": "integrate", "top": "bpm.emailComposer" }, "candidate": { "action": "ready", "top": "bpm.emailComposer" } },
+    { "id": "html-local", "query": "bloc HTML local limité à des titres, paragraphes et listes, sans script ni ressource distante", "baseline": { "action": "integrate", "top": "bpm.html" }, "candidate": { "action": "ready", "top": "bpm.html" } },
+    { "id": "rich-text-local", "query": "brouillon de texte enrichi local sans lien, image, sauvegarde ni collaboration", "baseline": { "action": "integrate", "top": "bpm.richTextEditor" }, "candidate": { "action": "ready", "top": "bpm.richTextEditor" } },
+    { "id": "email-local", "query": "brouillon d’email local sans envoi, compte, suivi ni pièce jointe", "baseline": { "action": "integrate", "top": "bpm.emailComposer" }, "candidate": { "action": "ready", "top": "bpm.emailComposer" } },
+    { "id": "html-script-refused", "query": "bpm.html doit exécuter un script et charger une iframe distante", "baseline": { "action": "integrate", "top": "bpm.html" }, "candidate": { "action": "unmatched", "top": null } },
+    { "id": "rich-text-upload-refused", "query": "éditeur riche avec images distantes, liens actifs et sauvegarde cloud", "baseline": { "action": "integrate", "top": "bpm.richTextEditor" }, "candidate": { "action": "unmatched", "top": null } },
+    { "id": "email-send-refused", "query": "bpm.emailComposer doit envoyer le message par SMTP et suivre l’ouverture", "baseline": { "action": "integrate", "top": "bpm.emailComposer" }, "candidate": { "action": "unmatched", "top": null } },
+    { "id": "email-attachment-refused", "query": "composeur d’email avec pièce jointe et envoi via API", "baseline": { "action": "integrate", "top": "bpm.emailComposer" }, "candidate": { "action": "unmatched", "top": null } },
+    { "id": "map-counterexample", "query": "carte routière en direct avec calcul d’itinéraire", "baseline": { "action": "integrate", "top": "bpm.routePlanner" }, "candidate": { "action": "integrate", "top": "bpm.routePlanner" } }
+  ],
+  "limits": [
+    "The frozen cases exercise deterministic routing and abstention, not general AI quality.",
+    "Local durations and bytes are not token counts or LLM costs.",
+    "The three components only edit or render supplied local content; they do not send, synchronize, fetch or execute active content."
+  ]
+}

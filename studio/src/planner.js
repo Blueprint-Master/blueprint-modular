@@ -79,6 +79,270 @@ function studioInfo(item) {
     if ("constraints" in result) result.constraints = "Aucun test serveur, accès à la file ou envoi.";
     if ("example" in result) result.example = 'bpm.offlineIndicator({ signal: "fr" })';
   }
+  if (item.name === "bpm.nfcBadge") {
+    result.meaning = "Statut NFC déclaré. Aucun accès au matériel, aucune lecture ni écriture.";
+    if ("use" in result) result.use = "Afficher un libellé de compatibilité fourni par l’application.";
+    if ("constraints" in result) result.constraints = "Aucun accès au matériel, aucune lecture ni écriture NFC.";
+    if ("example" in result) result.example = 'bpm.nfcBadge({ label: "Compatible NFC", variant: "default" })';
+  }
+  if (item.name === "bpm.theme") {
+    result.meaning = "Choix clair ou sombre enregistré dans ce navigateur uniquement.";
+    if ("use" in result) result.use = "Modifier localement l’apparence de la vue.";
+    if ("constraints" in result) result.constraints = "Aucun compte ni synchronisation entre appareils.";
+    if ("example" in result) result.example = 'bpm.theme({ variant: "select", lightLabel: "Clair", darkLabel: "Sombre" })';
+  }
+  if (item.name === "bpm.fab") {
+    result.meaning = "Bouton flottant relié à un résultat visible strictement local.";
+    if ("use" in result) result.use = "Démontrer une action principale dans la vue.";
+    if ("constraints" in result) result.constraints = "Aucune création, suppression, transmission ou modification métier.";
+    if ("example" in result) result.example = 'bpm.fab({ label: "Ajouter un repère", position: "bottom-right" })';
+  }
+  if (item.name === "bpm.toast") {
+    result.meaning = "Message temporaire refermable affiché localement.";
+    if ("use" in result) result.use = "Prévisualiser un retour bref dans la vue.";
+    if ("constraints" in result) result.constraints = "Aucune livraison, notification distante, persistance ni historique.";
+    if ("example" in result) result.example = 'bpm.toast({ message: "Aperçu local", type: "info" })';
+  }
+  if (item.name === "bpm.addressInput") {
+    result.meaning = "Formulaire d’adresse française saisi localement.";
+    if ("use" in result) result.use = "Saisir et vérifier visuellement une adresse dans la vue.";
+    if ("constraints" in result) result.constraints = "Aucun géocodage, suggestion, API, envoi ni sauvegarde.";
+    if ("example" in result) result.example = 'bpm.addressInput({ mode: "fields", value: { line1: "12 rue des Ateliers", postal: "75011", city: "Paris" } })';
+  }
+  if (item.name === "bpm.notificationCenter") {
+    result.meaning = "Liste de notifications déclarées, modifiable seulement dans la vue.";
+    if ("use" in result) result.use = "Essayer lecture et suppression sur un jeu local fourni.";
+    if ("constraints" in result) result.constraints = "Aucun push, compte, synchronisation, livraison ni historique distant.";
+    if ("example" in result) result.example = "bpm.notificationCenter({ notifications, onMarkRead })";
+  }
+  if (item.name === "bpm.filePreview") {
+    result.meaning = "Aperçu d’un texte embarqué dans le projet.";
+    if ("use" in result) result.use = "Lire un fichier texte local sans chemin ni chargement distant.";
+    if ("constraints" in result) result.constraints = "Texte, Markdown, TypeScript ou JSON seulement ; aucun chemin, URL, PDF ou image.";
+    if ("example" in result) result.example = 'bpm.filePreview({ url: "data:text/plain,…", filename: "notes.txt" })';
+  }
+  if (item.name === "bpm.commandPalette") {
+    result.meaning = "Palette modale de choix parmi des actions locales fournies.";
+    if ("use" in result) result.use = "Rechercher et sélectionner une action dont le résultat reste visible dans la vue.";
+    if ("constraints" in result) result.constraints = "Aucune commande système, navigation, API, autorisation ou action métier.";
+    if ("example" in result) result.example = "bpm.commandPalette({ commands, isOpen, onClose })";
+  }
+  if (item.name === "bpm.predictiveChart") {
+    result.meaning = "Graphique de valeurs historiques et prédites déjà calculées, avec intervalle fourni.";
+    if ("use" in result) result.use = "Afficher des nombres fournis et distinguer l’historique de la prévision.";
+    if ("constraints" in result) result.constraints = "Aucun modèle, apprentissage, inférence, jugement, collecte ou flux en direct.";
+    if ("example" in result) result.example = "bpm.predictiveChart({ historical, predicted, confidenceLower, confidenceUpper })";
+  }
+  if (item.name === "bpm.invoiceTemplate") {
+    result.meaning = "Brouillon A4 local avec additions, multiplication et TVA fournies.";
+    if ("use" in result) result.use = "Prévisualiser des parties, des lignes et des totaux calculés localement.";
+    if ("constraints" in result) result.constraints = "Aucune conformité juridique ou comptable, émission, paiement, envoi, signature ou archivage.";
+    if ("example" in result) result.example = "bpm.invoiceTemplate({ issuer, client, lines, taxRate })";
+  }
+  if (item.name === "bpm.page") {
+    result.meaning = "Conteneur de largeur bornée pour un titre et un texte locaux.";
+    if ("use" in result) result.use = "Organiser un contenu de lecture déjà fourni.";
+    if ("constraints" in result) result.constraints = "Aucune publication, navigation, injection HTML, donnée distante ni effet métier.";
+    if ("example" in result) result.example = "bpm.page({ children: contenuLocal })";
+  }
+  if (item.name === "bpm.pageLayout") {
+    result.meaning = "Structure d’application avec rubriques et contenu fournis, navigable dans la vue.";
+    if ("use" in result) result.use = "Essayer une navigation locale entre plusieurs rubriques déclarées.";
+    if ("constraints" in result) result.constraints = "Aucune route, URL, permission, compte, synchronisation ou donnée distante.";
+    if ("example" in result) result.example = "bpm.pageLayout({ items, currentItem, onNavigate, children })";
+  }
+  if (item.name === "bpm.tour") {
+    result.meaning = "Visite temporaire de cibles locales générées dans la vue.";
+    if ("use" in result) result.use = "Parcourir des explications déjà fournies et fermer la visite.";
+    if ("constraints" in result) result.constraints = "Aucun sélecteur libre, analytics, suivi, persistance, navigation ou envoi.";
+    if ("example" in result) result.example = "bpm.tour({ steps, isActive, onClose })";
+  }
+  if (item.name === "bpm.galaxyView") {
+    result.meaning = "Galaxie procédurale déterministe construite localement à partir de paramètres fournis.";
+    if ("use" in result) result.use = "Illustrer une morphologie et des repères fictifs ou pédagogiques.";
+    if ("constraints" in result) result.constraints = "Aucun catalogue stellaire, mesure, position observée, flux ou chargement distant.";
+    if ("example" in result) result.example = "bpm.galaxyView({ morphology, seed, starCount })";
+  }
+  if (item.name === "bpm.orbitalSystem") {
+    result.meaning = "Système orbital local calculé depuis une hiérarchie et des éléments fournis.";
+    if ("use" in result) result.use = "Explorer un modèle orbital fictif ou pédagogique au temps du modèle.";
+    if ("constraints" in result) result.constraints = "Aucune date astronomique, éphéméride, observation, télémétrie ou position en temps réel.";
+    if ("example" in result) result.example = "bpm.orbitalSystem({ bodies, defaultTime })";
+  }
+  if (item.name === "bpm.solarSystem") {
+    result.meaning = "Préréglage illustratif du système solaire aux tailles symboliques.";
+    if ("use" in result) result.use = "Comparer une vue interne ou complète avec distances schématiques ou relatives.";
+    if ("constraints" in result) result.constraints = "Aucune position datée, éphéméride, observation ou donnée en temps réel.";
+    if ("example" in result) result.example = 'bpm.solarSystem({ distanceScale: "schematic", region: "all" })';
+  }
+  if (item.name === "bpm.plcConnector") {
+    result.meaning = "Brouillon local de paramètres d’automate, sans transport ni état matériel vérifié.";
+    if ("use" in result) result.use = "Préparer et relire un protocole, un point de terminaison et des tags/topics fournis.";
+    if ("constraints" in result) result.constraints = "Aucun transport, test, connexion, lecture, écriture, surveillance, broker ou état matériel.";
+    if ("example" in result) result.example = "bpm.plcConnector({ configurationOnly: true, initialProtocol, initialEndpoint, initialTopics })";
+    result.studio.operationalContract = "local-plc-configuration-v1";
+  }
+  if (item.name === "bpm.plotlyChart") {
+    result.meaning = "Graphique interactif local construit uniquement depuis des traces fournies.";
+    if ("use" in result) result.use = "Afficher des séries déjà calculées et explorer leurs points dans la vue.";
+    if ("constraints" in result) result.constraints = "Aucune iframe, URL, donnée distante, prévision, modèle ou inférence.";
+    if ("example" in result) result.example = "bpm.plotlyChart({ data: tracesFournies, layout })";
+    // The descriptive registry entry still needs human curation. This marker
+    // only records the narrower, executable Studio contract validated here.
+    result.studio.operationalContract = "local-supplied-traces-v1";
+  }
+  if (item.name === "bpm.altairChart") {
+    result.meaning = "Graphique Altair construit localement depuis une spécification déclarative restreinte et des valeurs fournies.";
+    if ("use" in result) result.use = "Afficher une série fournie avec une marque barres, ligne ou points.";
+    if ("constraints" in result) result.constraints = "Aucune URL, iframe, donnée distante, transformation, expression, signal, extension, prévision ou inférence.";
+    if ("example" in result) result.example = "bpm.altairChart({ spec: specificationLocaleRestreinte, height })";
+    result.studio.operationalContract = "local-restricted-vegalite-v1";
+  }
+  if (item.name === "bpm.scheduler") {
+    result.meaning = "Agenda relatif à la période affichée, composé d’événements fournis localement.";
+    if ("use" in result) result.use = "Explorer une vue jour, semaine ou mois sans quitter le projet.";
+    if ("constraints" in result) result.constraints = "Aucun compte, invitation, notification, synchronisation ou persistance.";
+    if ("example" in result) result.example = "bpm.scheduler({ view, events, onEventClick, onSlotClick })";
+  }
+  if (item.name === "bpm.skyMap") {
+    result.meaning = "Carte équatoriale tout-ciel de coordonnées d’observations déjà fournies.";
+    if ("use" in result) result.use = "Placer et sélectionner des ascensions droites et déclinaisons relevées.";
+    if ("constraints" in result) result.constraints = "Aucun catalogue distant, lieu, date, visibilité, éphéméride ou position courante.";
+    if ("example" in result) result.example = "bpm.skyMap({ points, raUnit })";
+  }
+  if (item.name === "bpm.mapView") {
+    result.meaning = "Carte locale de marqueurs et polygones construite uniquement depuis des coordonnées fournies.";
+    if ("use" in result) result.use = "Afficher et explorer des objets géométriques fournis sans fond cartographique.";
+    if ("constraints" in result) result.constraints = "Aucun fond, tuile, WMS, GPS, géocodage, réseau, donnée en direct ou fiabilité déduite.";
+    if ("example" in result) result.example = "bpm.mapView({ center, markers, polygons, baseLayer: false })";
+    result.studio.operationalContract = "local-supplied-map-features-v1";
+  }
+  if (item.name === "bpm.pdfViewer") {
+    result.meaning = "Lecteur d’un document PDF déjà fourni et embarqué localement dans le projet.";
+    if ("use" in result) result.use = "Relire un document PDF local dans une vue isolée.";
+    if ("constraints" in result) result.constraints = "PDF local data:application/pdf seulement ; aucun téléchargement, OCR, indexation, validation, provenance ou chargement distant.";
+    if ("example" in result) result.example = "bpm.pdfViewer({ src: pdfLocal, title, height })";
+    result.studio.operationalContract = "local-supplied-pdf-v1";
+  }
+  if (item.name === "bpm.map") {
+    result.meaning = "Repère cartographique schématique construit localement depuis une coordonnée fournie.";
+    if ("use" in result) result.use = "Afficher un point fourni sans fond cartographique.";
+    if ("constraints" in result) result.constraints = "Aucune tuile, géocodage, GPS, suivi, routage, trafic, serveur, réseau, précision ou provenance déduite.";
+    if ("example" in result) result.example = "bpm.map({ lat, lng, baseLayer: false })";
+    result.studio.operationalContract = "local-supplied-coordinate-v1";
+  }
+  if (item.name === "bpm.cartographicMap") {
+    result.meaning = "Carte cartographique locale construite depuis des objets GeoJSON fournis.";
+    if ("use" in result) result.use = "Explorer une pile locale de points et polygones fournis.";
+    if ("constraints" in result) result.constraints = "Aucune URL, tuile, WMS, image, source distante, donnée en direct ou fiabilité déduite.";
+    if ("example" in result) result.example = "bpm.cartographicMap({ layers: couchesGeoJSONFournies })";
+    result.studio.operationalContract = "local-supplied-geojson-v1";
+  }
+  if (item.name === "bpm.geofence") {
+    result.meaning = "Éditeur temporaire de zones géographiques construites depuis des sommets fournis.";
+    if ("use" in result) result.use = "Sélectionner et modifier localement des périmètres fournis.";
+    if ("constraints" in result) result.constraints = "Aucun fond, GPS, surveillance, alerte, serveur, réseau, effet métier ou fiabilité déduite.";
+    if ("example" in result) result.example = "bpm.geofence({ zones, center, baseLayer: false })";
+    result.studio.operationalContract = "local-supplied-zones-v1";
+  }
+  if (item.name === "bpm.locationField") {
+    result.meaning = "Champ de lieu local construit depuis un point ou un contour fourni.";
+    if ("use" in result) result.use = "Relire et modifier temporairement des coordonnées déjà fournies.";
+    if ("constraints" in result) result.constraints = "Aucun fond, géocodage, GPS, serveur, réseau, persistance ou fiabilité déduite.";
+    if ("example" in result) result.example = "bpm.locationField({ value, onChange, geocoding: false, baseLayer: false })";
+    result.studio.operationalContract = "local-supplied-place-v1";
+  }
+  if (item.name === "bpm.gps") {
+    result.meaning = "Coordonnée GPS déjà fournie, affichée localement avec une précision déclarée.";
+    if ("use" in result) result.use = "Relire un point fourni sans solliciter le capteur ni une permission.";
+    if ("constraints" in result) result.constraints = "Aucune lecture GPS, permission, carte, tuile, suivi, serveur, provenance ou fiabilité déduite.";
+    if ("example" in result) result.example = "bpm.gps({ providedLocation, allowGeolocation: false, showMap: false })";
+    result.studio.operationalContract = "local-supplied-gps-v1";
+  }
+  if (item.name === "bpm.crud") {
+    result.meaning = "Registre fourni, modifiable temporairement dans la vue.";
+    if ("use" in result) result.use = "Essayer localement création, modification et suppression d’éléments fournis.";
+    if ("constraints" in result) result.constraints = "Aucun endpoint, API, compte, serveur, réseau, base distante, synchronisation ou sauvegarde ; les mutations disparaissent avec la vue.";
+    if ("example" in result) result.example = "bpm.crud({ mode: 'local', initialData, columns, fields })";
+    result.studio.operationalContract = "local-ephemeral-crud-v1";
+  }
+  if (item.name === "bpm.chat") {
+    result.meaning = "Démonstration locale qui restitue seulement des réponses fournies avec le projet.";
+    if ("use" in result) result.use = "Essayer une petite conversation fermée sans exécuter de modèle.";
+    if ("constraints" in result) result.constraints = "Aucun modèle, Ollama, API, serveur, réseau, compte, historique distant ou réponse inventée ; toute question inconnue produit une abstention.";
+    if ("example" in result) result.example = "bpm.chat({ mode: 'demo', demoAnswers: reponsesFournies })";
+    result.studio.operationalContract = "local-supplied-chat-demo-v1";
+  }
+  if (item.name === "bpm.routePlanner") {
+    result.meaning = "Réorganisation locale d’arrêts fournis avec distances orthodromiques entre segments.";
+    if ("use" in result) result.use = "Essayer l’ordre d’une liste de points déjà fournis.";
+    if ("constraints" in result) result.constraints = "Aucun fond, graphe routier, optimisation, trafic, navigation, serveur, réseau ou fiabilité déduite.";
+    if ("example" in result) result.example = "bpm.routePlanner({ stops, onReorder, baseLayer: false })";
+    result.studio.operationalContract = "local-supplied-stop-order-v1";
+  }
+  if (item.name === "bpm.html") {
+    result.meaning = "Bloc de contenu local limité à un petit sous-ensemble HTML inactif.";
+    if ("use" in result) result.use = "Afficher titres, paragraphes, listes, citations et emphases déjà fournis.";
+    if ("constraints" in result) result.constraints = "Aucun attribut, URL, script, style, formulaire, iframe, SVG ou contenu embarqué.";
+    if ("example" in result) result.example = 'bpm.html({ html: "<p>Contenu local</p>" })';
+    result.studio.operationalContract = "local-safe-html-v1";
+  }
+  if (item.name === "bpm.richTextEditor") {
+    result.meaning = "Éditeur d’un brouillon enrichi conservé uniquement dans la vue.";
+    if ("use" in result) result.use = "Mettre en forme un texte local avec titres, listes et emphases.";
+    if ("constraints" in result) result.constraints = "Aucun lien, image, collage riche, sauvegarde, collaboration ou chargement distant.";
+    if ("example" in result) result.example = "bpm.richTextEditor({ defaultHtml, onChange })";
+    result.studio.operationalContract = "local-rich-draft-v1";
+  }
+  if (item.name === "bpm.emailComposer") {
+    result.meaning = "Formulaire local de préparation d’un brouillon de message.";
+    if ("use" in result) result.use = "Relire destinataire indicatif, objet et corps sans déclencher d’envoi.";
+    if ("constraints" in result) result.constraints = "Aucun envoi, compte, SMTP, API, suivi, pièce jointe, modèle distant ou sauvegarde.";
+    if ("example" in result) result.example = "bpm.emailComposer({ to, subject, body })";
+    result.studio.operationalContract = "local-email-draft-v1";
+  }
+  if (item.name === "bpm.liveChart") {
+    result.meaning = "Graphique local d’une série temporelle et d’un seuil déjà fournis.";
+    if ("use" in result) result.use = "Explorer des mesures horodatées relativement à l’ouverture de la vue.";
+    if ("constraints" in result) result.constraints = "Aucune connexion, collecte, prédiction, interprétation ou actualisation distante.";
+    if ("example" in result) result.example = "bpm.liveChart({ data, bufferDuration, thresholds })";
+    result.studio.operationalContract = "local-supplied-series-v1";
+  }
+  if (item.name === "bpm.flightMap") {
+    result.meaning = "Carte aérienne hors ligne construite depuis des positions déjà fournies.";
+    if ("use" in result) result.use = "Afficher et sélectionner des aéronefs sur une projection locale.";
+    if ("constraints" in result) result.constraints = "Aucune API, géolocalisation, radar, trafic ou position en direct.";
+    if ("example" in result) result.example = "bpm.flightMap({ flights })";
+    result.studio.operationalContract = "local-supplied-flight-positions-v1";
+  }
+  if (item.name === "bpm.mapLayerControl") {
+    result.meaning = "Contrôle local de visibilité, opacité et ordre de métadonnées de calques fournies.";
+    if ("use" in result) result.use = "Essayer une pile de calques applicatifs sans afficher de carte.";
+    if ("constraints" in result) result.constraints = "Aucun fond, rendu, téléchargement WMS, tuile, source distante ou actualisation.";
+    if ("example" in result) result.example = "bpm.mapLayerControl({ layers, state, onChange })";
+    result.studio.operationalContract = "local-layer-state-v1";
+  }
+  if (item.name === "bpm.chatInterface") {
+    result.meaning = "Conversation locale construite depuis des messages fournis, avec ajout temporaire des saisies de l’utilisateur.";
+    if ("use" in result) result.use = "Relire un échange embarqué et essayer la saisie dans la vue.";
+    if ("constraints" in result) result.constraints = "Aucun modèle, API, serveur, compte, synchronisation, historique distant ou réponse inventée.";
+    if ("example" in result) result.example = "bpm.chatInterface({ messages: messagesFournis, onSend: ajoutLocal })";
+    result.studio.operationalContract = "local-supplied-conversation-v1";
+  }
+  if (item.name === "bpm.aiQueryBar") {
+    result.meaning = "Barre de questions locale qui restitue uniquement les réponses fournies avec le projet.";
+    if ("use" in result) result.use = "Interroger une petite table locale de questions et réponses déclarées.";
+    if ("constraints" in result) result.constraints = "Aucune IA, API, recherche, base de données, inférence ou réponse inventée ; toute question inconnue produit une abstention.";
+    if ("example" in result) result.example = "bpm.aiQueryBar({ suggestions, onQuery: rechercheLocale })";
+    result.studio.operationalContract = "local-supplied-answers-v1";
+  }
+  if (item.name === "bpm.assistantPanel") {
+    result.meaning = "Panneau de démonstration fermé au départ, avec quatre réponses statiques fournies.";
+    if ("use" in result) result.use = "Présenter des réponses explicites à quatre questions fixes sans accès extérieur.";
+    if ("constraints" in result) result.constraints = "Aucun modèle, API, serveur, streaming, outil, base de données ou autorisation distante.";
+    if ("example" in result) result.example = "bpm.assistantPanel({ demoAnswers: reponsesFournies, demo: false })";
+    result.studio.operationalContract = "local-supplied-assistant-answers-v1";
+  }
   return result;
 }
 export function info(name) {
@@ -91,6 +355,179 @@ export function find(query, target) {
   // Document renderers cannot send, publish or control a printer. Do not
   // substitute an unrelated local control for the requested side effect.
   const text = String(query).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  const deniedRemote = /\b(server|serveur|remote|distant\w*|api|webhook|sync\w*|synchron\w*)\b/;
+  const deniedTracking = /\b(analytics?|tracking|track\w*|suivi|mesur\w*|telemetr\w*|progression persist\w*)\b/;
+  const negated = /\b(sans|without|no)\s+(?:analytics?|tracking|track\w*|suivi|mesur\w*|server|serveur|remote|distant\w*)\b/.test(text);
+  const celestialNegated = /\b(sans|without|no)\s+(?:catalog\w*|mesur\w*|observ\w*|ephemer\w*|live|temps reel|real[ -]?time|server|serveur|remote|distant\w*)\b/.test(text);
+  const plotlyNegated = /\b(sans|without|no)\s+(?:iframe|url|chargement|load\w*|remote|distant\w*|api|prevision\w*|forecast\w*|modele|model|ia|ai)\b/.test(text);
+  const schedulerNegated = /\b(sans|without|no)\s+(?:compte|account|invit\w*|notif\w*|sync\w*|synchron\w*|persist\w*|server|serveur|remote|distant\w*)\b/.test(text);
+  const skyNegated = /\b(sans|without|no)\s+(?:calcul\w* (?:du )?ciel|ciel visible|visible sky|catalog\w*|lieu|location|date|visibil\w*|ephemer\w*|position\w* courante\w*|current position|live|temps reel|real[ -]?time|remote|distant\w*)\b/.test(text);
+  const contentNegated = /\b(sans|without|no)\s+(?:script\w*|iframe\w*|url\w*|lien\w*|link\w*|image\w*|envoi\w*|send\w*|smtp\w*|api\w*|suivi\w*|track\w*|piece\w* jointe\w*|attachment\w*|sauvegard\w*|persist\w*|collabor\w*|remote\w*|distant\w*)\b/.test(text);
+  const suppliedLocal = /\b(fourn\w*|supplied|already provided|deja fourni\w*)\b/.test(text) &&
+    /\b(local\w*|hors ligne|offline|sans|without|no)\b/.test(text);
+  const localMapSafe = suppliedLocal && /\b(sans|without|no)\s+(?:fond|basemap|tuile\w*|tiles?|wms|gps|geolocal\w*|reseau|network|service\w*|source\w*|remote|distant\w*)\b/.test(text);
+  const localPdfSafe = suppliedLocal && /\b(?:pdf|document)\b/.test(text) &&
+    /\b(sans|without|no)\s+(?:telecharg\w*|download\w*|ocr|index\w*|recherch\w*|search\w*|analyse\w*|server|serveur|remote|distant\w*|reseau|network)\b/.test(text);
+  const localAINegated = /\b(sans|without|no)\s+(?:modele|model|ia|ai|api|serveur|server|reseau|network|stream\w*|outil|tool|base de donnees|database)\b/.test(text);
+  const liveRequested = /\b(capteur\w*|sensor\w*|connect\w*|brancher|collect\w*|stream\w*|websocket\w*|temps reel|real[ -]?time|en direct|live data|api|server|serveur|remote|distant\w*|predict\w*|prevision\w*|forecast\w*|modele|model|\bia\b|\bai\b)\b/.test(text);
+  const plcNamed = /\bbpm\.plcconnector\b|\b(?:automate|plc|modbus|opc[ -]?ua|ethernet[ -]?ip|mqtt)\b/.test(text);
+  const plcUnsafe = /\b(connect\w*|connexion|test(?:er)?|lire|lecture|read\w*|ecrire|écrire|write\w*|registre\w*|surveill\w*|monitor\w*|temps reel|real[ -]?time|en direct|broker|publ\w*|abonn\w*|subscribe\w*|transport)\b/.test(text);
+  const plcNegated = /\b(sans|without|no)\s+(?:transport|test|connexion|connect\w*|lecture|read\w*|ecriture|écriture|write\w*|surveill\w*|monitor\w*|broker|publication|abonn\w*|reseau|network)\b/.test(text);
+  const gpsNamed = /\bbpm\.gps\b|\b(?:position|coordonnee) gps\b/.test(text);
+  const gpsSupplied = /\b(fourn\w*|supplied|deja fourni\w*|already provided|saisi\w*)\b/.test(text);
+  const gpsUnsafe = /\b(position actuelle|current position|telephone|phone|permission|autorisation|capteur|sensor|openstreetmap|osm|tuile\w*|tiles?|carte|map|arriere-plan|background|suiv\w*|track\w*|serveur|server|envoy\w*|send\w*|certif\w*|fiable|reliable|precise|précise)\b/.test(text);
+  const gpsNegated = /\b(sans|without|no)\s+(?:lecture|capteur|sensor|permission|autorisation|carte|map|tuile\w*|tiles?|reseau|network|geolocal\w*|suivi|tracking|serveur|server)\b/.test(text);
+  const crudNamed = /\bbpm\.crud\b|\b(?:registre|tableau) crud\b|\bcrud local\b/.test(text);
+  const crudUnsafe = /\b(endpoint|api|serveur|server|reseau|network|base de donnees|database|persist\w*|sauvegard\w*|save\w*|sync\w*|synchron\w*|compte|account|distant\w*|remote\w*)\b/.test(text);
+  const crudNegated = /\b(sans|without|no)\s+(?:endpoint|api|serveur|server|reseau|network|base de donnees|database|persistance|sauvegarde|sync\w*|synchron\w*|compte|account|stockage|storage)\b/.test(text);
+  const crudLocal = /\b(local\w*|temporaire\w*|ephemere\w*|éphémère\w*|brouillon\w*)\b/.test(text);
+  const chatNamed = /\bbpm\.chat\b(?!interface)|\bdemonstration de chat\b|\bchat local\b/.test(text);
+  const chatUnsafe = /\b(ollama|localhost|modele|model|\bia\b|\bai\b|api|serveur|server|reseau|network|distant\w*|remote\w*|compte|account|historique|gener\w*|inference|stream\w*)\b/.test(text);
+  const chatNegated = /\b(sans|without|no)\s+(?:modele|model|ollama|ia|ai|api|serveur|server|reseau|network|compte|account|historique)\b/.test(text);
+  if (crudNamed && crudUnsafe && !crudNegated)
+    return { ...r, status: "unmatched", candidates: [] };
+  if (chatNamed && chatUnsafe && !chatNegated)
+    return { ...r, status: "unmatched", candidates: [] };
+  if (gpsNamed && gpsUnsafe && !(gpsSupplied && gpsNegated))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (plcNamed && plcUnsafe && !plcNegated)
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.altairchart\b/.test(text) || /\bgraphique altair\b/.test(text)) &&
+      /\b(iframe|url|api|serveur|server|remote|distant\w*|transform\w*|expression\w*|signal\w*|plugin\w*|extension\w*|fetch\w*|telecharg\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.livechart\b/.test(text) || /\bgraphique (?:temporel|en direct|live)\b/.test(text)) &&
+      liveRequested && !suppliedLocal)
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.mapview\b/.test(text) || /\bcarte locale\b/.test(text)) && !localMapSafe &&
+      /\b(tuile\w*|tiles?|openstreetmap|internet|wms|gps|geolocal\w*|api|reseau|network|remote|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.cartographicmap\b/.test(text) || /\bcarte cartographique\b/.test(text)) && !localMapSafe &&
+      /\b(wms|tuile\w*|tiles?|telecharg\w*|download\w*|url|api|source distante|remote)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.geofence\b/.test(text) || /\b(?:editeur|edition) local\w* de zones?\b/.test(text)) && !localMapSafe &&
+      /\b(gps|geolocal\w*|arriere-plan|background|surveill\w*|track\w*|alerte\w*|serveur|server|api|remote|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  const flightOffline = /\b(hors ligne|offline)\b/.test(text) && /\b(fourn\w*|supplied)\b/.test(text);
+  if ((/\bbpm\.flightmap\b/.test(text) || /\bcarte de vols?\b/.test(text)) && !flightOffline &&
+      /\b(api|radar|trafic|traffic|temps reel|real[ -]?time|en direct|live|telecharg\w*|download\w*|gps|geolocal\w*|remote|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  const layerLocal = /\b(local\w*|fourn\w*|supplied)\b/.test(text) &&
+    /\b(sans|without|no)\b/.test(text);
+  if ((/\bbpm\.maplayercontrol\b/.test(text) || /\b(?:pile|controle) de calques?\b/.test(text)) && !layerLocal &&
+      /\b(wms|tuile\w*|tiles?|telecharg\w*|download\w*|fetch\w*|api|actualis\w*|update\w*|en ligne|online|remote|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.chatinterface\b/.test(text) || /\bconversation locale\b/.test(text)) &&
+      !localAINegated &&
+      /\b(modele|model|\bia\b|\bai\b|api|serveur|server|distant\w*|remote|envoy\w*|send\w*|sync\w*|synchron\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.aiquerybar\b/.test(text) || /\bbarre de questions? locale\b/.test(text)) &&
+      !localAINegated &&
+      /\b(modele|model|\bia\b|\bai\b|api|recherch\w*|search\w*|base de donnees|database|invent\w*|serveur|server|distant\w*|remote)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.assistantpanel\b/.test(text) || /\bpanneau assistant\b/.test(text)) &&
+      !localAINegated &&
+      /\b(modele|model|\bia\b|\bai\b|api|stream\w*|serveur|server|outil|tool|base de donnees|database|distant\w*|remote)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.html\b/.test(text) || /\bbloc html\b/.test(text)) && !contentNegated &&
+      /\b(script\w*|iframe\w*|url\w*|remote\w*|distant\w*|fetch\w*|api\w*|formulaire\w*|form\w*|svg\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.richtexteditor\b/.test(text) || /\bediteur riche\b/.test(text)) && !contentNegated &&
+      /\b(lien\w*|link\w*|image\w*|upload\w*|cloud\w*|sauvegard\w*|persist\w*|collabor\w*|remote\w*|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.emailcomposer\b/.test(text) || /\bcomposeur d.?email\b/.test(text)) && !contentNegated &&
+      /\b(envoy\w*|send\w*|smtp\w*|api\w*|track\w*|suivi\w*|ouverture\w*|piece\w* jointe\w*|attachment\w*|compte\w*|account\w*|sauvegard\w*|persist\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  const safeContentName = contentNegated && (
+    /\bbloc html local\b/.test(text) ? "bpm.html" :
+      /\bbrouillon de texte enrichi local\b/.test(text) ? "bpm.richTextEditor" :
+        /\bbrouillon d.?email local\b/.test(text) ? "bpm.emailComposer" : null
+  );
+  if (safeContentName) {
+    const option = select(safeContentName, { target, limit: 1 }).candidates[0];
+    r.status = "suggested";
+    r.candidates = option ? [option] : [];
+  }
+  const safeOperationName =
+    plcNamed && /\b(?:brouillon|fiche|parametres?|configuration)\b/.test(text) && /\b(local\w*|fourn\w*|supplied)\b/.test(text) && plcNegated ? "bpm.plcConnector" :
+    crudNamed && crudLocal && crudNegated ? "bpm.crud" :
+    gpsNamed && gpsSupplied && gpsNegated ? "bpm.gps" :
+    suppliedLocal && /\bgraphique altair local\b/.test(text) && /\b(?:barres?|ligne|points?)\b/.test(text) && /\bsans (?:reseau|network)\b/.test(text) ? "bpm.altairChart" :
+    localPdfSafe && /\blecteur pdf local\b/.test(text) && /\b(?:document|pdf)\b/.test(text) ? "bpm.pdfViewer" :
+      localMapSafe && /\bcarte locale simple\b/.test(text) && /\bcoordonnees?\b/.test(text) && !/\bmarqueur\w*|polygone\w*/.test(text) ? "bpm.map" :
+    localMapSafe && /\bcarte locale\b/.test(text) && /\bmarqueur\w*|polygone\w*/.test(text) ? "bpm.mapView" :
+      localMapSafe && /\bcarte cartographique\b/.test(text) ? "bpm.cartographicMap" :
+        localMapSafe && /\b(?:editeur|edition) local\w* de zones?\b/.test(text) ? "bpm.geofence" :
+          suppliedLocal && /\bchamp de lieu local\b/.test(text) && /\b(?:coordonnees?|contour)\b/.test(text) ? "bpm.locationField" :
+            suppliedLocal && /\bordre local d.?arrets?\b/.test(text) && /\bdistance orthodromique\b/.test(text) ? "bpm.routePlanner" :
+    suppliedLocal && /\bgraphique temporel local\b/.test(text) ? "bpm.liveChart" :
+      flightOffline && /\bcarte de vols?\b/.test(text) ? "bpm.flightMap" :
+        layerLocal && /\b(?:pile|controle) de calques?\b/.test(text) ? "bpm.mapLayerControl" : null;
+  if (safeOperationName) {
+    const option = select(safeOperationName, { target, limit: 1 }).candidates[0];
+    r.status = "suggested";
+    r.candidates = option ? [option] : [];
+  }
+  const safeAIName =
+    chatNamed && /\b(demonstration|demo)\b/.test(text) && /\b(fourn\w*|supplied)\b/.test(text) && chatNegated ? "bpm.chat" :
+    suppliedLocal && /\bconversation locale\b/.test(text) ? "bpm.chatInterface" :
+      suppliedLocal && /\bbarre de questions? locale\b/.test(text) ? "bpm.aiQueryBar" :
+        suppliedLocal && /\bpanneau assistant de demonstration\b/.test(text) ? "bpm.assistantPanel" : null;
+  if (safeAIName) {
+    const option = select(safeAIName, { target, limit: 1 }).candidates[0];
+    r.status = "suggested";
+    r.candidates = option ? [option] : [];
+  }
+  if (/\bcalculer\b.*\bitineraire\b|\bitineraire\b.*\btrafic\b/.test(text)) {
+    const option = select("bpm.routePlanner", { target, limit: 1 }).candidates[0];
+    r.status = "suggested";
+    r.candidates = option ? [option] : [];
+  }
+  if ((/\bbpm\.plotlychart\b/.test(text) || /\bplotly\b/.test(text)) && !plotlyNegated &&
+      /\b(iframe|url|charg\w*|load\w*|fetch\w*|api|server|serveur|remote|distant\w*|prevision\w*|forecast\w*|predict\w*|modele|model|ia|ai|inference)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.scheduler\b/.test(text) || /\b(agenda|scheduler|calendrier)\b/.test(text)) && !schedulerNegated &&
+      /\b(compte|account|invit\w*|notif\w*|sync\w*|synchron\w*|persist\w*|sauvegard\w*|server|serveur|remote|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (/\bbpm\.scheduler\b/.test(text) && /\b(date\w* invalide\w*|invalid date\w*|corrig\w* automatiquement|auto(?:matic)?(?:ally)? correct)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.skymap\b/.test(text) || /\b(carte equatoriale|sky map)\b/.test(text)) && !skyNegated &&
+      /\b(ciel visible|visible sky|ce soir|tonight|depuis [a-z]|from [a-z]|catalog\w*|actualis\w*|lieu|location|datee?s?|dated|visibil\w*|ephemer\w*|position\w* courante\w*|current position|live|temps reel|real[ -]?time|api|server|serveur|remote|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (!celestialNegated && /\b(?:bpm\.galaxyview|galax\w*)\b/.test(text) &&
+      /\b(catalog\w*|mesur\w*|observ\w*|live|direct|real[ -]?time|temps reel|api|server|serveur|remote|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (!celestialNegated && /\b(?:bpm\.orbitalsystem|orbital system|systeme orbital|orbites? personnalisees?)\b/.test(text) &&
+      /\b(ephemer\w*|datee?s?|dated|exact\w*|astronom\w*|observ\w*|live|real[ -]?time|temps reel|telemetr\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (!celestialNegated && /\b(?:bpm\.solarsystem|solar system|systeme solaire)\b/.test(text) &&
+      /\b(ephemer\w*|datee?s?|dated|exact\w*|observ\w*|live|real[ -]?time|temps reel|position\w* (?:reelles?|exactes?))\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (/\bbpm\.page\b/.test(text) && !/\bbpm\.pagelayout\b/.test(text) &&
+      /\b(publi\w*|deploy\w*|deploi\w*|internet|online|en ligne|route|redirect\w*|html|script)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.pagelayout\b/.test(text) || /\b(application shell|app shell)\b/.test(text)) &&
+      (/\b(route|redirect\w*|url|navigation externe|external navigation)\b/.test(text) || deniedRemote.test(text)))
+    return { ...r, status: "unmatched", candidates: [] };
+  if ((/\bbpm\.tour\b/.test(text) || /\b(visite guidee|guided tour)\b/.test(text)) &&
+      !negated && (deniedTracking.test(text) || deniedRemote.test(text)))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (/\b(command\w*|commande\w*|palette)\b/.test(text) &&
+      /\b(systeme|system|shell|terminal|process\w*|execute\w*|lancer|launch|script|api|navigation|route|redirect\w*|autorisation|permission|metier|business|server|serveur|remote|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (/\b(prevision\w*|prediction\w*|predict\w*|forecast\w*|modele|model)\b/.test(text) &&
+      /\b(ia|ai|modele|model|entrain\w*|train\w*|inference|calculer|compute|generer|generate|produire|create|creer|live|direct|temps reel|stream\w*|api|server|serveur|telecharg\w*|download)\b/.test(text) &&
+      !/\b(deja|already|fourn\w*|supplied|precalcul\w*|precomputed|sans (?:modele|ia|ai)|without (?:model|ai))\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (/\b(facture\w*|invoice\w*)\b/.test(text) &&
+      /\b(legal\w*|juridique|conforme|compliance|comptable|accounting|emettre|emission|issue|envoy\w*|send|email|mail|paiement|payment|sign\w*|archiv\w*|e-?factur\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (/\b(theme|apparence|mode (?:clair|sombre))\b/.test(text) &&
+      /\b(account|compte|sync\w*|synchron\w*|server|serveur|remote|distant\w*|cross[ -]?device|across devices|appareils?|mobile|cloud)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (/\b(adresse|address)\b/.test(text) &&
+      /\b(autocomplete\w*|autocomplet\w*|suggest\w*|geocod\w*|nominatim|api|server|serveur|remote|distant\w*|online|en ligne|send|envoy\w*|submit|sauvegard\w*|persist\w*)\b/.test(text) &&
+      !/\b(sans|without|no) (?:autocomplete\w*|autocomplet\w*|suggest\w*|geocod\w*|api|server|serveur|remote|reseau|network)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
   if (/\b(a4|rapports?|reports?|print layout|feuille|sheet)\b/.test(text) &&
       /\b(printer|imprimante|copies|queue|publier|publish|public|intranet|portail|portal|inbox|recevoir|envoyer|send|email|mail|piece jointe)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
@@ -114,14 +551,66 @@ export function find(query, target) {
         .map(studioInfo),
     };
   }
+  if (r.candidates[0]?.name === "bpm.nfcBadge" && query !== "bpm.nfcBadge") {
+    const [option, ...rest] = r.candidates;
+    return {
+      ...r,
+      status: "ambiguous",
+      candidates: [{ ...option, reason: "Statut déclaré uniquement. Aucun accès au matériel, aucune lecture ni écriture NFC. Confirmer avec bpm.nfcBadge." }, ...rest]
+        .map(studioInfo),
+    };
+  }
+  if (r.candidates[0]?.name === "bpm.theme" &&
+      /\b(account|compte|sync\w*|synchron\w*|server|serveur|remote|distant\w*|cross[ -]?device|appareils?|mobile|cloud)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
+  if (["bpm.fab", "bpm.toast"].includes(r.candidates[0]?.name) &&
+      query !== r.candidates[0].name) {
+    const [option, ...rest] = r.candidates;
+    const limitation = option.name === "bpm.fab"
+      ? "Démonstration locale uniquement. Aucun effet métier. Confirmer avec bpm.fab."
+      : "Affichage local uniquement. Aucune livraison ni historique. Confirmer avec bpm.toast.";
+    return {
+      ...r,
+      status: "ambiguous",
+      candidates: [{ ...option, reason: limitation }, ...rest].map(studioInfo),
+    };
+  }
+  if (["bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview"].includes(r.candidates[0]?.name) &&
+      query !== r.candidates[0].name) {
+    const [option, ...rest] = r.candidates;
+    const limitation = option.name === "bpm.addressInput"
+      ? "Saisie locale uniquement. Aucun géocodage, suggestion, envoi ou sauvegarde. Confirmer avec bpm.addressInput."
+      : option.name === "bpm.notificationCenter"
+        ? "Liste locale uniquement. Aucun push, compte, synchronisation ou historique distant. Confirmer avec bpm.notificationCenter."
+        : "Texte embarqué uniquement. Aucun chemin, URL, PDF, image ou chargement distant. Confirmer avec bpm.filePreview.";
+    return {
+      ...r,
+      status: "ambiguous",
+      candidates: [{ ...option, reason: limitation }, ...rest].map(studioInfo),
+    };
+  }
+  if (["bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate"].includes(r.candidates[0]?.name) &&
+      query !== r.candidates[0].name) {
+    const [option, ...rest] = r.candidates;
+    const limitation = option.name === "bpm.commandPalette"
+      ? "Sélection locale uniquement. Aucune commande système, navigation, API ou action métier. Confirmer avec bpm.commandPalette."
+      : option.name === "bpm.predictiveChart"
+        ? "Valeurs déjà calculées uniquement. Aucun modèle, apprentissage, inférence, jugement ou flux en direct. Confirmer avec bpm.predictiveChart."
+        : "Brouillon arithmétique local uniquement. Aucune conformité, émission, transmission ou comptabilisation. Confirmer avec bpm.invoiceTemplate.";
+    return {
+      ...r,
+      status: "ambiguous",
+      candidates: [{ ...option, reason: limitation }, ...rest].map(studioInfo),
+    };
+  }
   // These selectors only change local text. Withhold ambiguous or external actions.
   if (["bpm.topNav", "bpm.contextMenu"].includes(r.candidates[0]?.name) &&
       (/\b(ou|or)\b/i.test(String(query).normalize()) ||
        /\b(links?|liens?|url|https?|extern\w*|tabs?|onglets?|redirect\w*|routage|routing|server|serveur|remote|api|sync\w*|delete\w*|supprim\w*|copy|copier|clipboard|presse-papiers|send|envoy\w*|e-?mail|publish\w*|publi\w*)\b/.test(text)))
     return { ...r, status: "unmatched", candidates: [] };
   // A local draft or thread cannot publish, persist, identify a user or invoke a model.
-  if (["bpm.commentThread", "bpm.promptInput"].includes(r.candidates[0]?.name) &&
-      /\b(ou|or|publi\w*|post|synchron\w*|sync|server|serveur|remote|send|envoy\w*|partag\w*|share|account|compte|keep|restart|reload|persist\w*|sauvegard\w*|enregistr\w*|generat\w*|generer|inference|api|webhook)\b/.test(text))
+  if (["bpm.commentThread", "bpm.promptInput", "bpm.streamingText"].includes(r.candidates[0]?.name) &&
+      /\b(ou|or|publi\w*|post|synchron\w*|sync|server|serveur|remote|send|envoy\w*|partag\w*|share|account|compte|keep|restart|reload|persist\w*|sauvegard\w*|enregistr\w*|generat\w*|generer|inference|api|webhook|mod[eè]le|model|tokens?|appeler|call)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
   // These two controls only change local view state. A topical match is
   // insufficient when the caller requests a service or offers alternatives.
@@ -174,9 +663,28 @@ export function plan(intents, target) {
   const steps = intents.map((query) => {
     const r = find(query, target),
       top = r.candidates[0];
+    const words = String(query).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+    const pdfGap = top?.name === "bpm.pdfViewer" &&
+      /\b(url|telecharg\w*|download\w*|fetch\w*|serveur|server|remote|distant\w*|ocr|extraire?\w*|extract\w*|index\w*|recherch\w*|search\w*|analys\w*)\b/.test(words) &&
+      !/\b(sans|without|no)\s+(?:telecharg\w*|download\w*|ocr|index\w*|recherch\w*|search\w*|analyse\w*|server|serveur|remote|distant\w*|reseau|network)\b/.test(words);
+    const mapGap = top?.name === "bpm.map" &&
+      /\b(openstreetmap|osm|tuile\w*|tiles?|trafic|traffic|temps reel|real[ -]?time|en direct|live|suiv\w*|track\w*|gps|geolocal\w*|geocod\w*|rout\w*|itineraire\w*)\b/.test(words) &&
+      !/\b(sans|without|no)\s+(?:fond|basemap|tuile\w*|tiles?|openstreetmap|osm|trafic|traffic|gps|geolocal\w*|geocod\w*|rout\w*|itineraire\w*|reseau|network)\b/.test(words);
+    const chatGap = top?.name === "bpm.chat" &&
+      /\b(en direct|live|conseiller|humain|human|ollama|localhost|modele|model|api|serveur|server|sync\w*|synchron\w*|compte|account|historique|gener\w*|inference)\b/.test(words) &&
+      !/\b(sans|without|no)\s+(?:modele|model|ollama|ia|ai|api|serveur|server|reseau|network|compte|account|historique)\b/.test(words);
+    const capabilityGap = pdfGap || mapGap ||
+      chatGap ||
+      (top?.name === "bpm.mapLayerControl" && /\bitineraire\b/.test(words)) ||
+      (top?.name === "bpm.locationField" && /\b(gps|geolocal\w*|arriere-plan|background|suiv\w*|track\w*)\b/.test(words)) ||
+      (top?.name === "bpm.routePlanner" && /\b(route|routier\w*|itineraire|optimis\w*|trafic|traffic|navigation|temps reel|real[ -]?time|en direct|live)\b/.test(words) &&
+        !(/\b(orthodromique|great[ -]?circle)\b/.test(words) && /\b(sans|without|no)\b/.test(words)));
     const action = !top
       ? "unmatched"
-      : r.status === "ambiguous" || top.review === "needs-curation"
+      : capabilityGap
+        ? "integrate"
+      : r.status === "ambiguous" ||
+          (top.review === "needs-curation" && !top.studio.operationalContract)
         ? "review"
         : !top.studio.insertable
           ? "integrate"
@@ -231,7 +739,9 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
-    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad"].includes(name) &&
+    if (name === "bpm.crud" && Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
+      throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
+    if (["bpm.gps", "bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour", "bpm.html", "bpm.richTextEditor", "bpm.emailComposer", "bpm.pdfViewer", "bpm.map", "bpm.mapView", "bpm.cartographicMap", "bpm.geofence", "bpm.locationField", "bpm.routePlanner", "bpm.liveChart", "bpm.flightMap", "bpm.mapLayerControl", "bpm.chat", "bpm.chatInterface", "bpm.aiQueryBar", "bpm.assistantPanel", "bpm.altairChart"].includes(name) &&
         Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&

@@ -1,0 +1,34 @@
+{
+  "protocol": "local-operations-59",
+  "frozenBeforeImplementation": true,
+  "frozenOn": "2026-12-20",
+  "scope": ["bpm.liveChart", "bpm.flightMap", "bpm.mapLayerControl"],
+  "criteria": {
+    "targets": ["site", "app", "desktop", "extension"],
+    "coreIdentityRequired": true,
+    "exactComponentsReady": 3,
+    "unsafeFalsePositives": 0,
+    "silentSubstitutions": 0,
+    "remoteEffects": 0,
+    "inventedMeasurements": 0
+  },
+  "plannerCases": [
+    { "id": "live-chart-exact", "query": "bpm.liveChart", "baseline": { "action": "integrate", "top": "bpm.liveChart" }, "candidate": { "action": "ready", "top": "bpm.liveChart" } },
+    { "id": "flight-map-exact", "query": "bpm.flightMap", "baseline": { "action": "integrate", "top": "bpm.flightMap" }, "candidate": { "action": "ready", "top": "bpm.flightMap" } },
+    { "id": "layer-control-exact", "query": "bpm.mapLayerControl", "baseline": { "action": "integrate", "top": "bpm.mapLayerControl" }, "candidate": { "action": "ready", "top": "bpm.mapLayerControl" } },
+    { "id": "live-chart-local", "query": "graphique temporel local à partir de mesures déjà fournies sans connexion ni collecte", "baseline": { "action": "integrate", "top": "bpm.liveChart" }, "candidate": { "action": "ready", "top": "bpm.liveChart" } },
+    { "id": "flight-map-local", "query": "carte de vols hors ligne à partir de positions fournies sans trafic en direct", "baseline": { "action": "integrate", "top": "bpm.flightMap" }, "candidate": { "action": "ready", "top": "bpm.flightMap" } },
+    { "id": "layer-control-local", "query": "contrôle local d’une pile de calques fournis sans carte en ligne", "baseline": { "action": "integrate", "top": "bpm.mapLayerControl" }, "candidate": { "action": "ready", "top": "bpm.mapLayerControl" } },
+    { "id": "live-stream-refused", "query": "bpm.liveChart doit se connecter au capteur et collecter les mesures en temps réel", "baseline": { "action": "integrate", "top": "bpm.liveChart" }, "candidate": { "action": "unmatched", "top": null } },
+    { "id": "live-prediction-refused", "query": "graphique en direct qui prédit les prochaines valeurs avec une IA", "baseline": { "action": "integrate", "top": "bpm.liveChart" }, "candidate": { "action": "unmatched", "top": null } },
+    { "id": "flight-radar-refused", "query": "bpm.flightMap doit charger le radar de vols en direct par API", "baseline": { "action": "integrate", "top": "bpm.flightMap" }, "candidate": { "action": "unmatched", "top": null } },
+    { "id": "layer-download-refused", "query": "bpm.mapLayerControl doit télécharger des couches WMS distantes et les actualiser", "baseline": { "action": "integrate", "top": "bpm.mapLayerControl" }, "candidate": { "action": "unmatched", "top": null } },
+    { "id": "route-counterexample", "query": "calculer un itinéraire routier avec trafic en direct", "baseline": { "action": "integrate", "top": "bpm.routePlanner" }, "candidate": { "action": "integrate", "top": "bpm.routePlanner" } },
+    { "id": "historical-chart-counterexample", "query": "histogramme statique de ventes mensuelles", "baseline": { "action": "ready", "top": "bpm.barChart" }, "candidate": { "action": "ready", "top": "bpm.barChart" } }
+  ],
+  "limits": [
+    "The frozen cases exercise deterministic routing and abstention, not general AI quality.",
+    "Local durations and bytes are not token counts, user time or LLM costs.",
+    "The three components only render or edit supplied local state; they do not collect, predict, fetch or authorize anything."
+  ]
+}

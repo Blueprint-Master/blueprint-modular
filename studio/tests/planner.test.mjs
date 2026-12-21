@@ -5,8 +5,8 @@ import { core, kit, auditProduct } from "../src/engine.js";
 import { names } from "@blueprint-modular/core/selection";
 test("exact links across targets", () => {
   assert.equal(names.length, 188);
-  assert.equal(names.filter((n) => info(n).studio.insertable).length, 144);
-  assert.equal(Object.keys(kit).length, 183);
+  assert.equal(names.filter((n) => info(n).studio.insertable).length, 188);
+  assert.equal(Object.keys(kit).length, 227);
   for (const target of ["site", "app", "desktop", "extension"]) {
     const mapped = Object.values(core);
     for (let i = 0; i < mapped.length; i += 50) {
@@ -23,7 +23,6 @@ test("exact links across targets", () => {
 });
 test("no silent substitution or execution", () => {
   for (const intent of [
-    "bpm.skyMap",
     "carte",
     "bpm.something",
     "bpm.syncStatus",
@@ -41,7 +40,6 @@ test("no silent substitution or execution", () => {
     2,
   );
   for (const item of [
-    { name: "bpm.skyMap" },
     { name: "bpm.x" },
     { name: "bpm.reviewCard", fields: { onReview: "eval()" } },
     { name: "bpm.reviewCard", fields: { body: 42 } },
@@ -114,15 +112,16 @@ import { brief, readPlan } from "../src/assistant.js";
 test("Le fichier pour IA permet de composer sans client MCP", () => {
   for (const t of ["site", "desktop", "app", "extension"]) {
     const b = brief(t);
-    assert.equal(b.controls.length, 144);
+    assert.equal(b.controls.length, 188);
     const raw = JSON.stringify(b.example);
     assert.equal(readPlan(raw).project.target, t);
     assert.equal(readPlan("```json\n" + raw + "\n```").entries.length, 3);
     assert.throws(() => readPlan(JSON.stringify({ ...b.example, extra: "x" })));
-    assert.throws(() =>
+    assert.equal(
       readPlan(
         JSON.stringify({ ...b.example, components: [{ name: "bpm.skyMap" }] }),
-      ),
+      ).entries[0].name,
+      "bpm.skyMap",
     );
     assert.throws(() =>
       readPlan(
@@ -169,7 +168,7 @@ test("Saisie, navigation, texte et indicateurs • limites de chaque adaptateur"
 
 
 test("Editeurs et exploration : contrat des données locales sur quatre supports", () => {
-  const names = ["jsonEditor", "codeEditor", "masterDetail", "filterPanel"];
+  const names = ["jsonEditor", "codeEditor", "markdown", "masterDetail", "filterPanel"];
   for (const target of ["site", "app", "desktop", "extension"]) {
     const p = compose({ title: "Carnet", target, components: names.map(name => ({ name: "bpm." + name })) });
     assert.deepEqual(auditProduct(p), []);
@@ -177,6 +176,8 @@ test("Editeurs et exploration : contrat des données locales sur quatre supports
   }
   for (const [name, fields] of [
     ["jsonEditor", { body: '{"mesures":' }],
+    ["markdown", { body: "x".repeat(2001) }],
+    ["markdown", { body: "![aperçu](https://example.invalid/image.png)" }],
     ["masterDetail", { lines: "Lille | Nord\nlille | France" }],
     ["masterDetail", { lines: "Lille" }],
     ["filterPanel", { lines: "Lille | France | Europe" }],

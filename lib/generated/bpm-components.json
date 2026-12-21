@@ -693,7 +693,7 @@
     {
       "slug": "chat",
       "name": "bpm.chat",
-      "description": "Chat Ollama local (démo).",
+      "description": "Chat Ollama local ou démonstration fermée avec réponses fournies.",
       "category": "IA & Spécialisés"
     },
     {

@@ -14,6 +14,7 @@ import { MapView } from "./MapView";
  * @param {function} [props.onReorder] - Callback à la réorganisation. Optionnel.
  * @param {boolean} [props.showDistance=true] - Affiche la distance totale. Optionnel.
  * @param {number|string} [props.mapHeight=360] - Hauteur de la carte. Optionnel.
+ * @param {boolean} [props.baseLayer=true] - Affiche le fond de tuiles de la carte. Optionnel.
  * @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel.
  *
  * @associated bpm.mapView, bpm.gps, bpm.timeline
@@ -46,6 +47,7 @@ export interface RoutePlannerProps {
   onReorder?: (next: RouteStop[]) => void;
   showDistance?: boolean;
   mapHeight?: number | string;
+  baseLayer?: boolean;
   className?: string;
 }
 
@@ -54,6 +56,7 @@ export function RoutePlanner({
   onReorder,
   showDistance = true,
   mapHeight = 360,
+  baseLayer = true,
   className = "",
 }: RoutePlannerProps) {
   const [local, setLocal] = useState<RouteStop[] | null>(null);
@@ -209,6 +212,8 @@ export function RoutePlanner({
         markers={markers}
         polylines={polyline}
         polylineColor="var(--bpm-accent)"
+        baseLayer={baseLayer}
+        projection="geographic"
       />
     </div>
   );

@@ -4,6 +4,7 @@
  * Build : depuis la racine du repo, avec alias @ → repo root.
  */
 import React from "react";
+import { Page, type PageProps } from "../../../components/bpm/Page";
 import { wrap } from "./wrap";
 
 import { Title } from "./StudioTitle";
@@ -237,39 +238,28 @@ export type { TableColumn } from "../../../components/bpm/Table";
 
 // --- Types locaux (Page, Title, Chat) — API explicite en objet ---
 
-export interface PageProps {
-  children: React.ReactNode;
-}
+export type { PageProps } from "../../../components/bpm/Page";
 
 export interface TitleProps {
   children: React.ReactNode;
 }
 
-interface ChatProps {
+export interface ChatProps {
   model?: string;
   placeholder?: string;
+  title?: string;
+  mode?: "ollama" | "demo";
+  demoAnswers?: Record<string, string>;
 }
 
 // --- Composants locaux (implémentation actuelle conservée) ---
 
-function Page({ children }: PageProps) {
-  return (
-    <div
-      style={{
-        fontFamily: "system-ui, sans-serif",
-        maxWidth: 900,
-        margin: "0 auto",
-        padding: "2rem 1rem",
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-function Chat({
+export function Chat({
   model = "llama3.2",
   placeholder = "Posez votre question...",
+  title = "Chat IA",
+  mode = "ollama",
+  demoAnswers = {},
 }: ChatProps) {
   const [messages, setMessages] = React.useState<
     { role: string; content: string }[]
@@ -278,10 +268,19 @@ function Chat({
   const [loading, setLoading] = React.useState(false);
 
   const send = async () => {
-    if (!input.trim()) return;
-    const newMessages = [...messages, { role: "user", content: input }];
+    const question = input.trim();
+    if (!question) return;
+    const newMessages = [...messages, { role: "user", content: question }];
     setMessages(newMessages);
     setInput("");
+    if (mode === "demo") {
+      const key = question.normalize("NFKC").toLocaleLowerCase("fr");
+      const answer = Object.entries(demoAnswers).find(([candidate]) =>
+        candidate.normalize("NFKC").trim().toLocaleLowerCase("fr") === key
+      )?.[1] ?? "Je ne peux pas répondre : aucune réponse fournie ne correspond à cette question.";
+      setMessages([...newMessages, { role: "assistant", content: answer }]);
+      return;
+    }
     setLoading(true);
     try {
       const res = await fetch("http://localhost:11434/api/chat", {
@@ -289,7 +288,9 @@ function Chat({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ model, messages: newMessages, stream: false }),
       });
+      if (!res.ok) throw new Error(`Ollama ${res.status}`);
       const data = await res.json();
+      if (typeof data?.message?.content !== "string") throw new Error("Réponse Ollama invalide");
       setMessages([
         ...newMessages,
         { role: "assistant", content: data.message.content },
@@ -309,6 +310,7 @@ function Chat({
 
   return (
     <div
+      data-chat-mode={mode}
       style={{
         border: "1px solid #e2e8f0",
         borderRadius: 12,
@@ -325,8 +327,13 @@ function Chat({
           fontWeight: 600,
         }}
       >
-        💬 Chat IA — {model}
+        💬 {title} — {mode === "demo" ? "réponses locales fournies" : model}
       </div>
+      {mode === "demo" && (
+        <div role="status" style={{ padding: "0.5rem 1rem", fontSize: "0.75rem", color: "var(--bpm-text-secondary)", background: "var(--bpm-bg-secondary)" }}>
+          Démonstration locale · aucun modèle ni réseau
+        </div>
+      )}
       <div
         style={{
           minHeight: 120,

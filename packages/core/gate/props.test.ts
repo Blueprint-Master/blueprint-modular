@@ -69,9 +69,9 @@ function bpmKeyToFile(key: string): string | null {
 }
 
 function getPropsFromSource(key: string): string[] {
-  // Special: page, title, chat are defined in bpm.tsx
+  // Special: page is standalone; title and chat remain in bpm.tsx.
   if (key === "page") {
-    const src = readFileSync(BPM_TSX, "utf-8");
+    const src = readFileSync(join(COMP_DIR, "Page.tsx"), "utf-8");
     return parseProps(src, "PageProps");
   }
   if (key === "title") {
@@ -132,3 +132,4 @@ describe("bpm prop surface snapshot", () => {
     expect(surface).toMatchSnapshot();
   });
 });
+
