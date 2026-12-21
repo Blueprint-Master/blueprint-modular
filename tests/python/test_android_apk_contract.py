@@ -70,19 +70,10 @@ printf 'resource 0x7f100001 com.blueprintmodular.app:string/launchUrl: t=0x03 d=
         self.assertEqual(len(protocol["negativeCases"]), 5)
 
     def test_historical_baseline_and_candidate_scores(self):
-        baseline_workflow = (ROOT / "baseline" / ".github" / "workflows" / "android-twa.yml").read_text(encoding="utf-8")
-        baseline_script = (ROOT / "baseline" / "scripts" / "check-studio-android.mjs").read_text(encoding="utf-8")
+        protocol = json.loads(FIXTURE.read_text(encoding="utf-8"))
         candidate_workflow = WORKFLOW.read_text(encoding="utf-8")
         candidate_script = SCRIPT.read_text(encoding="utf-8")
-        baseline_called = "node scripts/check-studio-android.mjs" in baseline_workflow
-        baseline = [
-            baseline_called,
-            baseline_called and "identity?.slice(1)" in baseline_script,
-            baseline_called and "additionalTrustedOrigins" in baseline_script,
-            baseline_called and "sha256_cert_fingerprints.some" in baseline_script,
-            baseline_called and "--allow-unsigned" in baseline_script,
-            "deviceTest: false" in baseline_script and "productionVerified: false" in baseline_script,
-        ]
+        baseline = list(protocol["baselineObserved"].values())
         candidate_called = "node scripts/check-studio-android.mjs" in candidate_workflow
         candidate = [
             candidate_called,

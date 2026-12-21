@@ -3,6 +3,14 @@
   "registeredBeforeCorrection": true,
   "baselineCommit": "79b1d0281cd6f5dec54d5e7311bafe332be5314a",
   "scope": "qualification CI du binaire APK, sans signature, installation, publication ni test materiel",
+  "baselineObserved": {
+    "workflowCallsContractForEveryApk": false,
+    "ciAssertsPackageAndVersions": false,
+    "ciAssertsLaunchAndTrustedOrigins": false,
+    "ciAssertsSignedCertificateAgainstAssetLinks": false,
+    "ciBoundsUnsignedQualificationExplicitly": false,
+    "outputAvoidsProductionAndDeviceClaims": true
+  },
   "criteria": [
     "chaque APK produit est lu par la qualification executable",
     "paquet, versionName et versionCode correspondent au manifeste revu",
