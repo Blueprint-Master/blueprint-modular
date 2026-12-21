@@ -39,6 +39,7 @@ def verify(browser, host, names):
         "signaturePad", "offlineIndicator", "topNav", "contextMenu", "commentThread", "promptInput", "alarmPanel", "modelSelector", "printLayout", "reportPage", "aircraftMarker", "flightInstruments", "audio", "video", "flightProfile", "image", "fileUploader", "relationGraph", "moonPhase", "celestialBody", "celestialScene",
         "empty", "splitView", "flowDiagram", "stateMachine",
         "orgChart", "drillDown", "machineStatus", "sensorGrid", "mapLegend", "treemap",
+        "cartographicMap",
     )}
     assert changed <= set(names)
     errors, results = [], []
@@ -85,6 +86,23 @@ def verify(browser, host, names):
                 page.locator("textarea:visible").first.fill(lines)
                 expected = "Cuivre" if key == "orgChart" else "Centre"
                 component.get_by_text(expected, exact=True).first.wait_for()
+            if key == "cartographicMap":
+                settings = page.locator("aside.side.right.opened")
+                if settings.count():
+                    settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
+                map_view = component.locator(".leaflet-container")
+                map_view.wait_for()
+                assert map_view.locator("img.leaflet-tile").count() == 0
+                assert component.get_by_role("link").count() == 0
+                choices = component.get_by_role("combobox", name="Explorer les objets visibles")
+                labels = choices.locator("option").all_text_contents()
+                assert len(labels) == 4 and labels[1:] == [
+                    "Essai bpm.cartographicMap · Entrée",
+                    "Essai bpm.cartographicMap · Presse",
+                    "Essai bpm.cartographicMap · Reliure",
+                ], (width, labels)
+                choices.select_option(label=labels[1])
+                block.get_by_role("status").filter(has_text="Repère choisi · Entrée").wait_for()
             if key == "transition":
                 # Editing opens the settings drawer above the preview. Close it
                 # before exercising the exported component as an actual user.
@@ -205,7 +223,7 @@ if __name__ == "__main__":
     catalog = json.loads((public / "atelier/catalogue.json").read_text())
     names = [c["name"] for c in catalog["components"] if c["insertable"]]
     release = json.loads((public / "atelier/release.json").read_text())
-    assert len(set(names)) == len(names) == release["insertable"] >= 173
+    assert len(set(names)) == len(names) == release["insertable"] >= 174
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(Handler, directory=str(public))) as server:
         Thread(target=server.serve_forever, daemon=True).start()
         try:

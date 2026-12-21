@@ -572,6 +572,60 @@ function LocalLayerControl({ title, reorderable, rows, t }) {
   </section>;
 }
 
+function LocalCartographicMap({ title, caption, height, rows, t }) {
+  const [selected, setSelected] = useState("");
+  const points = rows.map(([id, label, east, north]) => ({
+    id,
+    label,
+    east: number(east),
+    north: number(north),
+  }));
+  const east = points.map(point => point.east);
+  const north = points.map(point => point.north);
+  const minEast = Math.min(...east), maxEast = Math.max(...east);
+  const minNorth = Math.min(...north), maxNorth = Math.max(...north);
+  const padEast = Math.max(1, (maxEast - minEast) * 0.1);
+  const padNorth = Math.max(1, (maxNorth - minNorth) * 0.1);
+  const layer = {
+    id: "local-points",
+    label: title,
+    kind: "geojson",
+    data: {
+      type: "FeatureCollection",
+      features: points.map(point => ({
+        type: "Feature",
+        id: point.id,
+        properties: { label: point.label },
+        geometry: { type: "Point", coordinates: [point.east, point.north] },
+      })),
+    },
+    labelField: "label",
+    labels: "hover",
+    style: { symbol: "circle", radius: 7 },
+  };
+  return <section className="local-cartographic-map">
+    <p>{t("Points fournis dans un repère local · aucun fond, téléchargement, géolocalisation ou calcul d’itinéraire",
+      "Supplied points in a local coordinate system · no basemap, download, geolocation or route calculation")}</p>
+    {bpm.cartographicMap({
+      title,
+      description: caption,
+      height,
+      projection: "simple",
+      center: [(minNorth + maxNorth) / 2, (minEast + maxEast) / 2],
+      bounds: [[minNorth - padNorth, minEast - padEast], [maxNorth + padNorth, maxEast + padEast]],
+      layers: [layer],
+      showLayerControl: false,
+      showLegend: false,
+      showScale: false,
+      defaultInteractive: false,
+      onFeatureSelect: item => setSelected(item?.feature?.properties?.label ?? ""),
+    })}
+    <p role="status">{selected
+      ? `${t("Repère choisi", "Selected point")} · ${selected}`
+      : `${t("Points fournis", "Supplied points")} · ${points.length}`}</p>
+  </section>;
+}
+
 function LocalHtml({ title, html, t }) {
   return <section className="local-html">
     <h2>{title}</h2>
@@ -809,6 +863,9 @@ export function Essential({ x, p, t }) {
       case "mapLayerControl":
         return <LocalLayerControl key={JSON.stringify([label, body, x.lines])}
           title={label} reorderable={body === "yes"} rows={r} t={t} />;
+      case "cartographicMap":
+        return <LocalCartographicMap key={JSON.stringify([label, body, x.value, x.lines])}
+          title={label} caption={body} height={v} rows={r} t={t} />;
       case "html":
         return <LocalHtml key={JSON.stringify([label, x.lines])} title={label} html={x.lines} t={t} />;
       case "richTextEditor":

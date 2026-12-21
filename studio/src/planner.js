@@ -238,6 +238,13 @@ function studioInfo(item) {
     if ("example" in result) result.example = "bpm.mapLayerControl({ layers, state, onChange })";
     result.studio.operationalContract = "local-layer-state-v1";
   }
+  if (item.name === "bpm.cartographicMap") {
+    result.meaning = "Carte vectorielle de points déjà fournis dans un repère local sans fond cartographique.";
+    if ("use" in result) result.use = "Afficher, explorer et sélectionner des repères locaux bornés.";
+    if ("constraints" in result) result.constraints = "Aucun fond, tuile, WMS, URL, géolocalisation, itinéraire, source distante ou actualisation.";
+    if ("example" in result) result.example = "bpm.cartographicMap({ projection: 'simple', layers: [localPoints] })";
+    result.studio.operationalContract = "local-supplied-vector-points-v1";
+  }
   return result;
 }
 export function info(name) {
@@ -273,6 +280,13 @@ export function find(query, target) {
   if ((/\bbpm\.maplayercontrol\b/.test(text) || /\b(?:pile|controle) de calques?\b/.test(text)) && !layerLocal &&
       /\b(wms|tuile\w*|tiles?|telecharg\w*|download\w*|fetch\w*|api|actualis\w*|update\w*|en ligne|online|remote|distant\w*)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
+  const cartographyLocal = /\b(carte vectorielle|vector map|cartographie)\b/.test(text) &&
+    /\b(local\w*|hors ligne|offline)\b/.test(text) && /\b(point\w*|repere\w*|feature\w*)\b/.test(text) &&
+    /\b(fourn\w*|supplied)\b/.test(text) && /\b(sans|without|no)\b/.test(text);
+  if ((/\bbpm\.cartographicmap\b/.test(text) || /\b(carte vectorielle|vector map|cartographie)\b/.test(text)) &&
+      !cartographyLocal &&
+      /\b(wms|tuile\w*|tiles?|fond\w* de carte|basemap|telecharg\w*|download\w*|fetch\w*|url|api|gps|geolocal\w*|itineraire\w*|route|trafic|traffic|temps reel|real[ -]?time|en direct|live|remote|distant\w*)\b/.test(text))
+    return { ...r, status: "unmatched", candidates: [] };
   if ((/\bbpm\.html\b/.test(text) || /\bbloc html\b/.test(text)) && !contentNegated &&
       /\b(script\w*|iframe\w*|url\w*|remote\w*|distant\w*|fetch\w*|api\w*|formulaire\w*|form\w*|svg\w*)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
@@ -295,7 +309,8 @@ export function find(query, target) {
   const safeOperationName =
     suppliedLocal && /\bgraphique temporel local\b/.test(text) ? "bpm.liveChart" :
       flightOffline && /\bcarte de vols?\b/.test(text) ? "bpm.flightMap" :
-        layerLocal && /\b(?:pile|controle) de calques?\b/.test(text) ? "bpm.mapLayerControl" : null;
+        layerLocal && /\b(?:pile|controle) de calques?\b/.test(text) ? "bpm.mapLayerControl" :
+          cartographyLocal ? "bpm.cartographicMap" : null;
   if (safeOperationName) {
     const option = select(safeOperationName, { target, limit: 1 }).candidates[0];
     r.status = "suggested";
@@ -549,7 +564,7 @@ export function compose({ target, title, components }) {
       )
     )
       throw Error(name + " · champs Studio inconnus ou non textuels.");
-    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour", "bpm.html", "bpm.richTextEditor", "bpm.emailComposer", "bpm.liveChart", "bpm.flightMap", "bpm.mapLayerControl"].includes(name) &&
+    if (["bpm.aircraftMarker", "bpm.flightInstruments", "bpm.printLayout", "bpm.reportPage", "bpm.alarmPanel", "bpm.modelSelector", "bpm.commentThread", "bpm.promptInput", "bpm.topNav", "bpm.contextMenu", "bpm.offlineIndicator", "bpm.signaturePad", "bpm.addressInput", "bpm.notificationCenter", "bpm.filePreview", "bpm.commandPalette", "bpm.predictiveChart", "bpm.invoiceTemplate", "bpm.page", "bpm.pageLayout", "bpm.tour", "bpm.html", "bpm.richTextEditor", "bpm.emailComposer", "bpm.liveChart", "bpm.flightMap", "bpm.mapLayerControl", "bpm.cartographicMap"].includes(name) &&
         Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&

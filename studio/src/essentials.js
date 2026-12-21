@@ -201,6 +201,12 @@ const list = {
     "Titre et réorganisation yes ou no. Puis 1 à 20 lignes : identifiant unique | libellé | visibilité true ou false | opacité décimale de 0 à 1. Métadonnées de calques locaux uniquement ; aucun fond, rendu, téléchargement WMS, tuile ou donnée distante.",
     { body: "Réorganisation (yes/no)", lines: "Calques fournis" },
   ],
+  cartographicMap: [
+    "Carte vectorielle locale", 4,
+    { title: "Plan de l’atelier", body: "Repères fournis · coordonnées locales", value: "420", lines: "entree | Entrée | -32 | 18\npresse | Presse | 12 | 8\nreliure | Reliure | 35 | -16" },
+    "Titre, légende et hauteur entière de 280 à 600 px. Puis 1 à 30 lignes : identifiant unique | libellé | coordonnée X finie | coordonnée Y finie (±1 million). Points fournis uniquement dans un repère local ; aucun fond, tuile, WMS, URL, géolocalisation, itinéraire ou donnée distante.",
+    { body: "Légende", value: "Hauteur (px)", lines: "Points locaux fournis" },
+  ],
   html: [
     "Bloc HTML local sûr", 1,
     { title: "Note structurée", lines: "<h2>Atelier</h2><p>Préparer les <strong>épreuves</strong>.</p><ul><li>Relire</li><li>Valider</li></ul>" },
@@ -1387,7 +1393,7 @@ export function problem(x, r, num) {
     }
     return "";
   }
-  if (["liveChart", "flightMap", "mapLayerControl"].includes(k)) {
+  if (["liveChart", "flightMap", "mapLayerControl", "cartographicMap"].includes(k)) {
     const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
       s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
     const decimal = s => /^-?\d+(?:[.,]\d+)?$/.test(s) && numeric(s);
@@ -1415,6 +1421,20 @@ export function problem(x, r, num) {
         if (!portable(id) || ids.has(id) || !visible(label) || [...label].length > 60 ||
             !decimal(lat) || Math.abs(num(lat)) > 90 || !decimal(lon) || Math.abs(num(lon)) > 180 ||
             !/^\d+$/.test(heading) || num(heading) > 359 || !/^#[0-9a-f]{6}$/i.test(color))
+          return invalid();
+        ids.add(id);
+      }
+      return "";
+    }
+    if (k === "cartographicMap") {
+      if (!visible(x.body) || [...x.body].length > 160 || !/^\d+$/.test(x.value) ||
+          v < 280 || v > 600 || n < 1 || n > 30 || r.some(row => row.length !== 4))
+        return invalid();
+      const ids = new Set();
+      for (const [id, label, east, north] of r) {
+        if (!portable(id) || ids.has(id) || !visible(label) || [...label].length > 60 ||
+            !decimal(east) || Math.abs(num(east)) > 1e6 ||
+            !decimal(north) || Math.abs(num(north)) > 1e6)
           return invalid();
         ids.add(id);
       }
