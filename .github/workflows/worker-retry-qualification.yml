@@ -1,7 +1,7 @@
 name: Worker retry on the installed ZIP
 on:
   pull_request:
-    branches: [codex/qualification-exports-0a097121]
+    branches: [master, codex/qualification-exports-0a097121]
 permissions:
   contents: read
 jobs:
@@ -15,19 +15,21 @@ jobs:
     env:
       NEXT_TELEMETRY_DISABLED: '1'
       MODULAR_EXPECTED_SHA: ${{ matrix.candidate && github.event.pull_request.head.sha || github.event.pull_request.base.sha }}
+      BASELINE_SHA: ${{ github.event.pull_request.base.sha }}
+      HISTORICAL_BASES: '0a0971210666fb34bc8ada6b4864a6f4fe1cc5e7'
     steps:
       - name: Check out the regression oracle from the proposed commit
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - name: Check out the version to install
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           ref: ${{ env.MODULAR_EXPECTED_SHA }}
           path: source
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
       - name: Package the commit and build the application outside the checkout
@@ -76,7 +78,7 @@ jobs:
           recipe=("$RUNNER_TEMP/worker-browser/bin/python" scripts/verify-worker-console.py "$RUNNER_TEMP/install/application")
           if [[ "$CANDIDATE" == "true" ]]; then
             "${recipe[@]}"
-          else
+          elif [[ " $HISTORICAL_BASES " == *" $BASELINE_SHA "* ]]; then
             if "${recipe[@]}" > "$fixture/red.log" 2>&1; then
               echo 'The baseline unexpectedly passed.' >&2
               exit 1
@@ -84,10 +86,12 @@ jobs:
             tail -30 "$fixture/red.log"
             grep -F 'Intent replay: add=2, send=2, fresh_add=1, fresh_send=1' "$fixture/red.log"
             grep -F 'Duplicate effects after reload' "$fixture/red.log"
+          else
+            "${recipe[@]}"
           fi
       - name: Retain the qualified candidate ZIP
         if: matrix.candidate
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: worker-retry-${{ env.MODULAR_EXPECTED_SHA }}
           path: ${{ runner.temp }}/release/blueprint-modules-v*.zip
@@ -97,7 +101,7 @@ jobs:
         if: matrix.candidate
         working-directory: ${{ runner.temp }}/install/application
         run: tar --exclude='.env' --exclude='.env.*' -czf "$RUNNER_TEMP/standalone.tar.gz" BUILD-REVISION package.json .next/standalone
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: matrix.candidate
         with:
           name: worker-retry-standalone-${{ env.MODULAR_EXPECTED_SHA }}
