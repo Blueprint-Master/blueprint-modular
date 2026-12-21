@@ -8,6 +8,8 @@ La vitrine conserve la galerie et la documentation. Le lien Ouvrir Studio cible 
 
 Le chemin /studio?assistant=1 ouvre la composition assistée. Les données de /atelier/catalogue.json et les outils MCP prepare_screen et check_screen proviennent du même module studio/src/bridge.js. Les six outils HTTP sont en lecture seule. La compilation et le serveur MCP local restent disponibles dans l’export de Studio. Les avertissements sur les valeurs d’exemple et les services à raccorder doivent rester visibles même quand le plan passe les contrôles de structure.
 
+**Couverture exécutable : 188/188 · 167 Essentials · 16 Portable · 5 Artifact.** Cette partition est exclusive : chaque référence Core possède une seule route React publique et compose sur site, app, desktop et extension. Elle atteste le rendu déterministe des données fournies, pas une capacité métier distante. Les comptages inférieurs conservés plus bas documentent des lots intermédiaires historiques et ne décrivent pas la tête candidate actuelle.
+
 ## Exemples et données
 
 La vitrine, le catalogue et les fiches publiques utilisent la charte de studio/src/foundation.css. La galerie /galerie partage les 35 plans de studio/src/showcases.js avec /studio?examples=1. Les fiches décrivent une interaction de chaque produit, avec des données de démonstration. La route /studio?showcase=memomaki ouvre le rendu isolé. La route /studio?model=memomaki propose une copie après confirmation. Chaque plan est également disponible dans /atelier/examples.json avec sa limite fonctionnelle. Le manifeste /atelier/release.json donne le nombre et l’empreinte SHA-256 de ces exemples.
