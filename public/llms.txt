@@ -1,6 +1,6 @@
 # Blueprint Modular — Agent Context File
 # Version React (@blueprint-modular/core, npm) : 0.4.3
-# Version Python (blueprint-modular, PyPI)      : 0.1.56
+# Version Python (blueprint-modular, PyPI)      : 0.1.57
 # Date    : 2026-12-22
 # URL canonique : https://blueprint-modular.com/llms.txt
 #
