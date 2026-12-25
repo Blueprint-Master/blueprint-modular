@@ -2,7 +2,9 @@
 
 Lot 04 · 15 décembre 2026 · [Choix techniques](decisions.md) · [Mesures locales](verification.json)
 
-Le script `scripts/maker-contract.mjs` examine le paquet installé dans le répertoire courant. Le premier argument permet d'y associer les champs du catalogue Studio de la wheel. La propriété `studio.configurable` signifie uniquement qu'au moins un champ est déclaré. Le test exige la présence de 188 fonctions et rejette onze altérations du catalogue. Le JSON complet décrit les attributs de la forme objet par défaut. Les variantes et les types nommés sont comptés séparément. Les descriptions peuvent être vides. Un défaut null indique une valeur non déduite.
+Le script `scripts/maker-contract.mjs` examine le paquet installé dans le répertoire courant. Le premier argument permet d'y associer les champs du catalogue Studio de la wheel. La propriété `studio.configurable` signifie uniquement qu'au moins un champ est déclaré. La recette de la version actuelle exige 188 fonctions et 188 liaisons configurables et rejette douze catalogues altérés ou incomplets. Le chargement d'un ancien catalogue partiel reste compatible et conserve le statut non insérable explicite. Le JSON complet décrit les attributs de la forme objet par défaut. Les variantes et les types nommés sont comptés séparément. Les descriptions peuvent être vides. Un défaut null indique une valeur non déduite.
+
+Le relevé `verification.json` est historique. En lot 100, le paquet Core 0.4.3 et le catalogue d'une wheel reconstruite depuis `a7535ba893ef` ont confirmé les 188 liaisons configurables, dont 18 simulations signalées. Par exemple, `skyMap` compose une carte à partir de coordonnées fournies. `syncStatus` expose un état configuré dans une simulation. Cette recette couvre le contrat consommable par un générateur TypeScript. La génération distante de Maker et les services métier demandent des essais distincts.
 
 ## Reproduction du côté consommateur
 
@@ -18,7 +20,7 @@ npm run gate:test --prefix packages/core
 (cd packages/core && npm pack --pack-destination "$work")
 npm ci --prefix bpm/frontend --ignore-scripts
 npm run build --prefix bpm/frontend
-python scripts/package-python-wheel.py "$work"
+python scripts/package-python-wheel.py "$work" --revision "$(git rev-parse HEAD)" --check-reproducible
 cd "$work"
 python -m pip install --no-deps --force-reinstall ./*.whl
 python -c 'import bpm,json; print(json.dumps(bpm.studio_catalogue()))' > catalogue.json
@@ -33,9 +35,12 @@ node_modules/.bin/tsc
 node bundle.mjs
 python browser.py
 python "$repo/scripts/verify-explorer-wheel.py"
+MODULAR_TEST_CHROMIUM=/chemin/vers/chromium python "$repo/scripts/verify-maker-sky-exports.py" "$work/sky"
 ```
 
 Le script prepare crée ses fichiers une seule fois dans un dossier vide de ces fichiers. Le test public utilise sa propre liste de symboles. Sept appels invalides doivent rester refusés par TypeScript. Le chemin de type Leaflet du banc est spécifique aux versions testées. La résolution sans ce réglage reste à corriger. Les essais navigateur utilisent le Chromium de Playwright ou celui indiqué par `MODULAR_TEST_CHROMIUM`. Pour garder les captures du second test, donner à `MODULAR_EXPLORER_PROOFS` le chemin d'un dossier existant.
+
+La recette SkyMap utilise le navigateur indiqué, hors ligne. Elle contrôle une sélection au clavier dans le ZIP extrait et l'HTML autonome à 390 et 1440 px, pour les quatre formats, ainsi que deux refus de coordonnées par format.
 
 ## Utilisation Python
 
