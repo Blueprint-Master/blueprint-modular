@@ -6,7 +6,15 @@ import { inspectCore, linkPlans, generatorInput } from "./maker-contract.mjs";
 
 const studio = JSON.parse(readFileSync(process.argv[2], "utf8"));
 const contract = await inspectCore(process.cwd());
-contract.components = linkPlans(contract, studio);
+function linkCurrentCatalogue(source) {
+  const linked = linkPlans(contract, source);
+  assert.equal(linked.length, 188);
+  assert.equal(linked.filter((c) => c.studio.insertable).length, 188);
+  assert.equal(linked.filter((c) => c.studio.configurable).length, 188);
+  return linked;
+}
+
+contract.components = linkCurrentCatalogue(studio);
 const compact = generatorInput(contract);
 const names = compact.components.map((c) => c.name);
 assert.equal(names.length, 188);
@@ -61,7 +69,14 @@ for (const kind of ["printLayout", "reportPage"]) {
     ? ["title", "body", "lines", "alt"] : ["title", "body", "lines"]);
   assert.ok(props(kind).includes(kind === "printLayout" ? "orientation" : "sections"));
 }
-assert.equal(byName("skyMap").studio.insertable, false);
+assert.deepEqual(byName("skyMap").studio, {
+  insertable: true,
+  sampleOnly: false,
+  configurable: true,
+  fields: ["title", "body", "value", "lines"],
+});
+assert.ok(props("skyMap", true).includes("points"));
+assert.ok(props("skyMap").includes("raUnit"));
 assert.equal(byName("flightProfile").studio.insertable, true);
 assert.equal(byName("flightProfile").studio.sampleOnly, false);
 assert.deepEqual(byName("flightProfile").studio.fields, ["title", "lines"]);
@@ -74,43 +89,36 @@ assert.equal(
   true,
 );
 assert.deepEqual(byName("title").studio.fields, ["title"]);
-for (const mutate of [
+const malformedCatalogues = [
   (s) => (s.core = "0.0.0"),
   (s) => s.schema++,
   (s) => s.targets.pop(),
   (s) => s.components.pop(),
   (s) => (s.components[1] = s.components[0]),
   (s) => (s.components[0].name = "bpm.unknown"),
-  (s) => (s.components.find((c) => !c.insertable).fields = ["title"]),
+  (s) => (s.components[0].insertable = false),
   (s) => (s.components.find((c) => c.insertable && !c.sampleOnly).fields = []),
   (s) => (s.components.find((c) => c.insertable).fields = ["title", "title"]),
   (s) => (s.components.find((c) => c.insertable).fields = [" "]),
   (s) => (s.components.find((c) => c.insertable).sampleOnly = "false"),
-]) {
+];
+for (const mutate of malformedCatalogues) {
   const broken = structuredClone(studio);
   mutate(broken);
   assert.throws(() => linkPlans(contract, broken), assert.AssertionError);
 }
-const linked = compact.components.filter((c) => c.studio.insertable);
-console.log(
-  JSON.stringify(
-    {
-      version: contract.version,
-      components: names.length,
-      fullFields: contract.components.reduce((n, c) => n + c.props.length, 0),
-      compactFields: compact.components.reduce((n, c) => n + c.props.length, 0),
-      insertable: linked.length,
-      withFields: linked.filter((c) => c.studio.configurable).length,
-      sampleOnly: linked.filter((c) => c.studio.sampleOnly).length,
-      noFields: linked.filter((c) => !c.studio.configurable).map((c) => c.name),
-      contractSha256: createHash("sha256")
-        .update(JSON.stringify(contract, null, 2) + "\n")
-        .digest("hex"),
-    },
-    null,
-    2,
-  ),
+// Older partial catalogues remain readable by linkPlans. They are not valid
+// evidence for the current release, even with no residual fields on that row.
+const partial = structuredClone(studio);
+const unavailable = partial.components.find((c) => c.name === "bpm.skyMap");
+unavailable.insertable = false;
+delete unavailable.fields;
+assert.deepEqual(
+  linkPlans(contract, partial).find((c) => c.name === unavailable.name).studio,
+  { insertable: false },
 );
+assert.throws(() => linkCurrentCatalogue(partial), assert.AssertionError);
+const linked = compact.components.filter((c) => c.studio.insertable);
 for (const kind of ["alarmPanel", "modelSelector"]) {
   const link = byName(kind).studio;
   assert.ok(link.insertable && link.configurable && !link.sampleOnly);
@@ -142,3 +150,18 @@ for (const kind of ["topNav", "contextMenu"]) {
   assert.ok(link.insertable && link.configurable && !link.sampleOnly);
   assert.deepEqual(link.fields, ["title", "body"]);
 }
+
+console.log(JSON.stringify({
+  version: contract.version,
+  components: names.length,
+  fullFields: contract.components.reduce((n, c) => n + c.props.length, 0),
+  compactFields: compact.components.reduce((n, c) => n + c.props.length, 0),
+  insertable: linked.length,
+  withFields: linked.filter((c) => c.studio.configurable).length,
+  sampleOnly: linked.filter((c) => c.studio.sampleOnly).length,
+  noFields: linked.filter((c) => !c.studio.configurable).map((c) => c.name),
+  rejectedCatalogues: malformedCatalogues.length + 1,
+  contractSha256: createHash("sha256")
+    .update(JSON.stringify(contract, null, 2) + "\n")
+    .digest("hex"),
+}, null, 2));
