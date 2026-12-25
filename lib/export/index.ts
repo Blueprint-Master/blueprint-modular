@@ -1,6 +1,6 @@
 /**
  * Module d'export d'applications générées (App Builder).
- * Interfaces et types uniquement — implémentation Phase 2.
+ * Contrats d'export et packager de sources déterministe.
  */
 
 export type {
@@ -13,9 +13,9 @@ export type {
 
 export type { PreviewManager } from "./preview";
 export type { AppPackager } from "./packager";
+export { DeterministicAppPackager } from "./packager";
 
-/** Lors du packaging (packageApp), inclure .blueprintrc à la racine du zip via getBlueprintRCFileContent(spec). */
+/** Pour les exports directs d'une BuilderSpec hors AppPackager. */
 export { getBlueprintRCFileContent } from "@/lib/blueprint-identity";
 
 // TODO Phase 2 : implémenter PreviewManager
-// TODO Phase 2 : implémenter AppPackager
