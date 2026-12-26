@@ -40,16 +40,16 @@ test("historical metric JSON still opens without implicit basis fields", () => {
   assert.ok(Object.keys(basis).every(name => !Object.hasOwn(metric, name)));
 });
 
-test("basis fields stay local to Metric and enforce the existing text constraint", () => {
+test("basis fields stay local to comparison components and enforce the existing text constraint", () => {
   assert.throws(() => check(plan("site", { ...basis, referenceUnit: 6 })));
   assert.throws(() => check({ target: "site", title: "Relevé", components: [
-    { name: "bpm.lineChart", fields: { referenceUnit: "kg" } },
+    { name: "bpm.barChart", fields: { referenceUnit: "kg" } },
   ] }));
 });
 
 test("check attaches each comparison result to its own block after the sample header", () => {
   const request = plan("site", basis);
-  request.components.unshift({ name: "bpm.lineChart", fields: { lines: "Lun | 2\nMar | 4" } });
+  request.components.unshift({ name: "bpm.barChart", fields: { lines: "Lun | 2\nMar | 4" } });
   request.components.push(plan("site", { ...basis, referencePeriod: "2026-11" }).components[0]);
   const { items } = check(request);
   assert.equal(Object.hasOwn(items[0], "comparisonBasis"), false);

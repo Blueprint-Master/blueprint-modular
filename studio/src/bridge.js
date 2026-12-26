@@ -1,6 +1,6 @@
 import { names, version } from "@blueprint-modular/core/selection";
 import { info, plan } from "./planner.js";
-import { metricBasisLabels, metricComparisonBasis, targets } from "./engine.js";
+import { comparisonBasisLabels, isLineComparisonField, lineChartComparisonBasis, metricComparisonBasis, targets } from "./engine.js";
 import { brief, readPlan } from "./assistant.js";
 
 export const release = Object.freeze({
@@ -74,10 +74,12 @@ export function check(data) {
         review: item.review,
         ...(b.type === "metric" ? {
           comparisonBasis: metricComparisonBasis(blocks[i]),
+        } : b.type === "lineChart" ? {
+          comparisonBasis: lineChartComparisonBasis(blocks[i]),
         } : {}),
         defaults: Object.keys(b.fields).filter(
-          (k) => !(b.type === "lineChart" && k === "axis") &&
-            !(b.type === "metric" && Object.hasOwn(metricBasisLabels, k)) &&
+          (k) => !(b.type === "lineChart" && (k === "axis" || isLineComparisonField(k))) &&
+            !(b.type === "metric" && Object.hasOwn(comparisonBasisLabels, k)) &&
             !Object.hasOwn(data.components[i].fields || {}, k),
         ),
         limits: item.constraints || undefined,

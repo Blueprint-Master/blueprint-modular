@@ -25,7 +25,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { Dial, Landscape, parts } from "./Dial.jsx";
-import { rows, number, validUrl, zoneOk, metricProblem, metricComparisonBasis, metricValue, numericProblem } from "./engine.js";
+import { rows, number, validUrl, zoneOk, metricProblem, metricComparisonBasis, lineChartComparisonBasis, metricValue, numericProblem } from "./engine.js";
 import { civilChartRows } from "./observations.js";
 function useTime() {
   const [now, set] = useState(() => new Date());
@@ -228,6 +228,14 @@ function useStore(store, key, type, initial) {
   }
   return [state.value, save, state.issue];
 }
+
+const comparisonExplanation = (reason, t) => ({
+  incomplete: t("Bases de comparaison incomplètes", "Incomplete comparison basis"),
+  unit: t("Unités différentes", "Different units"),
+  period: t("Périodes différentes", "Different periods"),
+  axis: t("Dates civiles requises", "Civil dates required"),
+  reference: t("Repère décimal requis", "A numeric reference is required"),
+})[reason];
 
 function StorageAlert({ issue, t, preferences }) {
   if (!issue) return null;
@@ -605,17 +613,12 @@ function Piece({ x, p, move, page, t, store, prefs, change, prefsLocked }) {
       ].filter(Boolean).join(" ");
       const label = x.title + " · " + x.unit;
       if (basis.status === "disabled" || basis.status === "abstain") {
-        const explanation = {
-          incomplete: t("Bases de comparaison incomplètes", "Incomplete comparison basis"),
-          unit: t("Unités différentes", "Different units"),
-          period: t("Périodes différentes", "Different periods"),
-        };
         return (
           <div data-judgment="abstain">
             {bpm.metric({
               label, value: Array.isArray(value) ? value : format(x.value),
               valueLocale: locale, currency: "",
-              subtext: reference + " · " + (explanation[basis.reason] ?? t("Sans jugement", "No judgment")),
+              subtext: reference + " · " + (comparisonExplanation(basis.reason, t) ?? t("Sans jugement", "No judgment")),
             })}
           </div>
         );
@@ -644,19 +647,29 @@ function Piece({ x, p, move, page, t, store, prefs, change, prefsLocked }) {
     case "barChart":
     case "lineChart": {
       const points = x.type === "lineChart" && x.axis === "date" ? civilChartRows(r) : r;
+      const basis = x.type === "lineChart" ? lineChartComparisonBasis(x) : { status: "disabled" };
       return (
         <figure>
           <h2>
             {x.title} · {x.unit}
           </h2>
-          <div className="graph">
+          <div className="graph" data-judgment={basis.status === "abstain" ? "abstain" : undefined}>
             {bpm[x.type]({
               data: points.map(([x, v]) => ({ x, y: number(v) })),
               color: "var(--accent)",
               height: 200,
               width: 560,
+              ...(basis.status === "comparable" ? {
+                context: { reference: number(x.reference), direction: x.direction, neutralBand: 0 },
+              } : {}),
             })}
           </div>
+          {basis.status === "abstain" && (
+            <p role="status">{t("Comparaison indisponible", "Comparison unavailable")} · {comparisonExplanation(basis.reason, t)}</p>
+          )}
+          {basis.status === "comparable" && (
+            <p>{t("Repère", "Reference")} · {x.reference} {x.referenceUnit.trim()}</p>
+          )}
           {points.length <= 7 && (
             <div className="graph-key">
               {points.map(([l, n], i) => (

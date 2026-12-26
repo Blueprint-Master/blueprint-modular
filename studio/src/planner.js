@@ -749,6 +749,9 @@ export function compose({ target, title, components }) {
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&
         ["title", "value", "reference", "unit"].some(k => !fields[k]?.trim()))
       throw Error(metricHint);
+    if (name === "bpm.lineChart" && fields.direction && fields.direction !== "none" &&
+        ["axis", "title", "lines", "unit"].some(k => !fields[k]?.trim()))
+      throw Error("Courbe · préciser l’axe, le titre, les points et l’unité avant toute comparaison.");
     if (["bpm.audio", "bpm.video"].includes(name) &&
         Object.hasOwn(fields, "media") && !fields.alt?.trim())
       throw Error(name + " · décrire le nouveau média dans alt.");

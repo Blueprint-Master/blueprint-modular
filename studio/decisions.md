@@ -137,3 +137,9 @@ La dépendance embarquée est reconstruite et verrouillée avec le calcul et l�
 La direction seule ne permet pas de vérifier la comparabilité. Quand le projet renseigne au moins un des trois champs de base, exiger l’unité du repère et les deux périodes pour autoriser un jugement. Vérifier l’égalité exacte des libellés, espaces extérieurs retirés. Une base partielle ou divergente conserve le relevé et le contexte d’affichage, masque le jugement et présente la raison. Le diagnostic de validation Studio expose le même état par composant.
 
 Ne déduire aucune conversion, période ou qualité des données. Garder la comparaison historique lorsque les trois champs sont absents et l’indiquer dans le rendu. Les déclarations sont des entrées au contrôle, sans attestation de provenance. Le protocole est synthétique. Il ne prouve aucun bénéfice génératif ni jugement métier sur des données BEAM.
+
+## 26 décembre 2026 · Lot 114 · Comparer une courbe datée sur des bases explicites
+
+Réutiliser le contrôle des libellés de Metric pour une courbe datée. Une comparaison demandée exige un axe civil, un repère décimal, un sens explicite et des unités et périodes concordantes. Conserver les observations et l’ordre de saisie du projet, et trier pour le tracé. Sans comparaison, garder le comportement existant. Un repère inutilisable ou des bases incohérentes laisse le tracé disponible, retire le repère et explique l’abstention. Les dates non valides restent des erreurs de données.
+
+Quand les libellés concordent, transmettre le repère au Core qui interprète la trajectoire. Les déclarations de période et d’unité ne prouvent ni qualité ni provenance. L’axe catégoriel ne fournit pas de chronologie métier. Le test oppose le tracé historique, un jugement numérique sans bases et le contrôle explicite, sur données synthétiques.
