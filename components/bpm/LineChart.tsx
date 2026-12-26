@@ -85,9 +85,13 @@ export function LineChart(p: LineChartProps) {
       minY = Math.min(minY, ys[i]);
       maxY = Math.max(maxY, ys[i]);
     }
-    if (judgment && judgment.level.status !== "abstain" && context) {
-      minY = Math.min(minY, context.reference);
-      maxY = Math.max(maxY, context.reference);
+    const reference = judgment && judgment.level.status !== "abstain" ? context?.reference : undefined;
+    const order = xs.map((_, i) => i);
+    if (reference !== undefined) {
+      // Draw the same chronological trajectory that interpret uses for a verdict.
+      order.sort((a, b) => xs[a] - xs[b]);
+      minY = Math.min(minY, reference);
+      maxY = Math.max(maxY, reference);
     }
     const pad = 10;
     const w = width - pad * 2;
@@ -95,8 +99,8 @@ export function LineChart(p: LineChartProps) {
     const xScale = (v: number) => pad + unitPosition(v, minX, maxX) * w;
     const yScale = (v: number) => height - pad - unitPosition(v, minY, maxY) * h;
     return {
-      path: "M" + data.map((_, i) => xScale(xs[i]) + "," + yScale(ys[i])).join("L"),
-      refY: judgment && judgment.level.status !== "abstain" && context ? yScale(context.reference) : null,
+      path: "M" + order.map(i => xScale(xs[i]) + "," + yScale(ys[i])).join("L"),
+      refY: reference !== undefined ? yScale(reference) : null,
     };
   }, [data, width, height, judgment, context, xs, invalid]);
   if (invalid || (context && !data.length)) return <div role="status" data-judgment="abstain">{locale === "en" ? "Series unavailable" : "Série indisponible"}</div>;
