@@ -4,8 +4,8 @@ import {
   foregroundOn,
 } from "@blueprint-modular/core/foundations";
 import { contrast } from "./model.js";
-import { civilChartRows, number, observationValue, rows } from "./observations.js";
-export { number, observationValue as metricValue, rows };
+import { civilChartRows, comparisonBasisLabels, emptyComparisonBasis, number, observationValue, progressComparisonFields, rows } from "./observations.js";
+export { comparisonBasisLabels, number, observationValue as metricValue, rows };
 import fonts from "./fonts.json" with { type: "json" };
 export const families = [...Object.keys(fonts), "Georgia", "Système"];
 export const metricDirections = Object.freeze({
@@ -19,16 +19,9 @@ export const lineChartAxes = Object.freeze({
 });
 export const lineChartHint =
   "axe legacy : Libellé | Nombre décimal, ordre de saisie. axe date : AAAA-MM-JJ | Nombre décimal, dates valides et uniques, tracé dans l’ordre chronologique. Les jours sont espacés selon leur écart. Comparaison facultative : direction, reference décimale, referenceUnit, observedPeriod et referencePeriod. Un axe catégoriel, un repère invalide ou des bases manquantes ou divergentes entraînent une abstention.";
-export const comparisonBasisLabels = Object.freeze({
-  referenceUnit: "Unité du repère",
-  observedPeriod: "Période du relevé",
-  referencePeriod: "Période du repère",
-});
 const metricDefaults = { title: "Production", value: "123", reference: "100", unit: "kg", direction: "none" };
-const emptyComparisonBasis = Object.fromEntries(Object.keys(comparisonBasisLabels).map(k => [k, ""]));
 const lineChartComparisonFields = { direction: "none", reference: "", ...emptyComparisonBasis };
 export const isLineComparisonField = k => Object.hasOwn(lineChartComparisonFields, k);
-const progressComparisonFields = { direction: "none", comparisonTarget: "", unit: "", ...emptyComparisonBasis };
 export const isProgressComparisonField = k => Object.hasOwn(progressComparisonFields, k);
 export function progressComparisonBasis(x) {
   if (!x.direction || x.direction === "none") return { status: "disabled" };
@@ -138,12 +131,12 @@ export const groups = [
 ];
 import { portableKit, syncStates, syncHint } from "./portableKit.js";
 import { addedCore, addedKit, problem } from "./essentials.js";
+const progressDefaults = Object.fromEntries(
+  Object.entries(addedKit.ui_progress[2]).filter(([key]) => !isProgressComparisonField(key)),
+);
 export const kit = {
   ...portableKit,
   ...addedKit,
-  ui_progress: [addedKit.ui_progress[0], addedKit.ui_progress[1], {
-    ...addedKit.ui_progress[2], ...progressComparisonFields,
-  }],
   cover: [
     "Bannière",
     1,
@@ -329,7 +322,7 @@ export const id = () => crypto.randomUUID().slice(0, 12);
 export const block = (type, props = {}, key = id()) => ({
   id: key,
   type,
-  ...(type === "metric" ? metricDefaults : type === "lineChart" ? lineChartDefaults : type === "ui_progress" ? addedKit.ui_progress[2] : kit[type][2]),
+  ...(type === "metric" ? metricDefaults : type === "lineChart" ? lineChartDefaults : type === "ui_progress" ? progressDefaults : kit[type][2]),
   ...props,
 });
 export function sample(target = "site", en = false) {

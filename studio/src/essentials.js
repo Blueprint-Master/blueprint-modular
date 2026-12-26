@@ -1,6 +1,6 @@
 import { localMedia } from "./localMedia.js";
 import { film, pdf, tone } from "./mediaSamples.js";
-import { observationValue } from "./observations.js";
+import { observationValue, progressComparisonFields } from "./observations.js";
 // One entry describes editable fields, their editor labels and their data contract.
 const at = "Une option par ligne, sans doublon.";
 const pair = "Une ligne par entrée au format Titre | Texte.";
@@ -817,8 +817,8 @@ const list = {
     { title: "Fréquence", lines: "Chaque jour\nChaque semaine\nChaque mois" },
     at,
   ],
-  progress: ["Barre de progression", 2, counter,
-    "Saisir une valeur ou un relevé « millisecondes Unix | nombre décimal » par ligne. Le dernier relevé doit être compris entre zéro et le maximum."],
+  progress: ["Barre de progression", 2, { ...counter, ...progressComparisonFields },
+    "Saisir une valeur ou un relevé « millisecondes Unix | nombre décimal » par ligne. Le dernier relevé doit être compris entre zéro et reference, le maximum de la barre. Pour comparer, saisir comparisonTarget, direction, unit, referenceUnit, observedPeriod et referencePeriod."],
   progressRing: ["Anneau de progression", 2, counter, percentage],
   sparkline: [
     "Tendance compacte",

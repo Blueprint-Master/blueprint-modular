@@ -59,9 +59,6 @@ function binding(name) {
     ...(type === "syncStatus" ? { guidance: syncHint } : {}),
     ...(type === "metric" ? { guidance: metricHint } : {}),
     ...(type === "lineChart" ? { guidance: lineChartHint } : {}),
-    ...(type === "ui_progress" ? {
-      guidance: detailed.hint + " reference est le maximum de la barre. Pour comparer, saisir comparisonTarget, direction, unit, referenceUnit, observedPeriod et referencePeriod.",
-    } : {}),
     type,
     insertable: true,
     label: kit[type][0],
