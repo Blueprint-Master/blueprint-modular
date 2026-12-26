@@ -1,6 +1,6 @@
 import { names, version } from "@blueprint-modular/core/selection";
 import { info, plan } from "./planner.js";
-import { targets } from "./engine.js";
+import { metricBasisLabels, metricComparisonBasis, targets } from "./engine.js";
 import { brief, readPlan } from "./assistant.js";
 
 export const release = Object.freeze({
@@ -60,6 +60,7 @@ export function prepare(target, intents) {
 }
 export function check(data) {
   const { entries, project } = readPlan(JSON.stringify(data));
+  const blocks = project.pages[0].blocks.slice(-entries.length);
   return {
     ...release,
     valid: true,
@@ -71,8 +72,12 @@ export function check(data) {
         name: item.name,
         sampleOnly: b.sampleOnly,
         review: item.review,
+        ...(b.type === "metric" ? {
+          comparisonBasis: metricComparisonBasis(blocks[i]),
+        } : {}),
         defaults: Object.keys(b.fields).filter(
           (k) => !(b.type === "lineChart" && k === "axis") &&
+            !(b.type === "metric" && Object.hasOwn(metricBasisLabels, k)) &&
             !Object.hasOwn(data.components[i].fields || {}, k),
         ),
         limits: item.constraints || undefined,

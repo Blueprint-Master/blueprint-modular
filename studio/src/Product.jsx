@@ -25,7 +25,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { Dial, Landscape, parts } from "./Dial.jsx";
-import { rows, number, validUrl, zoneOk, metricProblem, metricValue, numericProblem } from "./engine.js";
+import { rows, number, validUrl, zoneOk, metricProblem, metricComparisonBasis, metricValue, numericProblem } from "./engine.js";
 import { civilChartRows } from "./observations.js";
 function useTime() {
   const [now, set] = useState(() => new Date());
@@ -595,31 +595,42 @@ function Piece({ x, p, move, page, t, store, prefs, change, prefsLocked }) {
     case "metric": {
       if (metricProblem(x))
         return <aside role="status">{t("Indicateur à corriger", "Check metric inputs")}</aside>;
-      const compare = x.direction && x.direction !== "none";
+      const basis = metricComparisonBasis(x);
       const value = metricValue(x.value);
       const locale = p.lang === "en" ? "en-US" : "fr-FR";
       const format = s => number(s).toLocaleString(locale, { maximumSignificantDigits: 17 });
-      const reference = t("Repère", "Reference") + " · " + format(x.reference) + " " + x.unit;
+      const reference = [
+        t("Repère", "Reference") + " · " + format(x.reference),
+        x.referenceUnit?.trim() ?? (basis.status === "abstain" ? "" : x.unit),
+      ].filter(Boolean).join(" ");
       const label = x.title + " · " + x.unit;
-      if (!compare)
+      if (basis.status === "disabled" || basis.status === "abstain") {
+        const explanation = {
+          incomplete: t("Bases de comparaison incomplètes", "Incomplete comparison basis"),
+          unit: t("Unités différentes", "Different units"),
+          period: t("Périodes différentes", "Different periods"),
+        };
         return (
           <div data-judgment="abstain">
             {bpm.metric({
               label, value: Array.isArray(value) ? value : format(x.value),
               valueLocale: locale, currency: "",
-              subtext: reference + " · " + t("Sans jugement", "No judgment"),
+              subtext: reference + " · " + (explanation[basis.reason] ?? t("Sans jugement", "No judgment")),
             })}
           </div>
         );
+      }
+      const direction = x.direction === "lower_is_better"
+        ? t("Plus bas est préférable", "Lower is better")
+        : t("Plus haut est préférable", "Higher is better");
       return bpm.metric({
         label,
         value,
         valueLocale: locale,
         context: { reference: number(x.reference), direction: x.direction, neutralBand: 0 },
         judgmentUnit: x.unit.trim() === "%" ? "pt" : x.unit,
-        subtext: reference + " · " + (x.direction === "lower_is_better"
-          ? t("Plus bas est préférable", "Lower is better")
-          : t("Plus haut est préférable", "Higher is better")),
+        subtext: reference + " · " + direction + (basis.status === "legacy"
+          ? " · " + t("Bases non renseignées", "Comparison basis not supplied") : ""),
       });
     }
     case "metrics":

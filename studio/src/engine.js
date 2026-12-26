@@ -19,8 +19,23 @@ export const lineChartAxes = Object.freeze({
 });
 export const lineChartHint =
   "axe legacy : Libellé | Nombre décimal, ordre de saisie. axe date : AAAA-MM-JJ | Nombre décimal, dates valides et uniques, tracé dans l’ordre chronologique. Les jours sont espacés selon leur écart.";
+export const metricBasisLabels = Object.freeze({
+  referenceUnit: "Unité du repère",
+  observedPeriod: "Période du relevé",
+  referencePeriod: "Période du repère",
+});
+const metricDefaults = { title: "Production", value: "123", reference: "100", unit: "kg", direction: "none" };
+export function metricComparisonBasis(x) {
+  if (!x.direction || x.direction === "none") return { status: "disabled" };
+  const keys = Object.keys(metricBasisLabels);
+  if (!keys.some(k => Object.hasOwn(x, k))) return { status: "legacy" };
+  if (keys.some(k => !x[k]?.trim())) return { status: "abstain", reason: "incomplete" };
+  if (x.referenceUnit.trim() !== x.unit.trim()) return { status: "abstain", reason: "unit" };
+  if (x.observedPeriod.trim() !== x.referencePeriod.trim()) return { status: "abstain", reason: "period" };
+  return { status: "comparable" };
+}
 export const metricHint =
-  "Valeur décimale ou relevés « millisecondes Unix | nombre décimal », un par ligne. direction = none (sans jugement), higher_is_better ou lower_is_better. Pour comparer, préciser title, value, reference et unit. Vérifier la même unité et la même période. Comparaison stricte sans marge.";
+  "Valeur décimale ou relevés « millisecondes Unix | nombre décimal », un par ligne. direction = none (sans jugement), higher_is_better ou lower_is_better. Pour comparer, préciser title, value, reference et unit. Pour déclarer les bases, saisir referenceUnit, observedPeriod et referencePeriod : mêmes libellés attendus, sans conversion. Une base partielle ou différente produit une abstention. Sans ces champs, comparaison historique sans contrôle des bases.";
 export function metricProblem(x) {
   // Existing projects did not store a direction. Do not infer one from the label.
   if (Object.hasOwn(x, "direction") &&
@@ -247,7 +262,7 @@ export const kit = {
   metric: [
     "Indicateur",
     4,
-    { title: "Production", value: "123", reference: "100", unit: "kg", direction: "none" },
+    { ...metricDefaults, referenceUnit: "", observedPeriod: "", referencePeriod: "" },
   ],
   metrics: [
     "Indicateurs groupés",
@@ -283,7 +298,7 @@ export const id = () => crypto.randomUUID().slice(0, 12);
 export const block = (type, props = {}, key = id()) => ({
   id: key,
   type,
-  ...kit[type][2],
+  ...(type === "metric" ? metricDefaults : kit[type][2]),
   ...props,
 });
 export function sample(target = "site", en = false) {
@@ -534,6 +549,7 @@ export function validate(p) {
       for (const prop of Object.keys(kit[x.type][2])) {
         if (x.type === "syncStatus" && prop === "state") continue;
         if (x.type === "metric" && prop === "direction") continue;
+        if (x.type === "metric" && Object.hasOwn(metricBasisLabels, prop) && !Object.hasOwn(x, prop)) continue;
         if (x.type === "lineChart" && prop === "axis") continue;
         need(
           str(
