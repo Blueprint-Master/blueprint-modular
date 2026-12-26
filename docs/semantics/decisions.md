@@ -35,3 +35,9 @@ Contrôle exploratoire post-protocole : si un appelant fait muter la séquence a
 Quand Core conserve le relevé mais s’abstient de le comparer, la mention localisée figure aussi sous la courbe. Le nom accessible du graphique contient déjà la même mention. Le texte visuel est masqué aux lecteurs d’écran pour éviter une seconde lecture. L’espace nécessaire à cette mention s’ajoute à celui du tracé. Une série invalide conserve son état « Série indisponible », tandis qu’une série sans contexte ou avec un repère comparable garde son rendu.
 
 La recette préenregistrée reproduit l’absence de mention en français et en anglais. Le contrôle navigateur utilise quatre séries synthétiques, des titres sans indice, la wheel Python installée et un HTML autonome à deux largeurs. Ce lot expose un résultat existant à l’écran et ne change aucun seuil ni contrat de données. Le test des dates civiles en Python reste indépendant dans la PR #440.
+
+## 26 décembre 2026 · Lot 105 · Tracer la trajectoire dans l’ordre utilisé pour juger
+
+Quand Core accepte la comparaison, ordonner uniquement les indices des points selon l’axe temporel déjà validé. Le jugement et le tracé décrivent ainsi la même trajectoire. Les données de l’appelant et leur ordre de transport sont préservés. Garder l’ordre d’arrivée si le contexte est absent ou si la comparaison s’abstient. Ce dernier choix évite d’imposer une chronologie à un tracé ordinal, à un relevé avec doublons ou à une comparaison dont les bases sont incompatibles.
+
+Les cas synthétiques préenregistrés reproduisent l’écart sur dates civiles, nombres et chaînes numériques. Le tri systématique corrigerait les trois trajectoires acceptées, mais modifierait aussi les contrôles d’ordre d’arrivée. La correction réutilise la décision de Core sans ajouter de métadonnée ou de seuil. La recette compare aussi la géométrie sur le runtime Python installé et un HTML autonome avec des coordonnées numériques.
