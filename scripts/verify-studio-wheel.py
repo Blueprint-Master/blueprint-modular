@@ -127,7 +127,45 @@ def verify_page_layout_icons(browser, work, targets):
     (work / "page-layout-icons.json").write_text(json.dumps(results, indent=2) + "\n")
 
 
-def verify_installed_page_layout(pw, work):
+def verify_native_page_layout_popup(page, location):
+    """Ask the Chromium action to open its own popup and inspect that view."""
+    assert page.evaluate("() => chrome.extension.getViews({type: 'popup'}).length") == 0
+    page.evaluate("() => chrome.action.openPopup()")
+    page.wait_for_function("""location => {
+        const [view] = chrome.extension.getViews({type: "popup"});
+        return view?.location.href === location &&
+            view.document.querySelector('[data-core="bpm.pageLayout"] nav button');
+    }""", arg=location)
+    result = page.evaluate("""() => {
+        const views = chrome.extension.getViews({type: "popup"});
+        const [view] = views;
+        const layout = view.document.querySelector('[data-core="bpm.pageLayout"]');
+        const icons = [...layout.querySelectorAll('nav button svg[aria-hidden="true"]')];
+        return { count: views.length, distinctDocument: view.document !== document,
+            url: view.location.href, width: view.innerWidth,
+            hasOverflow: view.document.documentElement.scrollWidth > view.innerWidth,
+            status: layout.querySelector('[role="status"]').textContent,
+            icons: icons.map(icon => ({
+                drawing: icon.innerHTML, width: icon.getBoundingClientRect().width
+            })) };
+    }""")
+    assert result["count"] == 1 and result["distinctDocument"], result
+    assert result["url"] == location and not result["hasOverflow"], result
+    assert result["status"].endswith("· overview"), result
+    assert 0 < result["width"] <= 800, result
+    assert len(result["icons"]) == 5 and all(icon["width"] == 20 for icon in result["icons"]), result
+    assert len({icon["drawing"] for icon in result["icons"]}) == 5, result
+    page.evaluate("""() => {
+        const [view] = chrome.extension.getViews({type: "popup"});
+        view.close();
+    }""")
+    page.wait_for_function("() => chrome.extension.getViews({type: 'popup'}).length === 0")
+    result["closed"] = True
+    result["icons"] = len(result["icons"])
+    return result
+
+
+def verify_installed_page_layout(pw, work, native_popup=False):
     """Use the declared popup document of the actual unpacked MV3 export."""
     plan = page_layout_plan("extension")
     work.mkdir(parents=True, exist_ok=True)
@@ -151,7 +189,7 @@ def verify_installed_page_layout(pw, work):
         context = pw.chromium.launch_persistent_context(
             profile, channel="chromium", executable_path=os.getenv("MODULAR_TEST_MV3_CHROMIUM"),
             args=[f"--disable-extensions-except={unpacked}", f"--load-extension={unpacked}"],
-            viewport={"width": 390, "height": 844}, offline=True,
+            viewport={"width": 390, "height": 844}, offline=True, headless=not native_popup,
         )
         try:
             page = context.pages[0]
@@ -221,6 +259,9 @@ def verify_installed_page_layout(pw, work):
                           browserUserAgent=page.evaluate("navigator.userAgent"), symbols=len(symbols),
                           sidebarExpanded=expanded, sidebarCollapsed=collapsed,
                           offline=True, httpRequests=0, reloadReset=True)
+            if native_popup:
+                result["nativeAction"] = verify_native_page_layout_popup(page, location)
+                print("Chromium action opened and closed a distinct PageLayout popup", flush=True)
             (work / "page-layout-mv3.json").write_text(json.dumps(result, indent=2) + "\n")
             print("Installed MV3 PageLayout · five pictograms · collapse, reopen and reload",
                   flush=True)
@@ -228,7 +269,7 @@ def verify_installed_page_layout(pw, work):
             context.close()
 
 
-def verify(work, installed_extension=False):
+def verify(work, installed_extension=False, native_popup=False):
     catalog = bpm.studio_catalogue()
     controls = [c for c in catalog["components"] if c["insertable"]]
     routes = Counter(c["mode"] for c in controls)
@@ -265,7 +306,7 @@ def verify(work, installed_extension=False):
     with sync_playwright() as pw:
         if installed_extension:
             extension_evidence = Path(os.getenv("MODULAR_MV3_PROOFS", work)).resolve()
-            verify_installed_page_layout(pw, extension_evidence)
+            verify_installed_page_layout(pw, extension_evidence, native_popup)
         # Bound renderer lifetime on small CI machines. Keep the error list
         # across processes and preserve each scenario's session.
         def start_browser():
@@ -386,6 +427,9 @@ def verify_server(browser, work, plan, missing, errors):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--installed-extension", action="store_true")
+    parser.add_argument("--native-popup", action="store_true")
     args = parser.parse_args()
+    if args.native_popup and not args.installed_extension:
+        parser.error("--native-popup requires --installed-extension")
     with tempfile.TemporaryDirectory() as tmp:
-        verify(Path(os.getenv("MODULAR_PROOFS", tmp)).resolve(), args.installed_extension)
+        verify(Path(os.getenv("MODULAR_PROOFS", tmp)).resolve(), args.installed_extension, args.native_popup)
