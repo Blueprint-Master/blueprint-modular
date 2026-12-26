@@ -116,3 +116,19 @@ test("Ticadence labels the delivered embedded interface and signals the later tr
   assert.equal(bytes.readUInt16LE(26) & 0x3fff, 222);
   assert.equal(bytes.readUInt16LE(28) & 0x3fff, 480);
 });
+
+test("Mémomaki shows the current verified embedded HTML and launcher in both languages", () => {
+  const product = applications.memomaki;
+  assert.equal(product.iconVersion, "2.18.5");
+  assert.equal(product.iconKind, "launcher");
+  assert.equal(previewLabel(product), "HTML embarqué · hors ligne 2.18.5");
+  assert.equal(previewLabel(product, true), "Embedded HTML · offline 2.18.5");
+  for (const [file, width, height] of [[product.icon, 88, 88], [product.image, 222, 480]]) {
+    const bytes = readFileSync(new URL("../../public" + file, import.meta.url));
+    assert.equal(bytes.toString("ascii", 8, 16), "WEBPVP8 ");
+    const size = bytes.readUInt32LE(16);
+    assert.equal(20 + size + size % 2, bytes.length);
+    assert.equal(bytes.readUInt16LE(26) & 0x3fff, width);
+    assert.equal(bytes.readUInt16LE(28) & 0x3fff, height);
+  }
+});
