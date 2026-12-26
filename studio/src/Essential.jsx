@@ -418,14 +418,14 @@ function LocalPageLayout({ title, initial, rows, t }) {
   const [current, navigate] = useState(initial);
   const active = rows.find(([id]) => id === current) ?? rows[0];
   const items = rows.map(([key, label, icon]) => ({ key, label, icon }));
-  return <div style={{ height: 480, overflow: "hidden", border: "1px solid var(--bpm-border)", borderRadius: 12 }}>
+  return <div className="local-page-layout">
     {bpm.pageLayout({
       title,
       items,
       currentItem: active[0],
       onNavigate: key => rows.some(([id]) => id === key) && navigate(key),
       defaultCollapsed: false,
-      children: <section style={{ padding: 24 }}>
+      children: <section className="local-page-layout-content">
         <h2>{active[1]}</h2>
         <p>{active[3]}</p>
         <p role="status">{t("Navigation locale", "Local navigation")} · {active[0]}</p>

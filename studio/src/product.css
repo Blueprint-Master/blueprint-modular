@@ -696,6 +696,41 @@ fieldset button {
   min-width: 0;
   max-width: 100%;
 }
+.local-page-layout {
+  container: studio-page-layout / inline-size;
+  height: 480px;
+  overflow: hidden;
+  border: 1px solid var(--bpm-border);
+  border-radius: 12px;
+  --bpm-page-layout-bg: var(--paper);
+  --bpm-page-layout-bg-secondary: var(--soft);
+  --bpm-page-layout-border: var(--line);
+  --bpm-page-layout-text: var(--text);
+  --bpm-page-layout-text-secondary: var(--text);
+  --bpm-page-layout-accent: var(--accent);
+}
+/* Core uses viewport height and inline padding when it owns the whole page. */
+.local-page-layout > div {
+  height: 100% !important;
+}
+.local-page-layout > div > main {
+  min-height: 0;
+  color: var(--bpm-text);
+}
+.local-page-layout-content {
+  padding: 24px;
+}
+@container studio-page-layout (max-width: 460px) {
+  .local-page-layout > div > aside {
+    max-width: 42%;
+  }
+  .local-page-layout > div > main {
+    padding: 12px !important;
+  }
+  .local-page-layout-content {
+    padding: 0;
+  }
+}
 .essential h2 {
   font-size: 1.13em;
   line-height: 1.3;

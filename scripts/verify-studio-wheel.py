@@ -27,6 +27,38 @@ def exercise(page):
     return field
 
 
+
+def verify_page_layout(product, target, width):
+    layout = product.locator('[data-core="bpm.pageLayout"]')
+    metrics = layout.evaluate("""layout => {
+      const main = layout.querySelector('main');
+      const heading = main.querySelector('h2');
+      const canvas = document.createElement('canvas');
+      canvas.width = canvas.height = 1;
+      const ctx = canvas.getContext('2d');
+      function luminance(color) {
+        ctx.clearRect(0, 0, 1, 1);
+        ctx.fillStyle = color;
+        ctx.fillRect(0, 0, 1, 1);
+        const channels = [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3);
+        return channels.map(value => value / 255)
+          .map(value => value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4)
+          .reduce((sum, value, index) => sum + value * [.2126, .7152, .0722][index], 0);
+      }
+      const colors = [luminance(getComputedStyle(heading).color),
+        luminance(getComputedStyle(main).backgroundColor)];
+      return { titleWidth: heading.clientWidth,
+        contrast: (Math.max(...colors) + .05) / (Math.min(...colors) + .05),
+        container: layout.firstElementChild.clientWidth,
+        sidebar: layout.querySelector('aside').getBoundingClientRect().width };
+    }""")
+    assert metrics["titleWidth"] >= 112 and metrics["contrast"] >= 4.5, (target, width, metrics)
+    if metrics["container"] > 460:
+        assert metrics["sidebar"] == 220, (target, width, metrics)
+    layout.get_by_role("button", name="Notes", exact=True).click()
+    assert layout.get_by_role("status").inner_text().endswith("· notes")
+
+
 def verify(work):
     catalog = bpm.studio_catalogue()
     controls = [c for c in catalog["components"] if c["insertable"]]
@@ -116,6 +148,8 @@ def verify(work):
                         document.documentElement.scrollWidth <= innerWidth &&
                         !/\\b(NaN|undefined)\\b/.test(document.body.innerText)
                     }""", expected), (target, start, width, names)
+                    if "bpm.pageLayout" in names:
+                        verify_page_layout(product, target, width)
                     renders += 1
                     blocks += len(names)
         print(f"{len(controls)} controls · {renders} renders · {blocks} blocks", flush=True)
