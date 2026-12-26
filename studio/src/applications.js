@@ -22,9 +22,9 @@ export const applications = {
     "url": "https://memomaki.fr",
     "icon": "/product-previews/memomaki-icon.webp",
     "image": "/product-previews/memomaki-view.webp",
-    "iconVersion": "2.7.0",
-    "imageVersion": "2.7.0",
-    "imageKind": "delivered",
+    "iconVersion": "2.18.5",
+    "imageVersion": "2.18.5",
+    "imageKind": "embedded-html",
     "newerBuildKnown": false,
     "iconKind": "launcher"
   },
