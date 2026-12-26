@@ -249,11 +249,11 @@ export const applications = {
     "summary": "Réglez la pulsation et les accents pour travailler en mesure.",
     "description": "Set the beat and accents for practice.",
     "icon": "/product-previews/ticadence-icon.webp",
-    "image": null,
-    "iconVersion": "1.0.1",
-    "imageVersion": null,
-    "imageKind": null,
-    "newerBuildKnown": false,
+    "image": "/product-previews/ticadence-view.webp",
+    "iconVersion": "1.0.0",
+    "imageVersion": "1.0.0",
+    "imageKind": "embedded-html",
+    "newerBuildKnown": true,
     "iconKind": "launcher"
   },
   "larsen": {
