@@ -132,3 +132,19 @@ test("Mémomaki shows the current verified embedded HTML and launcher in both la
     assert.equal(bytes.readUInt16LE(28) & 0x3fff, height);
   }
 });
+
+test("Mojinobi identifies the archived Android build and launcher in both languages", () => {
+  const product = applications.mojinobi;
+  assert.equal(product.iconVersion, "2.16.0");
+  assert.equal(product.iconKind, "launcher");
+  assert.equal(previewLabel(product), "HTML embarqué · hors ligne 2.16.0");
+  assert.equal(previewLabel(product, true), "Embedded HTML · offline 2.16.0");
+  for (const [file, width, height] of [[product.icon, 88, 88], [product.image, 222, 480]]) {
+    const bytes = readFileSync(new URL("../../public" + file, import.meta.url));
+    assert.equal(bytes.toString("ascii", 8, 16), "WEBPVP8 ");
+    const size = bytes.readUInt32LE(16);
+    assert.equal(20 + size + size % 2, bytes.length);
+    assert.equal(bytes.readUInt16LE(26) & 0x3fff, width);
+    assert.equal(bytes.readUInt16LE(28) & 0x3fff, height);
+  }
+});
