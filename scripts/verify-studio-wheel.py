@@ -59,6 +59,69 @@ def verify_page_layout(product, target, width):
     assert layout.get_by_role("status").inner_text().endswith("· notes")
 
 
+def verify_page_layout_icons(browser, work, targets):
+    """Use one saved project per target, with touch and no network."""
+    results = []
+    for target in targets:
+        plan = dict(target=target, title="Navigation hors ligne", components=[dict(
+            name="bpm.pageLayout", fields=dict(title="Carnet", body="overview", lines=(
+                "overview | Vue | dashboard | Vue de départ\n"
+                "notes | Notes | description | Contenu des notes\n"
+                "review | Relecture | fact_check | Détail de relecture\n"
+                "stock | Stock | inventory_2 | Archive de stock\n"
+                "other | Autre | non_catalogued_symbol | Détail autre"
+            )),
+        )])
+        html = work / f"page-layout-icons-{target}.html"
+        html.write_bytes(bpm.studio_export(plan))
+        for width in (390, 1440):
+            page = browser.new_page(offline=True, has_touch=width == 390,
+                                    viewport=dict(width=width, height=844))
+            attempts = []
+            errors = []
+            page.on("request", lambda r: attempts.append(r.url) if r.url.startswith("http") else None)
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            try:
+                page.goto(html.as_uri())
+                layout = page.locator('[data-core="bpm.pageLayout"]')
+                entries = layout.get_by_role("navigation").get_by_role("button")
+                entries.last.wait_for()
+                icons = entries.evaluate_all("""buttons => buttons.map(button => {
+                  const svg = button.querySelector('svg[aria-hidden="true"]');
+                  return svg && svg.getBoundingClientRect().width === 20
+                    && svg.getBBox().width > 0 ? svg.innerHTML : null;
+                })""")
+                assert len(icons) == 5 and all(icons) and len(set(icons)) == 5, (target, width, icons)
+                contract = entries.evaluate_all("""buttons => buttons.map(button => button.textContent)""")
+                assert contract == ["Vue", "Notes", "Relecture", "Stock", "Autre"], contract
+                collapse = layout.get_by_role("button", name="Réduire le menu", exact=True)
+                reopen = layout.get_by_role("button", name="Ouvrir le menu", exact=True)
+                if width == 390:
+                    collapse.tap()
+                else:
+                    collapse.press("Enter")
+                assert reopen.get_attribute("aria-expanded") == "false"
+                assert float(reopen.evaluate("el => getComputedStyle(el).opacity")) == 1
+                other = layout.get_by_role("button", name="Autre", exact=True)
+                if width == 390:
+                    other.tap()
+                else:
+                    other.press("Enter")
+                assert layout.get_by_role("status").inner_text().endswith("· other")
+                if width == 390:
+                    reopen.tap()
+                else:
+                    reopen.press("Enter")
+                assert collapse.get_attribute("aria-expanded") == "true"
+                assert not attempts and not errors, (attempts, errors)
+                page.screenshot(path=str(work / f"page-layout-icons-{target}-{width}.png"))
+                results.append(dict(target=target, width=width, icons=5, requests=len(attempts)))
+            finally:
+                page.close()
+    print(f"PageLayout pictograms, fallback and collapsed navigation · {len(results)} offline runs")
+    (work / "page-layout-icons.json").write_text(json.dumps(results, indent=2) + "\n")
+
+
 def verify(work):
     catalog = bpm.studio_catalogue()
     controls = [c for c in catalog["components"] if c["insertable"]]
@@ -105,6 +168,7 @@ def verify(work):
             return browser, page
 
         browser, page = start_browser()
+        verify_page_layout_icons(browser, work, catalog["targets"])
         page.goto(html.as_uri())
         exercise(page)
         assert page.locator("header:visible").count() == 0
