@@ -81,11 +81,23 @@ def verify(extension, manifest, output):
             heading = page.get_by_role("heading", level=1, name=TITLE)
             heading.wait_for()
             page.evaluate("document.fonts.ready")
-            geometry = heading.evaluate("""heading => ({
-              font: parseFloat(getComputedStyle(heading).fontSize),
-              width: heading.closest('main').getBoundingClientRect().width
-            })""")
-            assert geometry["width"] == 370 and abs(geometry["font"] - 34.4) < 0.1, geometry
+            geometry = heading.evaluate(r"""heading => {
+              const text = heading.firstChild;
+              const range = document.createRange();
+              const cuts = [...text.data.matchAll(/\S+/g)].filter(word => {
+                range.setStart(text, word.index);
+                range.setEnd(text, word.index + word[0].length);
+                return range.getClientRects().length > 1;
+              }).map(word => word[0]);
+              return {
+                font: parseFloat(getComputedStyle(heading).fontSize),
+                parentFont: parseFloat(getComputedStyle(heading.parentElement).fontSize),
+                width: heading.closest('main').getBoundingClientRect().width,
+                cuts
+              };
+            }""")
+            assert geometry["width"] == 370 and not geometry["cuts"], geometry
+            assert abs(geometry["font"] - 2.15 * geometry["parentFont"]) < 0.1, geometry
             star = page.get_by_role("button", name="Sirius", exact=False)
             star.press("Enter")
             assert star.get_attribute("aria-pressed") == "true"
