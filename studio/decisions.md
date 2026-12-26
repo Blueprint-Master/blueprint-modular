@@ -155,3 +155,9 @@ L’essai de référence utilise la progression 36,25 sur une échelle 0–50, a
 L’objectif d’un nouvel indicateur commence vide. Le relevé validé reste exportable en l’absence de repère décimal. Si le plan demande une comparaison, Studio présente l’abstention et son motif, et `check_screen` rend `{ status: "abstain", reason: "reference" }`. Un objectif non numérique reste dans le projet pour correction. Les projets historiques avec un repère valide conservent leurs données et leur branche de comparaison. Un relevé invalide bloque toujours le plan et l’export.
 
 Le protocole figé couvre les quatre cibles, le relevé seul, les objectifs absents, invalides et valides et les métadonnées divergentes. Les épreuves sont synthétiques et vérifient le comportement observable de Studio et du MCP.
+
+## 26 décembre 2026 · Lot 117 · Continuité locale d’une extension décompressée
+
+Le guide de livraison indique de garder le profil et le dossier de l’extension décompressée pour retrouver les saisies. Le HTML autonome et une autre installation disposent de leur propre stockage. Le guide évite d’assimiler export et transfert de données.
+
+La recette reprend le carnet synthétique et le paquet Studio existants. Elle charge le ZIP MV3 dans un Chromium vierge, saisit une note, ferme le document, redémarre le navigateur avec le même profil, puis installe une copie identique dans un autre dossier. Elle vérifie la séparation des saisies et l’abstention visible de Metric. Un jeu de données volontairement illisible doit rester intact et bloquer l’édition de la note. Les captures représentent le document déclaré comme popup sous son origine d’extension.

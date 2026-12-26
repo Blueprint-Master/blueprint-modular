@@ -83,7 +83,7 @@ export function produce(p, format, assets) {
       p.name +
       "\n\n" +
       (ext
-        ? "Décompresser. Dans chrome://extensions en mode développeur, charger le dossier contenant manifest.json. Aucune permission demandée."
+        ? "Décompresser. Dans chrome://extensions en mode développeur, charger le dossier contenant manifest.json. Aucune permission demandée. Pour retrouver les saisies de cette extension décompressée, garder le même profil et le même dossier. Les exports HTML et les autres installations ont leur propre stockage."
         : pwa
           ? "Servir ce dossier en HTTPS ou sur localhost. Après le premier chargement et l’activation du service worker, installer depuis le navigateur si disponible."
           : "Servir ce dossier par HTTP ou ouvrir index.html.") +
