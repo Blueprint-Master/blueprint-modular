@@ -68,6 +68,10 @@ jobs:
           "$browser" --version
           MODULAR_TEST_CHROMIUM="$browser" python scripts/verify-skeleton-wheel.py
 
+      - name: Render the installed Studio catalogue on all four export targets
+        run: |
+          MODULAR_TEST_CHROMIUM="$(command -v google-chrome)" python -I scripts/verify-studio-wheel.py
+
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: blueprint-modular-wheel

@@ -29,17 +29,17 @@ def exercise(page):
 
 def verify(work):
     catalog = bpm.studio_catalogue()
-    controls = [c["name"] for c in catalog["components"] if c["insertable"]]
-    routes = Counter(c["mode"] for c in catalog["components"] if c["insertable"])
+    controls = [c for c in catalog["components"] if c["insertable"]]
+    routes = Counter(c["mode"] for c in controls)
     assert routes == {"essentials": 167, "portable": 16, "artifact": 5}, routes
-    assert len(controls) == len(set(controls)) == 188
+    assert len({c["name"] for c in controls}) == len(catalog["components"]) == 188
+    assert sorted(catalog["targets"]) == ["app", "desktop", "extension", "site"]
     for component in catalog["components"]:
         assert component["entry"] == f"@blueprint-modular/core/{component['mode']}"
         assert component["type"]
     # The catalogue is now complete. Keep an actually unknown canonical-looking
     # reference as the refusal witness instead of relying on an unfinished row.
     missing = "bpm.unknown"
-    assert len(controls) == 188
     plan = dict(target="app", title="Les étapes", components=[
         dict(name="bpm.autocomplete", fields=dict(lines="Lille\nParis\nLyon", title="Départ")),
         dict(name="bpm.pagination"), dict(name="bpm.spinner"),
@@ -49,7 +49,7 @@ def verify(work):
     assert report["valid"] and report["items"][2]["sampleOnly"]
     assert report["items"][0]["defaults"] == []
     assert "lines" in report["items"][1]["defaults"]
-    for entry in [dict(name=missing), dict(name="bpm.unknown"),
+    for entry in [dict(name=missing),
                   dict(name="bpm.text", fields=dict(unknown="0")),
                   dict(name="bpm.pagination", fields=dict(value="0"))]:
         try:
@@ -82,7 +82,8 @@ def verify(work):
             browser.close()
             browser, page = start_browser()
             for start in range(0, len(controls), 15):
-                names = controls[start:start + 15]
+                expected = controls[start:start + 15]
+                names = [c["name"] for c in expected]
                 batch = dict(plan, target=target, components=[dict(name=n) for n in names])
                 data = bpm.studio_export(batch, format="zip")
                 folder = work / target / str(start)
@@ -93,7 +94,7 @@ def verify(work):
                     project = json.loads(archive.read("project.json"))
                     assert project["target"] == target
                     types = [b["type"] for b in project["pages"][0]["blocks"][2:]]
-                    assert len(types) == len(names)
+                    assert types == [c["type"] for c in expected], (target, names, types)
                     if target == "extension":
                         assert json.loads(archive.read("manifest.json"))["manifest_version"] == 3
                     if target in ("app", "desktop"):
@@ -102,15 +103,19 @@ def verify(work):
                 for width in (320, 390, 1024, 1440):
                     page.set_viewport_size(dict(width=width, height=844))
                     page.goto((folder / "index.html").as_uri())
-                    page.locator("main").wait_for()
+                    product = page.locator("#product > main")
+                    product.wait_for()
                     page.evaluate("document.fonts.ready")
-                    assert page.evaluate("""types => {
-                      const rendered = [...document.querySelectorAll('main > section')].slice(2);
-                      return rendered.length === types.length && rendered.every((el,i) =>
-                        el.classList.contains(types[i]) && el.childElementCount && el.offsetHeight > 0) &&
+                    assert product.evaluate("""(main, expected) => {
+                      const rendered = [...main.querySelectorAll(':scope > section')].slice(2);
+                      return rendered.length === expected.length && rendered.every((el, i) => {
+                        const {type, mode, name} = expected[i];
+                        return el.classList.contains(type) && el.childElementCount && el.offsetHeight > 0 &&
+                          (mode !== 'essentials' || el.querySelector(':scope > [data-core]')?.dataset.core === name);
+                      }) &&
                         document.documentElement.scrollWidth <= innerWidth &&
                         !/\\b(NaN|undefined)\\b/.test(document.body.innerText)
-                    }""", types), (target, start, width)
+                    }""", expected), (target, start, width, names)
                     renders += 1
                     blocks += len(names)
         print(f"{len(controls)} controls · {renders} renders · {blocks} blocks", flush=True)
