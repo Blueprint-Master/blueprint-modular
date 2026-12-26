@@ -167,3 +167,9 @@ Le mode `--release` reste explicite et absent de la CI. Cette correction ne publ
 `bpm.line_chart` refusait une série datée que le composant React savait déjà interpréter. Accepter un axe homogène de nombres finis ou de dates civiles canoniques `YYYY-MM-DD` validées par la bibliothèque standard. Transmettre uniquement `x` et `y`. Le rendu React existant garde la responsabilité du verdict et de l’abstention. Un mélange de dates et de nombres, une date impossible ou un format régional échouent avant l’émission du nœud.
 
 Le test figé avant correction reproduit le refus du 29 février 2024 sur la base de départ et contrôle les formats refusés ainsi que la voie numérique historique. Le parcours de rendu compare les mêmes relevés sous forme de dates et de millisecondes, puis exerce une unité incompatible et une date dupliquée. Les données sont synthétiques. Le résultat qualifie le transport d’un axe calendaire dans le même rendu et ne mesure aucun usage par une IA ni aucun bénéfice concurrentiel.
+
+## 26 décembre 2026 · Lot 112 · Axe civil Python sans comparaison
+
+Le chemin direct de Python acceptait une date répétée que l’axe civil de Studio refuse. Il pouvait aussi tracer à rebours les dates valides livrées dans le désordre. Sans contexte de comparaison, refuser les dates répétées avant émission et trier les points projetés sur le calendrier. La série de l’appelant reste intacte. L’axe numérique continue à accepter l’ordre de saisie et les positions répétées.
+
+Quand une comparaison est demandée, garder le transport prévu dans le lot 103. Core reçoit les points et peut rendre une abstention accessible pour des dates répétées. L’évolution de ce rendu est suivie dans les lots 104 et 105. Le protocole porte sur un jeu synthétique et qualifie ce contrat d’entrée, sans conclusion sur l’efficacité d’une IA.
