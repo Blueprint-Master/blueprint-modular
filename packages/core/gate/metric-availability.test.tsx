@@ -73,3 +73,10 @@ it("keeps a comparable observation, comparison and sparkline", () => {
   expect(html).toContain('data-judgment="unfavorable"');
   expect(html).toContain("<svg");
 });
+
+it("preserves the latest decimal of an unjudged series unless precision is set", () => {
+  const value = [{ t: 2000, v: 72.25 }, { t: 1000, v: 20 }];
+  expect(render(value)).toContain(">72,25<");
+  expect(renderToStaticMarkup(<Metric label="Test" value={value} valueDecimals={1} />))
+    .toContain(">72,3<");
+});
