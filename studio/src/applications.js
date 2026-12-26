@@ -35,8 +35,8 @@ export const applications = {
     "description": "Browse typefaces and try them with your own text.",
     "icon": "/product-previews/mojinobi-icon.webp",
     "image": "/product-previews/mojinobi-view.webp",
-    "iconVersion": "2.2.0",
-    "imageVersion": "2.2.0",
+    "iconVersion": "2.16.0",
+    "imageVersion": "2.16.0",
     "imageKind": "embedded-html",
     "newerBuildKnown": false,
     "iconKind": "launcher"
