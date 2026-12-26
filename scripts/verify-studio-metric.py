@@ -38,9 +38,13 @@ def editor(page, host, width, out):
     fill("Unité", "ms")
     expect(block).to_contain_text("Repère · 60 ms")
     for choice, verdict in [("lower_is_better", "unfavorable"), ("higher_is_better", "favorable"),
-                            ("none", "abstain"), ("lower_is_better", "unfavorable")]:
+                            ("none", None), ("lower_is_better", "unfavorable")]:
         select.select_option(choice)
-        expect(block.locator("[data-judgment]")).to_have_attribute("data-judgment", verdict)
+        if verdict is None:
+            expect(block.locator("[data-judgment]")).to_have_count(0)
+            expect(block).to_contain_text("Sans jugement")
+        else:
+            expect(block.locator("[data-judgment]")).to_have_attribute("data-judgment", verdict)
     fill("Valeur", "0x20")
     expect(block).to_contain_text("Indicateur à corriger")
     expect(block.locator("[data-judgment]")).to_have_count(0)
@@ -72,12 +76,18 @@ def exports(page, root, out):
         plan = dict(title="Tableau de bord", target=target, components=items)
         assert bpm.studio_check(plan)["valid"]
         for invalid in [dict(direction="higher"), dict(unit=" "), dict(value="0x20"),
-                        dict(reference="1e999"), dict(direction="constructor")]:
+                        dict(direction="constructor")]:
             try:
                 bpm.studio_export(dict(plan, components=[dict(name="bpm.metric", fields=items[0]["fields"] | invalid)]))
             except ValueError:
                 continue
             raise AssertionError(invalid)
+        invalid_reference = dict(plan, components=[
+            dict(name="bpm.metric", fields=items[0]["fields"] | {"reference": "1e999"}),
+        ])
+        assert bpm.studio_check(invalid_reference)["items"][0]["comparisonBasis"] == {
+            "status": "abstain", "reason": "reference",
+        }
         (folder / "plan.json").write_text(json.dumps(plan, indent=2))
         (folder / "export.zip").write_bytes(bpm.studio_export(plan, format="zip"))
         with ZipFile(folder / "export.zip") as archive:
@@ -97,7 +107,7 @@ def exports(page, root, out):
                 expect(metrics).to_have_count(4)
                 judgments = metrics.evaluate_all(
                     'els=>els.map(e=>e.closest("[data-judgment]")?.dataset.judgment)')
-                assert judgments == ["unfavorable", "favorable", "abstain", "favorable"], judgments
+                assert judgments == ["unfavorable", "favorable", None, "favorable"], judgments
                 for text in ("31,2", "Repère · 25 °C", "Sans jugement"):
                     expect(metrics.nth(2)).to_contain_text(text)
                 expect(metrics.nth(3)).to_contain_text("pt")
