@@ -18,7 +18,7 @@ for (const target of ["site", "app", "desktop", "extension"]) {
     ["objectif vide, comparaison active", { ...active, reference: " ", ...declared }, " ", { status: "abstain", reason: "reference" }],
     ["intervalle, comparaison active", { ...active, reference: "30–50", ...declared }, "30–50", { status: "abstain", reason: "reference" }],
     ["objectif hors représentation", { ...active, reference: "1e999", ...declared }, "1e999", { status: "abstain", reason: "reference" }],
-    ["objectif valide sans bases (historique)", { ...active, reference: "30" }, "30", { status: "legacy" }],
+    ["objectif valide sans bases", { ...active, reference: "30" }, "30", { status: "abstain", reason: "incomplete" }],
     ["objectif valide avec bases", { ...active, reference: "30", ...declared }, "30", { status: "comparable" }],
     ["métadonnées divergentes avec objectif valide", { ...active, reference: "30", ...declared, referenceUnit: "kg" }, "30", { status: "abstain", reason: "unit" }],
   ]) {
@@ -44,6 +44,7 @@ for (const target of ["site", "app", "desktop", "extension"]) {
     const project = compose(plan({ ...observed, reference: "30" }));
     const block = project.pages[0].blocks.at(-1);
     delete block.direction;
+    for (const key of Object.keys(declared)) delete block[key];
     assert.deepEqual(metricComparisonBasis(block), { status: "disabled" });
     assert.deepEqual(auditProduct(validate(project)), []);
     assert.equal(block.reference, "30");

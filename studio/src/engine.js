@@ -59,7 +59,7 @@ export const comparisonExplanation = (reason, t) => ({
 })[reason];
 
 export const metricHint =
-  "Valeur décimale ou relevés « millisecondes Unix | nombre décimal », un par ligne. direction = none (sans jugement), higher_is_better ou lower_is_better. Avec une direction, fournir explicitement title, value et unit. Un repère décimal reference est nécessaire au jugement. S’il manque ou est invalide, le relevé reste visible sans comparaison. Pour déclarer les bases, saisir referenceUnit, observedPeriod et referencePeriod : mêmes libellés attendus, sans conversion. Une base partielle ou différente produit une abstention. Sans ces champs et avec un repère valide, comparaison historique sans contrôle des bases.";
+  "Valeur décimale ou relevés « millisecondes Unix | nombre décimal », un par ligne. direction = none (sans jugement), higher_is_better ou lower_is_better. Avec une direction, fournir explicitement title, value et unit. Un repère décimal reference est nécessaire au jugement. S’il manque ou est invalide, le relevé reste visible sans comparaison. Pour déclarer les bases, saisir referenceUnit, observedPeriod et referencePeriod : mêmes libellés attendus, sans conversion. Une base partielle ou différente produit une abstention. Seuls les projets historiques enregistrés sans ces trois champs gardent une comparaison signalée sans contrôle des bases.";
 export function metricProblem(x) {
   // Existing projects did not store a direction. Do not infer one from the label.
   if (Object.hasOwn(x, "direction") &&
@@ -325,7 +325,7 @@ export const id = () => crypto.randomUUID().slice(0, 12);
 export const block = (type, props = {}, key = id()) => ({
   id: key,
   type,
-  ...(type === "metric" ? metricDefaults : type === "lineChart" ? lineChartDefaults : type === "ui_progress" ? progressDefaults : kit[type][2]),
+  ...(type === "lineChart" ? lineChartDefaults : type === "ui_progress" ? progressDefaults : kit[type][2]),
   ...props,
 });
 export function sample(target = "site", en = false) {

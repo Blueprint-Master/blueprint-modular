@@ -161,3 +161,7 @@ Le protocole figé couvre les quatre cibles, le relevé seul, les objectifs abse
 Le guide de livraison indique de garder le profil et le dossier de l’extension décompressée pour retrouver les saisies. Le HTML autonome et une autre installation disposent de leur propre stockage. Le guide évite d’assimiler export et transfert de données.
 
 La recette reprend le carnet synthétique et le paquet Studio existants. Elle charge le ZIP MV3 dans un Chromium vierge, saisit une note, ferme le document, redémarre le navigateur avec le même profil, puis installe une copie identique dans un autre dossier. Elle vérifie la séparation des saisies et l’abstention visible de Metric. Un jeu de données volontairement illisible doit rester intact et bloquer l’édition de la note. Les captures représentent le document déclaré comme popup sous son origine d’extension.
+
+## 26 décembre 2026 · Lot 118 · Réserver la comparaison héritée aux projets qui l’utilisaient
+
+Le constructeur d’un nouvel indicateur initialise les trois champs de comparaison à vide. Le rendu et `check_screen` signalent une base incomplète lorsque la direction et le repère ont été saisis sans déclarations suffisantes. Le relevé validé reste affiché. La présence des champs dans le projet distingue ce cas d’un fichier historique enregistré sans eux. La lecture de ces anciens fichiers préserve les champs et le jugement historique signalé. Les libellés concordants sont des préconditions de comparaison et la provenance des relevés reste à établir.
