@@ -118,11 +118,24 @@ def _comparison(context):
     return {"context": out}
 
 
+def _civil_date_axis(value: Any) -> str:
+    from datetime import date
+
+    if isinstance(value, str):
+        try:
+            if date.fromisoformat(value).isoformat() == value:
+                return value
+        except ValueError:
+            pass
+    raise ValueError("Expected a civil date in YYYY-MM-DD format")
+
+
 def line_chart(data: list[dict], *, context: Optional[dict] = None) -> None:
-    """Plot numeric x/y observations. The browser receives no other columns."""
+    """Plot finite y values against numbers or YYYY-MM-DD civil dates on one axis."""
     if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
         raise ValueError("Expected a list of points")
-    points = [dict(x=_instrument_number(row.get("x")), y=_instrument_number(row.get("y")))
+    parse_x = _civil_date_axis if data and isinstance(data[0].get("x"), str) else _instrument_number
+    points = [dict(x=parse_x(row.get("x")), y=_instrument_number(row.get("y")))
               for row in data]
     _node("lineChart", data=points, **_comparison(context))
 
