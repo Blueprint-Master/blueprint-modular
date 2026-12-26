@@ -36,6 +36,13 @@ def editor(page, host, width, out):
     fill("Valeur", "85")
     fill("Repère", "60")
     fill("Unité", "ms")
+    select.select_option("lower_is_better")
+    expect(block.locator("[data-judgment]")).to_have_attribute("data-judgment", "abstain")
+    expect(block).to_contain_text("Bases de comparaison incomplètes")
+    expect(block.locator(".bpm-metric .font-bold")).to_have_text("85")
+    fill("Unité du repère", "ms")
+    fill("Période du relevé", "jour")
+    fill("Période du repère", "jour")
     expect(block).to_contain_text("Repère · 60 ms")
     for choice, verdict in [("lower_is_better", "unfavorable"), ("higher_is_better", "favorable"),
                             ("none", None), ("lower_is_better", "unfavorable")]:
@@ -62,7 +69,8 @@ def editor(page, host, width, out):
 def exports(page, root, out):
     items = [
         dict(name="bpm.metric", fields=dict(title=title, unit=unit, value=value,
-                                          reference=ref, direction=direction))
+                                          reference=ref, direction=direction,
+                                          referenceUnit=unit, observedPeriod="jour", referencePeriod="jour"))
         for title, unit, value, ref, direction in [
             ("Latence", "ms", "85", "60", "lower_is_better"),
             ("Débit", "L/min", "118", "100", "higher_is_better"),

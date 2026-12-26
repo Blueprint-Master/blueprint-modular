@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { check } from "../src/bridge.js";
 import { compose } from "../src/planner.js";
-import { auditProduct, validate } from "../src/engine.js";
+import { auditProduct, metricComparisonBasis, validate } from "../src/engine.js";
 
 const fields = { title: "Production", value: "2000 | 72,25\n1000 | 20",
   reference: "80", unit: "kg", direction: "higher_is_better" };
@@ -11,7 +11,7 @@ const plan = (target, properties) => ({ target, title: "Relevé", components: [
   { name: "bpm.metric", fields: { ...fields, ...properties } },
 ] });
 const cases = [
-  ["legacy", {}, { status: "legacy" }],
+  ["omitted declarations", {}, { status: "abstain", reason: "incomplete" }],
   ["matching", basis, { status: "comparable" }],
   ["matching with outer spaces", { ...basis, referenceUnit: " kg " }, { status: "comparable" }],
   ["different unit", { ...basis, referenceUnit: "g" }, { status: "abstain", reason: "unit" }],
@@ -38,6 +38,7 @@ test("historical metric JSON still opens without implicit basis fields", () => {
   for (const name of Object.keys(basis)) delete metric[name];
   assert.deepEqual(auditProduct(validate(project)), []);
   assert.ok(Object.keys(basis).every(name => !Object.hasOwn(metric, name)));
+  assert.deepEqual(metricComparisonBasis(metric), { status: "legacy" });
 });
 
 test("basis fields stay local to comparison components and enforce the existing text constraint", () => {
