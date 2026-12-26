@@ -18,21 +18,31 @@ export const lineChartAxes = Object.freeze({
   date: "Dates civiles (AAAA-MM-JJ)",
 });
 export const lineChartHint =
-  "axe legacy : Libellé | Nombre décimal, ordre de saisie. axe date : AAAA-MM-JJ | Nombre décimal, dates valides et uniques, tracé dans l’ordre chronologique. Les jours sont espacés selon leur écart.";
-export const metricBasisLabels = Object.freeze({
+  "axe legacy : Libellé | Nombre décimal, ordre de saisie. axe date : AAAA-MM-JJ | Nombre décimal, dates valides et uniques, tracé dans l’ordre chronologique. Les jours sont espacés selon leur écart. Comparaison facultative : direction, reference décimale, referenceUnit, observedPeriod et referencePeriod. Un axe catégoriel, un repère invalide ou des bases manquantes ou divergentes entraînent une abstention.";
+export const comparisonBasisLabels = Object.freeze({
   referenceUnit: "Unité du repère",
   observedPeriod: "Période du relevé",
   referencePeriod: "Période du repère",
 });
 const metricDefaults = { title: "Production", value: "123", reference: "100", unit: "kg", direction: "none" };
-export function metricComparisonBasis(x) {
+const emptyComparisonBasis = Object.fromEntries(Object.keys(comparisonBasisLabels).map(k => [k, ""]));
+const lineChartComparisonFields = { direction: "none", reference: "", ...emptyComparisonBasis };
+export const isLineComparisonField = k => Object.hasOwn(lineChartComparisonFields, k);
+function comparisonBasis(x, legacy) {
   if (!x.direction || x.direction === "none") return { status: "disabled" };
-  const keys = Object.keys(metricBasisLabels);
-  if (!keys.some(k => Object.hasOwn(x, k))) return { status: "legacy" };
+  const keys = Object.keys(comparisonBasisLabels);
+  if (legacy && !keys.some(k => Object.hasOwn(x, k))) return { status: "legacy" };
   if (keys.some(k => !x[k]?.trim())) return { status: "abstain", reason: "incomplete" };
   if (x.referenceUnit.trim() !== x.unit.trim()) return { status: "abstain", reason: "unit" };
   if (x.observedPeriod.trim() !== x.referencePeriod.trim()) return { status: "abstain", reason: "period" };
   return { status: "comparable" };
+}
+export const metricComparisonBasis = x => comparisonBasis(x, true);
+export function lineChartComparisonBasis(x) {
+  if (!x.direction || x.direction === "none") return { status: "disabled" };
+  if (x.axis !== "date") return { status: "abstain", reason: "axis" };
+  if (!Number.isFinite(number(x.reference))) return { status: "abstain", reason: "reference" };
+  return comparisonBasis(x, false);
 }
 export const metricHint =
   "Valeur décimale ou relevés « millisecondes Unix | nombre décimal », un par ligne. direction = none (sans jugement), higher_is_better ou lower_is_better. Pour comparer, préciser title, value, reference et unit. Pour déclarer les bases, saisir referenceUnit, observedPeriod et referencePeriod : mêmes libellés attendus, sans conversion. Une base partielle ou différente produit une abstention. Sans ces champs, comparaison historique sans contrôle des bases.";
@@ -101,6 +111,7 @@ const data = {
   unit: "kg",
   lines: "Lun | 43\nMar | 56\nMer | 52\nJeu | 69\nVen | 76",
 };
+const lineChartDefaults = { ...data, axis: "legacy" };
 export const groups = [
   "Structure",
   "Édition",
@@ -262,14 +273,14 @@ export const kit = {
   metric: [
     "Indicateur",
     4,
-    { ...metricDefaults, referenceUnit: "", observedPeriod: "", referencePeriod: "" },
+    { ...metricDefaults, ...emptyComparisonBasis },
   ],
   metrics: [
     "Indicateurs groupés",
     4,
     { lines: "Livrés | 146 | lots\nEn attente | 18 | lots" },
   ],
-  lineChart: ["Courbe", 4, { ...data, axis: "legacy" }],
+  lineChart: ["Courbe", 4, { ...lineChartDefaults, ...lineChartComparisonFields }],
   barChart: ["Histogramme", 4, data],
   table: [
     "Tableau triable",
@@ -298,7 +309,7 @@ export const id = () => crypto.randomUUID().slice(0, 12);
 export const block = (type, props = {}, key = id()) => ({
   id: key,
   type,
-  ...(type === "metric" ? metricDefaults : kit[type][2]),
+  ...(type === "metric" ? metricDefaults : type === "lineChart" ? lineChartDefaults : kit[type][2]),
   ...props,
 });
 export function sample(target = "site", en = false) {
@@ -542,15 +553,15 @@ export function validate(p) {
       // Older v2 projects had no state field. Preserve their bytes on import.
       if (x.type === "syncStatus" && Object.hasOwn(x, "state"))
         need(str(x.state) && Object.hasOwn(syncStates, x.state), syncHint);
-      if (x.type === "metric" && Object.hasOwn(x, "direction"))
-        need(str(x.direction) && Object.hasOwn(metricDirections, x.direction), metricHint);
+      if (["metric", "lineChart"].includes(x.type) && Object.hasOwn(x, "direction"))
+        need(str(x.direction) && Object.hasOwn(metricDirections, x.direction), x.type === "metric" ? metricHint : lineChartHint);
       if (x.type === "lineChart" && Object.hasOwn(x, "axis"))
         need(str(x.axis) && Object.hasOwn(lineChartAxes, x.axis), lineChartHint);
       for (const prop of Object.keys(kit[x.type][2])) {
         if (x.type === "syncStatus" && prop === "state") continue;
         if (x.type === "metric" && prop === "direction") continue;
-        if (x.type === "metric" && Object.hasOwn(metricBasisLabels, prop) && !Object.hasOwn(x, prop)) continue;
-        if (x.type === "lineChart" && prop === "axis") continue;
+        if (x.type === "metric" && Object.hasOwn(comparisonBasisLabels, prop) && !Object.hasOwn(x, prop)) continue;
+        if (x.type === "lineChart" && (prop === "axis" || (isLineComparisonField(prop) && !Object.hasOwn(x, prop)))) continue;
         need(
           str(
             x[prop],
@@ -652,7 +663,7 @@ export function auditProduct(p) {
       for (const k of Object.keys(kit[x.type][2]))
         if (
           !(x.type === "syncStatus" && k === "state") &&
-          !(x.type === "lineChart" && k === "axis") &&
+          !(x.type === "lineChart" && (k === "axis" || isLineComparisonField(k))) &&
           x.type !== "metric" &&
           !x[k].trim() &&
           !["over", "to", "image", "alt", "lines", "zone"].includes(k) &&
@@ -708,7 +719,7 @@ export function auditProduct(p) {
         (r.length < 2 || r.some((l) => l.length !== r[0].length))
       )
         err("En-têtes et lignes de même largeur requis");
-      if (!fault && !["metric", "ui_progress"].includes(x.type) && (
+      if (!fault && !["metric", "lineChart", "ui_progress"].includes(x.type) && (
         ("value" in x && !Number.isFinite(number(x.value))) ||
         ("reference" in x && !Number.isFinite(number(x.reference)))
       ))

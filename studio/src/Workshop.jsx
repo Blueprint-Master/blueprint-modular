@@ -72,8 +72,9 @@ import {
   families,
   metricHint,
   metricDirections,
-  metricBasisLabels,
+  comparisonBasisLabels,
   lineChartAxes,
+  isLineComparisonField,
 } from "./engine.js";
 import { syncStates } from "./portableKit.js";
 import { localMedia, mediaTypes, mediaLimit, probeMedia } from "./localMedia.js";
@@ -427,7 +428,7 @@ const forms = {
   clocks: "Une ville par ligne · Paris | Europe/Paris",
   metrics: "Un indicateur par ligne · Nom | Nombre décimal | Unité facultative",
   table: "En-têtes sur la première ligne. Séparer les colonnes par |.",
-  lineChart: "Un point par ligne. Pour un axe daté, saisir AAAA-MM-JJ | nombre décimal.",
+  lineChart: "Un point par ligne. Axe daté : AAAA-MM-JJ | nombre décimal. Pour comparer, renseigner le repère, son unité et les deux périodes.",
   barChart: "Deux colonnes par barre · Libellé | Nombre décimal",
   faq: "Question | Réponse",
   tabs: "Onglet | Texte",
@@ -1197,11 +1198,12 @@ export default function Workshop() {
       {core[x.type] && <code>bpm.{core[x.type]}</code>}
       {forms[x.type] && <p>{forms[x.type]}</p>}
       {Object.keys(kit[x.type][2]).map((k) =>
-        x.type === "metric" && k === "direction" ? (
+        ["metric", "lineChart"].includes(x.type) && k === "direction" ? (
           select("Sens de comparaison", metricDirections, x.direction ?? "none", v => modify(k, v))
-        ) : x.type === "metric" && Object.hasOwn(metricBasisLabels, k) ? (
+        ) : ((x.type === "metric" && Object.hasOwn(comparisonBasisLabels, k)) ||
+              (x.type === "lineChart" && isLineComparisonField(k))) ? (
           x.direction && x.direction !== "none" &&
-          field(metricBasisLabels[k], x[k] ?? "", v => modify(k, v), 2000)
+          field(comparisonBasisLabels[k] || labels[k], x[k] ?? "", v => modify(k, v), 2000)
         ) : x.type === "lineChart" && k === "axis" ? (
           select("Axe horizontal", lineChartAxes, x.axis ?? "legacy", v => modify(k, v))
         ) : x.type === "syncStatus" && k === "state" ? (
