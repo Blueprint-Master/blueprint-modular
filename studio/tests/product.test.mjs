@@ -71,6 +71,10 @@ for (const target of Object.keys(targets))
           assert.equal(m.manifest_version, 3);
           assert.ok(files[m.action.default_popup]);
           assert.ok(!m.permissions);
+          assert.ok(!m.host_permissions);
+          const guide = strFromU8(files["LISEZ-MOI.md"]);
+          assert.match(guide, /même profil et le même dossier/);
+          assert.match(guide, /exports HTML et les autres installations ont leur propre stockage/);
           assert.doesNotMatch(a.js, /\beval\(|new Function\(/);
         }
         if (target === "app" || target === "desktop") {
