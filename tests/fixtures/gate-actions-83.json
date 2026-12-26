@@ -33,7 +33,7 @@
       "commit": "ea165f8d65b6e75b540449e92b4886f43607fa02",
       "humanVersion": "v4.6.2",
       "actionBlob": "2a0ecf19e8d0087dd2e5d1785dcf764811e79fae",
-      "expectedCount": 1
+      "expectedCount": 2
     },
     {
       "name": "actions/download-artifact",
