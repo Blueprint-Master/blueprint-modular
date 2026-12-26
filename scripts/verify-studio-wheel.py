@@ -149,6 +149,8 @@ def verify_server(browser, work, plan, missing, errors):
                     break
             except OSError:
                 time.sleep(.1)
+        else:
+            raise AssertionError("Installed bpm run did not serve its nodes")
         page = browser.new_page()
         page.set_default_timeout(6000)
         page.on("pageerror", lambda e: errors.append(str(e)))
@@ -158,9 +160,9 @@ def verify_server(browser, work, plan, missing, errors):
             page.goto(origin)
             page.get_by_text("<em>Brut</em>", exact=True).wait_for()
             page.locator("strong", has_text="Repère").wait_for()
-            page.get_by_role("alert").filter(has_text=missing).wait_for()
+            page.get_by_role("alert").filter(has_text="Nom bpm.* canonique requis.").wait_for()
             page.get_by_text("Démonstration locale", exact=False).wait_for()
-            frame = page.frame_locator("iframe")
+            frame = page.frame_locator(f'iframe[title="{plan["title"]}"]')
             field = exercise(frame)
             with page.expect_response(origin + "/api/nodes"):
                 pass
