@@ -416,6 +416,10 @@ th button {
 main.extension {
   --pad: clamp(16px, 5vw, 20px);
   max-width: 520px;
+  container-type: inline-size;
+}
+main.extension h1 {
+  font-size: clamp(2.15em, 5.6cqi, 4.6em);
 }
 .desktop {
   --pad: clamp(16px, 4vw, 48px);
@@ -504,6 +508,9 @@ hr {
   }
   .intro h1 {
     font-size: clamp(2em, 9.5vw, 3em);
+  }
+  main.extension .intro h1 {
+    font-size: clamp(2em, 9.5cqi, 3em);
   }
   .cities {
     grid-template-columns: 1fr;
