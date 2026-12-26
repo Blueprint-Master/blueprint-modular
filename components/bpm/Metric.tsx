@@ -4,6 +4,7 @@ import React from "react";
 import { useBPMContext } from "@/lib/ai/context";
 import {
   interpret,
+  lastValue,
   trajectoryIssue,
   judgmentColor,
   judgmentLabel,
@@ -135,9 +136,11 @@ export function Metric({
   const judgment: Judgment | null = context
     ? interpret(typeof value === "number" || Array.isArray(value) ? value : NaN, context)
     : null;
-  const sortedTraj = trajectory && judgment?.level.status !== "abstain" && (judgment || !trajectoryIssue(trajectory))
-    ? [...trajectory].sort((a,b) => Number(a.t) - Number(b.t)) : null;
-  const numericValue = sortedTraj?.length ? sortedTraj[sortedTraj.length - 1].v : NaN;
+  const numericValue = trajectory
+    ? judgment?.current ?? (trajectoryIssue(trajectory) ? NaN : lastValue(trajectory))
+    : NaN;
+  const sortedTraj = trajectory && judgment?.trend
+    ? [...trajectory].sort((a, b) => Number(a.t) - Number(b.t)) : null;
   const trendToSparkline: Record<string, SparklineTrend> = {
     improving: "up",
     worsening: "down",

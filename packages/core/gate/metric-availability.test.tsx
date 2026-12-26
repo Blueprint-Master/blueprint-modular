@@ -32,3 +32,44 @@ it("keeps supplied variations for valid cards and uses the latest timestamp", ()
   expect(render(series)).toContain(">72<");
   expect(series[0].v).toBe(72);
 });
+
+const basis = { unit: "unités", period: "jour", source: "Fixture", quality: "verified" as const };
+const comparable = {
+  reference: 80,
+  direction: "higher_is_better" as const,
+  measures: { observed: basis, target: basis },
+};
+const periodMismatch = {
+  ...comparable,
+  measures: { observed: basis, target: { ...basis, period: "mois" } },
+};
+const unsortedHistory = [{ t: new Date(2000), v: 72 }, { t: 1000, v: 20 }];
+
+it.each([
+  ["périodes incompatibles", periodMismatch],
+  ["repère non fini", { ...comparable, reference: NaN }],
+] as const)("keeps the latest valid observation on abstention: %s", (_, context) => {
+  const html = render(unsortedHistory, context);
+  expect(html).toContain(">72<");
+  expect(html).toContain('data-judgment="abstain"');
+  expect(html).toContain('role="status"');
+  expect(html).not.toMatch(/17 %|▲|▼|<svg|text-green|text-red/);
+});
+
+it.each([
+  ["doublon hétérogène", [{ t: 1, v: 20 }, { t: new Date(1), v: 72 }]],
+  ["valeur non finie plus ancienne", [{ t: 2, v: 72 }, { t: 1, v: Infinity }]],
+  ["date invalide", [{ t: new Date(NaN), v: 72 }]],
+] as const)("does not extract an observation from invalid history: %s", (_, history) => {
+  const html = render([...history], periodMismatch);
+  expect(html).toContain(">—<");
+  expect(html).toContain('data-judgment="abstain"');
+  expect(html).not.toMatch(/>72<|17 %|<svg/);
+});
+
+it("keeps a comparable observation, comparison and sparkline", () => {
+  const html = render(unsortedHistory, comparable);
+  expect(html).toContain(">72<");
+  expect(html).toContain('data-judgment="unfavorable"');
+  expect(html).toContain("<svg");
+});
