@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { bpm, BpmI18nProvider } from "@blueprint-modular/core/essentials";
 import { essentials, problem } from "./essentials.js";
 import { number, rows } from "./engine.js";
+import { observationValue } from "./observations.js";
 // A change of rows remounts this local preview, so old selections never
 // acquire a different meaning. IDs keep long names clear of the SVG edges.
 function LocalSteps({ rows, linear, t }) {
@@ -1566,7 +1567,7 @@ export function Essential({ x, p, t }) {
           name: "choice-" + x.id,
         });
       case "progress":
-        return bpm.progress({ value: v, max: m, label, showValue: true });
+        return bpm.progress({ value: observationValue(x.value), max: m, label, showValue: true });
       case "progressRing":
         return wrap(
           <div className="gauge">

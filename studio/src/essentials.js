@@ -1,5 +1,6 @@
 import { localMedia } from "./localMedia.js";
 import { film, pdf, tone } from "./mediaSamples.js";
+import { observationValue } from "./observations.js";
 // One entry describes editable fields, their editor labels and their data contract.
 const at = "Une option par ligne, sans doublon.";
 const pair = "Une ligne par entrée au format Titre | Texte.";
@@ -816,7 +817,8 @@ const list = {
     { title: "Fréquence", lines: "Chaque jour\nChaque semaine\nChaque mois" },
     at,
   ],
-  progress: ["Barre de progression", 2, counter, percentage],
+  progress: ["Barre de progression", 2, counter,
+    "Saisir une valeur ou un relevé « millisecondes Unix | nombre décimal » par ligne. Le dernier relevé doit être compris entre zéro et le maximum."],
   progressRing: ["Anneau de progression", 2, counter, percentage],
   sparkline: [
     "Tendance compacte",
@@ -1103,6 +1105,14 @@ export function problem(x, r, num) {
     n = r.length;
   const invalid = () => d.hint || "Données invalides";
   const numeric = (a) => Number.isFinite(num(a)) && Math.abs(num(a)) <= 1e15;
+  if (k === "progress") {
+    const observations = observationValue(x.value);
+    if (observations === null || !numeric(x.reference) || m <= 0) return invalid();
+    const current = Array.isArray(observations)
+      ? observations.reduce((latest, point) => point.t > latest.t ? point : latest).v
+      : observations;
+    return current >= 0 && current <= m ? "" : invalid();
+  }
   if (k === "gps") {
     const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
       s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
@@ -1935,7 +1945,7 @@ export function problem(x, r, num) {
   if (["checkbox", "toggle"].includes(k) && ![0, 1].includes(v))
     return invalid();
   if (
-    ["slider", "progress", "progressRing", "liveGauge"].includes(k) &&
+    ["slider", "progressRing", "liveGauge"].includes(k) &&
     (m <= 0 || v < 0 || v > m)
   )
     return invalid();
