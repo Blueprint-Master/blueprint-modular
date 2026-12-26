@@ -6,6 +6,8 @@ Le script `scripts/maker-contract.mjs` examine le paquet installé dans le répe
 
 Le relevé `verification.json` est historique. En lot 100, le paquet Core 0.4.3 et le catalogue d'une wheel reconstruite depuis `a7535ba893ef` ont confirmé les 188 liaisons configurables, dont 18 simulations signalées. Par exemple, `skyMap` compose une carte à partir de coordonnées fournies. `syncStatus` expose un état configuré dans une simulation. Cette recette couvre le contrat consommable par un générateur TypeScript. La génération distante de Maker et les services métier demandent des essais distincts.
 
+La CI compare le contrat consommateur du catalogue Studio source à celui de la wheel qu’elle vient d’installer. Depuis la racine du dépôt, après compilation du Core et installation de la wheel, rejouer `python scripts/verify-maker-wheel-contract.py`. Les deux catalogues passent la même recette. Le contrôle échoue si leurs contrats normalisés divergent, même si les deux catalogues sont valides séparément.
+
 ## Reproduction du côté consommateur
 
 Utiliser Node 24, Python 3.12 dans un environnement virtuel et Playwright avec Chromium. Depuis la racine du dépôt, après installation des dépendances de la racine et de packages/core avec leurs verrous, construire les deux paquets localement. Le client de la wheel doit être reconstruit avant empaquetage. Les versions restent inchangées.
