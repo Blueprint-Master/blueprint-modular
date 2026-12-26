@@ -72,6 +72,7 @@ import {
   families,
   metricHint,
   metricDirections,
+  lineChartAxes,
 } from "./engine.js";
 import { syncStates } from "./portableKit.js";
 import { localMedia, mediaTypes, mediaLimit, probeMedia } from "./localMedia.js";
@@ -425,7 +426,7 @@ const forms = {
   clocks: "Une ville par ligne · Paris | Europe/Paris",
   metrics: "Un indicateur par ligne · Nom | Nombre décimal | Unité facultative",
   table: "En-têtes sur la première ligne. Séparer les colonnes par |.",
-  lineChart: "Deux colonnes par point · Libellé | Nombre décimal",
+  lineChart: "Un point par ligne. Pour un axe daté, saisir AAAA-MM-JJ | nombre décimal.",
   barChart: "Deux colonnes par barre · Libellé | Nombre décimal",
   faq: "Question | Réponse",
   tabs: "Onglet | Texte",
@@ -1197,6 +1198,8 @@ export default function Workshop() {
       {Object.keys(kit[x.type][2]).map((k) =>
         x.type === "metric" && k === "direction" ? (
           select("Sens de comparaison", metricDirections, x.direction ?? "none", v => modify(k, v))
+        ) : x.type === "lineChart" && k === "axis" ? (
+          select("Axe horizontal", lineChartAxes, x.axis ?? "legacy", v => modify(k, v))
         ) : x.type === "syncStatus" && k === "state" ? (
           select("État simulé", syncStates, x.state ?? "local", (v) => modify(k, v))
         ) : k === "to" ? (

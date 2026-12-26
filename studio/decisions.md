@@ -4,6 +4,10 @@ Le Studio déployable est construit avec le paquet Core du dépôt. Le catalogue
 
 Les fiches ciblées permettent à un assistant de composer sans recevoir le projet. Un composant à arbitrer, une simple démonstration ou une référence React sans éditeur empêche la génération automatique du plan. Le contrôle final signale aussi les exemples repris par défaut. L’auteur peut essayer le rendu puis ouvrir un nouveau projet.
 
+## 26 décembre 2026 · Lot 111 · Axe civil explicite pour les courbes
+
+Séparer l’ordre de saisie d’un axe à dates civiles. Lorsque le mode daté est choisi, vérifier les jours et l’absence de doublons avant de transmettre une copie triée au graphique Core. La copie suit l’écart réel entre les jours. Le projet conserve les lignes d’origine et les projets sans champ d’axe gardent leur rendu historique. Le mode civil ne déclare aucune comparabilité des observations. La comparaison et l’abstention des branches Core #441–#442 restent un lot distinct.
+
 ## 26 décembre 2026 · Lot 110 · Relevés datés de progression
 
 La référence `bpm.progress` reprend le format d’observation datée de Metric. Le champ reste textuel dans le projet et les exports modifiables. Transmettre les points numériques au composant Core. L’observation la plus récente doit se trouver dans le domaine courant. Les observations antérieures peuvent provenir d’un autre maximum. Le maximum est une échelle d’affichage, sans jugement de performance ni conversion. Le bloc natif des anciens projets conserve son chemin.

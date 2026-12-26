@@ -26,6 +26,7 @@ import {
 } from "lucide-react";
 import { Dial, Landscape, parts } from "./Dial.jsx";
 import { rows, number, validUrl, zoneOk, metricProblem, metricValue, numericProblem } from "./engine.js";
+import { civilChartRows } from "./observations.js";
 function useTime() {
   const [now, set] = useState(() => new Date());
   useEffect(() => {
@@ -630,7 +631,8 @@ function Piece({ x, p, move, page, t, store, prefs, change, prefsLocked }) {
         )),
       });
     case "barChart":
-    case "lineChart":
+    case "lineChart": {
+      const points = x.type === "lineChart" && x.axis === "date" ? civilChartRows(r) : r;
       return (
         <figure>
           <h2>
@@ -638,15 +640,15 @@ function Piece({ x, p, move, page, t, store, prefs, change, prefsLocked }) {
           </h2>
           <div className="graph">
             {bpm[x.type]({
-              data: r.map(([x, v]) => ({ x, y: number(v) })),
+              data: points.map(([x, v]) => ({ x, y: number(v) })),
               color: "var(--accent)",
               height: 200,
               width: 560,
             })}
           </div>
-          {r.length <= 7 && (
+          {points.length <= 7 && (
             <div className="graph-key">
-              {r.map(([l, n], i) => (
+              {points.map(([l, n], i) => (
                 <span key={i}>
                   {l}
                   <b>{n}</b>
@@ -660,6 +662,7 @@ function Piece({ x, p, move, page, t, store, prefs, change, prefsLocked }) {
           </details>
         </figure>
       );
+    }
   }
 }
 export function Product({ p, screen, onGo, store, select, selected }) {
