@@ -73,9 +73,14 @@ export function NodeRenderer({ node, onAction }: Props) {
     }
 
     case 'metric': {
-      if (props.context != null) {
+      if (props.context != null || Array.isArray(props.value)) {
         const Metric = componentFor('metric')!
-        return <>{Metric(props)}</>
+        return (
+          <>
+            {Metric(props.context != null ? props : { ...props, currency: '' })}
+            {props.unavailable === 'delta' && <small role="status">Variation indisponible</small>}
+          </>
+        )
       }
       const unavailable = props.unavailable === 'value'
       const delta = unavailable ? null : props.delta

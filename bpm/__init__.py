@@ -84,6 +84,15 @@ def _instrument_number(value):
     raise ValueError("Expected a finite number representable in JavaScript")
 
 
+def _instrument_value(value):
+    if not isinstance(value, list):
+        return _instrument_number(value)
+    if not all(isinstance(point, dict) for point in value):
+        raise ValueError("Expected a list of trajectory points")
+    return [dict(t=_instrument_number(point.get("t")), v=_instrument_number(point.get("v")))
+            for point in value]
+
+
 def _comparison(context):
     """Transport only the supported Core fields. React evaluates the comparison once."""
     if context is None:
@@ -165,19 +174,28 @@ def metric(
     name: Optional[str] = None,
     context: Optional[dict] = None,
 ) -> _MetricRef:
-    """Affiche une métrique (valeur, label, delta optionnel). Si name est fourni, la métrique peut être référencée dans le chat IA via $metric:name ou @name."""
+    """Affiche une valeur ou le dernier relevé d'une série {t, v} (t en millisecondes).
+
+    Avec un contexte, Core évalue la comparaison. Le nom permet de référencer
+    la métrique dans le chat via $metric:name ou @name.
+    """
     props: dict[str, Any] = {"label": str(label), "value": value, "delta": delta}
     if name is not None:
         if not isinstance(name, str):
             raise ValueError("Expected a metric name string")
         props["name"] = name
     if context is not None:
-        _instrument_number(value)
+        props["value"] = _instrument_value(value)
         if delta is not None:
             raise ValueError("Use the comparison context alone to avoid conflicting deltas")
         props.update(_comparison(context))
     else:
         props["value"] = _metric_scalar(value)
+        if isinstance(value, list) and value:
+            try:
+                props["value"] = _instrument_value(value)
+            except ValueError:
+                props["value"] = None
         props["delta"] = _metric_scalar(delta)
         if props["value"] is None:
             props.update(value="—", delta=None, unavailable="value")
@@ -226,14 +244,7 @@ def progress(
     context: Optional[dict] = None,
 ) -> None:
     """Affiche un nombre ou l'observation courante d'une série {t, v} (t en millisecondes)."""
-    if isinstance(value, list):
-        if not all(isinstance(point, dict) for point in value):
-            raise ValueError("Expected a list of trajectory points")
-        value = [dict(t=_instrument_number(point.get("t")), v=_instrument_number(point.get("v")))
-                 for point in value]
-    else:
-        value = _instrument_number(value)
-    _node("progress", value=value, max=_instrument_number(max),
+    _node("progress", value=_instrument_value(value), max=_instrument_number(max),
           label=label, showValue=show_value, **_comparison(context))
 
 
