@@ -4,6 +4,8 @@ import {
   foregroundOn,
 } from "@blueprint-modular/core/foundations";
 import { contrast } from "./model.js";
+import { number, observationValue, rows } from "./observations.js";
+export { number, observationValue as metricValue, rows };
 import fonts from "./fonts.json" with { type: "json" };
 export const families = [...Object.keys(fonts), "Georgia", "Système"];
 export const metricDirections = Object.freeze({
@@ -19,7 +21,7 @@ export function metricProblem(x) {
       (typeof x.direction !== "string" || !Object.hasOwn(metricDirections, x.direction)))
     return "Choisir un sens de comparaison valide.";
   if (!x.title.trim() || !x.unit.trim()) return "Titre et unité requis.";
-  if (metricValue(x.value) === null)
+  if (observationValue(x.value) === null)
     return "Valeur décimale ou relevés datés valides, sans dates en double.";
   if (!Number.isFinite(number(x.reference))) return "Repère décimal requis.";
   return "";
@@ -422,41 +424,6 @@ export function sample(target = "site", en = false) {
     })),
   };
 }
-export const rows = (s) =>
-  s
-    .split("\n")
-    .filter((l) => l.trim())
-    .map((l) => l.split("|").map((v) => v.trim()));
-// Fields are decimal strings, including when a project comes from the bridge.
-export function number(s) {
-  if (typeof s !== "string") return NaN;
-  const text = s.trim().replace(",", ".");
-  const match = /^[+-]?(\d+(?:\.\d*)?|\.\d+)(?:e[+-]?\d+)?$/i.exec(text);
-  if (!match) return NaN;
-  const value = Number(text);
-  // A nonzero significand can round to zero below the representable range.
-  if (!Number.isFinite(value) || (value === 0 && /[1-9]/.test(match[1]))) return NaN;
-  return value;
-}
-
-export function metricValue(text) {
-  const scalar = number(text);
-  if (Number.isFinite(scalar)) return scalar;
-  if (typeof text !== "string" || !text.includes("|")) return null;
-  const seen = new Set();
-  const points = [];
-  for (const row of rows(text)) {
-    const [timestamp, decimal] = row;
-    if (row.length !== 2 || !/^-?\d+$/.test(timestamp)) return null;
-    const t = Number(timestamp), v = number(decimal);
-    if (!Number.isSafeInteger(t) || Math.abs(t) > 8640000000000000 ||
-        !Number.isFinite(v) || seen.has(t)) return null;
-    seen.add(t);
-    points.push({ t, v });
-  }
-  return points;
-}
-
 export function numericProblem(x, r) {
   if (["lineChart", "barChart", "metrics"].includes(x.type)) {
     const grouped = x.type === "metrics";
@@ -713,7 +680,7 @@ export function auditProduct(p) {
         (r.length < 2 || r.some((l) => l.length !== r[0].length))
       )
         err("En-têtes et lignes de même largeur requis");
-      if (!fault && x.type !== "metric" && (
+      if (!fault && !["metric", "ui_progress"].includes(x.type) && (
         ("value" in x && !Number.isFinite(number(x.value))) ||
         ("reference" in x && !Number.isFinite(number(x.reference)))
       ))

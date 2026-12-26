@@ -1235,7 +1235,8 @@ export default function Workshop() {
             x[k],
             (v) => modify(k, v),
             k === "lines" ? 30000 : 2000,
-            ["body", "lines"].includes(k) || (x.type === "metric" && k === "value") ||
+            ["body", "lines"].includes(k) ||
+              (k === "value" && ["metric", "ui_progress"].includes(x.type)) ||
               (k === "title" && x.type === "hero"),
           )
         ),

@@ -4,6 +4,10 @@ Le Studio déployable est construit avec le paquet Core du dépôt. Le catalogue
 
 Les fiches ciblées permettent à un assistant de composer sans recevoir le projet. Un composant à arbitrer, une simple démonstration ou une référence React sans éditeur empêche la génération automatique du plan. Le contrôle final signale aussi les exemples repris par défaut. L’auteur peut essayer le rendu puis ouvrir un nouveau projet.
 
+## 26 décembre 2026 · Lot 110 · Relevés datés de progression
+
+La référence `bpm.progress` reprend le format d’observation datée de Metric. Le champ reste textuel dans le projet et les exports modifiables. Transmettre les points numériques au composant Core. L’observation la plus récente doit se trouver dans le domaine courant. Les observations antérieures peuvent provenir d’un autre maximum. Le maximum est une échelle d’affichage, sans jugement de performance ni conversion. Le bloc natif des anciens projets conserve son chemin.
+
 ## D12 · 14 décembre 2026 · Studio 2.4 et la sélection ciblée
 
 Les retours sur Mojinobi demandent que l’assistant fasse gagner du temps et rende ses choix vérifiables. L’utilisateur choisit son format et ses besoins. Studio limite le fichier aux contrats retenus. Les noms, les contraintes et les valeurs d’exemple sont conservés. Une répétition crée deux blocs et transmet la fiche une seule fois. La mesure porte sur les octets UTF-8 d’un JSON compact. Elle ne prédit ni le coût en jetons d’un modèle, ni le temps gagné par son utilisateur.
