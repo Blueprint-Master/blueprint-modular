@@ -1,4 +1,5 @@
 """Run against the installed wheel, with Node and Playwright. No web service required."""
+import argparse
 import io
 import json
 import os
@@ -59,19 +60,23 @@ def verify_page_layout(product, target, width):
     assert layout.get_by_role("status").inner_text().endswith("· notes")
 
 
+def page_layout_plan(target):
+    return dict(target=target, title="Navigation hors ligne", components=[dict(
+        name="bpm.pageLayout", fields=dict(title="Carnet", body="overview", lines=(
+            "overview | Vue | dashboard | Vue de départ\n"
+            "notes | Notes | description | Contenu des notes\n"
+            "review | Relecture | fact_check | Détail de relecture\n"
+            "stock | Stock | inventory_2 | Archive de stock\n"
+            "other | Autre | non_catalogued_symbol | Détail autre"
+        )),
+    )])
+
+
 def verify_page_layout_icons(browser, work, targets):
     """Use one saved project per target, with touch and no network."""
     results = []
     for target in targets:
-        plan = dict(target=target, title="Navigation hors ligne", components=[dict(
-            name="bpm.pageLayout", fields=dict(title="Carnet", body="overview", lines=(
-                "overview | Vue | dashboard | Vue de départ\n"
-                "notes | Notes | description | Contenu des notes\n"
-                "review | Relecture | fact_check | Détail de relecture\n"
-                "stock | Stock | inventory_2 | Archive de stock\n"
-                "other | Autre | non_catalogued_symbol | Détail autre"
-            )),
-        )])
+        plan = page_layout_plan(target)
         html = work / f"page-layout-icons-{target}.html"
         html.write_bytes(bpm.studio_export(plan))
         for width in (390, 1440):
@@ -122,7 +127,108 @@ def verify_page_layout_icons(browser, work, targets):
     (work / "page-layout-icons.json").write_text(json.dumps(results, indent=2) + "\n")
 
 
-def verify(work):
+def verify_installed_page_layout(pw, work):
+    """Use the declared popup document of the actual unpacked MV3 export."""
+    plan = page_layout_plan("extension")
+    work.mkdir(parents=True, exist_ok=True)
+    (work / "page-layout-mv3-plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2) + "\n")
+    (work / "page-layout-mv3.html").write_bytes(bpm.studio_export(plan))
+    archive_path = work / "page-layout-mv3.zip"
+    payload = bpm.studio_export(plan, format="zip")
+    archive_path.write_bytes(payload)
+    unpacked = work / "page-layout-mv3"
+    unpacked.mkdir()
+    with zipfile.ZipFile(io.BytesIO(payload)) as archive:
+        assert archive.testzip() is None
+        archive.extractall(unpacked)
+    manifest = json.loads((unpacked / "manifest.json").read_text())
+    assert manifest["manifest_version"] == 3 and manifest["name"] == plan["title"]
+    popup = manifest["action"]["default_popup"]
+    assert popup == "index.html" and (unpacked / popup).is_file()
+    assert not manifest.get("permissions") and not manifest.get("host_permissions")
+
+    with tempfile.TemporaryDirectory(prefix="bpm-page-layout-profile-") as profile:
+        context = pw.chromium.launch_persistent_context(
+            profile, channel="chromium", executable_path=os.getenv("MODULAR_TEST_MV3_CHROMIUM"),
+            args=[f"--disable-extensions-except={unpacked}", f"--load-extension={unpacked}"],
+            viewport={"width": 390, "height": 844}, offline=True,
+        )
+        try:
+            page = context.pages[0]
+            page.set_default_timeout(10000)
+            page.goto("chrome://extensions/")
+            card = page.locator("extensions-item").filter(
+                has=page.get_by_text(plan["title"], exact=True)
+            )
+            card.wait_for()
+            extension_id = card.get_attribute("id")
+            assert extension_id and len(extension_id) == 32, extension_id
+            page.screenshot(path=work / "page-layout-mv3-loaded.png")
+            location = f"chrome-extension://{extension_id}/{popup}"
+            failures = []
+            page.on("pageerror", lambda error: failures.append(str(error)))
+            page.on("request", lambda request: failures.append(request.url)
+                    if request.url.startswith("http") else None)
+            page.goto(location)
+            active = page.evaluate("""async () => ({
+              id: chrome.runtime.id, manifest: chrome.runtime.getManifest(),
+              popup: await chrome.action.getPopup({})
+            })""")
+            assert active["id"] == extension_id and active["popup"] == location, active
+            for key in ("manifest_version", "name", "version", "action"):
+                assert active["manifest"][key] == manifest[key], active
+            assert not active["manifest"].get("permissions")
+            assert not active["manifest"].get("host_permissions")
+
+            layout = page.locator('[data-core="bpm.pageLayout"]')
+            entries = layout.get_by_role("navigation").get_by_role("button")
+            entries.last.wait_for()
+            symbols = entries.evaluate_all("""buttons => buttons.map(button => {
+              const svg = button.querySelector('svg[aria-hidden="true"]');
+              return svg && svg.getBoundingClientRect().width === 20
+                && svg.getBBox().width > 0 ? svg.innerHTML : null;
+            })""")
+            assert len(symbols) == 5 and all(symbols) and len(set(symbols)) == 5, symbols
+
+            sidebar = layout.locator("aside").element_handle()
+            collapse = layout.get_by_role("button", name="Réduire le menu", exact=True)
+            reopen = layout.get_by_role("button", name="Ouvrir le menu", exact=True)
+            expanded = sidebar.evaluate("el => el.getBoundingClientRect().width")
+            assert expanded > 100, expanded
+            collapse.press("Enter")
+            page.wait_for_function("el => el.getBoundingClientRect().width <= 70", arg=sidebar)
+            assert reopen.get_attribute("aria-expanded") == "false"
+            assert reopen.evaluate("el => getComputedStyle(el).opacity") == "1"
+            layout.get_by_role("button", name="Autre", exact=True).press("Enter")
+            status = layout.get_by_role("status")
+            assert status.inner_text().endswith("· other")
+            collapsed = sidebar.evaluate("el => el.getBoundingClientRect().width")
+            page.screenshot(path=work / "page-layout-mv3-collapsed.png")
+            reopen.press("Enter")
+            page.wait_for_function(
+                "([el, width]) => el.getBoundingClientRect().width >= width - 1",
+                arg=[sidebar, expanded],
+            )
+            assert collapse.get_attribute("aria-expanded") == "true"
+            assert status.inner_text().endswith("· other")
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            page.screenshot(path=work / "page-layout-mv3-reopened.png")
+            page.reload()
+            assert status.inner_text().endswith("· overview")
+            assert collapse.get_attribute("aria-expanded") == "true"
+            assert not failures, failures
+            result = dict(manifestVersion=manifest["manifest_version"], popup=popup,
+                          browserUserAgent=page.evaluate("navigator.userAgent"), symbols=len(symbols),
+                          sidebarExpanded=expanded, sidebarCollapsed=collapsed,
+                          offline=True, httpRequests=0, reloadReset=True)
+            (work / "page-layout-mv3.json").write_text(json.dumps(result, indent=2) + "\n")
+            print("Installed MV3 PageLayout · five pictograms · collapse, reopen and reload",
+                  flush=True)
+        finally:
+            context.close()
+
+
+def verify(work, installed_extension=False):
     catalog = bpm.studio_catalogue()
     controls = [c for c in catalog["components"] if c["insertable"]]
     routes = Counter(c["mode"] for c in controls)
@@ -157,6 +263,9 @@ def verify(work):
     html.write_bytes(bpm.studio_export(plan))
     errors = []
     with sync_playwright() as pw:
+        if installed_extension:
+            extension_evidence = Path(os.getenv("MODULAR_MV3_PROOFS", work)).resolve()
+            verify_installed_page_layout(pw, extension_evidence)
         # Bound renderer lifetime on small CI machines. Keep the error list
         # across processes and preserve each scenario's session.
         def start_browser():
@@ -275,5 +384,8 @@ def verify_server(browser, work, plan, missing, errors):
 
 
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--installed-extension", action="store_true")
+    args = parser.parse_args()
     with tempfile.TemporaryDirectory() as tmp:
-        verify(Path(os.getenv("MODULAR_PROOFS", tmp)).resolve())
+        verify(Path(os.getenv("MODULAR_PROOFS", tmp)).resolve(), args.installed_extension)
