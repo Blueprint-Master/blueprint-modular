@@ -172,7 +172,7 @@ export function Metric({
     if (!currency || currency === "") return `${sign}${fmt}`;
     return `${sign}${fmt} ${sym}`;
   };
-  const displayNumber = (n: number) => valueDecimals == null && context
+  const displayNumber = (n: number) => valueDecimals == null && (context || trajectory)
     ? n.toLocaleString(locale, { maximumSignificantDigits: 17, useGrouping: valueGrouping })
     : formatWithLocale(n, valueDecimals ?? 0);
   const available = Array.isArray(value) ? Number.isFinite(numericValue)

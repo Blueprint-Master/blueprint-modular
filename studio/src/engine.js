@@ -12,15 +12,16 @@ export const metricDirections = Object.freeze({
   lower_is_better: "Une valeur plus basse est préférable",
 });
 export const metricHint =
-  "direction = none (sans jugement), higher_is_better ou lower_is_better. Pour comparer, préciser title, value, reference et unit. Vérifier la même unité et la même période. Comparaison stricte sans marge.";
+  "Valeur décimale ou relevés « millisecondes Unix | nombre décimal », un par ligne. direction = none (sans jugement), higher_is_better ou lower_is_better. Pour comparer, préciser title, value, reference et unit. Vérifier la même unité et la même période. Comparaison stricte sans marge.";
 export function metricProblem(x) {
   // Existing projects did not store a direction. Do not infer one from the label.
   if (Object.hasOwn(x, "direction") &&
       (typeof x.direction !== "string" || !Object.hasOwn(metricDirections, x.direction)))
     return "Choisir un sens de comparaison valide.";
   if (!x.title.trim() || !x.unit.trim()) return "Titre et unité requis.";
-  if (![x.value, x.reference].every(s => Number.isFinite(number(s))))
-    return "Valeur et repère décimaux requis.";
+  if (metricValue(x.value) === null)
+    return "Valeur décimale ou relevés datés valides, sans dates en double.";
+  if (!Number.isFinite(number(x.reference))) return "Repère décimal requis.";
   return "";
 }
 export const targets = {
@@ -438,6 +439,24 @@ export function number(s) {
   return value;
 }
 
+export function metricValue(text) {
+  const scalar = number(text);
+  if (Number.isFinite(scalar)) return scalar;
+  if (typeof text !== "string" || !text.includes("|")) return null;
+  const seen = new Set();
+  const points = [];
+  for (const row of rows(text)) {
+    const [timestamp, decimal] = row;
+    if (row.length !== 2 || !/^-?\d+$/.test(timestamp)) return null;
+    const t = Number(timestamp), v = number(decimal);
+    if (!Number.isSafeInteger(t) || Math.abs(t) > 8640000000000000 ||
+        !Number.isFinite(v) || seen.has(t)) return null;
+    seen.add(t);
+    points.push({ t, v });
+  }
+  return points;
+}
+
 export function numericProblem(x, r) {
   if (["lineChart", "barChart", "metrics"].includes(x.type)) {
     const grouped = x.type === "metrics";
@@ -694,7 +713,7 @@ export function auditProduct(p) {
         (r.length < 2 || r.some((l) => l.length !== r[0].length))
       )
         err("En-têtes et lignes de même largeur requis");
-      if (!fault && (
+      if (!fault && x.type !== "metric" && (
         ("value" in x && !Number.isFinite(number(x.value))) ||
         ("reference" in x && !Number.isFinite(number(x.reference)))
       ))
