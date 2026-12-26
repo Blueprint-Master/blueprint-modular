@@ -149,3 +149,9 @@ Quand les libellés concordent, transmettre le repère au Core qui interprète l
 Conserver le champ historique `reference` comme maximum de la barre. Un objectif métier demande un champ distinct `comparisonTarget`, un sens explicite et des bases concordantes. Conserver la valeur actuelle et le maximum quand la comparaison s’abstient. Un objectif fini positif ou nul peut dépasser la borne de visualisation. Les données de la barre ont leur validation propre et leurs erreurs bloquent l’export.
 
 L’essai de référence utilise la progression 36,25 sur une échelle 0–50, avec un objectif de 80. Le test vérifie que changer uniquement le maximum déplace le remplissage sans changer le verdict métier. Les variantes sont synthétiques. Les libellés de base renseignés n’attestent ni la source ni la qualité. Le calcul du verdict reste au Core.
+
+## 26 décembre 2026 · Lot 116 · Garder le relevé lorsque son objectif manque
+
+L’objectif d’un nouvel indicateur commence vide. Le relevé validé reste exportable en l’absence de repère décimal. Si le plan demande une comparaison, Studio présente l’abstention et son motif, et `check_screen` rend `{ status: "abstain", reason: "reference" }`. Un objectif non numérique reste dans le projet pour correction. Les projets historiques avec un repère valide conservent leurs données et leur branche de comparaison. Un relevé invalide bloque toujours le plan et l’export.
+
+Le protocole figé couvre les quatre cibles, le relevé seul, les objectifs absents, invalides et valides et les métadonnées divergentes. Les épreuves sont synthétiques et vérifient le comportement observable de Studio et du MCP.

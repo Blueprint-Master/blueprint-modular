@@ -31,8 +31,8 @@ for (const input of [
   });
 }
 
-test("asks for the comparison fields explicitly when using a series", () => {
-  for (const key of ["value", "reference", "title", "unit"]) {
+test("asks for the observation fields explicitly when comparing a series", () => {
+  for (const key of ["value", "title", "unit"]) {
     const incomplete = { ...fields };
     delete incomplete[key];
     assert.throws(() => check(plan("app", incomplete)));
