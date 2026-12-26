@@ -32,3 +32,16 @@ export function observationValue(text) {
   }
   return points;
 }
+
+export function civilChartRows(rows) {
+  const seen = new Set();
+  for (const [date] of rows) {
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || date.startsWith("0000") || seen.has(date))
+      return null;
+    const time = Date.parse(date);
+    if (!Number.isFinite(time) || new Date(time).toISOString().slice(0, 10) !== date)
+      return null;
+    seen.add(date);
+  }
+  return [...rows].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
+}

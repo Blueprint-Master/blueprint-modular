@@ -72,7 +72,8 @@ export function check(data) {
         sampleOnly: b.sampleOnly,
         review: item.review,
         defaults: Object.keys(b.fields).filter(
-          (k) => !Object.hasOwn(data.components[i].fields || {}, k),
+          (k) => !(b.type === "lineChart" && k === "axis") &&
+            !Object.hasOwn(data.components[i].fields || {}, k),
         ),
         limits: item.constraints || undefined,
       };

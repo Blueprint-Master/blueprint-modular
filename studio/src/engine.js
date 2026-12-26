@@ -4,7 +4,7 @@ import {
   foregroundOn,
 } from "@blueprint-modular/core/foundations";
 import { contrast } from "./model.js";
-import { number, observationValue, rows } from "./observations.js";
+import { civilChartRows, number, observationValue, rows } from "./observations.js";
 export { number, observationValue as metricValue, rows };
 import fonts from "./fonts.json" with { type: "json" };
 export const families = [...Object.keys(fonts), "Georgia", "Système"];
@@ -13,6 +13,12 @@ export const metricDirections = Object.freeze({
   higher_is_better: "Une valeur plus élevée est préférable",
   lower_is_better: "Une valeur plus basse est préférable",
 });
+export const lineChartAxes = Object.freeze({
+  legacy: "Libellés existants",
+  date: "Dates civiles (AAAA-MM-JJ)",
+});
+export const lineChartHint =
+  "axe legacy : Libellé | Nombre décimal, ordre de saisie. axe date : AAAA-MM-JJ | Nombre décimal, dates valides et uniques, tracé dans l’ordre chronologique. Les jours sont espacés selon leur écart.";
 export const metricHint =
   "Valeur décimale ou relevés « millisecondes Unix | nombre décimal », un par ligne. direction = none (sans jugement), higher_is_better ou lower_is_better. Pour comparer, préciser title, value, reference et unit. Vérifier la même unité et la même période. Comparaison stricte sans marge.";
 export function metricProblem(x) {
@@ -248,7 +254,7 @@ export const kit = {
     4,
     { lines: "Livrés | 146 | lots\nEn attente | 18 | lots" },
   ],
-  lineChart: ["Courbe", 4, data],
+  lineChart: ["Courbe", 4, { ...data, axis: "legacy" }],
   barChart: ["Histogramme", 4, data],
   table: [
     "Tableau triable",
@@ -435,6 +441,8 @@ export function numericProblem(x, r) {
     if (i !== -1)
       return "Ligne " + (i + 1) + " · Libellé | Nombre décimal" +
         (grouped ? " | Unité facultative" : " (deux colonnes)");
+    if (x.type === "lineChart" && x.axis === "date" && civilChartRows(r) === null)
+      return "Dates civiles valides et distinctes au format AAAA-MM-JJ.";
   }
   if (["progress", "quantityStepper", "range"].includes(x.type)) {
     const v = number(x.value);
@@ -521,9 +529,12 @@ export function validate(p) {
         need(str(x.state) && Object.hasOwn(syncStates, x.state), syncHint);
       if (x.type === "metric" && Object.hasOwn(x, "direction"))
         need(str(x.direction) && Object.hasOwn(metricDirections, x.direction), metricHint);
+      if (x.type === "lineChart" && Object.hasOwn(x, "axis"))
+        need(str(x.axis) && Object.hasOwn(lineChartAxes, x.axis), lineChartHint);
       for (const prop of Object.keys(kit[x.type][2])) {
         if (x.type === "syncStatus" && prop === "state") continue;
         if (x.type === "metric" && prop === "direction") continue;
+        if (x.type === "lineChart" && prop === "axis") continue;
         need(
           str(
             x[prop],
@@ -625,6 +636,7 @@ export function auditProduct(p) {
       for (const k of Object.keys(kit[x.type][2]))
         if (
           !(x.type === "syncStatus" && k === "state") &&
+          !(x.type === "lineChart" && k === "axis") &&
           x.type !== "metric" &&
           !x[k].trim() &&
           !["over", "to", "image", "alt", "lines", "zone"].includes(k) &&

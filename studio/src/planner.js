@@ -9,6 +9,7 @@ import {
   targets,
   auditProduct,
   metricHint,
+  lineChartHint,
 } from "./engine.js";
 import { portableKit, syncHint } from "./portableKit.js";
 import { essentials } from "./essentials.js";
@@ -57,6 +58,7 @@ function binding(name) {
       : {}),
     ...(type === "syncStatus" ? { guidance: syncHint } : {}),
     ...(type === "metric" ? { guidance: metricHint } : {}),
+    ...(type === "lineChart" ? { guidance: lineChartHint } : {}),
     type,
     insertable: true,
     label: kit[type][0],
