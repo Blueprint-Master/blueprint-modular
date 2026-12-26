@@ -19,7 +19,7 @@ export const lineChartAxes = Object.freeze({
 });
 export const lineChartHint =
   "axe legacy : Libellé | Nombre décimal, ordre de saisie. axe date : AAAA-MM-JJ | Nombre décimal, dates valides et uniques, tracé dans l’ordre chronologique. Les jours sont espacés selon leur écart. Comparaison facultative : direction, reference décimale, referenceUnit, observedPeriod et referencePeriod. Un axe catégoriel, un repère invalide ou des bases manquantes ou divergentes entraînent une abstention.";
-const metricDefaults = { title: "Production", value: "123", reference: "100", unit: "kg", direction: "none" };
+const metricDefaults = { title: "Production", value: "123", reference: "", unit: "kg", direction: "none" };
 const lineChartComparisonFields = { direction: "none", reference: "", ...emptyComparisonBasis };
 export const isLineComparisonField = k => Object.hasOwn(lineChartComparisonFields, k);
 export const isProgressComparisonField = k => Object.hasOwn(progressComparisonFields, k);
@@ -39,7 +39,11 @@ function comparisonBasis(x, legacy) {
   if (x.observedPeriod.trim() !== x.referencePeriod.trim()) return { status: "abstain", reason: "period" };
   return { status: "comparable" };
 }
-export const metricComparisonBasis = x => comparisonBasis(x, true);
+export function metricComparisonBasis(x) {
+  if (x.direction && x.direction !== "none" && !Number.isFinite(number(x.reference)))
+    return { status: "abstain", reason: "reference" };
+  return comparisonBasis(x, true);
+}
 export function lineChartComparisonBasis(x) {
   if (!x.direction || x.direction === "none") return { status: "disabled" };
   if (x.axis !== "date") return { status: "abstain", reason: "axis" };
@@ -55,7 +59,7 @@ export const comparisonExplanation = (reason, t) => ({
 })[reason];
 
 export const metricHint =
-  "Valeur décimale ou relevés « millisecondes Unix | nombre décimal », un par ligne. direction = none (sans jugement), higher_is_better ou lower_is_better. Pour comparer, préciser title, value, reference et unit. Pour déclarer les bases, saisir referenceUnit, observedPeriod et referencePeriod : mêmes libellés attendus, sans conversion. Une base partielle ou différente produit une abstention. Sans ces champs, comparaison historique sans contrôle des bases.";
+  "Valeur décimale ou relevés « millisecondes Unix | nombre décimal », un par ligne. direction = none (sans jugement), higher_is_better ou lower_is_better. Avec une direction, fournir explicitement title, value et unit. Un repère décimal reference est nécessaire au jugement. S’il manque ou est invalide, le relevé reste visible sans comparaison. Pour déclarer les bases, saisir referenceUnit, observedPeriod et referencePeriod : mêmes libellés attendus, sans conversion. Une base partielle ou différente produit une abstention. Sans ces champs et avec un repère valide, comparaison historique sans contrôle des bases.";
 export function metricProblem(x) {
   // Existing projects did not store a direction. Do not infer one from the label.
   if (Object.hasOwn(x, "direction") &&
@@ -64,7 +68,6 @@ export function metricProblem(x) {
   if (!x.title.trim() || !x.unit.trim()) return "Titre et unité requis.";
   if (observationValue(x.value) === null)
     return "Valeur décimale ou relevés datés valides, sans dates en double.";
-  if (!Number.isFinite(number(x.reference))) return "Repère décimal requis.";
   return "";
 }
 export const targets = {

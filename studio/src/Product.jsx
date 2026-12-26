@@ -599,18 +599,18 @@ function Piece({ x, p, move, page, t, store, prefs, change, prefsLocked }) {
       const value = metricValue(x.value);
       const locale = p.lang === "en" ? "en-US" : "fr-FR";
       const format = s => number(s).toLocaleString(locale, { maximumSignificantDigits: 17 });
-      const reference = [
+      const reference = Number.isFinite(number(x.reference)) ? [
         t("Repère", "Reference") + " · " + format(x.reference),
         x.referenceUnit?.trim() ?? (basis.status === "abstain" ? "" : x.unit),
-      ].filter(Boolean).join(" ");
+      ].filter(Boolean).join(" ") : "";
       const label = x.title + " · " + x.unit;
       if (basis.status === "disabled" || basis.status === "abstain") {
         return (
-          <div data-judgment="abstain">
+          <div data-judgment={basis.status === "abstain" ? "abstain" : undefined}>
             {bpm.metric({
               label, value: Array.isArray(value) ? value : format(x.value),
               valueLocale: locale, currency: "",
-              subtext: reference + " · " + (comparisonExplanation(basis.reason, t) ?? t("Sans jugement", "No judgment")),
+              subtext: [reference, comparisonExplanation(basis.reason, t) ?? t("Sans jugement", "No judgment")].filter(Boolean).join(" · "),
             })}
           </div>
         );

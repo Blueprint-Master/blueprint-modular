@@ -747,7 +747,7 @@ export function compose({ target, title, components }) {
         Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&
-        ["title", "value", "reference", "unit"].some(k => !fields[k]?.trim()))
+        ["title", "value", "unit"].some(k => !fields[k]?.trim()))
       throw Error(metricHint);
     if (name === "bpm.lineChart" && fields.direction && fields.direction !== "none" &&
         ["axis", "title", "lines", "unit"].some(k => !fields[k]?.trim()))
