@@ -25,7 +25,7 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { Dial, Landscape, parts } from "./Dial.jsx";
-import { rows, number, validUrl, zoneOk, metricProblem, metricComparisonBasis, lineChartComparisonBasis, metricValue, numericProblem } from "./engine.js";
+import { rows, number, validUrl, zoneOk, metricProblem, metricComparisonBasis, comparisonExplanation, lineChartComparisonBasis, metricValue, numericProblem } from "./engine.js";
 import { civilChartRows } from "./observations.js";
 function useTime() {
   const [now, set] = useState(() => new Date());
@@ -228,14 +228,6 @@ function useStore(store, key, type, initial) {
   }
   return [state.value, save, state.issue];
 }
-
-const comparisonExplanation = (reason, t) => ({
-  incomplete: t("Bases de comparaison incomplètes", "Incomplete comparison basis"),
-  unit: t("Unités différentes", "Different units"),
-  period: t("Périodes différentes", "Different periods"),
-  axis: t("Dates civiles requises", "Civil dates required"),
-  reference: t("Repère décimal requis", "A numeric reference is required"),
-})[reason];
 
 function StorageAlert({ issue, t, preferences }) {
   if (!issue) return null;

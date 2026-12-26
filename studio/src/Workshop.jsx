@@ -75,6 +75,7 @@ import {
   comparisonBasisLabels,
   lineChartAxes,
   isLineComparisonField,
+  isProgressComparisonField,
 } from "./engine.js";
 import { syncStates } from "./portableKit.js";
 import { localMedia, mediaTypes, mediaLimit, probeMedia } from "./localMedia.js";
@@ -1198,12 +1199,13 @@ export default function Workshop() {
       {core[x.type] && <code>bpm.{core[x.type]}</code>}
       {forms[x.type] && <p>{forms[x.type]}</p>}
       {Object.keys(kit[x.type][2]).map((k) =>
-        ["metric", "lineChart"].includes(x.type) && k === "direction" ? (
+        ["metric", "lineChart", "ui_progress"].includes(x.type) && k === "direction" ? (
           select("Sens de comparaison", metricDirections, x.direction ?? "none", v => modify(k, v))
         ) : ((x.type === "metric" && Object.hasOwn(comparisonBasisLabels, k)) ||
-              (x.type === "lineChart" && isLineComparisonField(k))) ? (
+              (x.type === "lineChart" && isLineComparisonField(k)) ||
+              (x.type === "ui_progress" && isProgressComparisonField(k))) ? (
           x.direction && x.direction !== "none" &&
-          field(comparisonBasisLabels[k] || labels[k], x[k] ?? "", v => modify(k, v), 2000)
+          field(comparisonBasisLabels[k] || (k === "comparisonTarget" ? "Objectif de comparaison" : labels[k]), x[k] ?? "", v => modify(k, v), 2000)
         ) : x.type === "lineChart" && k === "axis" ? (
           select("Axe horizontal", lineChartAxes, x.axis ?? "legacy", v => modify(k, v))
         ) : x.type === "syncStatus" && k === "state" ? (
@@ -1240,7 +1242,7 @@ export default function Workshop() {
           </label>
         ) : (
           field(
-            essentials[x.type]?.labels[k] || labels[k],
+            x.type === "ui_progress" && k === "reference" ? "Maximum de la barre" : essentials[x.type]?.labels[k] || labels[k],
             x[k],
             (v) => modify(k, v),
             k === "lines" ? 30000 : 2000,

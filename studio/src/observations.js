@@ -45,3 +45,11 @@ export function civilChartRows(rows) {
   }
   return [...rows].sort(([a], [b]) => a < b ? -1 : a > b ? 1 : 0);
 }
+
+export const comparisonBasisLabels = Object.freeze({
+  referenceUnit: "Unité du repère",
+  observedPeriod: "Période du relevé",
+  referencePeriod: "Période du repère",
+});
+export const emptyComparisonBasis = Object.fromEntries(Object.keys(comparisonBasisLabels).map(k => [k, ""]));
+export const progressComparisonFields = { direction: "none", comparisonTarget: "", unit: "", ...emptyComparisonBasis };

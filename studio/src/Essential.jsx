@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { bpm, BpmI18nProvider } from "@blueprint-modular/core/essentials";
 import { essentials, problem } from "./essentials.js";
-import { number, rows } from "./engine.js";
+import { comparisonExplanation, number, progressComparisonBasis, rows } from "./engine.js";
 import { observationValue } from "./observations.js";
 // A change of rows remounts this local preview, so old selections never
 // acquire a different meaning. IDs keep long names clear of the SVG edges.
@@ -1566,8 +1566,22 @@ export function Essential({ x, p, t }) {
           value: state ?? options[0],
           name: "choice-" + x.id,
         });
-      case "progress":
-        return bpm.progress({ value: observationValue(x.value), max: m, label, showValue: true });
+      case "progress": {
+        const basis = progressComparisonBasis(x);
+        const context = basis.status === "comparable"
+          ? { reference: number(x.comparisonTarget), direction: x.direction, neutralBand: 0 }
+          : undefined;
+        const bar = bpm.progress({ value: observationValue(x.value), max: m, label, showValue: true, context });
+        if (basis.status === "disabled") return bar;
+        return (
+          <div data-judgment={basis.status === "abstain" ? "abstain" : undefined}>
+            {bar}
+            {basis.status === "abstain"
+              ? <p role="status">{t("Comparaison indisponible", "Comparison unavailable")} · {basis.reason === "reference" ? t("Objectif décimal positif ou nul requis", "A non-negative numeric target is required") : comparisonExplanation(basis.reason, t)}</p>
+              : <p>{t("Objectif", "Target")} · {x.comparisonTarget} {x.referenceUnit.trim()}</p>}
+          </div>
+        );
+      }
       case "progressRing":
         return wrap(
           <div className="gauge">
