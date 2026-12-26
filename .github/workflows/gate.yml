@@ -73,7 +73,7 @@ jobs:
           MODULAR_MV3_PROOFS: ${{ runner.temp }}/modular-mv3-proof
         run: |
           python -m playwright install --with-deps chromium --no-shell
-          MODULAR_TEST_CHROMIUM="$(command -v google-chrome)" python -I scripts/verify-studio-wheel.py --installed-extension
+          MODULAR_TEST_CHROMIUM="$(command -v google-chrome)" xvfb-run -a python -I scripts/verify-studio-wheel.py --installed-extension --native-popup
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
