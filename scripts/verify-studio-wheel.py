@@ -149,7 +149,7 @@ def verify_installed_page_layout(pw, work):
 
     with tempfile.TemporaryDirectory(prefix="bpm-page-layout-profile-") as profile:
         context = pw.chromium.launch_persistent_context(
-            profile, channel="chromium", executable_path=os.getenv("MODULAR_TEST_CHROMIUM"),
+            profile, channel="chromium", executable_path=os.getenv("MODULAR_TEST_MV3_CHROMIUM"),
             args=[f"--disable-extensions-except={unpacked}", f"--load-extension={unpacked}"],
             viewport={"width": 390, "height": 844}, offline=True,
         )
