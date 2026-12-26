@@ -102,15 +102,17 @@ export function LineChart(p: LineChartProps) {
   if (invalid || (context && !data.length)) return <div role="status" data-judgment="abstain">{locale === "en" ? "Series unavailable" : "Série indisponible"}</div>;
   if (!data.length) return <div className={"bpm-line-chart w-full max-w-full " + className} style={{ aspectRatio: `${width}/${height}`, maxWidth: width, background: "var(--bpm-bg-secondary)", borderRadius: "var(--bpm-radius)" }} />;
   const stroke = judgment ? judgmentColor(judgment) : color;
+  const label = judgment ? judgmentLabel(judgment, { locale }) : undefined;
+  const abstained = judgment?.level.status === "abstain";
   return (
-    <div className="w-full max-w-full overflow-hidden" style={{ aspectRatio: `${width}/${height}` }}>
+    <div className="w-full max-w-full overflow-hidden" style={{ aspectRatio: abstained ? undefined : `${width}/${height}` }}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className={"bpm-line-chart " + className}
         style={{ width: "100%", height: "auto", overflow: "visible" }}
         preserveAspectRatio="xMidYMid meet"
         role={judgment ? "img" : undefined}
-        aria-label={judgment ? judgmentLabel(judgment, {locale}) : undefined}
+        aria-label={label}
         data-judgment={judgment ? judgment.level.status : undefined}
       >
         {geom.refY != null && (
@@ -127,6 +129,13 @@ export function LineChart(p: LineChartProps) {
         )}
         <path d={geom.path} fill="none" stroke={stroke} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
       </svg>
+      {abstained && (
+        <p aria-hidden="true" style={{
+          color: "var(--bpm-text-secondary, currentColor)", fontSize: "0.875rem", margin: "0.25rem 0 0",
+        }}>
+          {label}
+        </p>
+      )}
     </div>
   );
 }
