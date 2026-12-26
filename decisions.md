@@ -167,3 +167,9 @@ Le mode `--release` reste explicite et absent de la CI. Cette correction ne publ
 L’export extension fixe sa popup à 370 px maximum. Dans une fenêtre large, l’ancienne règle en `vw` portait le titre à 73,6 px et coupait les deux mots de « Coordonnées équatoriales ». Dimensionner le titre par la largeur du conteneur extension avec `cqi`, tout en gardant les bornes en `em` qui respectent la taille de texte choisie. Le manifeste v3 et la largeur du ZIP restent inchangés.
 
 La recette compare les exports produits depuis deux builds à partir du même plan, à 320, 390, 768 et 1440 px, pour les quatre formats en ZIP et HTML autonome. Elle contrôle la géométrie des titres, l’absence de mots coupés dans l’extension et la sélection clavier du point SkyMap. Les trois autres formats conservent leurs mesures sur ce plan. Le test Chromium 141 porte sur les fichiers extraits et autonomes. Le navigateur sans interface ne fournit pas de page de gestion des extensions et la popup installée reste à qualifier.
+
+## Lot 102 · 26 décembre 2026 · Qualifier le document de popup chargé comme extension
+
+La recette précédente ouvrait les fichiers exportés. Ajouter un scénario qui charge le ZIP généré par la wheel installée dans un profil Chromium jetable. Le test exige la présence de l’extension dans le gestionnaire, puis vérifie son identité à l’origine `chrome-extension://`, le manifeste actif, le document déclaré comme popup et son interaction clavier hors ligne. Il couvre la page déclarée comme popup ouverte par son URL. L’ouverture depuis la barre d’outils et un essai sur appareil demandent une vérification distincte.
+
+Le navigateur local complet échoue au démarrage sur la création du socket de son profil. Lancer la qualification sur l’agent CI avec le canal Chromium de Playwright. La préparation du ZIP et le scénario navigateur sont séparés dans le rapport, de sorte qu’un ZIP préparé seul ne passe jamais pour une extension chargée.
