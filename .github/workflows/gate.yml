@@ -69,8 +69,20 @@ jobs:
           MODULAR_TEST_CHROMIUM="$browser" python scripts/verify-skeleton-wheel.py
 
       - name: Render the installed Studio catalogue on all four export targets
+        env:
+          MODULAR_MV3_PROOFS: ${{ runner.temp }}/modular-mv3-proof
         run: |
-          MODULAR_TEST_CHROMIUM="$(command -v google-chrome)" python -I scripts/verify-studio-wheel.py
+          MODULAR_TEST_CHROMIUM="$(command -v google-chrome)" python -I scripts/verify-studio-wheel.py --installed-extension
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: blueprint-modular-installed-pagelayout
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/modular-mv3-proof/page-layout-mv3*.json
+            ${{ runner.temp }}/modular-mv3-proof/page-layout-mv3*.png
+            ${{ runner.temp }}/modular-mv3-proof/page-layout-mv3.html
+            ${{ runner.temp }}/modular-mv3-proof/page-layout-mv3.zip
 
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
