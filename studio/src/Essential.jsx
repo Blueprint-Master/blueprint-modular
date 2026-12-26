@@ -1,4 +1,8 @@
 import React, { useState } from "react";
+import {
+  Archive, ChartNoAxesColumn, ChevronLeft, ChevronRight, Circle, ClipboardCheck,
+  FileText, House, LayoutDashboard, Moon, Settings, Sun, Users,
+} from "lucide-react";
 import { bpm, BpmI18nProvider } from "@blueprint-modular/core/essentials";
 import { essentials, problem } from "./essentials.js";
 import { number, rows } from "./engine.js";
@@ -414,6 +418,26 @@ function LocalPage({ title, content, t }) {
   </section> });
 }
 
+const pageLayoutIcons = new Map([
+  ["assessment", ChartNoAxesColumn],
+  ["chevron_left", ChevronLeft],
+  ["chevron_right", ChevronRight],
+  ["dashboard", LayoutDashboard],
+  ["dark_mode", Moon],
+  ["description", FileText],
+  ["fact_check", ClipboardCheck],
+  ["home", House],
+  ["inventory_2", Archive],
+  ["light_mode", Sun],
+  ["people", Users],
+  ["settings", Settings],
+]);
+
+function renderPageLayoutIcon(name, size) {
+  const Icon = pageLayoutIcons.get(name) ?? Circle;
+  return <Icon size={size} aria-hidden="true" focusable="false" />;
+}
+
 function LocalPageLayout({ title, initial, rows, t }) {
   const [current, navigate] = useState(initial);
   const active = rows.find(([id]) => id === current) ?? rows[0];
@@ -425,6 +449,7 @@ function LocalPageLayout({ title, initial, rows, t }) {
       currentItem: active[0],
       onNavigate: key => rows.some(([id]) => id === key) && navigate(key),
       defaultCollapsed: false,
+      renderIcon: renderPageLayoutIcon,
       children: <section className="local-page-layout-content">
         <h2>{active[1]}</h2>
         <p>{active[3]}</p>

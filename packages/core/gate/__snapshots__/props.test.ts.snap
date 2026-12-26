@@ -951,6 +951,7 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "onNavigate",
     "children",
     "defaultCollapsed",
+    "renderIcon",
     "theme",
     "onThemeChange",
     "brandLogo",

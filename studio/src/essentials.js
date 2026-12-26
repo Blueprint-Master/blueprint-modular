@@ -544,7 +544,7 @@ const list = {
     "Structure d’application locale",
     4,
     { title: "Atelier", body: "overview", lines: "overview | Vue d’ensemble | dashboard | Les repères essentiels de la séance.\nnotes | Notes | description | Les observations restent dans cette vue.\nreview | Relecture | fact_check | Vérifier les éléments avant de continuer." },
-    "Titre, identifiant initial, puis 2 à 8 lignes : identifiant portable unique | libellé | icône Material en snake_case | contenu local. La navigation change seulement le contenu visible ; aucune route, URL, permission ni donnée distante.",
+    "Titre, identifiant initial, puis 2 à 8 lignes : identifiant portable unique | libellé | nom d’icône en snake_case | contenu local. Les noms usuels (dashboard, description, fact_check, home, inventory_2, people, settings, assessment) donnent un pictogramme hors ligne. Les autres noms affichent un cercle. La navigation change seulement le contenu visible ; aucune route, URL, permission ni donnée distante.",
     { title: "Titre", body: "Rubrique initiale", lines: "Rubriques locales" },
   ],
   tour: [
