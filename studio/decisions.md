@@ -143,3 +143,9 @@ Ne déduire aucune conversion, période ou qualité des données. Garder la comp
 Réutiliser le contrôle des libellés de Metric pour une courbe datée. Une comparaison demandée exige un axe civil, un repère décimal, un sens explicite et des unités et périodes concordantes. Conserver les observations et l’ordre de saisie du projet, et trier pour le tracé. Sans comparaison, garder le comportement existant. Un repère inutilisable ou des bases incohérentes laisse le tracé disponible, retire le repère et explique l’abstention. Les dates non valides restent des erreurs de données.
 
 Quand les libellés concordent, transmettre le repère au Core qui interprète la trajectoire. Les déclarations de période et d’unité ne prouvent ni qualité ni provenance. L’axe catégoriel ne fournit pas de chronologie métier. Le test oppose le tracé historique, un jugement numérique sans bases et le contrôle explicite, sur données synthétiques.
+
+## 26 décembre 2026 · Lot 115 · Dissocier l’échelle de progression de l’objectif
+
+Conserver le champ historique `reference` comme maximum de la barre. Un objectif métier demande un champ distinct `comparisonTarget`, un sens explicite et des bases concordantes. Conserver la valeur actuelle et le maximum quand la comparaison s’abstient. Un objectif fini positif ou nul peut dépasser la borne de visualisation. Les données de la barre ont leur validation propre et leurs erreurs bloquent l’export.
+
+L’essai de référence utilise la progression 36,25 sur une échelle 0–50, avec un objectif de 80. Le test vérifie que changer uniquement le maximum déplace le remplissage sans changer le verdict métier. Les variantes sont synthétiques. Les libellés de base renseignés n’attestent ni la source ni la qualité. Le calcul du verdict reste au Core.

@@ -1,6 +1,6 @@
 import { names, version } from "@blueprint-modular/core/selection";
 import { info, plan } from "./planner.js";
-import { comparisonBasisLabels, isLineComparisonField, lineChartComparisonBasis, metricComparisonBasis, targets } from "./engine.js";
+import { comparisonBasisLabels, isLineComparisonField, isProgressComparisonField, lineChartComparisonBasis, metricComparisonBasis, progressComparisonBasis, targets } from "./engine.js";
 import { brief, readPlan } from "./assistant.js";
 
 export const release = Object.freeze({
@@ -76,10 +76,13 @@ export function check(data) {
           comparisonBasis: metricComparisonBasis(blocks[i]),
         } : b.type === "lineChart" ? {
           comparisonBasis: lineChartComparisonBasis(blocks[i]),
+        } : b.type === "ui_progress" ? {
+          comparisonBasis: progressComparisonBasis(blocks[i]),
         } : {}),
         defaults: Object.keys(b.fields).filter(
           (k) => !(b.type === "lineChart" && (k === "axis" || isLineComparisonField(k))) &&
             !(b.type === "metric" && Object.hasOwn(comparisonBasisLabels, k)) &&
+            !(b.type === "ui_progress" && isProgressComparisonField(k)) &&
             !Object.hasOwn(data.components[i].fields || {}, k),
         ),
         limits: item.constraints || undefined,

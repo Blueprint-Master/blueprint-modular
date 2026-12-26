@@ -28,6 +28,15 @@ const metricDefaults = { title: "Production", value: "123", reference: "100", un
 const emptyComparisonBasis = Object.fromEntries(Object.keys(comparisonBasisLabels).map(k => [k, ""]));
 const lineChartComparisonFields = { direction: "none", reference: "", ...emptyComparisonBasis };
 export const isLineComparisonField = k => Object.hasOwn(lineChartComparisonFields, k);
+const progressComparisonFields = { direction: "none", comparisonTarget: "", unit: "", ...emptyComparisonBasis };
+export const isProgressComparisonField = k => Object.hasOwn(progressComparisonFields, k);
+export function progressComparisonBasis(x) {
+  if (!x.direction || x.direction === "none") return { status: "disabled" };
+  const target = number(x.comparisonTarget);
+  if (!Number.isFinite(target) || target < 0) return { status: "abstain", reason: "reference" };
+  if (!x.unit?.trim()) return { status: "abstain", reason: "incomplete" };
+  return comparisonBasis(x, false);
+}
 function comparisonBasis(x, legacy) {
   if (!x.direction || x.direction === "none") return { status: "disabled" };
   const keys = Object.keys(comparisonBasisLabels);
@@ -44,6 +53,14 @@ export function lineChartComparisonBasis(x) {
   if (!Number.isFinite(number(x.reference))) return { status: "abstain", reason: "reference" };
   return comparisonBasis(x, false);
 }
+export const comparisonExplanation = (reason, t) => ({
+  incomplete: t("Bases de comparaison incomplètes", "Incomplete comparison basis"),
+  unit: t("Unités différentes", "Different units"),
+  period: t("Périodes différentes", "Different periods"),
+  axis: t("Dates civiles requises", "Civil dates required"),
+  reference: t("Repère décimal requis", "A numeric reference is required"),
+})[reason];
+
 export const metricHint =
   "Valeur décimale ou relevés « millisecondes Unix | nombre décimal », un par ligne. direction = none (sans jugement), higher_is_better ou lower_is_better. Pour comparer, préciser title, value, reference et unit. Pour déclarer les bases, saisir referenceUnit, observedPeriod et referencePeriod : mêmes libellés attendus, sans conversion. Une base partielle ou différente produit une abstention. Sans ces champs, comparaison historique sans contrôle des bases.";
 export function metricProblem(x) {
@@ -124,6 +141,9 @@ import { addedCore, addedKit, problem } from "./essentials.js";
 export const kit = {
   ...portableKit,
   ...addedKit,
+  ui_progress: [addedKit.ui_progress[0], addedKit.ui_progress[1], {
+    ...addedKit.ui_progress[2], ...progressComparisonFields,
+  }],
   cover: [
     "Bannière",
     1,
@@ -309,7 +329,7 @@ export const id = () => crypto.randomUUID().slice(0, 12);
 export const block = (type, props = {}, key = id()) => ({
   id: key,
   type,
-  ...(type === "metric" ? metricDefaults : type === "lineChart" ? lineChartDefaults : kit[type][2]),
+  ...(type === "metric" ? metricDefaults : type === "lineChart" ? lineChartDefaults : type === "ui_progress" ? addedKit.ui_progress[2] : kit[type][2]),
   ...props,
 });
 export function sample(target = "site", en = false) {
@@ -553,8 +573,8 @@ export function validate(p) {
       // Older v2 projects had no state field. Preserve their bytes on import.
       if (x.type === "syncStatus" && Object.hasOwn(x, "state"))
         need(str(x.state) && Object.hasOwn(syncStates, x.state), syncHint);
-      if (["metric", "lineChart"].includes(x.type) && Object.hasOwn(x, "direction"))
-        need(str(x.direction) && Object.hasOwn(metricDirections, x.direction), x.type === "metric" ? metricHint : lineChartHint);
+      if (["metric", "lineChart", "ui_progress"].includes(x.type) && Object.hasOwn(x, "direction"))
+        need(str(x.direction) && Object.hasOwn(metricDirections, x.direction), "Choisir un sens de comparaison valide.");
       if (x.type === "lineChart" && Object.hasOwn(x, "axis"))
         need(str(x.axis) && Object.hasOwn(lineChartAxes, x.axis), lineChartHint);
       for (const prop of Object.keys(kit[x.type][2])) {
@@ -562,6 +582,7 @@ export function validate(p) {
         if (x.type === "metric" && prop === "direction") continue;
         if (x.type === "metric" && Object.hasOwn(comparisonBasisLabels, prop) && !Object.hasOwn(x, prop)) continue;
         if (x.type === "lineChart" && (prop === "axis" || (isLineComparisonField(prop) && !Object.hasOwn(x, prop)))) continue;
+        if (x.type === "ui_progress" && isProgressComparisonField(prop) && !Object.hasOwn(x, prop)) continue;
         need(
           str(
             x[prop],
@@ -664,6 +685,7 @@ export function auditProduct(p) {
         if (
           !(x.type === "syncStatus" && k === "state") &&
           !(x.type === "lineChart" && (k === "axis" || isLineComparisonField(k))) &&
+          !(x.type === "ui_progress" && isProgressComparisonField(k)) &&
           x.type !== "metric" &&
           !x[k].trim() &&
           !["over", "to", "image", "alt", "lines", "zone"].includes(k) &&
