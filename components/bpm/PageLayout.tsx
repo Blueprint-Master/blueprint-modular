@@ -46,6 +46,8 @@ export interface PageLayoutProps {
   onNavigate: (key: string) => void;
   children: React.ReactNode;
   defaultCollapsed?: boolean;
+  /** Optional local renderer for decorative navigation and menu icons. */
+  renderIcon?: (name: string, size: number) => React.ReactNode;
   /** Thème courant (optionnel). Si fourni avec onThemeChange, affiche le bouton thème en bas de la sidebar (aligné .Maker). */
   theme?: "light" | "dark";
   /** Callback changement de thème (clair ↔ sombre). Affiche le bouton thème en bas si défini. */
@@ -125,6 +127,7 @@ export function PageLayout({
   onNavigate,
   children,
   defaultCollapsed = false,
+  renderIcon,
   theme,
   onThemeChange,
   brandLogo,
@@ -135,6 +138,9 @@ export function PageLayout({
   const [isCollapsed, setIsCollapsed] = useState(defaultCollapsed);
   const [sidebarHovered, setSidebarHovered] = useState(false);
   const showToggle = !isCollapsed || sidebarHovered;
+  const iconFor = (name: string) => renderIcon
+    ? <span aria-hidden style={{ display: "inline-flex", flexShrink: 0 }}>{renderIcon(name, 20)}</span>
+    : <MaterialIcon icon={name} size={20} />;
 
   /* DÉFÉRENCE À LA CHARTE — ces redéfinitions inline écrasaient les jetons de
      la charte (html:root) pour TOUT le sous-arbre du shell : accent #048dc3,
@@ -292,6 +298,7 @@ export function PageLayout({
           <button
             type="button"
             onClick={() => setIsCollapsed((c) => !c)}
+            aria-expanded={!isCollapsed}
             aria-label={isCollapsed ? "Ouvrir le menu" : "Réduire le menu"}
             style={{
               display: "inline-flex",
@@ -317,7 +324,7 @@ export function PageLayout({
               e.currentTarget.style.background = "transparent";
             }}
           >
-            <MaterialIcon icon={isCollapsed ? CHEVRON_RIGHT : CHEVRON_LEFT} size={20} />
+            {iconFor(isCollapsed ? CHEVRON_RIGHT : CHEVRON_LEFT)}
           </button>
         </div>
 
@@ -398,7 +405,7 @@ export function PageLayout({
                     if (!isActive) e.currentTarget.style.background = "transparent";
                   }}
                 >
-                  <MaterialIcon icon={item.icon} size={20} />
+                  {iconFor(item.icon)}
                   <span
                     style={{
                       opacity: isCollapsed ? 0 : 1,
@@ -471,10 +478,7 @@ export function PageLayout({
                 e.currentTarget.style.background = "transparent";
               }}
             >
-              <MaterialIcon
-                icon={theme === "dark" ? ICON_LIGHT : ICON_DARK}
-                size={20}
-              />
+              {iconFor(theme === "dark" ? ICON_LIGHT : ICON_DARK)}
               <span
                 style={{
                   opacity: isCollapsed ? 0 : 1,

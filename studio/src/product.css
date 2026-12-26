@@ -696,6 +696,16 @@ fieldset button {
   min-width: 0;
   max-width: 100%;
 }
+.local-page-layout aside button[aria-expanded] {
+  /* The collapsed menu must stay operable without hover. */
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+.local-page-layout aside button:focus-visible {
+  outline: 2px solid var(--bpm-accent) !important;
+  outline-offset: -2px;
+}
+
 .local-page-layout {
   container: studio-page-layout / inline-size;
   height: 480px;
