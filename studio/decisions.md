@@ -131,3 +131,9 @@ Le protocole de treize cas a été figé au commit `601d25d41a6ecf01865f36484aa3
 Le champ Valeur conserve son contrat textuel et accepte un scalaire ou des lignes « millisecondes Unix | nombre décimal ». Refuser les instants en double, les dates hors domaine et les lignes mal formées. Le champ conserve l’ordre et la précision de la saisie lors de la réouverture. Les points numériques passent au Metric Core déjà chargé par Studio. Core sélectionne l’observation récente et produit le jugement seulement si un repère et un sens ont été fournis.
 
 La dépendance embarquée est reconstruite et verrouillée avec le calcul et l’abstention des lots 107–108. Le dernier point conserve sa précision décimale sans comparaison, sauf si l’appelant a explicitement choisi le nombre de décimales. Le protocole synthétique figé vérifie l’acceptation, la réouverture et le refus. Il ne valide ni une source BEAM, ni un gain d’IA, ni une activation de Maker.
+
+## 26 décembre 2026 · Lot 113 · Bases de comparaison dans Metric
+
+La direction seule ne permet pas de vérifier la comparabilité. Quand le projet renseigne au moins un des trois champs de base, exiger l’unité du repère et les deux périodes pour autoriser un jugement. Vérifier l’égalité exacte des libellés, espaces extérieurs retirés. Une base partielle ou divergente conserve le relevé et le contexte d’affichage, masque le jugement et présente la raison. Le diagnostic de validation Studio expose le même état par composant.
+
+Ne déduire aucune conversion, période ou qualité des données. Garder la comparaison historique lorsque les trois champs sont absents et l’indiquer dans le rendu. Les déclarations sont des entrées au contrôle, sans attestation de provenance. Le protocole est synthétique. Il ne prouve aucun bénéfice génératif ni jugement métier sur des données BEAM.

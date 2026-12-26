@@ -72,6 +72,7 @@ import {
   families,
   metricHint,
   metricDirections,
+  metricBasisLabels,
   lineChartAxes,
 } from "./engine.js";
 import { syncStates } from "./portableKit.js";
@@ -1198,6 +1199,9 @@ export default function Workshop() {
       {Object.keys(kit[x.type][2]).map((k) =>
         x.type === "metric" && k === "direction" ? (
           select("Sens de comparaison", metricDirections, x.direction ?? "none", v => modify(k, v))
+        ) : x.type === "metric" && Object.hasOwn(metricBasisLabels, k) ? (
+          x.direction && x.direction !== "none" &&
+          field(metricBasisLabels[k], x[k] ?? "", v => modify(k, v), 2000)
         ) : x.type === "lineChart" && k === "axis" ? (
           select("Axe horizontal", lineChartAxes, x.axis ?? "legacy", v => modify(k, v))
         ) : x.type === "syncStatus" && k === "state" ? (
