@@ -1732,6 +1732,7 @@ INTERDIT : Carte cliquable : on n'ajoute JAMAIS le curseur seul. Une affordance 
   onNavigate*: (key: string) => void
   children*: React.ReactNode
   defaultCollapsed?: boolean
+  renderIcon?: (name: string, size: number) => React.ReactNode  — Optional local renderer for decorative navigation and menu icons.
   theme?: "light" | "dark"  — Thème courant (optionnel). Si fourni avec onThemeChange, affiche le bouton thème en bas de la sidebar (aligné .Maker).
   onThemeChange?: (theme: "light" | "dark") => void  — Callback changement de thème (clair ↔ sombre). Affiche le bouton thème en bas si défini.
   brandLogo?: React.ReactNode
