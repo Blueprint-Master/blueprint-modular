@@ -6,6 +6,8 @@ import {
   interpret,
   judgmentColor,
   judgmentLabel,
+  lastValue,
+  trajectoryIssue,
   type InterpretContext,
   type TrajectoryPoint,
 } from "./interpret";
@@ -52,7 +54,7 @@ export function Progress({
   if (value === undefined && !context) value = 0;
   const judgment = context ? interpret(value ?? NaN, context) : null;
   const current = Array.isArray(value)
-    ? (judgment ?? interpret(value, {reference: 0, direction:"higher_is_better"})).current
+    ? judgment?.current ?? (trajectoryIssue(value) ? NaN : lastValue(value))
     : value;
   if (current == null || !Number.isFinite(current) || !Number.isFinite(max) || max <= 0 ||
       current < 0 || current > max) {

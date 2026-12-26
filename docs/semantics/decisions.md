@@ -20,6 +20,12 @@ La distribution et les coûts métier ne sont pas connus. Un échantillon ne dé
 
 Une métrique de la wheel passait par un rendu local distinct. Pour les comparaisons demandées, déléguer metric, progress et line_chart au même Core React, projeter les champs nécessaires et rejeter les valeurs non transportables en Python. Ne pas dupliquer de formule. La vérification visuelle a révélé une progression sans barre dans la wheel. Fixer la hauteur du tracé et contrôler sa géométrie. Pour une progression hors domaine, conserver le nom accessible et ne pas annoncer un pourcentage. Ne pas déduire une date d’un libellé ordinal.
 
+## 26 décembre 2026 · Lot 107 · Distinguer une mesure de progression de sa comparaison
+
+La barre affichait encore une valeur scalaire lorsqu’un repère ne pouvait pas lui être comparé. Avec la même valeur reçue sous forme de série, l’interface retirait la mesure et le pourcentage. Valider la forme, les dates et les relevés de la série pour afficher la dernière observation dans son domaine. Faire dépendre la comparaison des contrôles de Core. Sans repère, le chemin d’affichage doit pouvoir sélectionner l’observation sans imposer de calcul de tendance.
+
+Python accepte la même liste de points numériques, projette `t` et `v` sans trier ni recopier les colonnes internes et conserve ses contrôles de transport JSON. Core décide de l’abstention pour une série vide, aux dates dupliquées ou hors domaine. Le protocole synthétique figé vérifie aussi le risque d’une sélection naïve du dernier point sans validation et la conservation d’une comparaison admise. La présentation de l’observation ne prouve ni provenance ni qualité de mesure.
+
 ## D52 · 15 décembre 2026 · Lier les effets à la session active
 
 Revenir à la valeur A après B faisait réapparaître une ancienne confirmation de copie et une réponse déjà révélée. Réinitialiser la session au changement de contenu. Exiger une promesse résolue de l’adaptateur avant confirmation et réserver l’évaluation de la fiche à un geste après révélation. Le test différentiel de ces trois défauts est exploratoire. La doublure vérifie les événements, pas les permissions du système.

@@ -5,7 +5,7 @@ APIs composants (title, button, write, metric, etc.) pour bpm run app.py.
 """
 __version__ = "0.1.57"
 
-from typing import Any, Callable, Optional, TypeVar
+from typing import Any, Callable, Optional, TypeVar, Union
 
 # --- Rendu : nœuds collectés pendant l'exécution du script ---
 _current_nodes: list[dict[str, Any]] = []
@@ -218,15 +218,22 @@ def badge(label: str, *, variant: str = "default") -> None:
 
 
 def progress(
-    value: float,
+    value: Union[float, list[dict[str, float]]],
     max: float = 100,
     *,
     label: Optional[str] = None,
     show_value: bool = False,
     context: Optional[dict] = None,
 ) -> None:
-    """Barre de progression (value sur une échelle 0..max). show_value affiche la valeur."""
-    _node("progress", value=_instrument_number(value), max=_instrument_number(max),
+    """Affiche un nombre ou l'observation courante d'une série {t, v} (t en millisecondes)."""
+    if isinstance(value, list):
+        if not all(isinstance(point, dict) for point in value):
+            raise ValueError("Expected a list of trajectory points")
+        value = [dict(t=_instrument_number(point.get("t")), v=_instrument_number(point.get("v")))
+                 for point in value]
+    else:
+        value = _instrument_number(value)
+    _node("progress", value=value, max=_instrument_number(max),
           label=label, showValue=show_value, **_comparison(context))
 
 
