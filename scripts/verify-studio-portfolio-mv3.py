@@ -173,12 +173,18 @@ def rendered_phrase(screenshot, phrase, until):
     raise AssertionError(f"Fixture text did not appear in {screenshot.name}")
 
 
+def navigate_with_keyboard(url):
+    run(["xdotool", "key", "ctrl+l"], check=True, timeout=5)
+    run(["xdotool", "type", "--clearmodifiers", url], check=True, timeout=6)
+    run(["xdotool", "key", "Return"], check=True, timeout=5)
+
+
 def verify_open_pdf(executable, location, pdf_path, unpacked, output):
     # The PDF viewer is a separate Chromium target. Use the actual window
     # rather than attaching Playwright to the viewer process.
     for name, url in [
         ("direct", (unpacked / pdf_path).as_uri()),
-        ("extension", "chrome://extensions/"),
+        ("extension", "about:blank"),
     ]:
         print(f"Native Chromium window: {name}", flush=True)
         with TemporaryDirectory(prefix="studio-pdf-") as profile:
@@ -200,10 +206,9 @@ def verify_open_pdf(executable, location, pdf_path, unpacked, output):
                     run(["xdotool", "windowfocus", window], check=True, timeout=5)
                     if name == "extension":
                         # Allow the unpacked extension to register before navigating.
-                        rendered_phrase(output / "pdf-extension-loaded.png", TITLE.lower(), monotonic() + 16)
-                        run(["xdotool", "key", "ctrl+l"], check=True, timeout=5)
-                        run(["xdotool", "type", "--clearmodifiers", location], check=True, timeout=6)
-                        run(["xdotool", "key", "Return"], check=True, timeout=5)
+                        navigate_with_keyboard("chrome://extensions/")
+                        rendered_phrase(output / "pdf-extension-loaded.png", "local de recette", monotonic() + 16)
+                        navigate_with_keyboard(location)
                         position = rendered_phrase(output / "pdf-control.png", "pdf local", monotonic() + 14)
                         run(["xdotool", "mousemove", *position, "click", "1"], check=True, timeout=5)
                     rendered_phrase(output / f"pdf-{name}.png", "blueprint modular", monotonic() + 18)
