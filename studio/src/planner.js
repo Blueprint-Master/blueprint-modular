@@ -662,7 +662,7 @@ const mapCapabilities = "openstreetmap|osm|tuile\\w*|tiles?|trafic|traffic|temps
 const chatCapabilities = "en direct|live|conseiller|humain|human|ollama|localhost|modele|model|api|serveur|server|sync\\w*|synchron\\w*|compte|account|historique|gener\\w*|inference";
 
 const routeServices =
-  "(?:itineraire|trajet) routier\\w*|road routing|trafic (?:en direct|en temps reel)|" +
+  "(?:itineraire|trajet|service) routier\\w*|road routing|trafic (?:en direct|en temps reel)|" +
   "(?:live|real[ -]?time) traffic|routier\\w*|routag\\w*|road|routing|" +
   "optimis\\w*|optimiz\\w*|trafic|traffic|navigation|temps reel|real[ -]?time|en direct|live";
 
