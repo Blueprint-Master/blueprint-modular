@@ -95,6 +95,10 @@ def exercise_document(page, output, screenshot):
     return {"initial": initial, "reordered": reordered}
 
 
+def assert_popup_fits(result):
+    assert 0 < result["viewportWidth"] and result["scrollWidth"] <= result["viewportWidth"], result
+
+
 def exercise_popup(page, location, output):
     views = "chrome.extension.getViews({type: 'popup'})"
     document = f"{views}[0].document"
@@ -110,11 +114,13 @@ def exercise_popup(page, location, output):
     assert page.evaluate(f"() => {document} !== document")
     initial = page.evaluate(measure)
     assert_route(initial, BEFORE, "5.49")
+    assert_popup_fits(initial)
     page.evaluate(f"""() => {document}
         .querySelector('button[aria-label="Descendre"]').click()""")
     page.wait_for_function(f"() => ({SNAPSHOT})({document}).distance === '3.77'")
     reordered = page.evaluate(measure)
     assert_route(reordered, AFTER, "3.77")
+    assert_popup_fits(reordered)
     # Chrome animates the popup surface independently of its document.
     page.evaluate(f"() => new Promise(resolve => {views}[0].setTimeout(resolve, 300))")
     run(["import", "-window", "root", str(output / "popup-order.png")], check=True, timeout=8)
@@ -129,11 +135,14 @@ def exercise_popup(page, location, output):
                 box.top >= 0 && box.bottom <= view.document.documentElement.clientHeight;
         }});
     }}""")
+    after_scroll = page.evaluate(measure)
+    assert_route(after_scroll, AFTER, "3.77")
+    assert_popup_fits(after_scroll)
     run(["import", "-window", "root", str(output / "popup-native.png")], check=True, timeout=8)
     page.evaluate(f"() => {views}[0].close()")
     page.wait_for_function(f"() => {views}.length === 0")
     return {"separateDocument": True, "initial": initial, "reordered": reordered,
-            "allMarkersInViewportAfterScroll": True, "closed": True}
+            "afterScroll": after_scroll, "allMarkersInViewportAfterScroll": True, "closed": True}
 
 
 def verify(output, document_only):
