@@ -7,12 +7,13 @@ import io
 import json
 import os
 from pathlib import Path, PurePosixPath
+from subprocess import DEVNULL, Popen, TimeoutExpired, check_output, run
 from tempfile import TemporaryDirectory
-from time import monotonic
+from time import monotonic, sleep
 from zipfile import ZipFile
 
 import bpm
-from playwright.sync_api import Error as PlaywrightError, TimeoutError as PlaywrightTimeoutError, expect, sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, expect, sync_playwright
 
 
 TITLE = "Atelier local de recette"
@@ -154,50 +155,61 @@ def verify_popup(page, location, pdf_path):
     return {**result, "closed": True}
 
 
-def reader_page_count(page):
-    # The PDF UI can be in a separate Chromium frame.
-    until = monotonic() + 14
+def rendered_phrase(screenshot, until):
     while monotonic() < until:
-        for frame in page.frames:
-            try:
-                viewer = frame.locator("pdf-viewer")
-                if not viewer.count():
-                    continue
-                handle = frame.wait_for_function(
-                    """() => {
-                        const viewer = document.querySelector('pdf-viewer');
-                        return viewer?.loadProgress_ === 100 && !viewer.showErrorDialog &&
-                            viewer.docLength_ > 0 && viewer.docLength_;
-                    }""",
-                    timeout=1000,
-                )
-                return handle.json_value()
-            except PlaywrightError:
-                continue  # The native viewer may replace a provisional frame.
-        page.wait_for_timeout(100)
-    raise AssertionError(f"Native PDF reader did not load a page: {page.url!r}, {[frame.url for frame in page.frames]!r}")
+        run(["import", "-window", "root", str(screenshot)], check=True, timeout=5)
+        text = check_output(["tesseract", str(screenshot), "stdout", "--psm", "11"],
+                            text=True, timeout=8, stderr=DEVNULL)
+        if "blueprint modular" in " ".join(text.lower().split()):
+            return
+        sleep(0.35)
+    raise AssertionError(f"Fixture text did not appear in {screenshot.name}")
 
 
-def verify_open_pdf(context, page, location, pdf_path, unpacked, output):
-    # The simple reference opens the identical file directly in the same browser.
-    print("Opening the reference file in the Chromium PDF reader.", flush=True)
-    reference = context.new_page()
-    reference.set_default_timeout(12000)
-    reference.goto((unpacked / pdf_path).as_uri(), wait_until="commit")
-    assert reader_page_count(reference) == 1
-    reference.screenshot(path=output / "pdf-direct.png", timeout=10000)
-    reference.close()
-
-    print("Opening the packaged PDF from the extension control.", flush=True)
-    with context.expect_page(timeout=12000) as opened:
-        page.locator(LINK).click()
-    reader = opened.value
-    reader.set_default_timeout(12000)
-    reader.wait_for_url(location.rsplit("/", 1)[0] + "/" + pdf_path, wait_until="commit")
-    assert reader_page_count(reader) == 1
-    reader.screenshot(path=output / "pdf-extension.png", timeout=10000)
-    reader.close()
-    return {"directFilePages": 1, "openedFromExtensionPages": 1}
+def verify_open_pdf(executable, location, pdf_path, unpacked, output):
+    # The PDF viewer is a separate Chromium target. Use the actual window
+    # rather than attaching Playwright to the viewer process.
+    for name, url in [
+        ("direct", (unpacked / pdf_path).as_uri()),
+        ("extension", location),
+    ]:
+        print(f"Native Chromium window: {name}", flush=True)
+        with TemporaryDirectory(prefix="studio-pdf-") as profile:
+            log = output / f"pdf-{name}.log"
+            with log.open("wb") as stream, Popen([
+                executable, f"--user-data-dir={profile}", "--no-first-run",
+                "--no-default-browser-check", "--disable-search-engine-choice-screen",
+                "--disable-background-networking", "--no-proxy-server",
+                "--host-resolver-rules=MAP * ~NOTFOUND",
+                f"--disable-extensions-except={unpacked}", f"--load-extension={unpacked}",
+                "--window-position=0,0", "--window-size=970,670", url,
+            ], stdout=stream, stderr=stream) as browser:
+                try:
+                    window = check_output([
+                        "xdotool", "search", "--sync", "--onlyvisible", "--class", "chromium",
+                    ], text=True, timeout=12).splitlines()[-1]
+                    run(["xdotool", "windowfocus", window], check=True, timeout=5)
+                    if name == "extension":
+                        # The standalone sample has one first focusable control,
+                        # the local PDF link. Its heading must be visible first.
+                        started = monotonic() + 10
+                        while monotonic() < started:
+                            title = check_output(["xdotool", "getwindowname", window], text=True, timeout=3)
+                            if TITLE in title:
+                                break
+                            sleep(0.25)
+                        else:
+                            raise AssertionError(f"Extension page did not open: {title}")
+                        run(["xdotool", "key", "Tab", "Return"], check=True, timeout=5)
+                    rendered_phrase(output / f"pdf-{name}.png", monotonic() + 14)
+                finally:
+                    browser.terminate()
+                    try:
+                        browser.wait(timeout=5)
+                    except TimeoutExpired:
+                        browser.kill()
+                        browser.wait(timeout=5)
+    return {"directFileFixtureTextVisible": True, "extensionFixtureTextVisible": True}
 
 
 def verify(output, document_only):
@@ -240,7 +252,6 @@ def verify(output, document_only):
                 assert not runtime_manifest.get("permissions") and not runtime_manifest.get("host_permissions")
                 print("Checking the native popup before reading the PDF.", flush=True)
                 popup = verify_popup(page, location, pdf_path)
-                pdf_reader = verify_open_pdf(context, page, location, pdf_path, unpacked, output)
             page.reload()
             expect(page.locator(CHAT).get_by_text(ANSWER, exact=True)).to_have_count(0)
             expect(page.locator(CHAT).get_by_text(ABSTENTION, exact=True)).to_have_count(0)
@@ -252,12 +263,15 @@ def verify(output, document_only):
                 "knownAnswer": True, "unknownAbstention": True, "reloadReset": True,
                 "httpRequests": 0, "nativePopup": popup, "nativePdf": pdf_reader,
             }
-            (output / "result.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
-            print(json.dumps(record, ensure_ascii=False))
         finally:
             owner.close()
             if not document_only:
                 profile.cleanup()
+        if not document_only:
+            pdf_reader = verify_open_pdf(pw.chromium.executable_path, location, pdf_path, unpacked, output)
+            record["nativePdf"] = pdf_reader
+        (output / "result.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
+        print(json.dumps(record, ensure_ascii=False))
 
 
 if __name__ == "__main__":
