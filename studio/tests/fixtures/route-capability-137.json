@@ -1,0 +1,71 @@
+{
+  "description": "Frozen synthetic operational regression for routePlanner. No private requests or coordinates. These cases measure the plan and public bridge, not navigation, actual rendering, or an AI model.",
+  "targets": [
+    "site",
+    "app",
+    "desktop",
+    "extension"
+  ],
+  "cases": [
+    [
+      "component",
+      "bpm.routePlanner",
+      "ready"
+    ],
+    [
+      "orthodromic-stops",
+      "bpm.routePlanner distance orthodromique entre des arrêts fournis",
+      "ready"
+    ],
+    [
+      "great-circle-local",
+      "bpm.routePlanner great circle distance between supplied stops without network",
+      "ready"
+    ],
+    [
+      "orthodromic-itinerary",
+      "bpm.routePlanner itinéraire orthodromique sans trafic ni navigation",
+      "ready"
+    ],
+    [
+      "withheld-traffic-before",
+      "bpm.routePlanner trafic en direct puis distance orthodromique sans réseau",
+      "withheld"
+    ],
+    [
+      "withheld-traffic-after",
+      "bpm.routePlanner distance orthodromique sans réseau mais afficher le trafic",
+      "withheld"
+    ],
+    [
+      "withheld-road-after",
+      "bpm.routePlanner trajet orthodromique sans trafic avec itinéraire routier",
+      "withheld"
+    ],
+    [
+      "withheld-repeat",
+      "bpm.routePlanner itinéraire orthodromique sans navigation mais ajouter la navigation",
+      "withheld"
+    ],
+    [
+      "withheld-english",
+      "bpm.routePlanner great-circle distance without traffic but road routing",
+      "withheld"
+    ],
+    [
+      "withheld-ambiguous",
+      "bpm.routePlanner itinéraire routier ou trajet orthodromique sans réseau",
+      "withheld"
+    ],
+    [
+      "withheld-unqualified",
+      "bpm.routePlanner calculer un itinéraire",
+      "withheld"
+    ],
+    [
+      "withheld-routed-only",
+      "bpm.routePlanner itinéraire routier",
+      "withheld"
+    ]
+  ]
+}
