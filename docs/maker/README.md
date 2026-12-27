@@ -45,6 +45,8 @@ Utiliser le `package.json` émis pour l’application. Si sa livraison ne compre
 node scripts/maker/verify-installed-runtime.mjs "$application" "$core_dist_sha256"
 ```
 
+Le champ `npmLockfile` identifie le verrou contrôlé. Dans la racine de l’application, `npm-shrinkwrap.json` prime sur `package-lock.json`, selon la [règle de npm](https://docs.npmjs.com/cli/v11/configuring-npm/npm-shrinkwrap-json/). Une erreur dans le verrou prioritaire interrompt la qualification.
+
 Le rapport contrôle les versions locales de Core, React, React DOM, Next et TypeScript face au manifeste et au verrou. Il vérifie d’où React DOM charge React et scheduler. La résolution hors de l’installation de l’application et deux installations de React sont des erreurs. Pour une comparaison à verrou constant, remplacer uniquement les fichiers du paquet Core dans une copie isolée et exécuter le contrôle avec l’empreinte du candidat. Le candidat doit avoir la version attendue par le manifeste.
 
 Les manifestes capturés pour deux cas Maker indiquent React et React DOM 19.0.1, TypeScript 5.7.3 et Next 15.5.9. La version utilisée pour développer Maker peut différer. Le rapport identifie un environnement de recette et les deux fichiers Core du contrat. Pour qualifier une application, il faut aussi compiler ses sources, vérifier son rendu et conserver les résultats associés.

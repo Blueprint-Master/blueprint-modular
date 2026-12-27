@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
-import { readFileSync, realpathSync } from "node:fs";
+import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { createRequire } from "node:module";
 import { join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
@@ -17,7 +17,10 @@ export function verifyInstalledRuntime(directory, expectedCoreDist) {
   const modules = join(root, "node_modules");
   const manifestPath = join(root, "package.json");
   const manifest = readJson(manifestPath);
-  const lock = readJson(join(root, "package-lock.json"));
+  const npmLockfile = existsSync(join(root, "npm-shrinkwrap.json"))
+    ? "npm-shrinkwrap.json"
+    : "package-lock.json";
+  const lock = readJson(join(root, npmLockfile));
   const fromApp = createRequire(manifestPath);
   const versions = {};
 
@@ -61,7 +64,7 @@ export function verifyInstalledRuntime(directory, expectedCoreDist) {
     .update(readFileSync(join(dist, "style.css")))
     .digest("hex");
   assert.equal(digest, expectedCoreDist, "Core dist bytes differ from the expected build");
-  return { versions, coreDistSha256: digest };
+  return { versions, coreDistSha256: digest, npmLockfile };
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {

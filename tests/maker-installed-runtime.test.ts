@@ -1,3 +1,4 @@
+import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -33,8 +34,8 @@ describe("installed runtime of the generated application", () => {
     write(join(root, "index.js"), "");
   }
 
-  function writeLock(packages: Record<string, { version: string }>) {
-    write(join(app, "package-lock.json"), JSON.stringify({
+  function writeLock(packages: Record<string, { version: string }>, filename = "package-lock.json") {
+    write(join(app, filename), JSON.stringify({
       packages: { "": { dependencies }, ...packages },
     }));
   }
@@ -57,8 +58,54 @@ describe("installed runtime of the generated application", () => {
   afterEach(() => rmSync(scratch, { recursive: true, force: true }));
 
   it("reports the versions resolved inside the generated app and the Core digest", () => {
-    expect(verifyInstalledRuntime(app, digest)).toEqual({ versions: locked, coreDistSha256: digest });
+    expect(verifyInstalledRuntime(app, digest)).toEqual({
+      versions: locked, coreDistSha256: digest, npmLockfile: "package-lock.json",
+    });
   });
+
+  it("accepts a generated install with only npm-shrinkwrap.json", () => {
+    rmSync(join(app, "package-lock.json"));
+    writeLock(lockEntries, "npm-shrinkwrap.json");
+    expect(verifyInstalledRuntime(app, digest).npmLockfile).toBe("npm-shrinkwrap.json");
+  });
+
+  it("checks the preferred lock when both lockfiles exist", () => {
+    write(join(app, "package-lock.json"), "{");
+    writeLock(lockEntries, "npm-shrinkwrap.json");
+    expect(verifyInstalledRuntime(app, digest).npmLockfile).toBe("npm-shrinkwrap.json");
+  });
+
+  it("rejects a preferred lock whose React version differs from the installed package", () => {
+    writeLock({
+      ...lockEntries,
+      "node_modules/react": { version: "19.3.1" },
+    }, "npm-shrinkwrap.json");
+    expect(() => verifyInstalledRuntime(app, digest)).toThrow("react installed version differs from the lock");
+  });
+
+  it("requires a lockfile from the generated installation", () => {
+    rmSync(join(app, "package-lock.json"));
+    expect(() => verifyInstalledRuntime(app, digest)).toThrow("ENOENT");
+  });
+
+  it("observes the same priority in an offline npm ci", () => {
+    const probe = join(scratch, "npm-probe");
+    const manifest = { name: "lock-precedence", version: "1.0.0" };
+    write(join(probe, "package.json"), JSON.stringify(manifest));
+    write(join(probe, "package-lock.json"), "{");
+    write(join(probe, "npm-shrinkwrap.json"), JSON.stringify({
+      ...manifest, lockfileVersion: 3, packages: { "": manifest },
+    }));
+    const install = () => spawnSync("npm", [
+      "ci", "--offline", "--ignore-scripts", "--no-audit", "--no-fund",
+    ], { cwd: probe, encoding: "utf8", shell: process.platform === "win32", timeout: 10_000 });
+    const preferred = install();
+    expect(preferred.status, preferred.stderr).toBe(0);
+    rmSync(join(probe, "npm-shrinkwrap.json"));
+    const remaining = install();
+    expect(remaining.error).toBeUndefined();
+    expect(remaining.status).not.toBe(0);
+  }, 25_000);
 
   it("rejects a root React declaration that differs from the lock", () => {
     write(join(app, "package.json"), JSON.stringify({ dependencies: { ...dependencies, react: "19.3.1" } }));
