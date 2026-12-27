@@ -4,6 +4,7 @@ from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
+import re
 from pathlib import Path
 from threading import Thread
 from urllib.parse import urlencode, urlsplit
@@ -108,6 +109,34 @@ def read_api_cases(payload, contract):
     return cases
 
 
+def read_dashboard_cases(page, payload, contract):
+    assert isinstance(payload, dict), "Expected a JSON object from the dashboard route"
+    api_cases = []
+    for key, wanted in contract["expected"].items():
+        observed = payload.get(key)
+        numeric = type(observed) in {int, float} and type(wanted) in {int, float}
+        scalar = observed is None or type(observed) in {int, float}
+        matches = scalar and (numeric or observed is None and wanted is None) and observed == wanted
+        api_cases.append({"key": key, "expected": wanted, "present": key in payload,
+                          "actual": observed if scalar else None, "passed": key in payload and matches})
+
+    values = {}
+    for label, card in contract["cards"].items():
+        metric = page.locator(".bpm-metric").filter(has=page.get_by_text(label, exact=True))
+        value = metric.locator(":scope > .font-bold")
+        expect(value).to_be_visible()
+        # A numeric companion card settles before reading the null placeholders.
+        if type(payload.get(card["key"])) in {int, float}:
+            expect(value).to_contain_text(re.compile(r"\d"))
+        values[label] = value
+    cards = []
+    for label, value in values.items():
+        wanted = contract["cards"][label]["value"]
+        actual = text(value.inner_text())
+        cards.append({"row": label, "expected": wanted, "actual": actual, "passed": wanted == actual})
+    return cards, api_cases
+
+
 def check_authenticated(browser, url, base, recipe, width, evidence):
     with browser.new_context(viewport={"width": width, "height": 900}) as context:
         page = context.new_page()
@@ -150,7 +179,14 @@ def check_authenticated(browser, url, base, recipe, width, evidence):
           return {status: response.status, signedIn: Boolean(body.user)};
         }""")
         assert session == {"status": 200, "signedIn": True}, ("No authenticated session", session)
-        cases = read_cases(page, recipe)
+        cases = read_cases(page, recipe) if "dashboard" not in recipe else []
+        dashboard_checks = []
+        if "dashboard" in recipe:
+            if not responses:
+                page.wait_for_event("response", predicate=lambda response: response.url == endpoint
+                                    and response.request.method == "GET")
+            assert len(responses) == 1, "Expected a single dashboard GET"
+            cases, dashboard_checks = read_dashboard_cases(page, responses[0].json(), recipe["dashboard"])
         requests = [response.status for response in responses]
         assert not errors and requests and all(status == 200 for status in requests), (errors, requests)
         assert not [entry for entry in blocked if entry[1] == destination.netloc], blocked
@@ -159,6 +195,8 @@ def check_authenticated(browser, url, base, recipe, width, evidence):
         report = {"width": width, "anonymousStatus": anonymous, "loginStatus": result.value.status,
                 "sessionStatus": session["status"], "readStatuses": requests,
                 "blockedExternalRequests": len(blocked), "cases": cases}
+        if "dashboard" in recipe:
+            report["apiCases"] = dashboard_checks
         if "api" in recipe:
             report["apiCases"] = [dict(case, response=index)
                                   for index, response in enumerate(responses, 1)
@@ -176,8 +214,19 @@ def main():
     args = parser.parse_args()
     recipe = json.loads(args.fixture.read_text())
     assert recipe["endpoint"].startswith("/") and not recipe["endpoint"].startswith("//")
-    assert recipe["expected"] and recipe["rowColumn"] != recipe["valueColumn"]
-    assert all(text(key) == key and text(value) == value for key, value in recipe["expected"].items())
+    if "dashboard" in recipe:
+        contract = recipe["dashboard"]
+        if not args.authenticated or "api" in recipe:
+            parser.error("Dashboard checks require --authenticated and a dashboard-only recipe")
+        scalars = contract["expected"]
+        if (not scalars or not contract["cards"]
+                or any(value is not None and type(value) not in {int, float} for value in scalars.values())
+                or any(card["key"] not in scalars or not isinstance(card["value"], str)
+                       for card in contract["cards"].values())):
+            parser.error("Provide numeric or null expectations and card labels bound to known JSON keys")
+    else:
+        assert recipe["expected"] and recipe["rowColumn"] != recipe["valueColumn"]
+        assert all(text(key) == key and text(value) == value for key, value in recipe["expected"].items())
     if "api" in recipe:
         contract = recipe["api"]
         if not args.authenticated:
