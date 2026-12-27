@@ -42,8 +42,20 @@ class VerifyMakerG5Archive(unittest.TestCase):
             self.assertEqual(code, 0)
             self.assertTrue(report["matches"])
             self.assertEqual(report["archiveEntries"], 2)
+            self.assertEqual(report["npmLockfiles"], [])
             archive_digests.add(report["archiveSha256"])
         self.assertEqual(len(archive_digests), 2)
+
+    def test_reports_root_npm_lockfiles_even_when_the_contents_differ(self):
+        with ZipFile(self.archive, "w") as archive:
+            for name, body in self.expected.items():
+                archive.writestr(name, body)
+            for name in ("package-lock.json", "npm-shrinkwrap.json", "app/package-lock.json"):
+                archive.writestr(name, "{}")
+        code, report = self.verify()
+        self.assertEqual(code, 1)
+        self.assertEqual(report["npmLockfiles"], ["npm-shrinkwrap.json", "package-lock.json"])
+        self.assertIn("app/package-lock.json", report["extra"])
 
     def test_reports_missing_extra_and_changed_in_one_result(self):
         with ZipFile(self.archive, "w") as archive:

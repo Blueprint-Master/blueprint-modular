@@ -83,6 +83,9 @@ def compare(archive_path, reference_path):
         "archiveSha256": archive_sha256,
         "referenceEntries": len(reference),
         "archiveEntries": len(actual),
+        "npmLockfiles": [
+            name for name in ("npm-shrinkwrap.json", "package-lock.json") if name in actual
+        ],
         "missing": missing,
         "extra": extra,
         "changed": changed,

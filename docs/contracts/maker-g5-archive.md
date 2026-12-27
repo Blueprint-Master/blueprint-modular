@@ -14,6 +14,11 @@ fichiers absents, supplémentaires ou modifiés. Le code de sortie est
 entrées illisibles ou ambiguës. Les dates, l’ordre et la compression
 du ZIP peuvent varier entre deux générations.
 
+Le champ `npmLockfiles` liste les fichiers de verrouillage npm présents
+à la racine du ZIP. Une liste vide signifie que l’archive ne fournit ni
+`npm-shrinkwrap.json` ni `package-lock.json`. La présence d’un fichier
+n’atteste ni sa validité ni les dépendances effectivement installées.
+
 Pour la recette d’installation, extraire le ZIP vérifié dans un
 environnement isolé. Conserver et utiliser le verrou fourni par le
 générateur s’il figure dans le ZIP. Si la recette doit en résoudre un,
