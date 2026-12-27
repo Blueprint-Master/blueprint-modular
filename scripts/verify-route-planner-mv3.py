@@ -5,6 +5,7 @@ from hashlib import sha256
 import json
 import os
 from pathlib import Path, PurePosixPath
+from subprocess import run
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
@@ -34,21 +35,21 @@ AFTER = ["Arrêt B", "Arrêt A", "Arrêt C"]
 
 # Run the same measurement in the extension tab and the popup document.
 SNAPSHOT = """doc => {
-    const labels = [...doc.querySelectorAll('li > button[aria-label="Descendre"]')]
-        .map(button => button.parentElement.children[1].textContent);
+    const moves = [...doc.querySelectorAll('li > button[aria-label="Descendre"]')];
+    const labels = moves.map(button => button.parentElement.children[1].textContent);
+    const controls = moves[0]?.closest("ul")?.parentElement?.getBoundingClientRect();
     const map = doc.querySelector(".leaflet-container");
     const icons = [...(map?.querySelectorAll(".leaflet-marker-icon") ?? [])];
     const box = map?.getBoundingClientRect();
     const visible = icons.filter(icon => {
-        const {left, top, width, height} = icon.getBoundingClientRect();
-        const x = left + width / 2;
-        const y = top + height / 2;
-        return width > 0 && height > 0 && x >= box.left && x <= box.right &&
-            y >= box.top && y <= box.bottom;
+        const marker = icon.getBoundingClientRect();
+        return marker.width > 0 && marker.height > 0 && marker.left >= box.left &&
+            marker.right <= box.right && marker.top >= box.top && marker.bottom <= box.bottom;
     }).length;
     const distance = doc.body.innerText.match(/Distance \\(orthodromique\\) :\\s*([0-9.]+) km/)?.[1];
     return {labels, markers: icons.length, visible, distance,
-        mapWidth: box?.width ?? 0, viewportWidth: doc.documentElement.clientWidth,
+        mapWidth: box?.width ?? 0, mapBelowControls: !!box && !!controls && box.top >= controls.bottom,
+        viewportWidth: doc.documentElement.clientWidth,
         scrollWidth: doc.documentElement.scrollWidth};
 }"""
 
@@ -81,7 +82,7 @@ def assert_route(result, labels, distance):
     assert result["markers"] == result["visible"] == 3 and result["mapWidth"] > 0, result
 
 
-def exercise_document(page, output):
+def exercise_document(page, output, screenshot):
     page.get_by_text("5.49 km", exact=True).wait_for()
     page.wait_for_function(f"() => ({SNAPSHOT})(document).visible === 3")
     initial = page.evaluate(f"() => ({SNAPSHOT})(document)")
@@ -90,11 +91,11 @@ def exercise_document(page, output):
     page.get_by_text("3.77 km", exact=True).wait_for()
     reordered = page.evaluate(f"() => ({SNAPSHOT})(document)")
     assert_route(reordered, AFTER, "3.77")
-    page.screenshot(path=output / "document.png", full_page=True, animations="disabled")
+    page.screenshot(path=output / screenshot, full_page=True, animations="disabled")
     return {"initial": initial, "reordered": reordered}
 
 
-def exercise_popup(page, location):
+def exercise_popup(page, location, output):
     views = "chrome.extension.getViews({type: 'popup'})"
     document = f"{views}[0].document"
     measure = f"() => ({SNAPSHOT})({document})"
@@ -114,6 +115,7 @@ def exercise_popup(page, location):
     page.wait_for_function(f"() => ({SNAPSHOT})({document}).distance === '3.77'")
     reordered = page.evaluate(measure)
     assert_route(reordered, AFTER, "3.77")
+    run(["import", "-window", "root", str(output / "popup-native.png")], check=True, timeout=8)
     page.evaluate(f"() => {views}[0].close()")
     page.wait_for_function(f"() => {views}.length === 0")
     return {"separateDocument": True, "initial": initial, "reordered": reordered, "closed": True}
@@ -124,7 +126,8 @@ def verify(output, document_only):
     errors, http_requests = [], []
     with TemporaryDirectory(prefix="studio-route-mv3-") as profile, sync_playwright() as runtime:
         if document_only:
-            owner = runtime.chromium.launch(executable_path=os.getenv("MODULAR_TEST_CHROMIUM"))
+            executable = os.getenv("MODULAR_TEST_CHROMIUM")
+            owner = runtime.chromium.launch(executable_path=executable, channel=None if executable else "chromium")
             context = owner.new_context(offline=True, viewport={"width": 390, "height": 844})
         else:
             owner = context = runtime.chromium.launch_persistent_context(
@@ -146,7 +149,18 @@ def verify(output, document_only):
             context.on("request", lambda r: http_requests.append(r.url) if r.url.startswith(("http://", "https://")) else None)
             page.on("pageerror", lambda error: errors.append(str(error)))
             page.goto(location)
-            document = exercise_document(page, output)
+            document = exercise_document(page, output, "document.png")
+            width_checks = {}
+            if document_only:
+                for width in (245, 280, 320, 390, 600, 1440):
+                    page.set_viewport_size({"width": width, "height": 844})
+                    page.reload()
+                    sample = exercise_document(page, output, f"document-{width}.png")
+                    for result in sample.values():
+                        assert result["scrollWidth"] <= result["viewportWidth"], result
+                        assert result["mapWidth"] >= 175, result
+                        assert result["mapBelowControls"] == (width <= 390), result
+                    width_checks[str(width)] = sample
             popup = None
             if not document_only:
                 assert page.evaluate("chrome.runtime.id") == extension_id
@@ -157,7 +171,7 @@ def verify(output, document_only):
                 assert not any(installed_manifest.get(key) for key in (
                     "permissions", "host_permissions", "web_accessible_resources"
                 )), installed_manifest
-                popup = exercise_popup(page, location)
+                popup = exercise_popup(page, location, output)
             page.reload()
             page.get_by_text("5.49 km", exact=True).wait_for()
             page.wait_for_function(f"() => ({SNAPSHOT})(document).visible === 3")
@@ -167,7 +181,8 @@ def verify(output, document_only):
                 "wheel": bpm.__version__, "archiveSha256": sha256(package.read_bytes()).hexdigest(),
                 "browser": page.evaluate("navigator.userAgent"), "manifest": manifest,
                 "mode": "offline HTML" if document_only else "installed MV3",
-                "document": document, "popup": popup, "originalOrderAfterReload": True,
+                "document": document, "widthChecks": width_checks, "popup": popup,
+                "originalOrderAfterReload": True,
                 "httpRequestsObserved": len(http_requests), "documentErrors": len(errors),
             }
             (output / "result.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")

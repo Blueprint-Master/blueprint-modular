@@ -142,8 +142,8 @@ export function RoutePlanner({
     <div
       className={className}
       style={{
-        display: "grid",
-        gridTemplateColumns: "minmax(220px, 1fr) 2fr",
+        display: "flex",
+        flexWrap: "wrap",
         gap: 16,
         alignItems: "stretch",
       }}
@@ -154,6 +154,8 @@ export function RoutePlanner({
           borderRadius: "var(--bpm-radius)",
           background: "var(--bpm-surface)",
           padding: 12,
+          flex: "1 1 220px",
+          minWidth: 0,
           display: "flex",
           flexDirection: "column",
           gap: 8,
@@ -203,7 +205,7 @@ export function RoutePlanner({
               >
                 {i + 1}
               </span>
-              <span style={{ flex: 1 }}>{s.label ?? s.id}</span>
+              <span style={{ flex: 1, minWidth: 0, overflowWrap: "anywhere" }}>{s.label ?? s.id}</span>
               <button
                 type="button"
                 aria-label="Monter"
@@ -242,19 +244,21 @@ export function RoutePlanner({
           ))}
         </ul>
       </div>
-      <MapView
-        center={center}
-        zoom={12}
-        height={mapHeight}
-        markers={markers}
-        polylines={polyline}
-        polylineColor="var(--bpm-accent)"
-        baseLayer={baseLayer}
-        projection="geographic"
-        renderLayers={baseLayer ? undefined : ({ rl, L }) => (
-          <LocalRouteViewport useMap={rl.useMap} leaflet={L} coordinates={localCoordinates} />
-        )}
-      />
+      <div style={{ flex: "2 1 220px", minWidth: 0 }}>
+        <MapView
+          center={center}
+          zoom={12}
+          height={mapHeight}
+          markers={markers}
+          polylines={polyline}
+          polylineColor="var(--bpm-accent)"
+          baseLayer={baseLayer}
+          projection="geographic"
+          renderLayers={baseLayer ? undefined : ({ rl, L }) => (
+            <LocalRouteViewport useMap={rl.useMap} leaflet={L} coordinates={localCoordinates} />
+          )}
+        />
+      </div>
     </div>
   );
 }
