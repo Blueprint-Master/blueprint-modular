@@ -179,7 +179,7 @@ def metric(
     else:
         props["value"] = _metric_scalar(value)
         props["delta"] = _metric_scalar(delta)
-        if props["value"] is None:
+        if props["value"] is None or (isinstance(value, str) and value.strip() == "—"):
             props.update(value="—", delta=None, unavailable="value")
         elif delta is not None and props["delta"] is None and not isinstance(delta, str):
             props["unavailable"] = "delta"

@@ -172,8 +172,10 @@ export function Metric({
   const displayNumber = (n: number) => valueDecimals == null && context
     ? n.toLocaleString(locale, { maximumSignificantDigits: 17, useGrouping: valueGrouping })
     : formatWithLocale(n, valueDecimals ?? 0);
+  const textValue = typeof value === "string" ? value.trim() : null;
+  // Maker uses the em dash to represent an absent observation.
   const available = Array.isArray(value) ? Number.isFinite(numericValue)
-    : typeof value === "string" ? value.trim().length > 0 : Number.isFinite(value);
+    : textValue === null ? Number.isFinite(value) : textValue !== "" && textValue !== "—";
   // A separate variation must not contradict a refused comparison.
   const delta = available && judgment?.level.status !== "abstain" ? suppliedDelta : null;
   const displayValue = !available ? "—" : Array.isArray(value)

@@ -9,7 +9,7 @@ function render(value: MetricProps["value"], context?: MetricProps["context"]) {
 
 it("never displays a variation on a missing or ambiguous observation", () => {
   const values: MetricProps["value"][] = [
-    NaN, Infinity, -Infinity, " ", [], [{ t: new Date(NaN), v: 841 }],
+    NaN, Infinity, -Infinity, " ", "—", " — ", [], [{ t: new Date(NaN), v: 841 }],
     [{ t: 1, v: 842 }, { t: new Date(1), v: 843 }],
     [{ t: 8640000000000001, v: 844 }], [{ t: 1, v: NaN }],
   ];
@@ -28,7 +28,7 @@ it("does not contradict an abstention with an independent delta", () => {
 
 it("keeps supplied variations for valid cards and uses the latest timestamp", () => {
   const series = [{ t: new Date(2), v: 72 }, { t: 1, v: 73 }];
-  for (const value of [0, "3 heures", 3.5, series]) expect(render(value)).toContain("▲");
+  for (const value of [0, "3 heures", "-", "–", 3.5, series]) expect(render(value)).toContain("▲");
   expect(render(series)).toContain(">72<");
   expect(series[0].v).toBe(72);
 });
