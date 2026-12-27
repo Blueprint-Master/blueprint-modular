@@ -791,13 +791,21 @@ export default function Workshop() {
   useLayoutEffect(() => {
     pictureVersion.current++;
   }, [all, page, x]);
+  const projectImportVersion = useRef(0);
+  useLayoutEffect(() => {
+    // A project selection belongs to this dialog and collection.
+    projectImportVersion.current++;
+  }, [modal, all]);
   async function read(f, kind) {
     if (!f) return;
+    const projectVersion = kind === "project" ? ++projectImportVersion.current : null;
     const version = (kind === "picture" || kind === "media") ? ++pictureVersion.current : null;
     try {
       if (kind === "project") {
         if (f.size > 8000000) throw Error("Fichier trop lourd.");
-        const parsed = JSON.parse(await f.text());
+        const contents = await f.text();
+        if (projectVersion !== projectImportVersion.current) return;
+        const parsed = JSON.parse(contents);
         if (Array.isArray(parsed)) {
           const { copies, projects } = mergeProjectBackup(all, parsed, validate, id);
           setAll(projects);
@@ -868,6 +876,7 @@ export default function Workshop() {
         }
       }
     } catch (e) {
+      if (projectVersion !== null && projectVersion !== projectImportVersion.current) return;
       if (version !== null && version !== pictureVersion.current) return;
       info("Import refusé · " + e.message);
     }
@@ -1779,7 +1788,11 @@ export default function Workshop() {
             type="file"
             accept=".json"
             ref={file}
-            onChange={(e) => read(e.target.files[0], "project")}
+            onChange={(e) => {
+              const selectedFile = e.currentTarget.files[0];
+              e.currentTarget.value = "";
+              read(selectedFile, "project");
+            }}
           />
         </Dialog>
       )}
