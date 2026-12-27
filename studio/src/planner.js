@@ -668,7 +668,7 @@ const routeServices =
   "(?:live|real[ -]?time) traffic|routier\\w*|routag\\w*|road|routing|" +
   "optimis\\w*|optimiz\\w*|trafic|traffic|navigation|temps reel|real[ -]?time|en direct|live";
 
-const straightLineRoute = /\b(?:orthodromique|great[ -]?circle|(?:itineraire|trajet|distance|route|path)\s+(?:a vol d['’]oiseau|as the crow flies))\b/;
+const straightLineRoute = /\b(?:itineraire|trajet|distance|route|path)\s+(?:a vol d['’]oiseau|as the crow flies)\b/g;
 
 function requestsCapability(words, capabilities, otherExclusions) {
   const term = `(?:${capabilities}|${otherExclusions})\\b`;
@@ -699,8 +699,9 @@ export function plan(intents, target) {
       (top?.name === "bpm.mapLayerControl" && /\bitineraire\b/.test(words)) ||
       (top?.name === "bpm.locationField" && /\b(gps|geolocal\w*|arriere-plan|background|suiv\w*|track\w*)\b/.test(words)) ||
       (top?.name === "bpm.routePlanner" && requestsCapability(
-        words,
-        straightLineRoute.test(words)
+        // A qualified local phrase does not also qualify a separate route request.
+        words.replace(straightLineRoute, "."),
+        /\b(orthodromique|great[ -]?circle)\b/.test(words)
           ? routeServices
           : `${routeServices}|route|itineraire`,
         "reseau|network",
