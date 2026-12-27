@@ -10,7 +10,7 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 import bpm
-from playwright.sync_api import expect, sync_playwright
+from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, expect, sync_playwright
 
 
 TITLE = "Atelier local de recette"
@@ -76,6 +76,24 @@ def verify_popup(page, location):
         }""",
         arg={"url": location, "map": MAP, "pdf": PDF, "chat": CHAT},
     )
+    # Chromium sizes the toolbar popup after the React document mounts.
+    # Require the content to fit its scrollable viewport after the layout settles.
+    try:
+        page.wait_for_function(
+            """async () => {
+                const [view] = chrome.extension.getViews({type: 'popup'});
+                await view.document.fonts.ready;
+                const root = view.document.documentElement;
+                const width = root.clientWidth;
+                await new Promise(resolve => view.requestAnimationFrame(
+                    () => view.requestAnimationFrame(resolve),
+                ));
+                return width === root.clientWidth && width > 0 && root.scrollWidth <= width;
+            }""",
+            timeout=5000,
+        )
+    except PlaywrightTimeoutError:
+        pass  # The geometry below reports the measured viewport and overflow.
     result = page.evaluate(
         """({chat, pdf, answer, abstention}) => {
             const views = chrome.extension.getViews({type: 'popup'});
@@ -85,7 +103,9 @@ def verify_popup(page, location):
             const text = doc.querySelector(chat).textContent;
             return {
                 views: views.length, separateDocument: doc !== document,
-                width: view.innerWidth, scrollWidth: doc.documentElement.scrollWidth,
+                width: view.innerWidth, clientWidth: doc.documentElement.clientWidth,
+                scrollWidth: doc.documentElement.scrollWidth,
+                bodyWidth: doc.body.getBoundingClientRect().width,
                 localPdf: frame.getAttribute('src').startsWith('data:application/pdf;base64,'),
                 sandbox: frame.getAttribute('sandbox'),
                 startsWithNoReplies: !text.includes(answer) && !text.includes(abstention),
@@ -94,7 +114,8 @@ def verify_popup(page, location):
         {"chat": CHAT, "pdf": PDF, "answer": ANSWER, "abstention": ABSTENTION},
     )
     assert result["views"] == 1 and result["separateDocument"], result
-    assert 0 < result["width"] <= 800 and result["scrollWidth"] <= result["width"], result
+    assert 0 < result["clientWidth"] <= result["width"] <= 800, result
+    assert result["scrollWidth"] <= result["clientWidth"], result
     assert result["localPdf"] and result["sandbox"] == "" and result["startsWithNoReplies"], result
     page.evaluate("() => chrome.extension.getViews({type: 'popup'})[0].close()")
     page.wait_for_function("chrome.extension.getViews({type: 'popup'}).length === 0")

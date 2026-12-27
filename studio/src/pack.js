@@ -39,7 +39,7 @@ export function produce(p, format, assets) {
     sheet(p) +
     "\n" +
     assets.css +
-    (ext ? "\nbody{width:370px;max-width:100vw}" : "");
+    (ext ? "\nbody{width:370px;max-width:100%}" : "");
   const markup =
     '<!doctype html><html lang="' +
     p.lang +
