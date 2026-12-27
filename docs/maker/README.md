@@ -66,3 +66,15 @@ bpm.data_explorer(rows, page_size=1, exportable=True)
 En mode analytique, essayer `0`, `12,5` puis `0:13`. Les valeurs texte sont comparées à l'identique. Les colonnes de date attendent AAAA-MM-JJ et les énumérations une liste enumValues. Le mode classique accepte text, number, date et badge. Déclarer explicitement les colonnes pour limiter les champs transmis au navigateur. Les options de la méthode Python couvrent un sous-ensemble des capacités React.
 
 Les tests Chromium portent sur quatre largeurs de fenêtre. La démonstration Lisbonne utilise des valeurs fictives, simule un refus de copie et fonctionne hors ligne. Les tests de la wheel utilisent un serveur local. Aucun test matériel, service distant ou déploiement n'est inclus.
+
+
+## Vérifier les valeurs calculées dans un tableau
+
+Le vérificateur de navigateur sert un HTML autonome sur une boucle locale et fournit les lignes de recette à l’URL indiquée dans la fixture. La fixture fixe le titre des colonnes et le texte attendu de chaque cellule avant le test. Le rapport compare les lignes par libellé à 390 et 1440 px. Un zéro et une cellule indisponible sont contrôlés séparément. Utiliser une fixture dont les libellés de ligne sont uniques. Le script exige une réponse HTTP réussie de la source de recette et bloque les requêtes vers l’extérieur.
+
+```bash
+MODULAR_TEST_CHROMIUM=/chemin/vers/chromium python3 -I scripts/maker/verify-table-cells.py \
+  scripts/maker/fixtures/calculated-table.html scripts/maker/fixtures/calculated-table.json
+```
+
+Le témoin fourni vérifie la recette elle-même. Pour vérifier une vue issue d’un ZIP Maker, monter la vue et le paquet Core réellement installé dans un HTML de recette et fournir des données isolées à sa route de lecture. La preuve porte alors sur les données attendues et les cellules effectivement rendues. Les contrôles de génération, d’authentification, de base et de déploiement ont leur propre recette.

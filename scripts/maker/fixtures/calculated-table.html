@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8">
+<title>Contrôle de valeurs de tableau</title>
+<table>
+  <thead><tr><th>Entrée</th><th>Valeur calculée</th></tr></thead>
+  <tbody></tbody>
+</table>
+<script>
+  (async () => {
+    const response = await fetch("/fixture");
+    for (const { label, value } of await response.json()) {
+      const row = document.querySelector("tbody").insertRow();
+      row.insertCell().textContent = label;
+      row.insertCell().textContent = value === null ? "—" : String(value);
+    }
+  })();
+</script>
+</html>
