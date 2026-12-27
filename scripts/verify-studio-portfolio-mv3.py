@@ -178,7 +178,7 @@ def verify_open_pdf(executable, location, pdf_path, unpacked, output):
     # rather than attaching Playwright to the viewer process.
     for name, url in [
         ("direct", (unpacked / pdf_path).as_uri()),
-        ("extension", location),
+        ("extension", "chrome://extensions/"),
     ]:
         print(f"Native Chromium window: {name}", flush=True)
         with TemporaryDirectory(prefix="studio-pdf-") as profile:
@@ -199,6 +199,11 @@ def verify_open_pdf(executable, location, pdf_path, unpacked, output):
                     ], text=True, timeout=12).splitlines()[-1]
                     run(["xdotool", "windowfocus", window], check=True, timeout=5)
                     if name == "extension":
+                        # Allow the unpacked extension to register before navigating.
+                        rendered_phrase(output / "pdf-extension-loaded.png", TITLE.lower(), monotonic() + 16)
+                        run(["xdotool", "key", "ctrl+l"], check=True, timeout=5)
+                        run(["xdotool", "type", "--clearmodifiers", location], check=True, timeout=6)
+                        run(["xdotool", "key", "Return"], check=True, timeout=5)
                         position = rendered_phrase(output / "pdf-control.png", "pdf local", monotonic() + 14)
                         run(["xdotool", "mousemove", *position, "click", "1"], check=True, timeout=5)
                     rendered_phrase(output / f"pdf-{name}.png", "blueprint modular", monotonic() + 18)
