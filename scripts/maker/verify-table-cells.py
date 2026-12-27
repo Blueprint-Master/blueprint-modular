@@ -54,15 +54,15 @@ def check_table(browser, url, base, recipe, width, evidence):
         page.goto(url)
         table = page.get_by_role("table")
         expect(table).to_be_visible()
+        expected = recipe["expected"]
+        rows = table.locator("tbody tr")
+        expect(rows).to_have_count(len(expected))
         headers = [text(value) for value in table.get_by_role("columnheader").all_inner_texts()]
         indexes = []
         for header in (recipe["rowColumn"], recipe["valueColumn"]):
             assert headers.count(header) == 1, (header, headers)
             indexes.append(headers.index(header))
         label_index, value_index = indexes
-        expected = recipe["expected"]
-        rows = table.locator("tbody tr")
-        expect(rows).to_have_count(len(expected))
         actual = {}
         for row in rows.all():
             cells = [text(value) for value in row.get_by_role("cell").all_inner_texts()]

@@ -2,14 +2,24 @@
 <html lang="fr">
 <meta charset="utf-8">
 <title>Contrôle de valeurs de tableau</title>
-<table>
-  <thead><tr><th>Entrée</th><th>Valeur calculée</th></tr></thead>
+<table style="width: 18rem; min-height: 4rem">
+  <thead></thead>
   <tbody></tbody>
 </table>
 <script>
   (async () => {
     const response = await fetch("/fixture");
-    for (const { label, value } of await response.json()) {
+    const records = await response.json();
+    // Keep the table shell visible while the asynchronous data is still loading.
+    await new Promise(resolve => setTimeout(resolve, 300));
+    const headings = document.querySelector("thead").insertRow();
+    for (const title of ["Entrée", "Valeur calculée"]) {
+      const heading = document.createElement("th");
+      heading.scope = "col";
+      heading.textContent = title;
+      headings.append(heading);
+    }
+    for (const { label, value } of records) {
       const row = document.querySelector("tbody").insertRow();
       row.insertCell().textContent = label;
       row.insertCell().textContent = value === null ? "—" : String(value);
