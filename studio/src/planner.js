@@ -661,6 +661,8 @@ const pdfCapabilities = "url|telecharg\\w*|download\\w*|fetch\\w*|serveur|server
 const mapCapabilities = "openstreetmap|osm|tuile\\w*|tiles?|trafic|traffic|temps reel|real[ -]?time|en direct|live|suiv\\w*|track\\w*|gps|geolocal\\w*|geocod\\w*|rout\\w*|itineraire\\w*";
 const chatCapabilities = "en direct|live|conseiller|humain|human|ollama|localhost|modele|model|api|serveur|server|sync\\w*|synchron\\w*|compte|account|historique|gener\\w*|inference";
 
+const routeServices = "routier\\w*|routag\\w*|road|routing|optimis\\w*|optimiz\\w*|trafic|traffic|navigation|temps reel|real[ -]?time|en direct|live";
+
 function requestsCapability(words, capabilities, otherExclusions) {
   const term = `(?:${capabilities}|${otherExclusions})\\b`;
   // A denial covers the named item and an explicit "ni/nor" list. An
@@ -689,8 +691,13 @@ export function plan(intents, target) {
       chatGap ||
       (top?.name === "bpm.mapLayerControl" && /\bitineraire\b/.test(words)) ||
       (top?.name === "bpm.locationField" && /\b(gps|geolocal\w*|arriere-plan|background|suiv\w*|track\w*)\b/.test(words)) ||
-      (top?.name === "bpm.routePlanner" && /\b(route|routier\w*|itineraire|optimis\w*|trafic|traffic|navigation|temps reel|real[ -]?time|en direct|live)\b/.test(words) &&
-        !(/\b(orthodromique|great[ -]?circle)\b/.test(words) && /\b(sans|without|no)\b/.test(words)));
+      (top?.name === "bpm.routePlanner" && requestsCapability(
+        words,
+        /\b(orthodromique|great[ -]?circle)\b/.test(words)
+          ? routeServices
+          : `route|itineraire|${routeServices}`,
+        "reseau|network",
+      ));
     const action = !top
       ? "unmatched"
       : capabilityGap
