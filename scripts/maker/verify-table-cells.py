@@ -1,4 +1,4 @@
-"""Verify calculated cells in a standalone browser recipe against frozen labels."""
+"""Verify calculated cells in a local Maker browser recipe against frozen labels."""
 import argparse
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 from threading import Thread
+from urllib.parse import urlencode, urlsplit
 
 from playwright.sync_api import expect, sync_playwright
 
@@ -52,46 +53,128 @@ def check_table(browser, url, base, recipe, width, evidence):
 
         page.route("**/*", keep_local)
         page.goto(url)
-        table = page.get_by_role("table")
-        expect(table).to_be_visible()
-        expected = recipe["expected"]
-        rows = table.locator("tbody tr")
-        expect(rows).to_have_count(len(expected))
-        headers = [text(value) for value in table.get_by_role("columnheader").all_inner_texts()]
-        indexes = []
-        for header in (recipe["rowColumn"], recipe["valueColumn"]):
-            assert headers.count(header) == 1, (header, headers)
-            indexes.append(headers.index(header))
-        label_index, value_index = indexes
-        actual = {}
-        for row in rows.all():
-            cells = [text(value) for value in row.get_by_role("cell").all_inner_texts()]
-            label = cells[label_index]
-            assert label not in actual, label
-            actual[label] = cells[value_index]
-        assert actual.keys() == expected.keys(), {"expected": list(expected), "actual": list(actual)}
+        cases = read_cases(page, recipe)
         assert not errors and not external and requests == [200], (errors, external, requests)
-        cases = [{"row": label, "expected": value, "actual": actual[label],
-                  "passed": value == actual[label]} for label, value in expected.items()]
         if evidence:
             page.screenshot(path=evidence / f"table-{width}.png", full_page=True)
         return {"width": width, "cases": cases}
 
 
+def read_cases(page, recipe):
+    table = page.get_by_role("table")
+    expect(table).to_be_visible()
+    expected = recipe["expected"]
+    rows = table.locator("tbody tr")
+    expect(rows).to_have_count(len(expected))
+    headers = [text(value) for value in table.get_by_role("columnheader").all_inner_texts()]
+    indexes = []
+    for header in (recipe["rowColumn"], recipe["valueColumn"]):
+        assert headers.count(header) == 1, (header, headers)
+        indexes.append(headers.index(header))
+    label_index, value_index = indexes
+    actual = {}
+    for row in rows.all():
+        cells = [text(value) for value in row.get_by_role("cell").all_inner_texts()]
+        label = cells[label_index]
+        assert label not in actual, label
+        actual[label] = cells[value_index]
+    assert actual.keys() == expected.keys(), {"expected": list(expected), "actual": list(actual)}
+    cases = [{"row": label, "expected": value, "actual": actual[label],
+              "passed": value == actual[label]} for label, value in expected.items()]
+    return cases
+
+
+def check_authenticated(browser, url, base, recipe, width, evidence):
+    with browser.new_context(viewport={"width": width, "height": 900}) as context:
+        page = context.new_page()
+        page.set_default_timeout(10000)
+        endpoint = base + recipe["endpoint"]
+        login_api = base + "/api/auth/login"
+        anonymous = context.request.get(endpoint, max_redirects=0).status
+        assert anonymous == 401, ("Expected an authenticated read", anonymous)
+        errors, blocked, requests = [], [], []
+        page.on("pageerror", lambda error: errors.append(str(error)))
+        destination = urlsplit(url)
+        target = destination.path or "/"
+        if destination.query:
+            target += "?" + destination.query
+
+        def forward_local(route):
+            request = route.request
+            if request.url.startswith(base + "/") and (
+                request.method == "GET" or (request.method == "POST" and request.url == login_api)
+            ):
+                route.continue_()
+            else:
+                blocked.append((request.method, urlsplit(request.url).netloc))
+                route.abort()
+
+        page.route("**/*", forward_local)
+        page.goto(base + "/login?" + urlencode({"next": target}))
+        page.locator("#login-username").fill(os.environ["MODULAR_TEST_USERNAME"])
+        page.locator("#login-password").fill(os.environ["MODULAR_TEST_PASSWORD"])
+        page.on("response", lambda response: requests.append(response.status)
+                if response.url == endpoint and response.request.method == "GET" else None)
+        with page.expect_response(lambda response: response.url == login_api
+                                  and response.request.method == "POST") as result:
+            page.locator("form button[type=submit]").click()
+        assert result.value.status == 200, ("Generated login failed", result.value.status)
+        page.wait_for_url(url)
+        session = page.evaluate("""async () => {
+          const response = await fetch('/api/auth/session');
+          const body = await response.json();
+          return {status: response.status, signedIn: Boolean(body.user)};
+        }""")
+        assert session == {"status": 200, "signedIn": True}, ("No authenticated session", session)
+        cases = read_cases(page, recipe)
+        assert not errors and requests and all(status == 200 for status in requests), (errors, requests)
+        assert not [entry for entry in blocked if entry[1] == destination.netloc], blocked
+        if evidence:
+            page.screenshot(path=evidence / f"table-{width}.png", full_page=True)
+        return {"width": width, "anonymousStatus": anonymous, "loginStatus": result.value.status,
+                "sessionStatus": session["status"], "readStatuses": requests,
+                "blockedExternalRequests": len(blocked), "cases": cases}
+
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("html", type=Path)
+    parser.add_argument("source", help="Standalone HTML path, or a full loopback view URL with --authenticated")
     parser.add_argument("fixture", type=Path)
     parser.add_argument("--evidence", type=Path)
+    parser.add_argument("--authenticated", action="store_true", help="Use the generated Maker login and storage")
     args = parser.parse_args()
     recipe = json.loads(args.fixture.read_text())
     assert recipe["endpoint"].startswith("/") and not recipe["endpoint"].startswith("//")
     assert recipe["expected"] and recipe["rowColumn"] != recipe["valueColumn"]
     assert all(text(key) == key and text(value) == value for key, value in recipe["expected"].items())
-    payload = json.dumps(recipe["rows"], allow_nan=False).encode()
     if args.evidence:
         args.evidence.mkdir(exist_ok=True, parents=True)
-    html = args.html.resolve()
+    if args.authenticated:
+        url = urlsplit(args.source)
+        if (url.scheme != "http" or url.hostname != "127.0.0.1" or not url.port
+                or url.username or url.password or url.fragment or url.path.startswith("//")):
+            parser.error("--authenticated requires a local HTTP URL at 127.0.0.1 with an explicit port")
+        if not (os.getenv("MODULAR_TEST_USERNAME") and os.getenv("MODULAR_TEST_PASSWORD")):
+            parser.error("Set MODULAR_TEST_USERNAME and MODULAR_TEST_PASSWORD for the local fixture")
+        base = f"http://127.0.0.1:{url.port}"
+        with sync_playwright() as pw:
+            browser = pw.chromium.launch(executable_path=os.getenv("MODULAR_TEST_CHROMIUM"))
+            try:
+                results = [check_authenticated(browser, args.source, base, recipe, width, args.evidence)
+                           for width in (390, 1440)]
+            finally:
+                browser.close()
+    else:
+        results = check_standalone(args, recipe)
+    print(json.dumps(results, ensure_ascii=False, indent=2))
+    if not all(case["passed"] for result in results for case in result["cases"]):
+        raise SystemExit(1)
+
+
+def check_standalone(args, recipe):
+    payload = json.dumps(recipe["rows"], allow_nan=False).encode()
+    html = Path(args.source).resolve()
     handler = partial(RecipeServer, directory=html.parent, endpoint=recipe["endpoint"], payload=payload)
 
     results = []
@@ -106,9 +189,7 @@ def main():
             browser.close()
             server.shutdown()
 
-    print(json.dumps(results, ensure_ascii=False, indent=2))
-    if not all(case["passed"] for result in results for case in result["cases"]):
-        raise SystemExit(1)
+    return results
 
 
 if __name__ == "__main__":

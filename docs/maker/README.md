@@ -78,3 +78,13 @@ MODULAR_TEST_CHROMIUM=/chemin/vers/chromium python3 -I scripts/maker/verify-tabl
 ```
 
 Le témoin fourni vérifie la recette elle-même. Pour vérifier une vue issue d’un ZIP Maker, monter la vue et le paquet Core réellement installé dans un HTML de recette et fournir des données isolées à sa route de lecture. La preuve porte alors sur les données attendues et les cellules effectivement rendues. Les contrôles de génération, d’authentification, de base et de déploiement ont leur propre recette.
+
+### Vérifier une vue avec une session Maker locale
+
+Après avoir lancé le ZIP généré sur une base de recette isolée et créé son compte de test, exporter `MODULAR_TEST_USERNAME` et `MODULAR_TEST_PASSWORD` dans le shell de recette. Ces valeurs restent dans le processus. Ouvrir la vue par sa route complète et fournir les valeurs attendues sous forme de fixture.
+
+```sh
+python scripts/maker/verify-table-cells.py 'http://127.0.0.1:3000/?section=example' fixture.json --authenticated --evidence captures
+```
+
+La recette vérifie le refus de lecture sans session, envoie le vrai formulaire de connexion dans Chromium, confirme la session, puis lit les cellules après les réponses métier. Le trafic est limité au serveur de boucle locale. Le rapport contient les statuts HTTP et les cellules, avec des captures facultatives à 390 et 1440 px. La fixture fixe les deux titres de colonnes, l’endpoint de lecture et les valeurs attendues. Les lignes sont chargées depuis la base de recette déjà initialisée.
