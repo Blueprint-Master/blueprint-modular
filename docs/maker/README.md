@@ -88,3 +88,13 @@ python scripts/maker/verify-table-cells.py 'http://127.0.0.1:3000/?section=examp
 ```
 
 La recette vérifie le refus de lecture sans session, envoie le vrai formulaire de connexion dans Chromium, confirme la session, puis lit les cellules après les réponses métier. Le trafic est limité au serveur de boucle locale. Le rapport contient les statuts HTTP et les cellules, avec des captures facultatives à 390 et 1440 px. La fixture fixe les deux titres de colonnes, l’endpoint de lecture et les valeurs attendues. Les lignes sont chargées depuis la base de recette déjà initialisée.
+
+### Vérifier le contrat d’indisponibilité d’une liste générée
+
+Dans un ZIP Maker, le contrôle suivant cherche la route GET et la vue qui la lit. Il vérifie ensemble la réponse `503 DATA_UNAVAILABLE` avec référence, l’état d’erreur et le réessai dans la vue. La commande par défaut exige le contrat des deux côtés. Les options `legacy`, `server-only` et `view-only` servent aux témoins de comparaison.
+
+```sh
+python scripts/maker/verify-list-archive.py application.zip records RecordsView
+```
+
+Cette inspection qualifie la structure générée. Rejouer la vue avec le compte de recette et une base jetable pour vérifier les comportements. Distinguer une liste vide avec une base disponible, l’arrêt de la base et la récupération après réessai.
