@@ -662,9 +662,13 @@ const mapCapabilities = "openstreetmap|osm|tuile\\w*|tiles?|trafic|traffic|temps
 const chatCapabilities = "en direct|live|conseiller|humain|human|ollama|localhost|modele|model|api|serveur|server|sync\\w*|synchron\\w*|compte|account|historique|gener\\w*|inference";
 
 const routeServices =
+  "(?:eviter|contourner) (?:les? )?(?:bouchons?|embouteillages?)|" +
+  "(?:avoid(?:ing)?|bypass(?:ing)?) (?:the )?(?:congestion|gridlock|traffic jams?)|" +
   "(?:itineraire|trajet|service) routier\\w*|road routing|trafic (?:en direct|en temps reel)|" +
   "(?:live|real[ -]?time) traffic|routier\\w*|routag\\w*|road|routing|" +
   "optimis\\w*|optimiz\\w*|trafic|traffic|navigation|temps reel|real[ -]?time|en direct|live";
+
+const straightLineRoute = /\b(?:orthodromique|great[ -]?circle|(?:itineraire|trajet|distance|route|path)\s+(?:a vol d['’]oiseau|as the crow flies))\b/;
 
 function requestsCapability(words, capabilities, otherExclusions) {
   const term = `(?:${capabilities}|${otherExclusions})\\b`;
@@ -696,7 +700,7 @@ export function plan(intents, target) {
       (top?.name === "bpm.locationField" && /\b(gps|geolocal\w*|arriere-plan|background|suiv\w*|track\w*)\b/.test(words)) ||
       (top?.name === "bpm.routePlanner" && requestsCapability(
         words,
-        /\b(orthodromique|great[ -]?circle)\b/.test(words)
+        straightLineRoute.test(words)
           ? routeServices
           : `${routeServices}|route|itineraire`,
         "reseau|network",
