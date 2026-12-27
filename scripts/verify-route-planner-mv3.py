@@ -115,10 +115,25 @@ def exercise_popup(page, location, output):
     page.wait_for_function(f"() => ({SNAPSHOT})({document}).distance === '3.77'")
     reordered = page.evaluate(measure)
     assert_route(reordered, AFTER, "3.77")
+    # Chrome animates the popup surface independently of its document.
+    page.evaluate(f"() => new Promise(resolve => {views}[0].setTimeout(resolve, 300))")
+    run(["import", "-window", "root", str(output / "popup-order.png")], check=True, timeout=8)
+    page.evaluate(f"""() => {document}.querySelector(".leaflet-container")
+        .scrollIntoView({{block: "end", behavior: "instant"}})""")
+    page.wait_for_function(f"""() => {{
+        const [view] = {views};
+        const markers = [...view.document.querySelectorAll(".leaflet-marker-icon")];
+        return markers.length === 3 && markers.every(marker => {{
+            const box = marker.getBoundingClientRect();
+            return box.left >= 0 && box.right <= view.document.documentElement.clientWidth &&
+                box.top >= 0 && box.bottom <= view.document.documentElement.clientHeight;
+        }});
+    }}""")
     run(["import", "-window", "root", str(output / "popup-native.png")], check=True, timeout=8)
     page.evaluate(f"() => {views}[0].close()")
     page.wait_for_function(f"() => {views}.length === 0")
-    return {"separateDocument": True, "initial": initial, "reordered": reordered, "closed": True}
+    return {"separateDocument": True, "initial": initial, "reordered": reordered,
+            "allMarkersInViewportAfterScroll": True, "closed": True}
 
 
 def verify(output, document_only):
