@@ -661,7 +661,10 @@ const pdfCapabilities = "url|telecharg\\w*|download\\w*|fetch\\w*|serveur|server
 const mapCapabilities = "openstreetmap|osm|tuile\\w*|tiles?|trafic|traffic|temps reel|real[ -]?time|en direct|live|suiv\\w*|track\\w*|gps|geolocal\\w*|geocod\\w*|rout\\w*|itineraire\\w*";
 const chatCapabilities = "en direct|live|conseiller|humain|human|ollama|localhost|modele|model|api|serveur|server|sync\\w*|synchron\\w*|compte|account|historique|gener\\w*|inference";
 
-const routeServices = "routier\\w*|routag\\w*|road|routing|optimis\\w*|optimiz\\w*|trafic|traffic|navigation|temps reel|real[ -]?time|en direct|live";
+const routeServices =
+  "(?:itineraire|trajet) routier\\w*|road routing|trafic (?:en direct|en temps reel)|" +
+  "(?:live|real[ -]?time) traffic|routier\\w*|routag\\w*|road|routing|" +
+  "optimis\\w*|optimiz\\w*|trafic|traffic|navigation|temps reel|real[ -]?time|en direct|live";
 
 function requestsCapability(words, capabilities, otherExclusions) {
   const term = `(?:${capabilities}|${otherExclusions})\\b`;
@@ -695,7 +698,7 @@ export function plan(intents, target) {
         words,
         /\b(orthodromique|great[ -]?circle)\b/.test(words)
           ? routeServices
-          : `route|itineraire|${routeServices}`,
+          : `${routeServices}|route|itineraire`,
         "reseau|network",
       ));
     const action = !top
