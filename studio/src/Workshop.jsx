@@ -787,9 +787,9 @@ export default function Workshop() {
     }
   }
   // A delayed decode must never restore a stale project or another block.
-  const pictureVersion = useRef(0);
+  const assetVersion = useRef(0);
   useLayoutEffect(() => {
-    pictureVersion.current++;
+    assetVersion.current++;
   }, [all, page, x]);
   const projectImportVersion = useRef(0);
   useLayoutEffect(() => {
@@ -799,7 +799,7 @@ export default function Workshop() {
   async function read(f, kind) {
     if (!f) return;
     const projectVersion = kind === "project" ? ++projectImportVersion.current : null;
-    const version = (kind === "picture" || kind === "media") ? ++pictureVersion.current : null;
+    const version = kind === "project" ? null : ++assetVersion.current;
     try {
       if (kind === "project") {
         if (f.size > 8000000) throw Error("Fichier trop lourd.");
@@ -840,7 +840,7 @@ export default function Workshop() {
         const media = "data:" + mime + ";base64," + (await fileData(f));
         if (!localMedia(x.type, media)) throw Error(essentials[x.type].hint);
         await probeMedia(x.type, media);
-        if (version === pictureVersion.current && media !== x.media)
+        if (version === assetVersion.current && media !== x.media)
           blocks(page.blocks.map(a => a === x ? { ...a, media, alt: "" } : a));
         return;
       }
@@ -850,7 +850,7 @@ export default function Workshop() {
           throw Error("Choisir une police de 1 Mo maximum.");
         const custom = "data:font/" + ext + ";base64," + (await fileData(f));
         await new FontFace("Verification", "url(" + custom + ")").load();
-        patch({ font: "Import", custom });
+        if (version === assetVersion.current) patch({ font: "Import", custom });
       } else {
         if (
           !["image/png", "image/jpeg", "image/webp"].includes(f.type) ||
@@ -862,7 +862,7 @@ export default function Workshop() {
         const img = new window.Image();
         img.src = image;
         await img.decode();
-        if (version !== pictureVersion.current) return;
+        if (version !== assetVersion.current) return;
         if (x.type === "ui_image" && image !== x.image) {
           blocks(page.blocks.map(a => a === x ? { ...a, image, alt: "" } : a));
         } else {
@@ -871,7 +871,7 @@ export default function Workshop() {
       }
     } catch (e) {
       if (projectVersion !== null && projectVersion !== projectImportVersion.current) return;
-      if (version !== null && version !== pictureVersion.current) return;
+      if (version !== null && version !== assetVersion.current) return;
       info("Import refusé · " + e.message);
     }
   }
@@ -1083,7 +1083,11 @@ export default function Workshop() {
           <input
             type="file"
             accept=".woff2,.ttf,.otf,.woff"
-            onChange={(e) => read(e.target.files[0], "font")}
+            onChange={(e) => {
+              const selectedFile = e.currentTarget.files[0];
+              e.currentTarget.value = "";
+              read(selectedFile, "font");
+            }}
           />
         </label>
       </div>
