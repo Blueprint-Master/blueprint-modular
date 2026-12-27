@@ -8,7 +8,7 @@ const messages = {
   ready: "Prêt à ajouter",
   sample: "Exemple local à raccorder",
 };
-function Choice({ c, add }) {
+function Choice({ c, add, action }) {
   const d = info(c.name),
     b = c.studio;
   return (
@@ -16,9 +16,11 @@ function Choice({ c, add }) {
       <div>
         <h4>{b.label || c.name}</h4>
         {b.insertable ? (
-          <button onClick={() => add(b.type)}>
-            Ajouter{b.sampleOnly ? " l’exemple" : ""}
-          </button>
+          action !== "integrate" && (
+            <button onClick={() => add(b.type)}>
+              Ajouter{b.sampleOnly ? " l’exemple" : ""}
+            </button>
+          )
         ) : (
           <small>Référence React</small>
         )}
@@ -105,7 +107,7 @@ export function Intent({ q, set, target, add, insert }) {
           <h3>{query}</h3>
           <p>{messages[action]}</p>
           {candidates.map((c) => (
-            <Choice key={c.name} c={c} add={add} />
+            <Choice key={c.name} c={c} add={add} action={action} />
           ))}
         </section>
       ))}
