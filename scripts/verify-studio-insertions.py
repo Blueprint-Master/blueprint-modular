@@ -15,6 +15,50 @@ class Handler(SimpleHTTPRequestHandler):
         pass
 
 
+def measure_assistant_format(browser, host, capture=None):
+    results = []
+    for width in (245, 320, 390, 1440):
+        page = browser.new_page(viewport={"width": width, "height": 900})
+        try:
+            page.goto(host + "/atelier/?assistant=1")
+            page.evaluate("document.fonts.ready")
+            dialog = page.get_by_role("dialog", name="Composer avec une IA")
+            field = dialog.get_by_role("combobox", name="Format du plan")
+            field.wait_for()
+            targets = field.locator("option").evaluate_all("options => options.map(o => o.value)")
+            assert targets == ["site", "app", "desktop", "extension"], targets
+            for target in targets:
+                field.select_option(target)
+                spacing = field.evaluate("""select => {
+                    const css = getComputedStyle(select);
+                    const canvas = document.createElement('canvas').getContext('2d');
+                    canvas.font = `${css.fontWeight} ${css.fontSize} ${css.fontFamily}`;
+                    canvas.letterSpacing = css.letterSpacing === 'normal' ? '0px' : css.letterSpacing;
+                    const box = select.getBoundingClientRect();
+                    const arrow = select.parentElement.querySelector('svg').getBoundingClientRect();
+                    const label = select.selectedOptions[0].textContent;
+                    const right = box.left + parseFloat(css.borderLeftWidth) +
+                        parseFloat(css.paddingLeft) + canvas.measureText(label).width;
+                    return { label, chevronGap: arrow.left - right, height: box.height,
+                             viewport: box.left >= 0 && box.right <= innerWidth,
+                             noPageOverflow: document.documentElement.scrollWidth <= innerWidth };
+                }""")
+                results.append(dict(width=width, target=target, **spacing))
+                if capture:
+                    capture(page, width, target)
+            field.focus()
+            field.press("Home")
+            assert field.input_value() == "site", (width, "Home")
+            field.press("End")
+            assert field.input_value() == "extension", (width, "End")
+            dialog.get_by_role("button", name="Essayer un exemple").click()
+            plan = json.loads(dialog.get_by_label("Plan JSON de l’assistant").input_value())
+            assert plan["target"] == "extension", (width, plan["target"])
+        finally:
+            page.close()
+    return results
+
+
 def verify_palette(options, names, width):
     labels = options.locator("small").all_text_contents()
     refs = [label for label in labels if label.startswith("bpm.")]
@@ -258,7 +302,11 @@ if __name__ == "__main__":
         try:
             with sync_playwright() as pw:
                 browser = pw.chromium.launch(executable_path=os.getenv("MODULAR_TEST_CHROMIUM"))
-                verify(browser, f"http://127.0.0.1:{server.server_port}", names)
+                host = f"http://127.0.0.1:{server.server_port}"
+                for case in measure_assistant_format(browser, host):
+                    assert case["chevronGap"] >= 4 and case["height"] >= 40, case
+                    assert case["viewport"] and case["noPageOverflow"], case
+                verify(browser, host, names)
                 browser.close()
         finally:
             server.shutdown()
