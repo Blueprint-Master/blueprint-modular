@@ -156,39 +156,46 @@ def verify_popup(page, location, pdf_path):
 
 def reader_page_count(page):
     # The PDF UI can be in a separate Chromium frame.
-    until = monotonic() + 12
-    observations = []
+    until = monotonic() + 14
     while monotonic() < until:
         for frame in page.frames:
             try:
-                status = frame.evaluate("""() => {
-                    const viewer = document.querySelector('pdf-viewer');
-                    return viewer && [viewer.loadProgress_, viewer.docLength_, viewer.showErrorDialog];
-                }""")
+                viewer = frame.locator("pdf-viewer")
+                if not viewer.count():
+                    continue
+                handle = frame.wait_for_function(
+                    """() => {
+                        const viewer = document.querySelector('pdf-viewer');
+                        return viewer?.loadProgress_ === 100 && !viewer.showErrorDialog &&
+                            viewer.docLength_ > 0 && viewer.docLength_;
+                    }""",
+                    timeout=1000,
+                )
+                return handle.json_value()
             except PlaywrightError:
                 continue  # The native viewer may replace a provisional frame.
-            if status and status[0] == 100 and isinstance(status[1], int) and status[1] > 0 and not status[2]:
-                return status[1]
-            if status and status not in observations:
-                observations.append(status)
         page.wait_for_timeout(100)
-    raise AssertionError(f"Native PDF reader did not load a page: {observations!r}, {page.url!r}")
+    raise AssertionError(f"Native PDF reader did not load a page: {page.url!r}, {[frame.url for frame in page.frames]!r}")
 
 
 def verify_open_pdf(context, page, location, pdf_path, unpacked, output):
     # The simple reference opens the identical file directly in the same browser.
+    print("Opening the reference file in the Chromium PDF reader.", flush=True)
     reference = context.new_page()
-    reference.goto((unpacked / pdf_path).as_uri())
+    reference.set_default_timeout(12000)
+    reference.goto((unpacked / pdf_path).as_uri(), wait_until="commit")
     assert reader_page_count(reference) == 1
-    reference.screenshot(path=output / "pdf-direct.png")
+    reference.screenshot(path=output / "pdf-direct.png", timeout=10000)
     reference.close()
 
-    with context.expect_page() as opened:
+    print("Opening the packaged PDF from the extension control.", flush=True)
+    with context.expect_page(timeout=12000) as opened:
         page.locator(LINK).click()
     reader = opened.value
-    reader.wait_for_url(location.rsplit("/", 1)[0] + "/" + pdf_path)
+    reader.set_default_timeout(12000)
+    reader.wait_for_url(location.rsplit("/", 1)[0] + "/" + pdf_path, wait_until="commit")
     assert reader_page_count(reader) == 1
-    reader.screenshot(path=output / "pdf-extension.png")
+    reader.screenshot(path=output / "pdf-extension.png", timeout=10000)
     reader.close()
     return {"directFilePages": 1, "openedFromExtensionPages": 1}
 
@@ -231,6 +238,7 @@ def verify(output, document_only):
                 for key in ("manifest_version", "name", "version", "action"):
                     assert runtime_manifest[key] == manifest[key], runtime_manifest
                 assert not runtime_manifest.get("permissions") and not runtime_manifest.get("host_permissions")
+                print("Checking the native popup before reading the PDF.", flush=True)
                 popup = verify_popup(page, location, pdf_path)
                 pdf_reader = verify_open_pdf(context, page, location, pdf_path, unpacked, output)
             page.reload()

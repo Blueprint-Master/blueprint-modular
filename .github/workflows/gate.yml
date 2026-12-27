@@ -155,8 +155,9 @@ jobs:
           python -m pip install playwright==1.56.0
           python -m pip install --no-deps "$RUNNER_TEMP"/portfolio-wheel/*.whl
           python -m playwright install --with-deps chromium --no-shell
-          xvfb-run -a python -I scripts/verify-studio-portfolio-mv3.py "$RUNNER_TEMP/portfolio-proof"
+          timeout 110s xvfb-run -a python -u -I scripts/verify-studio-portfolio-mv3.py "$RUNNER_TEMP/portfolio-proof"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
         with:
           name: blueprint-modular-installed-portfolio
           if-no-files-found: error
