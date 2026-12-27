@@ -1830,6 +1830,14 @@ function LocalMedia({ kind, x, t }) {
 
 function LocalPdf({ x, height, t }) {
   const [failed, setFailed] = useState(false);
+  if (globalThis.location?.protocol === "chrome-extension:" &&
+      /^documents\/\d+-\d+\.pdf$/.test(x.packagedPdf ?? "")) {
+    return <p>
+      <a className="local-pdf-open" href={x.packagedPdf} target="_blank" rel="noopener noreferrer">
+        {t("Ouvrir le PDF local", "Open local PDF")}
+      </a>
+    </p>;
+  }
   return failed ? (
     <aside role="status">{t("PDF illisible. Remplacez le fichier.", "Cannot read PDF. Replace the file.")}</aside>
   ) : (

@@ -1,16 +1,18 @@
 """Verify an installed Studio export with a supplied map, PDF and local chat."""
 
 import argparse
+from base64 import b64decode
 import hashlib
 import io
 import json
 import os
 from pathlib import Path, PurePosixPath
 from tempfile import TemporaryDirectory
+from time import monotonic
 from zipfile import ZipFile
 
 import bpm
-from playwright.sync_api import TimeoutError as PlaywrightTimeoutError, expect, sync_playwright
+from playwright.sync_api import Error as PlaywrightError, TimeoutError as PlaywrightTimeoutError, expect, sync_playwright
 
 
 TITLE = "Atelier local de recette"
@@ -24,6 +26,7 @@ ABSTENTION = "Je ne peux pas répondre : aucune réponse fournie ne correspond �
 CHAT = '[data-chat-mode="demo"]'
 MAP = '[data-base-layer="none"]'
 PDF = ".ui_pdfViewer iframe"
+LINK = ".ui_pdfViewer a.local-pdf-open"
 
 
 def export_from_wheel(output):
@@ -45,14 +48,41 @@ def export_from_wheel(output):
     assert manifest["action"]["default_popup"] == "index.html"
     assert (unpacked / "index.html").is_file()
     assert not manifest.get("permissions") and not manifest.get("host_permissions")
-    return html, unpacked, manifest, hashlib.sha256(archive).hexdigest()
+    assert "web_accessible_resources" not in manifest
+    project = json.loads((unpacked / "project.json").read_text())
+    block, = (b for p in project["pages"] for b in p["blocks"] if b["type"] == "ui_pdfViewer")
+    assert "packagedPdf" not in block
+    uri = block["media"]
+    assert uri.startswith("data:application/pdf;base64,")
+    embedded = b64decode(uri.split(",", 1)[1], validate=True)
+    package_pdf, = (unpacked / "documents").glob("*.pdf")
+    assert package_pdf.read_bytes() == embedded
+    invalid = {"target": "extension", "title": TITLE, "components": [
+        {"name": "bpm.pdfViewer", "fields": {
+            "title": block["title"], "value": block["value"], "media": "data:application/pdf;base64,JVBERi0=",
+        }},
+    ]}
+    try:
+        bpm.studio_export(invalid, format="zip")
+    except ValueError as exc:
+        assert "PDF" in str(exc), str(exc)
+    else:
+        raise AssertionError("The export accepted the truncated PDF.")
+    return html, unpacked, manifest, hashlib.sha256(archive).hexdigest(), package_pdf.relative_to(unpacked).as_posix()
 
 
-def exercise_document(page):
+def exercise_document(page, pdf_path=None):
     expect(page.locator(MAP)).to_be_visible()
-    frame = page.locator(PDF)
-    expect(frame).to_have_attribute("sandbox", "")
-    assert frame.get_attribute("src").startswith("data:application/pdf;base64,")
+    if pdf_path:
+        link = page.locator(LINK)
+        expect(link).to_be_visible()
+        expect(link).to_have_attribute("href", pdf_path)
+        expect(link).to_have_attribute("rel", "noopener noreferrer")
+        expect(page.locator(PDF)).to_have_count(0)
+    else:
+        frame = page.locator(PDF)
+        expect(frame).to_have_attribute("sandbox", "")
+        assert frame.get_attribute("src").startswith("data:application/pdf;base64,")
     chat = page.locator(CHAT)
     field = chat.get_by_role("textbox")
     for question, reply in [
@@ -64,7 +94,7 @@ def exercise_document(page):
         expect(chat.get_by_text(reply, exact=True)).to_be_visible()
 
 
-def verify_popup(page, location):
+def verify_popup(page, location, pdf_path):
     assert page.evaluate("chrome.extension.getViews({type: 'popup'}).length") == 0
     page.evaluate("() => chrome.action.openPopup()")
     page.wait_for_function(
@@ -74,7 +104,7 @@ def verify_popup(page, location):
             return view?.location.href === url && doc.querySelector(map) &&
                 doc.querySelector(pdf) && doc.querySelector(chat);
         }""",
-        arg={"url": location, "map": MAP, "pdf": PDF, "chat": CHAT},
+        arg={"url": location, "map": MAP, "pdf": LINK, "chat": CHAT},
     )
     # Chromium sizes the toolbar popup after the React document mounts.
     # Require the content to fit its scrollable viewport after the layout settles.
@@ -99,31 +129,72 @@ def verify_popup(page, location):
             const views = chrome.extension.getViews({type: 'popup'});
             const [view] = views;
             const doc = view.document;
-            const frame = doc.querySelector(pdf);
+            const link = doc.querySelector(pdf);
             const text = doc.querySelector(chat).textContent;
             return {
                 views: views.length, separateDocument: doc !== document,
                 width: view.innerWidth, clientWidth: doc.documentElement.clientWidth,
                 scrollWidth: doc.documentElement.scrollWidth,
                 bodyWidth: doc.body.getBoundingClientRect().width,
-                localPdf: frame.getAttribute('src').startsWith('data:application/pdf;base64,'),
-                sandbox: frame.getAttribute('sandbox'),
+                localPdf: link.getAttribute('href'),
+                linkWidth: link.getBoundingClientRect().width,
+                isolatedTab: link.target === '_blank' && link.relList.contains('noopener'),
                 startsWithNoReplies: !text.includes(answer) && !text.includes(abstention),
             };
         }""",
-        {"chat": CHAT, "pdf": PDF, "answer": ANSWER, "abstention": ABSTENTION},
+        {"chat": CHAT, "pdf": LINK, "answer": ANSWER, "abstention": ABSTENTION},
     )
     assert result["views"] == 1 and result["separateDocument"], result
     assert 0 < result["clientWidth"] <= result["width"] <= 800, result
     assert result["scrollWidth"] <= result["clientWidth"], result
-    assert result["localPdf"] and result["sandbox"] == "" and result["startsWithNoReplies"], result
+    assert result["localPdf"] == pdf_path and result["isolatedTab"] and result["startsWithNoReplies"], result
+    assert 0 < result["linkWidth"] <= result["clientWidth"], result
     page.evaluate("() => chrome.extension.getViews({type: 'popup'})[0].close()")
     page.wait_for_function("() => chrome.extension.getViews({type: 'popup'}).length === 0")
     return {**result, "closed": True}
 
 
+def reader_page_count(page):
+    # The PDF UI can be in a separate Chromium frame.
+    until = monotonic() + 12
+    observations = []
+    while monotonic() < until:
+        for frame in page.frames:
+            try:
+                status = frame.evaluate("""() => {
+                    const viewer = document.querySelector('pdf-viewer');
+                    return viewer && [viewer.loadProgress_, viewer.docLength_, viewer.showErrorDialog];
+                }""")
+            except PlaywrightError:
+                continue  # The native viewer may replace a provisional frame.
+            if status and status[0] == 100 and isinstance(status[1], int) and status[1] > 0 and not status[2]:
+                return status[1]
+            if status and status not in observations:
+                observations.append(status)
+        page.wait_for_timeout(100)
+    raise AssertionError(f"Native PDF reader did not load a page: {observations!r}, {page.url!r}")
+
+
+def verify_open_pdf(context, page, location, pdf_path, unpacked, output):
+    # The simple reference opens the identical file directly in the same browser.
+    reference = context.new_page()
+    reference.goto((unpacked / pdf_path).as_uri())
+    assert reader_page_count(reference) == 1
+    reference.screenshot(path=output / "pdf-direct.png")
+    reference.close()
+
+    with context.expect_page() as opened:
+        page.locator(LINK).click()
+    reader = opened.value
+    reader.wait_for_url(location.rsplit("/", 1)[0] + "/" + pdf_path)
+    assert reader_page_count(reader) == 1
+    reader.screenshot(path=output / "pdf-extension.png")
+    reader.close()
+    return {"directFilePages": 1, "openedFromExtensionPages": 1}
+
+
 def verify(output, document_only):
-    html, unpacked, manifest, digest = export_from_wheel(output)
+    html, unpacked, manifest, digest, pdf_path = export_from_wheel(output)
     failures = []
     with sync_playwright() as pw:
         if document_only:
@@ -150,9 +221,9 @@ def verify(output, document_only):
             context.on("request", lambda r: failures.append(r.url) if r.url.startswith(("http://", "https://")) else None)
             page.on("pageerror", lambda e: failures.append(str(e)))
             page.goto(location)
-            exercise_document(page)
+            exercise_document(page, None if document_only else pdf_path)
             page.screenshot(path=output / "document.png", full_page=True, animations="disabled")
-            popup = None
+            popup = pdf_reader = None
             if not document_only:
                 assert page.evaluate("chrome.runtime.id") == extension_id
                 assert page.evaluate("chrome.action.getPopup({})") == location
@@ -160,7 +231,8 @@ def verify(output, document_only):
                 for key in ("manifest_version", "name", "version", "action"):
                     assert runtime_manifest[key] == manifest[key], runtime_manifest
                 assert not runtime_manifest.get("permissions") and not runtime_manifest.get("host_permissions")
-                popup = verify_popup(page, location)
+                popup = verify_popup(page, location, pdf_path)
+                pdf_reader = verify_open_pdf(context, page, location, pdf_path, unpacked, output)
             page.reload()
             expect(page.locator(CHAT).get_by_text(ANSWER, exact=True)).to_have_count(0)
             expect(page.locator(CHAT).get_by_text(ABSTENTION, exact=True)).to_have_count(0)
@@ -170,7 +242,7 @@ def verify(output, document_only):
                 "browser": page.evaluate("navigator.userAgent"),
                 "manifestVersion": manifest["manifest_version"],
                 "knownAnswer": True, "unknownAbstention": True, "reloadReset": True,
-                "httpRequests": 0, "nativePopup": popup,
+                "httpRequests": 0, "nativePopup": popup, "nativePdf": pdf_reader,
             }
             (output / "result.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
             print(json.dumps(record, ensure_ascii=False))
