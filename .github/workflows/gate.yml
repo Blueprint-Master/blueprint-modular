@@ -155,9 +155,12 @@ jobs:
           python -m pip install playwright==1.56.0
           python -m pip install --no-deps "$RUNNER_TEMP"/route-wheel/*.whl
           python -m playwright install --with-deps chromium --no-shell
-          sudo apt-get install -y --no-install-recommends imagemagick
+          sudo apt-get install -y --no-install-recommends imagemagick xdotool tesseract-ocr
           python -u -I scripts/verify-route-planner-mv3.py "$RUNNER_TEMP/route-width-proof" --document-only
           timeout 110s xvfb-run -a python -u -I scripts/verify-route-planner-mv3.py "$RUNNER_TEMP/route-proof"
+      - name: Verify the itinerary and read the local PDF in the installed portfolio
+        run: |
+          timeout 110s xvfb-run -a python -u -I scripts/verify-studio-portfolio-mv3.py "$RUNNER_TEMP/portfolio-proof"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         if: always()
         with:
@@ -170,3 +173,14 @@ jobs:
             ${{ runner.temp }}/route-proof/*.png
             ${{ runner.temp }}/route-width-proof/*.json
             ${{ runner.temp }}/route-width-proof/*.png
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: blueprint-modular-installed-portfolio
+          if-no-files-found: error
+          path: |
+            ${{ runner.temp }}/portfolio-proof/*.html
+            ${{ runner.temp }}/portfolio-proof/*.zip
+            ${{ runner.temp }}/portfolio-proof/*.json
+            ${{ runner.temp }}/portfolio-proof/*.png
+            ${{ runner.temp }}/portfolio-proof/*.log

@@ -1466,3 +1466,12 @@ fieldset button {
   position: static;
   width: min(100%, 520px);
 }
+
+.local-pdf-open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  color: var(--accent);
+  text-underline-offset: .18em;
+}

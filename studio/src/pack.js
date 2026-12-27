@@ -34,6 +34,20 @@ export function produce(p, format, assets) {
   const single = format === "html",
     ext = format === "extension",
     pwa = ["app", "desktop"].includes(format);
+  const documents = {};
+  const runtime = ext ? {
+    ...p,
+    pages: p.pages.map((page, pageIndex) => ({
+      ...page,
+      blocks: page.blocks.map((block, blockIndex) => {
+        if (block.type !== "ui_pdfViewer") return block;
+        const path = `documents/${pageIndex + 1}-${blockIndex + 1}.pdf`;
+        const base64 = block.media.slice("data:application/pdf;base64,".length);
+        documents[path] = Uint8Array.from(atob(base64), char => char.charCodeAt(0));
+        return { ...block, packagedPdf: path };
+      }),
+    })),
+  } : p;
   const css =
     (assets.coreCss || "") +
     sheet(p) +
@@ -56,7 +70,7 @@ export function produce(p, format, assets) {
       ? "<style>" + css + "</style>"
       : '<link rel="stylesheet" href="./product.css">') +
     '</head><body><div id="product"></div><script type="application/json" id="spec">' +
-    JSON.stringify(p).replaceAll("<", "\\u003c") +
+    JSON.stringify(runtime).replaceAll("<", "\\u003c") +
     "</script>" +
     (single
       ? "<script>" +
@@ -73,6 +87,7 @@ export function produce(p, format, assets) {
     );
   const files = {
     "index.html": markup,
+    ...documents,
     "product.js": assets.js,
     "product.css": css,
     "project.json": json(p),
