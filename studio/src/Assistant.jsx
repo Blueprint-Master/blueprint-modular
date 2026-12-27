@@ -44,6 +44,7 @@ export function Assistant({ target, activate, Frame }) {
       issue = e.message;
     }
   const blocked = !!issue || !job.example;
+  const guidance = job.steps?.find((s) => s.guidance)?.guidance;
   const change = (s) => {
     setRaw(s);
     setReady(null);
@@ -63,6 +64,9 @@ export function Assistant({ target, activate, Frame }) {
             " ». Sélectionnez ce format ou corrigez target.",
         );
       const diagnosis = check(plan);
+      if (guidance) {
+        throw Error(guidance.title + ". " + guidance.recovery);
+      }
       if (
         requests.length &&
         (!job.example ||
@@ -184,7 +188,7 @@ export function Assistant({ target, activate, Frame }) {
           job.steps?.map((s, i) => (
             <div className="need" key={i}>
               <strong>
-                {s.position} · {labels[s.action]}
+                {s.position} · {s.guidance?.title ?? labels[s.action]}
               </strong>
               {s.options.map((c) =>
                 s.action === "review" &&
@@ -210,12 +214,14 @@ export function Assistant({ target, activate, Frame }) {
                   </span>
                 ),
               )}
+              {s.guidance && <span>{s.guidance.recovery}</span>}
             </div>
           ))}
         {blocked ? (
           <p role="status">
-            Précisez les besoins signalés avant d’envoyer les fiches. Les
-            composants qui demandent du code doivent être traités séparément.
+            Précisez les besoins signalés avant d’envoyer les fiches.
+            {job.steps?.some((s) => s.action === "integrate" && !s.guidance) &&
+              " Les composants qui demandent du code doivent être traités séparément."}
           </p>
         ) : (
           <>

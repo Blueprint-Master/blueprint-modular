@@ -669,6 +669,7 @@ const routeServices =
   "optimis\\w*|optimiz\\w*|trafic|traffic|navigation|temps reel|real[ -]?time|en direct|live";
 
 const straightLineRoute = /\b(?:itineraire|trajet|distance|route|path)\s+(?:a vol d['’]oiseau|as the crow flies)\b/g;
+export const ROUTE_SERVICE_UNAVAILABLE = "route-service-unavailable";
 
 function requestsCapability(words, capabilities, otherExclusions) {
   const term = `(?:${capabilities}|${otherExclusions})\\b`;
@@ -694,18 +695,18 @@ export function plan(intents, target) {
       requestsCapability(words, mapCapabilities, "fond|basemap|reseau|network");
     const chatGap = top?.name === "bpm.chat" &&
       requestsCapability(words, chatCapabilities, "ia|ai|reseau|network");
+    const routeGap = top?.name === "bpm.routePlanner" && requestsCapability(
+      // A qualified local phrase does not also qualify a separate route request.
+      words.replace(straightLineRoute, "."),
+      /\b(orthodromique|great[ -]?circle)\b/.test(words)
+        ? routeServices
+        : `${routeServices}|route|itineraire`,
+      "reseau|network",
+    );
     const capabilityGap = pdfGap || mapGap ||
-      chatGap ||
+      chatGap || routeGap ||
       (top?.name === "bpm.mapLayerControl" && /\bitineraire\b/.test(words)) ||
-      (top?.name === "bpm.locationField" && /\b(gps|geolocal\w*|arriere-plan|background|suiv\w*|track\w*)\b/.test(words)) ||
-      (top?.name === "bpm.routePlanner" && requestsCapability(
-        // A qualified local phrase does not also qualify a separate route request.
-        words.replace(straightLineRoute, "."),
-        /\b(orthodromique|great[ -]?circle)\b/.test(words)
-          ? routeServices
-          : `${routeServices}|route|itineraire`,
-        "reseau|network",
-      ));
+      (top?.name === "bpm.locationField" && /\b(gps|geolocal\w*|arriere-plan|background|suiv\w*|track\w*)\b/.test(words));
     const action = !top
       ? "unmatched"
       : capabilityGap
@@ -721,6 +722,7 @@ export function plan(intents, target) {
     return {
       query,
       action,
+      ...(routeGap && { reason: ROUTE_SERVICE_UNAVAILABLE }),
       status: r.status,
       candidates: r.candidates.slice(0, 3),
     };

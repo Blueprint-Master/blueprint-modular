@@ -1,5 +1,5 @@
 import { names, version } from "@blueprint-modular/core/selection";
-import { info, plan } from "./planner.js";
+import { info, plan, ROUTE_SERVICE_UNAVAILABLE } from "./planner.js";
 import { targets } from "./engine.js";
 import { brief, readPlan } from "./assistant.js";
 
@@ -8,6 +8,13 @@ export const release = Object.freeze({
   studio: "2.5.0",
   schema: 1,
 });
+const routeGuidance = Object.freeze({
+  title: "Service de routage indisponible",
+  recovery: "Pour rester en local, demandez uniquement un ordre d’arrêts et une distance à vol d’oiseau à partir de coordonnées fournies.",
+});
+const unresolvedTask = "Traite les étapes non résolues avant de composer. Demande un choix pour review. Signale les services manquants pour unmatched, le code requis pour integrate et le raccordement des exemples pour sample. Ne substitue aucune autre brique.";
+const guidedTask = "Traite les étapes non résolues avant de composer. Si une étape fournit guidance, explique sa limite et propose la correction indiquée. Sans guidance, demande un choix pour review et signale les besoins non couverts ou les raccordements requis. Ne substitue aucune autre brique.";
+
 export function prepare(target, intents) {
   if (
     !Object.hasOwn(targets, target) ||
@@ -24,9 +31,10 @@ export function prepare(target, intents) {
     intents.map((i) => i.trim()),
     target,
   );
-  const steps = result.steps.map(({ action, candidates }, i) => ({
+  const steps = result.steps.map(({ action, candidates, reason }, i) => ({
     position: i + 1,
     action,
+    ...(reason === ROUTE_SERVICE_UNAVAILABLE && { reason, guidance: routeGuidance }),
     options: candidates
       .slice(0, action === "review" ? 3 : 1)
       .map(({ name, meaning, studio, review }) => ({
@@ -51,7 +59,9 @@ export function prepare(target, intents) {
     target,
     task: example
       ? task
-      : "Traite les étapes non résolues avant de composer. Demande un choix pour review. Signale les services manquants pour unmatched, le code requis pour integrate et le raccordement des exemples pour sample. Ne substitue aucune autre brique.",
+      : steps.some((s) => s.guidance)
+        ? guidedTask
+        : unresolvedTask,
     rules,
     steps,
     example,
