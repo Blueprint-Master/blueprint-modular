@@ -37,6 +37,18 @@ python "$repo/scripts/verify-explorer-wheel.py"
 
 Le script prepare crée ses fichiers une seule fois dans un dossier vide de ces fichiers. Le test public utilise sa propre liste de symboles. Sept appels invalides doivent rester refusés par TypeScript. Le chemin de type Leaflet du banc est spécifique aux versions testées. La résolution sans ce réglage reste à corriger. Les essais navigateur utilisent le Chromium de Playwright ou celui indiqué par `MODULAR_TEST_CHROMIUM`. Pour garder les captures du second test, donner à `MODULAR_EXPLORER_PROOFS` le chemin d'un dossier existant.
 
+## Vérifier l’installation d’une application générée
+
+Utiliser le `package.json` émis pour l’application. Si sa livraison ne comprend pas de verrou, en résoudre un une fois avec `npm install --package-lock-only --ignore-scripts` et le conserver avec la preuve. Installer avec `npm ci --ignore-scripts` dans une copie de recette. Passer au vérificateur l’empreinte attendue de `dist/index.mjs`, d’un octet NUL et de `dist/style.css`, issue du contrat Maker ou du paquet candidat conservé.
+
+```bash
+node scripts/maker/verify-installed-runtime.mjs "$application" "$core_dist_sha256"
+```
+
+Le rapport contrôle les versions locales de Core, React, React DOM, Next et TypeScript face au manifeste et au verrou. Il vérifie d’où React DOM charge React et scheduler. La résolution hors de l’installation de l’application et deux installations de React sont des erreurs. Pour une comparaison à verrou constant, remplacer uniquement les fichiers du paquet Core dans une copie isolée et exécuter le contrôle avec l’empreinte du candidat. Le candidat doit avoir la version attendue par le manifeste.
+
+Les manifestes capturés pour deux cas Maker indiquent React et React DOM 19.0.1, TypeScript 5.7.3 et Next 15.5.9. La version utilisée pour développer Maker peut différer. Le rapport identifie un environnement de recette et les deux fichiers Core du contrat. Pour qualifier une application, il faut aussi compiler ses sources, vérifier son rendu et conserver les résultats associés.
+
 ## Utilisation Python
 
 ```python
