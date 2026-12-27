@@ -6,6 +6,7 @@ import { bpm } from "@blueprint-modular/core/essentials";
 import { check } from "../src/bridge.js";
 import { compose, info, plan } from "../src/planner.js";
 import { localMedia } from "../src/localMedia.js";
+import { produce } from "../src/pack.js";
 import { pdf } from "../src/mediaSamples.js";
 
 const frozen = JSON.parse(readFileSync(new URL("./fixtures/local-embedded-media-63.json", import.meta.url), "utf8"));
@@ -73,6 +74,33 @@ test("la visionneuse Core isole le PDF local", () => {
   assert.match(html, /sandbox=""/);
   assert.match(html, /referrerPolicy="no-referrer"/);
   assert.match(html, /loading="lazy"/);
+});
+
+test("l’extension empaquette les octets distincts sans recopier la liaison dans le projet", () => {
+  const title = "Même intitulé";
+  const variant = "data:application/pdf;base64," + btoa(atob(pdf.split(",")[1]) + "\n");
+  const project = compose({ target: "extension", title, components: [
+    { name: "bpm.pdfViewer", fields: { ...fixtures.pdfViewer, title } },
+    { name: "bpm.pdfViewer", fields: { ...fixtures.pdfViewer, title, media: variant } },
+  ] });
+  const assets = { css: "", js: "", license: "" };
+  const unpack = html => JSON.parse(html.match(/<script type="application\/json" id="spec">([^<]+)<\/script>/)[1]);
+  const files = produce(project, "extension", assets);
+  const documents = Object.keys(files).filter(name => name.endsWith(".pdf"));
+  assert.equal(documents.length, 2);
+  assert.notEqual(documents[0], documents[1]);
+  const media = [pdf, variant];
+  const blocks = p => p.pages[0].blocks.filter(b => b.type === "ui_pdfViewer");
+  for (const [index, document] of documents.entries()) {
+    assert.deepEqual(Buffer.from(files[document]), Buffer.from(media[index].split(",")[1], "base64"));
+    assert.equal(blocks(unpack(files["index.html"]))[index].packagedPdf, document);
+    assert.ok(!Object.hasOwn(blocks(JSON.parse(files["project.json"]))[index], "packagedPdf"));
+    assert.ok(!Object.hasOwn(blocks(unpack(produce(project, "html", assets)))[index], "packagedPdf"));
+  }
+  assert.ok(!Object.keys(produce(project, "site", assets)).some(name => name.endsWith(".pdf")));
+  const manifest = JSON.parse(files["manifest.json"]);
+  assert.equal(manifest.manifest_version, 3);
+  assert.ok(!manifest.permissions && !manifest.host_permissions && !manifest.web_accessible_resources);
 });
 
 test("le protocole gelé conserve sélections, refus et contre-exemples", () => {
