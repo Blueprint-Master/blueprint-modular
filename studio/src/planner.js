@@ -657,6 +657,21 @@ export function find(query, target) {
     candidates: r.candidates.map(studioInfo),
   };
 }
+const pdfCapabilities = "url|telecharg\\w*|download\\w*|fetch\\w*|serveur|server|remote|distant\\w*|ocr|extraire?\\w*|extract\\w*|index\\w*|recherch\\w*|search\\w*|analys\\w*";
+const mapCapabilities = "openstreetmap|osm|tuile\\w*|tiles?|trafic|traffic|temps reel|real[ -]?time|en direct|live|suiv\\w*|track\\w*|gps|geolocal\\w*|geocod\\w*|rout\\w*|itineraire\\w*";
+const chatCapabilities = "en direct|live|conseiller|humain|human|ollama|localhost|modele|model|api|serveur|server|sync\\w*|synchron\\w*|compte|account|historique|gener\\w*|inference";
+
+function requestsCapability(words, capabilities, otherExclusions) {
+  const term = `(?:${capabilities}|${otherExclusions})\\b`;
+  // A denial covers the named item and an explicit "ni/nor" list. An
+  // affirmative request elsewhere in the sentence still needs integration.
+  const denied = new RegExp(
+    `\\b(?:sans|without|no)\\s+${term}(?:(?:\\s*,\\s*${term})*(?:\\s*,?\\s+(?:ni|nor)\\s+${term})+)?`,
+    "g",
+  );
+  return new RegExp(`\\b(?:${capabilities})\\b`).test(words.replace(denied, " "));
+}
+
 export function plan(intents, target) {
   if (!Array.isArray(intents) || !intents.length || intents.length > 12)
     throw Error("Une à douze intentions attendues.");
@@ -665,14 +680,11 @@ export function plan(intents, target) {
       top = r.candidates[0];
     const words = String(query).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
     const pdfGap = top?.name === "bpm.pdfViewer" &&
-      /\b(url|telecharg\w*|download\w*|fetch\w*|serveur|server|remote|distant\w*|ocr|extraire?\w*|extract\w*|index\w*|recherch\w*|search\w*|analys\w*)\b/.test(words) &&
-      !/\b(sans|without|no)\s+(?:telecharg\w*|download\w*|ocr|index\w*|recherch\w*|search\w*|analyse\w*|server|serveur|remote|distant\w*|reseau|network)\b/.test(words);
+      requestsCapability(words, pdfCapabilities, "reseau|network");
     const mapGap = top?.name === "bpm.map" &&
-      /\b(openstreetmap|osm|tuile\w*|tiles?|trafic|traffic|temps reel|real[ -]?time|en direct|live|suiv\w*|track\w*|gps|geolocal\w*|geocod\w*|rout\w*|itineraire\w*)\b/.test(words) &&
-      !/\b(sans|without|no)\s+(?:fond|basemap|tuile\w*|tiles?|openstreetmap|osm|trafic|traffic|gps|geolocal\w*|geocod\w*|rout\w*|itineraire\w*|reseau|network)\b/.test(words);
+      requestsCapability(words, mapCapabilities, "fond|basemap|reseau|network");
     const chatGap = top?.name === "bpm.chat" &&
-      /\b(en direct|live|conseiller|humain|human|ollama|localhost|modele|model|api|serveur|server|sync\w*|synchron\w*|compte|account|historique|gener\w*|inference)\b/.test(words) &&
-      !/\b(sans|without|no)\s+(?:modele|model|ollama|ia|ai|api|serveur|server|reseau|network|compte|account|historique)\b/.test(words);
+      requestsCapability(words, chatCapabilities, "ia|ai|reseau|network");
     const capabilityGap = pdfGap || mapGap ||
       chatGap ||
       (top?.name === "bpm.mapLayerControl" && /\bitineraire\b/.test(words)) ||

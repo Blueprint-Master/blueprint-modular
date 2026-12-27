@@ -59,6 +59,21 @@ test("MCP · les demandes non couvertes ou ambiguës empêchent la composition",
   expect(p.steps.map((x) => x.action)).toEqual(["review", "unmatched"]);
 });
 
+test("MCP · renoncer à une capacité ne rend pas les autres disponibles", async () => {
+  const r = await call("prepare_screen", {
+    target: "desktop",
+    intents: [
+      "bpm.pdfViewer sans OCR ni téléchargement",
+      "bpm.map sans tuiles mais afficher le trafic en direct",
+      "bpm.chat sans modèle avec un conseiller humain",
+    ],
+  });
+  const plan = JSON.parse(r.content[0].text);
+  expect(plan.example).toBeNull();
+  expect(plan.steps.map((s) => s.action)).toEqual(["ready", "integrate", "integrate"]);
+  expect(plan.controls.map((c) => c.name)).toEqual(["bpm.pdfViewer"]);
+});
+
 test("MCP · aucune écriture ni exécution de champs libres", async () => {
   for (const item of [
     { name: "bpm.inconnu" },
