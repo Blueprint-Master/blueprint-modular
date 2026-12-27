@@ -155,13 +155,20 @@ def verify_popup(page, location, pdf_path):
     return {**result, "closed": True}
 
 
-def rendered_phrase(screenshot, until):
+def rendered_phrase(screenshot, phrase, until):
     while monotonic() < until:
         run(["import", "-window", "root", str(screenshot)], check=True, timeout=5)
-        text = check_output(["tesseract", str(screenshot), "stdout", "--psm", "11"],
+        rows = check_output(["tesseract", str(screenshot), "stdout", "--psm", "11", "tsv"],
                             text=True, timeout=8, stderr=DEVNULL)
-        if "blueprint modular" in " ".join(text.lower().split()):
-            return
+        lines = {}
+        for row in rows.splitlines()[1:]:
+            cell = row.split("\t", 11)
+            if len(cell) == 12 and cell[11].strip():
+                lines.setdefault(tuple(cell[1:5]), []).append(cell)
+        for words in lines.values():
+            if phrase in " ".join(cell[11].lower() for cell in words):
+                x, y, w, h = map(int, words[0][6:10])
+                return str(x + w // 2), str(y + h // 2)
         sleep(0.35)
     raise AssertionError(f"Fixture text did not appear in {screenshot.name}")
 
@@ -177,7 +184,9 @@ def verify_open_pdf(executable, location, pdf_path, unpacked, output):
         with TemporaryDirectory(prefix="studio-pdf-") as profile:
             log = output / f"pdf-{name}.log"
             with log.open("wb") as stream, Popen([
-                executable, f"--user-data-dir={profile}", "--no-first-run",
+                # Match the sandbox setting of Playwright on the isolated Linux
+                # CI runner. Only the repository's synthetic fixture is loaded.
+                executable, f"--user-data-dir={profile}", "--no-first-run", "--no-sandbox",
                 "--no-default-browser-check", "--disable-search-engine-choice-screen",
                 "--disable-background-networking", "--no-proxy-server",
                 "--host-resolver-rules=MAP * ~NOTFOUND",
@@ -190,18 +199,9 @@ def verify_open_pdf(executable, location, pdf_path, unpacked, output):
                     ], text=True, timeout=12).splitlines()[-1]
                     run(["xdotool", "windowfocus", window], check=True, timeout=5)
                     if name == "extension":
-                        # The standalone sample has one first focusable control,
-                        # the local PDF link. Its heading must be visible first.
-                        started = monotonic() + 10
-                        while monotonic() < started:
-                            title = check_output(["xdotool", "getwindowname", window], text=True, timeout=3)
-                            if TITLE in title:
-                                break
-                            sleep(0.25)
-                        else:
-                            raise AssertionError(f"Extension page did not open: {title}")
-                        run(["xdotool", "key", "Tab", "Return"], check=True, timeout=5)
-                    rendered_phrase(output / f"pdf-{name}.png", monotonic() + 14)
+                        position = rendered_phrase(output / "pdf-control.png", "pdf local", monotonic() + 14)
+                        run(["xdotool", "mousemove", *position, "click", "1"], check=True, timeout=5)
+                    rendered_phrase(output / f"pdf-{name}.png", "blueprint modular", monotonic() + 18)
                 finally:
                     browser.terminate()
                     try:
