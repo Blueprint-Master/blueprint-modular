@@ -6,6 +6,7 @@ from http.server import ThreadingHTTPServer
 import importlib.util
 import json
 import os
+import re
 from pathlib import Path
 from threading import Thread
 
@@ -83,7 +84,7 @@ def check_case(browser, url, width, case, fonts, evidence):
             expect(page.get_by_text("Import refusé", exact=False)).to_have_count(0)
         elif case == "style-choice":
             select(page, field, first, held=True)
-            titles = page.get_by_label("Titres", exact=True)
+            titles = page.locator("label").filter(has_text=re.compile(r"^Titres")).locator("select")
             choice = "Système" if original["font"] == "Georgia" else "Georgia"
             titles.select_option(choice)
             page.wait_for_function("expected => JSON.parse(localStorage.getItem('modular-ateliers-v2'))[0].font === expected", arg=choice)
