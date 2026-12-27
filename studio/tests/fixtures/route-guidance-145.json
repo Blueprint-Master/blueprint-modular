@@ -1,0 +1,13 @@
+{
+  "targets": ["site", "app", "desktop", "extension"],
+  "cases": [
+    ["routage", ["bpm.routePlanner tracer un itinéraire routier"], ["integrate"], [1]],
+    ["bouchons", ["bpm.routePlanner distance orthodromique puis contourner les bouchons"], ["integrate"], [1]],
+    ["ambigu", ["bpm.routePlanner route as the crow flies or calculate a route"], ["integrate"], [1]],
+    ["local", ["bpm.routePlanner itinéraire à vol d’oiseau sans navigation"], ["ready"], []],
+    ["nominal", ["bpm.routePlanner distance orthodromique, titre « Embouteillages »"], ["ready"], []],
+    ["autre-service", ["bpm.map afficher le trafic en direct"], ["integrate"], []],
+    ["composition-partielle", ["bpm.textarea", "bpm.routePlanner great circle distance and bypass congestion"], ["ready", "integrate"], [2]],
+    ["composition-corrigee", ["bpm.textarea", "bpm.routePlanner route as the crow flies"], ["ready", "ready"], []]
+  ]
+}
