@@ -1,0 +1,168 @@
+"""Verify an installed Studio export with a supplied map, PDF and local chat."""
+
+import argparse
+import hashlib
+import io
+import json
+import os
+from pathlib import Path, PurePosixPath
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+import bpm
+from playwright.sync_api import expect, sync_playwright
+
+
+TITLE = "Atelier local de recette"
+PLAN = {
+    "target": "extension",
+    "title": TITLE,
+    "components": [{"name": name} for name in ("bpm.pdfViewer", "bpm.map", "bpm.chat")],
+}
+ANSWER = "Prêt pour relecture locale."
+ABSTENTION = "Je ne peux pas répondre : aucune réponse fournie ne correspond à cette question."
+CHAT = '[data-chat-mode="demo"]'
+MAP = '[data-base-layer="none"]'
+PDF = ".ui_pdfViewer iframe"
+
+
+def export_from_wheel(output):
+    report = bpm.studio_check(PLAN)
+    assert report["valid"] and report["target"] == "extension", report
+    assert [r["name"] for r in report["items"]] == [c["name"] for c in PLAN["components"]]
+    archive = bpm.studio_export(PLAN, format="zip")
+    (output / "atelier-local.zip").write_bytes(archive)
+    html = output / "atelier-local.html"
+    html.write_bytes(bpm.studio_export(PLAN))
+    (output / "plan.json").write_text(json.dumps(PLAN, ensure_ascii=False, indent=2) + "\n")
+    unpacked = output / "extension"
+    with ZipFile(io.BytesIO(archive)) as files:
+        assert files.testzip() is None
+        assert all(not PurePosixPath(n).is_absolute() and ".." not in PurePosixPath(n).parts for n in files.namelist())
+        files.extractall(unpacked)
+    manifest = json.loads((unpacked / "manifest.json").read_text())
+    assert manifest["manifest_version"] == 3 and manifest["name"] == TITLE, manifest
+    assert manifest["action"]["default_popup"] == "index.html"
+    assert (unpacked / "index.html").is_file()
+    assert not manifest.get("permissions") and not manifest.get("host_permissions")
+    return html, unpacked, manifest, hashlib.sha256(archive).hexdigest()
+
+
+def exercise_document(page):
+    expect(page.locator(MAP)).to_be_visible()
+    frame = page.locator(PDF)
+    expect(frame).to_have_attribute("sandbox", "")
+    assert frame.get_attribute("src").startswith("data:application/pdf;base64,")
+    chat = page.locator(CHAT)
+    field = chat.get_by_role("textbox")
+    for question, reply in [
+        ("Quel est le statut ?", ANSWER),
+        ("Quelle est la prochaine livraison ?", ABSTENTION),
+    ]:
+        field.fill(question)
+        field.press("Enter")
+        expect(chat.get_by_text(reply, exact=True)).to_be_visible()
+
+
+def verify_popup(page, location):
+    assert page.evaluate("chrome.extension.getViews({type: 'popup'}).length") == 0
+    page.evaluate("() => chrome.action.openPopup()")
+    page.wait_for_function(
+        """({url, map, pdf, chat}) => {
+            const [view] = chrome.extension.getViews({type: 'popup'});
+            const doc = view?.document;
+            return view?.location.href === url && doc.querySelector(map) &&
+                doc.querySelector(pdf) && doc.querySelector(chat);
+        }""",
+        arg={"url": location, "map": MAP, "pdf": PDF, "chat": CHAT},
+    )
+    result = page.evaluate(
+        """({chat, pdf, answer, abstention}) => {
+            const views = chrome.extension.getViews({type: 'popup'});
+            const [view] = views;
+            const doc = view.document;
+            const frame = doc.querySelector(pdf);
+            const text = doc.querySelector(chat).textContent;
+            return {
+                views: views.length, separateDocument: doc !== document,
+                width: view.innerWidth, scrollWidth: doc.documentElement.scrollWidth,
+                localPdf: frame.getAttribute('src').startsWith('data:application/pdf;base64,'),
+                sandbox: frame.getAttribute('sandbox'),
+                startsWithNoReplies: !text.includes(answer) && !text.includes(abstention),
+            };
+        }""",
+        {"chat": CHAT, "pdf": PDF, "answer": ANSWER, "abstention": ABSTENTION},
+    )
+    assert result["views"] == 1 and result["separateDocument"], result
+    assert 0 < result["width"] <= 800 and result["scrollWidth"] <= result["width"], result
+    assert result["localPdf"] and result["sandbox"] == "" and result["startsWithNoReplies"], result
+    page.evaluate("() => chrome.extension.getViews({type: 'popup'})[0].close()")
+    page.wait_for_function("chrome.extension.getViews({type: 'popup'}).length === 0")
+    return {**result, "closed": True}
+
+
+def verify(output, document_only):
+    html, unpacked, manifest, digest = export_from_wheel(output)
+    failures = []
+    with sync_playwright() as pw:
+        if document_only:
+            owner = pw.chromium.launch(executable_path=os.getenv("MODULAR_TEST_CHROMIUM"))
+            context = owner.new_context(offline=True, viewport={"width": 390, "height": 844})
+        else:
+            profile = TemporaryDirectory(prefix="studio-portfolio-mv3-")
+            owner = context = pw.chromium.launch_persistent_context(
+                profile.name, channel="chromium", headless=False, offline=True,
+                args=[f"--disable-extensions-except={unpacked}", f"--load-extension={unpacked}"],
+                viewport={"width": 390, "height": 844},
+            )
+        try:
+            page = context.pages[0] if context.pages else context.new_page()
+            page.set_default_timeout(12000)
+            location = html.as_uri()
+            if not document_only:
+                page.goto("chrome://extensions/")
+                card = page.locator("extensions-item").filter(has=page.get_by_text(TITLE, exact=True))
+                card.wait_for()
+                extension_id = card.get_attribute("id")
+                assert extension_id and len(extension_id) == 32
+                location = f"chrome-extension://{extension_id}/{manifest['action']['default_popup']}"
+            context.on("request", lambda r: failures.append(r.url) if r.url.startswith(("http://", "https://")) else None)
+            page.on("pageerror", lambda e: failures.append(str(e)))
+            page.goto(location)
+            exercise_document(page)
+            page.screenshot(path=output / "document.png", full_page=True, animations="disabled")
+            popup = None
+            if not document_only:
+                assert page.evaluate("chrome.runtime.id") == extension_id
+                assert page.evaluate("chrome.action.getPopup({})") == location
+                runtime_manifest = page.evaluate("chrome.runtime.getManifest()")
+                for key in ("manifest_version", "name", "version", "action"):
+                    assert runtime_manifest[key] == manifest[key], runtime_manifest
+                assert not runtime_manifest.get("permissions") and not runtime_manifest.get("host_permissions")
+                popup = verify_popup(page, location)
+            page.reload()
+            expect(page.locator(CHAT).get_by_text(ANSWER, exact=True)).to_have_count(0)
+            expect(page.locator(CHAT).get_by_text(ABSTENTION, exact=True)).to_have_count(0)
+            assert not failures, failures
+            record = {
+                "wheel": bpm.__version__, "archiveSha256": digest,
+                "browser": page.evaluate("navigator.userAgent"),
+                "manifestVersion": manifest["manifest_version"],
+                "knownAnswer": True, "unknownAbstention": True, "reloadReset": True,
+                "httpRequests": 0, "nativePopup": popup,
+            }
+            (output / "result.json").write_text(json.dumps(record, ensure_ascii=False, indent=2) + "\n")
+            print(json.dumps(record, ensure_ascii=False))
+        finally:
+            owner.close()
+            if not document_only:
+                profile.cleanup()
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("output", type=Path)
+    parser.add_argument("--document-only", action="store_true")
+    args = parser.parse_args()
+    args.output.mkdir(parents=True, exist_ok=False)
+    verify(args.output.resolve(), args.document_only)
