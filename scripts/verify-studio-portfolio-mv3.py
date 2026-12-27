@@ -118,7 +118,7 @@ def verify_popup(page, location):
     assert result["scrollWidth"] <= result["clientWidth"], result
     assert result["localPdf"] and result["sandbox"] == "" and result["startsWithNoReplies"], result
     page.evaluate("() => chrome.extension.getViews({type: 'popup'})[0].close()")
-    page.wait_for_function("chrome.extension.getViews({type: 'popup'}).length === 0")
+    page.wait_for_function("() => chrome.extension.getViews({type: 'popup'}).length === 0")
     return {**result, "closed": True}
 
 
