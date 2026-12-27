@@ -1,7 +1,7 @@
 "use client";
 
-import React, { useCallback, useMemo, useState } from "react";
-import { MapView } from "./MapView";
+import React, { useCallback, useEffect, useMemo, useState } from "react";
+import { MapView, type MapRenderContext } from "./MapView";
 
 /**
  * @component bpm.routePlanner
@@ -49,6 +49,38 @@ export interface RoutePlannerProps {
   mapHeight?: number | string;
   baseLayer?: boolean;
   className?: string;
+}
+
+function LocalRouteViewport({
+  useMap,
+  leaflet,
+  coordinates,
+}: {
+  useMap: MapRenderContext["rl"]["useMap"];
+  leaflet: MapRenderContext["L"];
+  coordinates: string;
+}) {
+  const map = useMap();
+
+  useEffect(() => {
+    const positions = JSON.parse(coordinates) as [number, number][];
+    if (positions.length < 2) return;
+
+    const container = map.getContainer();
+    const bounds = leaflet.latLngBounds(positions);
+    const fit = () => {
+      if (!container.clientWidth || !container.clientHeight) return;
+      map.invalidateSize({ animate: false, pan: false });
+      map.fitBounds(bounds, { padding: [18, 18], maxZoom: 12, animate: false });
+    };
+
+    fit();
+    const observer = typeof ResizeObserver === "function" ? new ResizeObserver(fit) : null;
+    observer?.observe(container);
+    return () => observer?.disconnect();
+  }, [coordinates, leaflet, map]);
+
+  return null;
 }
 
 export function RoutePlanner({
@@ -100,6 +132,11 @@ export function RoutePlanner({
 
   const polyline: [number, number][][] =
     stops.length >= 2 ? [stops.map((s) => s.position)] : [];
+  // The same locations keep their viewport when the user reorders stops.
+  const localCoordinates = baseLayer ? "" : JSON.stringify(
+    stops.map((stop) => stop.position).sort(([latA, lngA], [latB, lngB]) =>
+      latA - latB || lngA - lngB),
+  );
 
   return (
     <div
@@ -214,6 +251,9 @@ export function RoutePlanner({
         polylineColor="var(--bpm-accent)"
         baseLayer={baseLayer}
         projection="geographic"
+        renderLayers={baseLayer ? undefined : ({ rl, L }) => (
+          <LocalRouteViewport useMap={rl.useMap} leaflet={L} coordinates={localCoordinates} />
+        )}
       />
     </div>
   );
