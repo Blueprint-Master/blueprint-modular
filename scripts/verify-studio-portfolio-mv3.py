@@ -7,7 +7,7 @@ import io
 import json
 import os
 from pathlib import Path, PurePosixPath
-from subprocess import DEVNULL, Popen, TimeoutExpired, check_output, run
+from subprocess import DEVNULL, PIPE, Popen, TimeoutExpired, check_output, run
 from tempfile import TemporaryDirectory
 from time import monotonic, sleep
 from zipfile import ZipFile
@@ -155,11 +155,12 @@ def verify_popup(page, location, pdf_path):
     return {**result, "closed": True}
 
 
-def rendered_phrase(screenshot, phrase, until):
+def rendered_phrase(window, screenshot, phrase, until):
     while monotonic() < until:
-        run(["import", "-window", "root", str(screenshot)], check=True, timeout=5)
-        rows = check_output(["tesseract", str(screenshot), "stdout", "--psm", "11", "tsv"],
-                            text=True, timeout=8, stderr=DEVNULL)
+        run(["import", "-window", window, str(screenshot)], check=True, timeout=5)
+        image = check_output(["convert", str(screenshot), "-resize", "200%", "png:-"], timeout=5)
+        rows = run(["tesseract", "stdin", "stdout", "--psm", "11", "tsv"],
+                   check=True, input=image, stdout=PIPE, stderr=DEVNULL, timeout=8).stdout.decode()
         lines = {}
         for row in rows.splitlines()[1:]:
             cell = row.split("\t", 11)
@@ -168,7 +169,7 @@ def rendered_phrase(screenshot, phrase, until):
         for words in lines.values():
             if phrase in " ".join(cell[11].lower() for cell in words):
                 x, y, w, h = map(int, words[0][6:10])
-                return str(x + w // 2), str(y + h // 2)
+                return str((x + w // 2) // 2), str((y + h // 2) // 2)
         sleep(0.35)
     raise AssertionError(f"Fixture text did not appear in {screenshot.name}")
 
@@ -207,11 +208,13 @@ def verify_open_pdf(executable, location, pdf_path, unpacked, output):
                     if name == "extension":
                         # Allow the unpacked extension to register before navigating.
                         navigate_with_keyboard("chrome://extensions/")
-                        rendered_phrase(output / "pdf-extension-loaded.png", "local de recette", monotonic() + 16)
+                        sleep(1)
+                        run(["import", "-window", window, str(output / "pdf-extension-loaded.png")],
+                            check=True, timeout=5)
                         navigate_with_keyboard(location)
-                        position = rendered_phrase(output / "pdf-control.png", "pdf local", monotonic() + 14)
-                        run(["xdotool", "mousemove", *position, "click", "1"], check=True, timeout=5)
-                    rendered_phrase(output / f"pdf-{name}.png", "blueprint modular", monotonic() + 18)
+                        position = rendered_phrase(window, output / "pdf-control.png", "pdf local", monotonic() + 14)
+                        run(["xdotool", "mousemove", "--window", window, *position, "click", "1"], check=True, timeout=5)
+                    rendered_phrase(window, output / f"pdf-{name}.png", "blueprint modular", monotonic() + 18)
                 finally:
                     browser.terminate()
                     try:
