@@ -68,6 +68,7 @@ jobs:
           export MODULAR_TEST_CHROMIUM="$(command -v google-chrome)"
           "$RUNNER_TEMP/module-browser/bin/python" "$GITHUB_WORKSPACE/scripts/verify-studio-insertions.py" "$PWD/public"
           "$RUNNER_TEMP/module-browser/bin/python" "$GITHUB_WORKSPACE/scripts/verify-studio-project-import.py" "$PWD/public"
+          "$RUNNER_TEMP/module-browser/bin/python" "$GITHUB_WORKSPACE/scripts/verify-studio-backup-fonts.py" "$PWD/public"
           "$RUNNER_TEMP/module-browser/bin/python" "$GITHUB_WORKSPACE/scripts/verify-modules-install.py" "$PWD"
       - name: Exercise analysis, reports, dashboards and team workflows across restart
         env:

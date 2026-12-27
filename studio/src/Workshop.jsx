@@ -758,8 +758,8 @@ export default function Workshop() {
       choose(obj.id);
     }
   }
-  function activate(q) {
-    setAll([q, ...all.filter((a) => a.id !== q.id)]);
+  function activate(q, projects = [q, ...all.filter((a) => a.id !== q.id)]) {
+    setAll(projects);
     history([]);
     redo([]);
     last.current = {};
@@ -806,37 +806,31 @@ export default function Workshop() {
         const contents = await f.text();
         if (projectVersion !== projectImportVersion.current) return;
         const parsed = JSON.parse(contents);
-        if (Array.isArray(parsed)) {
-          const { copies, projects } = mergeProjectBackup(all, parsed, validate, id);
-          setAll(projects);
-          history([]);
-          redo([]);
-          last.current = {};
-          go(copies[0].pages[0].id);
-          deviceTo(device(copies[0]));
-          close();
-          info(copies.length + " projet(s) importé(s) sans remplacer les précédents.");
-          return;
-        }
-        const missing = ["font", "body", "numbers"].filter(
-          (k) =>
-            ["Mojinobi", "Cadran", "Selene", "Sillage"].includes(parsed?.[k]) &&
-            !families.includes(parsed[k]),
-        );
-        if (missing.length) {
-          const list = [...new Set(missing.map((k) => parsed[k]))].join(", ");
-          if (
-            !window.confirm(
-              "Polices absentes de cette édition · " +
-                list +
-                ". Ouvrir une copie avec DM Sans ? Le fichier original sera conservé.",
-            )
+        const collection = Array.isArray(parsed);
+        const missing = new Set();
+        const { copies, projects } = mergeProjectBackup(all, collection ? parsed : [parsed], (project) => {
+          const candidate = { ...project };
+          for (const field of ["font", "body", "numbers"]) {
+            const family = candidate[field];
+            if (["Mojinobi", "Cadran", "Selene", "Sillage"].includes(family) && !families.includes(family)) {
+              missing.add(family);
+              candidate[field] = "DM Sans";
+            }
+          }
+          return validate(candidate);
+        }, id);
+        if (
+          missing.size &&
+          !window.confirm(
+            "Polices absentes de cette édition · " +
+              [...missing].join(", ") +
+              ". Ouvrir " + (collection ? "les copies" : "une copie") +
+              " avec DM Sans ? Le fichier original sera conservé.",
           )
-            return;
-          for (const k of missing) parsed[k] = "DM Sans";
-        }
-        const a = validate(parsed);
-        activate({ ...a, id: all.some((q) => q.id === a.id) ? id() : a.id });
+        )
+          return;
+        activate(copies[0], projects);
+        if (collection) info(copies.length + " projet(s) importé(s) sans remplacer les précédents.");
         return;
       }
       if (kind === "media") {
