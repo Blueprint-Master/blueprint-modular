@@ -98,3 +98,5 @@ python scripts/maker/verify-list-archive.py application.zip records RecordsView
 ```
 
 Cette inspection qualifie la structure générée. Rejouer la vue avec le compte de recette et une base jetable pour vérifier les comportements. Distinguer une liste vide avec une base disponible, l’arrêt de la base et la récupération après réessai.
+
+La recette authentifiée accepte aussi une section `api` facultative. Elle compare les valeurs JSON des réponses GET réellement observées pour les lignes choisies. Utiliser `rowKey` pour l’identifiant lisible, `valueKey` pour le champ et `expected` pour les valeurs scalaires attendues par ligne. Le champ absent et le `null` explicite sont vérifiés séparément. Le booléen `false` reste distinct du nombre `0`. Seules les cellules ciblées et les statuts figurent dans le rapport.

@@ -84,6 +84,30 @@ def read_cases(page, recipe):
     return cases
 
 
+def read_api_cases(payload, contract):
+    assert isinstance(payload, list), "Expected a JSON array from the table route"
+    row_key, value_key = contract["rowKey"], contract["valueKey"]
+    expected = contract["expected"]
+    received = {}
+    for row in payload:
+        assert isinstance(row, dict) and isinstance(row.get(row_key), str), "Expected named JSON rows"
+        label = row[row_key]
+        if label in expected:
+            assert label not in received, ("Duplicate JSON row", label)
+            received[label] = row
+    cases = []
+    for label, wanted in expected.items():
+        row = received.get(label, {})
+        present = value_key in row
+        observed = row.get(value_key)
+        scalar = observed is None or type(observed) in {str, int, float, bool}
+        numeric = type(observed) in {int, float} and type(wanted) in {int, float}
+        matches = scalar and (type(observed) is type(wanted) or numeric) and observed == wanted
+        cases.append({"row": label, "expected": wanted, "actual": observed if scalar else None,
+                      "present": present, "passed": present and matches})
+    return cases
+
+
 def check_authenticated(browser, url, base, recipe, width, evidence):
     with browser.new_context(viewport={"width": width, "height": 900}) as context:
         page = context.new_page()
@@ -92,7 +116,7 @@ def check_authenticated(browser, url, base, recipe, width, evidence):
         login_api = base + "/api/auth/login"
         anonymous = context.request.get(endpoint, max_redirects=0).status
         assert anonymous == 401, ("Expected an authenticated read", anonymous)
-        errors, blocked, requests = [], [], []
+        errors, blocked, responses = [], [], []
         page.on("pageerror", lambda error: errors.append(str(error)))
         destination = urlsplit(url)
         target = destination.path or "/"
@@ -113,7 +137,7 @@ def check_authenticated(browser, url, base, recipe, width, evidence):
         page.goto(base + "/login?" + urlencode({"next": target}))
         page.locator("#login-username").fill(os.environ["MODULAR_TEST_USERNAME"])
         page.locator("#login-password").fill(os.environ["MODULAR_TEST_PASSWORD"])
-        page.on("response", lambda response: requests.append(response.status)
+        page.on("response", lambda response: responses.append(response)
                 if response.url == endpoint and response.request.method == "GET" else None)
         with page.expect_response(lambda response: response.url == login_api
                                   and response.request.method == "POST") as result:
@@ -127,13 +151,19 @@ def check_authenticated(browser, url, base, recipe, width, evidence):
         }""")
         assert session == {"status": 200, "signedIn": True}, ("No authenticated session", session)
         cases = read_cases(page, recipe)
+        requests = [response.status for response in responses]
         assert not errors and requests and all(status == 200 for status in requests), (errors, requests)
         assert not [entry for entry in blocked if entry[1] == destination.netloc], blocked
         if evidence:
             page.screenshot(path=evidence / f"table-{width}.png", full_page=True)
-        return {"width": width, "anonymousStatus": anonymous, "loginStatus": result.value.status,
+        report = {"width": width, "anonymousStatus": anonymous, "loginStatus": result.value.status,
                 "sessionStatus": session["status"], "readStatuses": requests,
                 "blockedExternalRequests": len(blocked), "cases": cases}
+        if "api" in recipe:
+            report["apiCases"] = [dict(case, response=index)
+                                  for index, response in enumerate(responses, 1)
+                                  for case in read_api_cases(response.json(), recipe["api"])]
+        return report
 
 
 
@@ -148,6 +178,15 @@ def main():
     assert recipe["endpoint"].startswith("/") and not recipe["endpoint"].startswith("//")
     assert recipe["expected"] and recipe["rowColumn"] != recipe["valueColumn"]
     assert all(text(key) == key and text(value) == value for key, value in recipe["expected"].items())
+    if "api" in recipe:
+        contract = recipe["api"]
+        if not args.authenticated:
+            parser.error("The optional api checks require --authenticated")
+        if (not contract["rowKey"] or not contract["valueKey"] or not contract["expected"]
+                or not contract["expected"].keys() <= recipe["expected"].keys()
+                or any(value is not None and type(value) not in {str, int, float, bool}
+                       for value in contract["expected"].values())):
+            parser.error("Provide JSON scalar expectations for known table rows")
     if args.evidence:
         args.evidence.mkdir(exist_ok=True, parents=True)
     if args.authenticated:
@@ -168,7 +207,7 @@ def main():
     else:
         results = check_standalone(args, recipe)
     print(json.dumps(results, ensure_ascii=False, indent=2))
-    if not all(case["passed"] for result in results for case in result["cases"]):
+    if not all(case["passed"] for result in results for case in result["cases"] + result.get("apiCases", [])):
         raise SystemExit(1)
 
 
