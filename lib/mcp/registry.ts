@@ -71,25 +71,25 @@ function normalizeName(name: string): string {
 // Curseurs opaques (pagination stateless)
 // ---------------------------------------------------------------------------
 
-/** Encode un offset en curseur opaque base64url. */
-function encodeCursor(offset: number): string {
-  return Buffer.from(JSON.stringify({ o: offset }), "utf-8").toString("base64url");
+/** Le curseur reprend la même liste ou la même recherche, sans état serveur. */
+function encodeCursor(offset: number, scope: string): string {
+  return Buffer.from(JSON.stringify({ o: offset, s: scope }), "utf-8").toString("base64url");
 }
 
-/** Décode un curseur. Retourne 0 si absent. Lève RegistryError si invalide. */
-function decodeCursor(cursor?: string): number {
-  if (cursor === undefined || cursor === null || cursor === "") return 0;
+function decodeCursor(cursor: string | undefined, scope: string, pageSize: number, total: number): number {
+  if (!cursor) return 0;
   try {
-    const parsed = JSON.parse(Buffer.from(cursor, "base64url").toString("utf-8"));
-    const o = parsed?.o;
-    if (typeof o !== "number" || !Number.isInteger(o) || o < 0) throw new Error("bad");
-    return o;
+    const { o, s } = JSON.parse(Buffer.from(cursor, "base64url").toString("utf-8"));
+    if (s === scope && Number.isSafeInteger(o) && o > 0 && o % pageSize === 0 && o < total) {
+      return o;
+    }
   } catch {
-    throw new RegistryError(
-      "Curseur de pagination invalide.",
-      "Relancez l'outil sans le paramètre 'cursor' pour repartir du début.",
-    );
+    // Un jeton illisible suit le même parcours de reprise qu'un filtre différent.
   }
+  throw new RegistryError(
+    "Curseur de pagination invalide ou incompatible avec cette requête.",
+    "Relancez l'outil sans le paramètre 'cursor' pour repartir du début.",
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -149,8 +149,6 @@ export interface ListResult {
  * @throws RegistryError si la catégorie est inconnue ou le curseur invalide.
  */
 export function listComponents(opts: { category?: string; cursor?: string }): ListResult {
-  const offset = decodeCursor(opts.cursor);
-
   let filtered = COMPONENTS;
   let matchedCategory: string | null = null;
   if (opts.category && opts.category.trim()) {
@@ -169,6 +167,8 @@ export function listComponents(opts: { category?: string; cursor?: string }): Li
   }
 
   const total = filtered.length;
+  const scope = `list:${matchedCategory ?? ""}`;
+  const offset = decodeCursor(opts.cursor, scope, LIST_PAGE_SIZE, total);
   const page = filtered.slice(offset, offset + LIST_PAGE_SIZE);
   const nextOffset = offset + page.length;
 
@@ -178,7 +178,7 @@ export function listComponents(opts: { category?: string; cursor?: string }): Li
     total,
     returned: page.length,
     components: page.map(summarize),
-    ...(nextOffset < total ? { nextCursor: encodeCursor(nextOffset) } : {}),
+    ...(nextOffset < total ? { nextCursor: encodeCursor(nextOffset, scope) } : {}),
   };
 }
 
@@ -333,9 +333,10 @@ export function searchComponents(query: string, cursor?: string): SearchResult {
       "Fournissez des termes dans 'query' (ex. 'tableau triable', 'graphique').",
     );
   }
-  const offset = decodeCursor(cursor);
   const scored = scoreComponents(q);
   const total = scored.length;
+  const scope = `search:${q.toLowerCase()}`;
+  const offset = decodeCursor(cursor, scope, SEARCH_PAGE_SIZE, total);
   const page = scored.slice(offset, offset + SEARCH_PAGE_SIZE);
   const nextOffset = offset + page.length;
 
@@ -344,7 +345,7 @@ export function searchComponents(query: string, cursor?: string): SearchResult {
     total,
     returned: page.length,
     results: page.map((s) => ({ ...summarize(s.c), matched: s.matched })),
-    ...(nextOffset < total ? { nextCursor: encodeCursor(nextOffset) } : {}),
+    ...(nextOffset < total ? { nextCursor: encodeCursor(nextOffset, scope) } : {}),
   };
 }
 

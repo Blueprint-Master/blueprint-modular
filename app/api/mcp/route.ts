@@ -11,7 +11,7 @@
  *  - Descriptions « ce que fait l'outil ET quand l'utiliser ».
  *  - Sorties nettoyées : uniquement la donnée catalogue (pas d'ID interne/chemin/
  *    timestamp/champ debug).
- *  - Pagination par curseur + plafond de tokens sur list/search ; get_component borné.
+ *  - Pagination par curseur et taille de page bornée sur list/search ; get_component borné.
  *  - Erreurs structurées et actionnables (jamais 500/400 nu).
  *  - Timeout borné + rate-limiting basique par IP.
  *
@@ -118,7 +118,7 @@ const mcpHandler = createMcpHandler(
           cursor: z
             .string()
             .optional()
-            .describe("Curseur de pagination renvoyé par un appel précédent (nextCursor). Optionnel."),
+            .describe("Curseur nextCursor de la page précédente, avec le même outil et les mêmes filtres. En cas de changement, repartir sans curseur."),
         },
         annotations: { title: "Lister les composants", ...READ_ONLY },
       },
@@ -140,7 +140,7 @@ const mcpHandler = createMcpHandler(
           cursor: z
             .string()
             .optional()
-            .describe("Curseur de pagination renvoyé par un appel précédent (nextCursor). Optionnel."),
+            .describe("Curseur nextCursor de la page précédente, avec le même outil et les mêmes filtres. En cas de changement, repartir sans curseur."),
         },
         annotations: { title: "Rechercher des composants", ...READ_ONLY },
       },
@@ -183,7 +183,7 @@ const mcpHandler = createMcpHandler(
         title: "Suggérer une composition",
         description:
           "Suggère une liste de composants Blueprint Modular répondant à un besoin décrit en langage " +
-          "naturel, en raisonnant sur la couche sémantique (rôle, frame Ω, guidance) : chaque " +
+          "naturel, par classement textuel du registre et de ses annotations sémantiques : chaque " +
           "suggestion explicite son sens (meaning) et ses associations sémantiques (pairWith). " +
           "À UTILISER pour partir d'une intention d'écran (ex. 'un dashboard avec des métriques " +
           "et un graphique') et obtenir les briques pertinentes. Pour créer un artefact ou un HTML autonome dans Claude ou ChatGPT, utiliser target=html dès la conception. Décrire le besoin sans transmettre les données métier.",

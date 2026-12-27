@@ -31,7 +31,7 @@ Régénérer le registre après toute mise à jour des composants ou des docs :
 npm run generate:mcp-registry
 ```
 
-## Outils exposés (4, read-only)
+## Outils exposés (6, en lecture seule)
 
 Chaque outil porte `readOnlyHint: true` et `openWorldHint: false`, un schéma
 d'entrée typé, et une description « ce que fait l'outil ET quand l'utiliser ».
@@ -41,14 +41,18 @@ d'entrée typé, et une description « ce que fait l'outil ET quand l'utiliser �
 | `list_components` | `category?`, `cursor?` | Noms + description courte, **paginés par curseur** (`nextCursor`), filtrables par catégorie. Max 25/page. |
 | `search_components` | `query`, `cursor?` | Composants pertinents (match nom/description/catégorie/tags), triés. Paginé par curseur, max 15/page. |
 | `get_component` | `name` (`bpm.metric` ou `metric`) | Détail borné : description, **props/types**, exemple, associés/parents. |
-| `suggest_composition` | `need`, `limit?` (défaut 8, plafonné 12) | Composants répondant à un besoin en langage naturel. Réponse bornée. |
+| `suggest_composition` | `need`, `limit?` (défaut 8, plafonné 12), `target?` | Classement textuel des correspondances du registre et de ses annotations, avec état vide explicite. |
+| `prepare_screen` | `target`, `intents` | Étapes et contrats Studio utiles. Les intentions à éclaircir bloquent le plan d’exemple. |
+| `check_screen` | `plan` | Validation du plan Studio et signalement des champs laissés aux valeurs d’exemple. |
 
 ### Conformité directory
 
 - **Hygiène des sorties** : uniquement de la donnée catalogue. Aucun ID interne
   (slug), chemin de fichier, timestamp ou champ debug n'est exposé.
-- **Pagination + plafond de tokens** : curseur opaque sur `list`/`search`,
-  réponses bornées partout.
+- **Pagination** : reprendre `nextCursor` sur le même outil avec la même recherche
+  ou catégorie. Pour modifier ce contexte, commencer une nouvelle pagination
+  sans curseur. Un curseur incompatible ou issu de l’ancien format demande une
+  reprise en première page.
 - **Erreurs structurées** : jamais de 500/400 nu. Nom/catégorie inconnu →
   message + indication de l'outil à utiliser. Entrée vide → message de
   validation clair. (`isError: true` avec `error` + `hint`.)
