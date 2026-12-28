@@ -84,6 +84,26 @@ class WriteEffectsTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     verify(contract, fixture)
 
+    def test_partial_refresh_checks_cache_and_storage_independently(self):
+        contract = [{"width": 390, "firstGesture": "retry", "checks": [
+            {"phase": "before", "rideVisible": True, "bikeVisible": True, "writes": 0},
+            {"phase": "partial", "warning": True, "rideVisible": True, "bikeVisible": False, "writes": 1,
+             "unchangedFrom": {"phase": "before", "fields": ["ridesStored"]}},
+            {"phase": "confirmed", "warning": False, "rideVisible": True, "bikeVisible": False, "writes": 1},
+        ]}]
+        snapshot = [{"id": "ride", "archived": True}]
+        actual = deepcopy(contract)
+        for check in actual[0]["checks"]:
+            check.pop("unchangedFrom", None)
+            check["ridesStored"] = deepcopy(snapshot)
+        self.assertTrue(all(case["passed"] for case in verify(contract, actual)))
+        for field, invalid in (("warning", False), ("rideVisible", False), ("bikeVisible", True),
+                               ("ridesStored", []), ("writes", 2)):
+            with self.subTest(field=field):
+                changed = deepcopy(actual)
+                changed[0]["checks"][1][field] = invalid
+                self.assertFalse(verify(contract, changed)[1]["passed"])
+
     def test_missing_and_duplicate_phases_fail(self):
         for checks in ([], fixture[0]["checks"] * 2):
             with self.subTest(checks=checks):

@@ -125,3 +125,7 @@ Le script compare les faits exigés et signale leurs écarts, même si les compt
 Pour une création, ajouter au besoin `"sameIdentity": ["responseId", "storedId", "detailId"]` à la phase. Les champs observés doivent désigner le même identifiant non vide. Le contrat peut rester figé avant la génération de cet identifiant.
 
 Après un échec réversible, `"unchangedFrom": {"phase": "deleted", "fields": ["snapshot"]}` compare les faits observés à une phase précédente du même essai. Les deux observations doivent contenir chaque champ comparé. Les valeurs dynamiques, par exemple la date de suppression, sont capturées dans la première phase.
+
+### Recette d’une lecture partielle après restauration
+
+Figer les attentes par phase. Pendant la panne, observer séparément l’alerte, la ligne affichée d’après la dernière lecture confirmée et l’absence de la ligne dont la restauration est confirmée. Comparer les enregistrements hors restauration à leur état précédent avec `unchangedFrom`. Vérifier ensuite que la relance réussie confirme les deux résultats et enlève l’alerte. Compter les écritures métier sur toute la séquence pour détecter un POST répété pendant la relance des lectures.
