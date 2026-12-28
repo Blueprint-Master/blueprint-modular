@@ -48,6 +48,7 @@ def chrome_profile(runtime, directory, output):
     with (output / "Calendrier-PWA-Chrome.log").open("wb") as log, Popen([
         binary, f"--user-data-dir={profile}", "--remote-debugging-port=0",
         "--no-first-run", "--no-default-browser-check", "--disable-background-networking",
+        "--enable-devtools-pwa-handler",
         "--no-sandbox", "--window-size=1024,840", "about:blank",
     ], env=env, stdout=log, stderr=log) as process:
         port_file = profile / "DevToolsActivePort"
