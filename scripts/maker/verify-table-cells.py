@@ -120,21 +120,38 @@ def read_dashboard_cases(page, payload, contract):
         api_cases.append({"key": key, "expected": wanted, "present": key in payload,
                           "actual": observed if scalar else None, "passed": key in payload and matches})
 
-    values = {}
     for label, card in contract["cards"].items():
-        metric = page.locator(".bpm-metric").filter(has=page.get_by_text(label, exact=True))
-        value = metric.locator(":scope > .font-bold")
-        expect(value).to_be_visible()
         # A numeric companion card settles before reading the null placeholders.
         if type(payload.get(card["key"])) in {int, float}:
-            expect(value).to_contain_text(re.compile(r"\d"))
-        values[label] = value
-    cards = []
-    for label, value in values.items():
-        wanted = contract["cards"][label]["value"]
-        actual = text(value.inner_text())
-        cards.append({"row": label, "expected": wanted, "actual": actual, "passed": wanted == actual})
+            expect(metric_value(page, label)).to_contain_text(re.compile(r"\d"))
+    cards = read_metric_cases(page, {label: card["value"] for label, card in contract["cards"].items()})
     return cards, api_cases
+
+
+def metric_value(page, label):
+    metric = page.locator(".bpm-metric").filter(has=page.get_by_text(label, exact=True))
+    value = metric.locator(":scope > .font-bold")
+    expect(value).to_be_visible()
+    return value
+
+
+def read_metric_cases(page, cards):
+    cases = []
+    for label, wanted in cards.items():
+        actual = text(metric_value(page, label).inner_text())
+        cases.append({"row": label, "expected": wanted, "actual": actual, "passed": wanted == actual})
+    return cases
+
+
+def read_list_view_cases(page, contract):
+    ready = contract["ready"]
+    expect(metric_value(page, ready["label"])).to_have_text(ready["value"])
+    result = read_metric_cases(page, contract["cards"])
+    for label, target in contract.get("textChecks", {}).items():
+        actual = [text(value) for value in page.locator(target["selector"]).all_inner_texts()]
+        wanted = target["values"]
+        result.append({"row": label, "expected": wanted, "actual": actual, "passed": wanted == actual})
+    return result
 
 
 def check_authenticated(browser, url, base, recipe, width, evidence):
@@ -179,7 +196,11 @@ def check_authenticated(browser, url, base, recipe, width, evidence):
           return {status: response.status, signedIn: Boolean(body.user)};
         }""")
         assert session == {"status": 200, "signedIn": True}, ("No authenticated session", session)
-        cases = read_cases(page, recipe) if "dashboard" not in recipe else []
+        cases = []
+        if "listView" in recipe:
+            cases = read_list_view_cases(page, recipe["listView"])
+        elif "dashboard" not in recipe:
+            cases = read_cases(page, recipe)
         dashboard_checks = []
         if "dashboard" in recipe:
             if not responses:
@@ -216,7 +237,7 @@ def main():
     assert recipe["endpoint"].startswith("/") and not recipe["endpoint"].startswith("//")
     if "dashboard" in recipe:
         contract = recipe["dashboard"]
-        if not args.authenticated or "api" in recipe:
+        if not args.authenticated or "api" in recipe or "listView" in recipe:
             parser.error("Dashboard checks require --authenticated and a dashboard-only recipe")
         scalars = contract["expected"]
         if (not scalars or not contract["cards"]
@@ -224,6 +245,12 @@ def main():
                 or any(card["key"] not in scalars or not isinstance(card["value"], str)
                        for card in contract["cards"].values())):
             parser.error("Provide numeric or null expectations and card labels bound to known JSON keys")
+    elif "listView" in recipe:
+        view = recipe["listView"]
+        if not (args.authenticated and "api" in recipe and view["cards"]
+                and view["ready"]["label"] in view["cards"]
+                and view["ready"]["value"] == view["cards"][view["ready"]["label"]]):
+            parser.error("Provide authenticated list checks and a readiness card with a known value")
     else:
         assert recipe["expected"] and recipe["rowColumn"] != recipe["valueColumn"]
         assert all(text(key) == key and text(value) == value for key, value in recipe["expected"].items())
@@ -232,7 +259,7 @@ def main():
         if not args.authenticated:
             parser.error("The optional api checks require --authenticated")
         if (not contract["rowKey"] or not contract["valueKey"] or not contract["expected"]
-                or not contract["expected"].keys() <= recipe["expected"].keys()
+                or ("listView" not in recipe and not contract["expected"].keys() <= recipe["expected"].keys())
                 or any(value is not None and type(value) not in {str, int, float, bool}
                        for value in contract["expected"].values())):
             parser.error("Provide JSON scalar expectations for known table rows")
