@@ -18,6 +18,18 @@ def canonical(value):
     return json.dumps(value, sort_keys=True, allow_nan=False)
 
 
+def identity_difference(fields, facts):
+    if (not isinstance(fields, list) or len(fields) < 2
+            or any(not isinstance(field, str) or not field.strip() for field in fields)
+            or len(fields) != len(set(fields))):
+        raise ValueError("sameIdentity requires two or more distinct observation field names")
+    observed = {field: facts.get(field) for field in fields}
+    values = list(observed.values())
+    if not all(isinstance(value, str) and value.strip() and value == values[0] for value in values):
+        return {"field": "sameIdentity", "expected": fields, "actual": observed}
+    return None
+
+
 def verify(expectations, observations):
     def identity(run):
         return run["width"], run["firstGesture"]
@@ -37,11 +49,15 @@ def verify(expectations, observations):
             raise ValueError(f"Missing or unexpected phases for {key!r}")
         for name, contract in wanted.items():
             facts = actual[name]
-            fields = ((field, value) for field, value in contract.items() if field != "phase")
+            fields = ((field, value) for field, value in contract.items() if field not in ("phase", "sameIdentity"))
             differences = [{"field": field, "present": field in facts,
                             "expected": value, "actual": facts.get(field)}
                            for field, value in fields
                            if field not in facts or canonical(facts[field]) != canonical(value)]
+            if "sameIdentity" in contract:
+                identity_issue = identity_difference(contract["sameIdentity"], facts)
+                if identity_issue:
+                    differences.append(identity_issue)
             results.append({"width": key[0], "firstGesture": key[1], "phase": name,
                             "passed": not differences, "differences": differences})
     return results

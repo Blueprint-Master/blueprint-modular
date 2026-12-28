@@ -39,6 +39,29 @@ class WriteEffectsTests(unittest.TestCase):
         actual[0]["checks"][1]["patchRequests"] = 1
         self.assertFalse(verify(fixture, actual)[1]["passed"])
 
+    def test_created_identity_must_be_present_and_equal(self):
+        contract = deepcopy(fixture)
+        contract[0]["checks"][0]["sameIdentity"] = ["responseId", "storageId", "detailId"]
+        valid = {"responseId": "generated-42", "storageId": "generated-42", "detailId": "generated-42"}
+        for update in ({}, {"detailId": "other"}, {"storageId": None},
+                       {"responseId": 42}, {key: "" for key in valid}):
+            with self.subTest(update=update):
+                actual = deepcopy(fixture)
+                actual[0]["checks"][0].update(valid | update)
+                result = verify(contract, actual)[0]
+                self.assertEqual(result["passed"], not update)
+                if update:
+                    self.assertEqual(result["differences"][0]["field"], "sameIdentity")
+        actual = deepcopy(fixture)
+        actual[0]["checks"][0].update(responseId="generated-42", detailId="generated-42")
+        self.assertFalse(verify(contract, actual)[0]["passed"])
+
+    def test_identity_contract_rejects_repeated_fields(self):
+        contract = deepcopy(fixture)
+        contract[0]["checks"][0]["sameIdentity"] = ["responseId", "responseId"]
+        with self.assertRaises(ValueError):
+            verify(contract, fixture)
+
     def test_missing_and_duplicate_phases_fail(self):
         for checks in ([], fixture[0]["checks"] * 2):
             with self.subTest(checks=checks):
