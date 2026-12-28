@@ -109,6 +109,23 @@ def read_api_cases(payload, contract):
     return cases
 
 
+def read_dashboard_collections(payload, contracts):
+    cases = []
+    for key, contract in contracts.items():
+        rows = payload.get(key)
+        row_key = contract["rowKey"]
+        assert isinstance(rows, list) and all(
+            isinstance(row, dict) and isinstance(row.get(row_key), str) for row in rows
+        ), ("Expected a named dashboard collection", key)
+        actual = [row[row_key] for row in rows]
+        expected = contract["order"]
+        cases.append({"collection": key, "expected": expected, "actual": actual, "passed": actual == expected})
+        for field, values in contract["fields"].items():
+            checks = read_api_cases(rows, {"rowKey": row_key, "valueKey": field, "expected": values})
+            cases.extend(dict(case, collection=key, field=field) for case in checks)
+    return cases
+
+
 def read_dashboard_cases(page, payload, contract):
     assert isinstance(payload, dict), "Expected a JSON object from the dashboard route"
     api_cases = []
@@ -125,7 +142,7 @@ def read_dashboard_cases(page, payload, contract):
         if type(payload.get(card["key"])) in {int, float}:
             expect(metric_value(page, label)).to_contain_text(re.compile(r"\d"))
     cards = read_metric_cases(page, {label: card["value"] for label, card in contract["cards"].items()})
-    return cards, api_cases
+    return cards, api_cases + read_dashboard_collections(payload, contract.get("collections", {}))
 
 
 def metric_value(page, label):
@@ -245,6 +262,15 @@ def main():
                 or any(card["key"] not in scalars or not isinstance(card["value"], str)
                        for card in contract["cards"].values())):
             parser.error("Provide numeric or null expectations and card labels bound to known JSON keys")
+        for collection in contract.get("collections", {}).values():
+            order = collection["order"]
+            if (not isinstance(collection["rowKey"], str) or not collection["rowKey"]
+                    or not isinstance(order, list) or not all(isinstance(row, str) for row in order)
+                    or len(order) != len(set(order)) or not isinstance(collection["fields"], dict) or not collection["fields"]
+                    or any(not isinstance(values, dict) or set(values) != set(order) or any(
+                        value is not None and type(value) not in {str, int, float, bool} for value in values.values()
+                    ) for values in collection["fields"].values())):
+                parser.error("Provide complete scalar expectations for uniquely named dashboard rows")
     elif "listView" in recipe:
         view = recipe["listView"]
         if not (args.authenticated and "api" in recipe and view["cards"]
