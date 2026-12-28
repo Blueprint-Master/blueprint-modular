@@ -171,6 +171,23 @@ class WriteEffectsTests(unittest.TestCase):
             observations[0]["checks"][0], {**observations[0]["checks"][1], "stored": []},
         ]}])[1]["passed"])
 
+    def test_gpx_speed_agrees_on_write_list_and_detail_including_abstention(self):
+        positive = 0.088955941315647
+        contract = [{"width": 390, "firstGesture": "gpx", "checks": [
+            {"phase": "small-arc", "status": 200,
+             "rate": {"stored": positive, "list": positive, "detail": positive}},
+            {"phase": "below-bound", "status": 200,
+             "rate": {"stored": None, "list": None, "detail": None}},
+        ]}]
+        observations = deepcopy(contract)
+        self.assertTrue(all(result["passed"] for result in verify(contract, observations)))
+        for phase, surface, candidate in ((0, "list", 0), (0, "detail", 0.09),
+                                          (1, "stored", 13.34), (1, "list", 0)):
+            with self.subTest(phase=phase, surface=surface):
+                changed = deepcopy(observations)
+                changed[0]["checks"][phase]["rate"][surface] = candidate
+                self.assertFalse(verify(contract, changed)[phase]["passed"])
+
     def test_missing_and_duplicate_phases_fail(self):
         for checks in ([], fixture[0]["checks"] * 2):
             with self.subTest(checks=checks):
