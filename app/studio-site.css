@@ -156,3 +156,33 @@ html:has(.studioSite){scrollbar-gutter:auto;background:#fff}
 .msProductView{grid-template-columns:minmax(0,1fr)}
 .msProductView img{width:auto;height:auto}
 .msProductView figcaption{text-align:center}
+
+.studioSite .msStage, .studioSite .msProductView {
+  background: var(--studio-surface);
+  box-shadow: inset 0 2px 12px #08152938;
+}
+.studioSite .msStage iframe, .studioSite .msProductView img {
+  box-shadow: var(--studio-depth);
+}
+.studioSite .msProductView figcaption { color: #fff; }
+.studioSite .msDemo {
+  box-shadow: 0 24px 54px -22px #122c4e55, 0 3px 8px #1027460d;
+}
+.studioSite .msFormats button { min-height: 44px; }
+.studioSite .msFormats button[aria-pressed=true] {
+  background: var(--navy);
+  color: white;
+  box-shadow: inset 0 -3px var(--action);
+}
+.studioSite .msScroll button[aria-pressed=true] {
+  box-shadow: inset 3px 0 var(--orange);
+  background: #e7eff8;
+  color: var(--navy);
+}
+.studioSite .msScroll { scroll-padding-block: 8px; }
+.studioSite .msScroll button:focus-visible { outline-offset: -3px; }
+.studioSite .msHero h1 span { color: #bc4018; }
+.studioSite .plano-composer:focus-within {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 3px #174e831c, 0 8px 26px #0e1e3212;
+}
