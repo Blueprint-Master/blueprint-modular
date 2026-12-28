@@ -204,6 +204,21 @@ def read_detail_cases(page, endpoint, payload, contract):
     return cases + [{"row": "missing-detail", "status": absent["status"], "passed": absent["status"] == 404}]
 
 
+def read_allowed_methods(page, endpoint, details):
+    item_id = next(iter(details["ids"].values()))
+    cases = []
+    for label, path in (("list", endpoint), ("detail", f"{endpoint}/{item_id}")):
+        result = page.evaluate("""async path => {
+          const response = await fetch(path, {method: 'OPTIONS', credentials: 'same-origin', redirect: 'manual'});
+          return {status: response.status, allow: response.headers.get('Allow')};
+        }""", path)
+        expected = sorted(details["allowedMethods"][label])
+        actual = sorted(method.strip() for method in (result["allow"] or "").split(",") if method.strip())
+        cases.append({"route": label, "status": result["status"], "expected": expected,
+                      "actual": actual, "passed": result["status"] == 204 and actual == expected})
+    return cases
+
+
 def check_authenticated(browser, url, base, recipe, width, evidence):
     with browser.new_context(viewport={"width": width, "height": 900}) as context:
         page = context.new_page()
@@ -217,6 +232,9 @@ def check_authenticated(browser, url, base, recipe, width, evidence):
             first_id = next(iter(details["ids"].values()))
             anonymous_detail = context.request.get(f"{endpoint}/{first_id}", max_redirects=0).status
             assert anonymous_detail == 401, ("Expected an authenticated detail read", anonymous_detail)
+        options_urls = set()
+        if details and "allowedMethods" in details:
+            options_urls = {endpoint, f"{endpoint}/{first_id}"}
         errors, blocked, responses = [], [], []
         page.on("pageerror", lambda error: errors.append(str(error)))
         destination = urlsplit(url)
@@ -227,7 +245,9 @@ def check_authenticated(browser, url, base, recipe, width, evidence):
         def forward_local(route):
             request = route.request
             if request.url.startswith(base + "/") and (
-                request.method == "GET" or (request.method == "POST" and request.url == login_api)
+                request.method == "GET"
+                or (request.method == "POST" and request.url == login_api)
+                or (request.method == "OPTIONS" and request.url in options_urls)
             ):
                 route.continue_()
             else:
@@ -281,6 +301,8 @@ def check_authenticated(browser, url, base, recipe, width, evidence):
             if details:
                 report["detailCases"] = read_detail_cases(page, recipe["endpoint"], payloads[0], recipe["api"])
                 report["anonymousDetailStatus"] = anonymous_detail
+                if options_urls:
+                    report["methodCases"] = read_allowed_methods(page, recipe["endpoint"], details)
         return report
 
 
@@ -342,6 +364,14 @@ def main():
                     or not isinstance(details["missingId"], str) or not valid_id(details["missingId"])
                     or details["missingId"] in ids.values()):
                 parser.error("Provide known labels, unique detail IDs and a distinct missing ID for an entity route")
+            if "allowedMethods" in details:
+                methods = details["allowedMethods"]
+                known_methods = {"GET", "HEAD", "OPTIONS", "POST", "PUT", "PATCH", "DELETE"}
+                if (not isinstance(methods, dict) or methods.keys() != {"list", "detail"}
+                        or any(not isinstance(verbs, list) or not verbs
+                               or any(not isinstance(verb, str) or verb not in known_methods for verb in verbs)
+                               or len(verbs) != len(set(verbs)) for verbs in methods.values())):
+                    parser.error("Provide unique uppercase HTTP methods for the list and detail OPTIONS checks")
     if args.evidence:
         args.evidence.mkdir(exist_ok=True, parents=True)
     if args.authenticated:
@@ -362,7 +392,9 @@ def main():
     else:
         results = check_standalone(args, recipe)
     print(json.dumps(results, ensure_ascii=False, indent=2))
-    if not all(case["passed"] for result in results for case in result["cases"] + result.get("apiCases", []) + result.get("detailCases", [])):
+    if not all(case["passed"] for result in results
+               for group in ("cases", "apiCases", "detailCases", "methodCases")
+               for case in result.get(group, [])):
         raise SystemExit(1)
 
 
