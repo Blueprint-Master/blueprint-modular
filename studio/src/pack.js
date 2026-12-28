@@ -11,6 +11,12 @@ import { zipSync, strToU8 } from "fflate";
 export const json = (o) => JSON.stringify(o, null, 2);
 const escape = (s) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
+function pwaShortName(name) {
+  const maxLength = 12;
+  if (name.length <= maxLength || typeof Intl.Segmenter !== "function") return name;
+  const segments = new Intl.Segmenter("und", { granularity: "grapheme" }).segment(name);
+  return Array.from(segments, ({ segment }) => segment).slice(0, maxLength).join("");
+}
 export function designFiles(p) {
   const t = compileIdentity(identity(p));
   return {
@@ -99,7 +105,7 @@ export function produce(p, format, assets) {
   if (pwa) {
     files["app.webmanifest"] = json({
       name: p.name,
-      short_name: p.name.slice(0, 12),
+      short_name: pwaShortName(p.name),
       id: "./",
       start_url: "./",
       display: "standalone",
