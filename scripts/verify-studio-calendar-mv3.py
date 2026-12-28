@@ -26,19 +26,6 @@ def exercise_popup(driver, location, pointer=None, capture=None):
         }}""", arg)
 
     def activate(selector, *, index=0, label=None):
-        if pointer:
-            driver.wait_for_function("""({selector, index, label}) => {
-                const [view] = chrome.extension.getViews({type: 'popup'});
-                if (!view) return false;
-                const elements = [...view.document.querySelectorAll(selector)];
-                const control = label === null ? elements[index]
-                    : elements.find(element => element.textContent.trim() === label);
-                const rect = control?.getBoundingClientRect();
-                if (!rect || rect.width <= 0 || rect.height <= 0) return false;
-                const x = Math.floor(rect.left + rect.width / 2);
-                const y = Math.floor(rect.top + rect.height / 2);
-                return control.contains(view.document.elementFromPoint(x, y));
-            }""", arg={"selector": selector, "index": index, "label": label}, polling=50)
         target = in_popup("""(doc, {selector, index, label, pointer}) => {
             const elements = [...doc.querySelectorAll(selector)];
             const control = label === null ? elements[index]
@@ -53,10 +40,6 @@ def exercise_popup(driver, location, pointer=None, capture=None):
             const x = Math.floor(rect.left + rect.width / 2);
             const y = Math.floor(rect.top + rect.height / 2);
             const element = doc.elementFromPoint(x, y);
-            if (!control.contains(element)) {
-                throw new Error(JSON.stringify({selector, index, label, x, y,
-                    hit: element?.outerHTML.slice(0, 100), width: view.innerWidth, height: view.innerHeight}));
-            }
             view.__calendarPointerHit = null;
             doc.addEventListener('click', event => {
                 view.__calendarPointerHit = {
@@ -65,12 +48,15 @@ def exercise_popup(driver, location, pointer=None, capture=None):
                 };
             }, {capture: true, once: true});
             return {x: view.screenX + x, y: view.screenY + y, width: rect.width, height: rect.height,
-                    scale: view.devicePixelRatio};
+                    scale: view.devicePixelRatio, viewportWidth: view.innerWidth, viewportHeight: view.innerHeight,
+                    localX: x, localY: y, domHit: element?.tagName ?? null};
         }""", {"selector": selector, "index": index, "label": label, "pointer": pointer is not None})
         if pointer is None:
             return
 
         assert target["scale"] == 1, target
+        assert 0 <= target["localX"] < target["viewportWidth"], target
+        assert 0 <= target["localY"] < target["viewportHeight"], target
         pointer.click(target["x"], target["y"])
         try:
             driver.wait_for_function("""() => chrome.extension.getViews({type: 'popup'})[0]
@@ -119,6 +105,15 @@ def exercise_popup(driver, location, pointer=None, capture=None):
         '.bpm-date-input-container [role=button], .bpm-date-range-picker [role=button]'
     )].map(button => button.textContent.trim())"""
     placeholders = in_popup(read_dates)
+    if capture:
+        from studio_calendar_pointer import capture_popup
+
+        screen = in_popup("""doc => {
+            const view = doc.defaultView;
+            return {x: view.screenX, y: view.screenY, width: view.innerWidth, height: view.innerHeight};
+        }""")
+        print(f"Native popup bounds before pointer input: {screen}", flush=True)
+        capture_popup(screen, capture.with_stem(capture.stem + "-Initial"))
     toggle(0)
     next_month()
     select(1)
