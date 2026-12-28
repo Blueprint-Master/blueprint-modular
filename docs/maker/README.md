@@ -129,3 +129,7 @@ Après un échec réversible, `"unchangedFrom": {"phase": "deleted", "fields": [
 ### Recette d’une lecture partielle après restauration
 
 Figer les attentes par phase. Pendant la panne, observer séparément l’alerte, la ligne affichée d’après la dernière lecture confirmée et l’absence de la ligne dont la restauration est confirmée. Comparer les enregistrements hors restauration à leur état précédent avec `unchangedFrom`. Vérifier ensuite que la relance réussie confirme les deux résultats et enlève l’alerte. Compter les écritures métier sur toute la séquence pour détecter un POST répété pendant la relance des lectures.
+
+### Paramètres sur écran étroit
+
+`python scripts/maker/verify-settings-viewport.py` vérifie la grille de recette dans Chromium hors réseau à 320, 390, 768 et 1 440 px. Deux déformations contrôlées vérifient que le diagnostic détecte séparément une carte trop large et une commande qui dépasse sa carte. Le module `viewport_geometry.py` peut aussi mesurer la grille de l’application générée en passant au navigateur son élément `[data-bpm-settings-grid]`.

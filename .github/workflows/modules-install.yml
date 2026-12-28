@@ -68,6 +68,7 @@ jobs:
           export MODULAR_TEST_CHROMIUM="$(command -v google-chrome)"
           "$RUNNER_TEMP/module-browser/bin/python" "$GITHUB_WORKSPACE/scripts/verify-studio-insertions.py" "$PWD/public"
           "$RUNNER_TEMP/module-browser/bin/python" "$GITHUB_WORKSPACE/scripts/maker/test-write-effects.py" -v
+          "$RUNNER_TEMP/module-browser/bin/python" "$GITHUB_WORKSPACE/scripts/maker/verify-settings-viewport.py"
           "$RUNNER_TEMP/module-browser/bin/python" "$GITHUB_WORKSPACE/scripts/maker/verify-table-cells.py" \
             "$GITHUB_WORKSPACE/scripts/maker/fixtures/calculated-table.html" \
             "$GITHUB_WORKSPACE/scripts/maker/fixtures/calculated-table.json"
