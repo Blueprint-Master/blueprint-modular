@@ -89,13 +89,15 @@ async function guard<T>(run: () => T): Promise<ReturnType<typeof ok> | ReturnTyp
   }
 }
 
+// Limit the serialized plan before the Studio bridge builds and audits it.
+const MAX_SCREEN_PLAN_LENGTH = 48_000;
 const format = z.enum(["site","app","desktop","extension"]);
 const screen = z.object({
   target: format,
   title: z.string().trim().min(1).max(60),
   components: z.array(z.object({
     name: z.string().max(80).regex(/^bpm[.][a-zA-Z0-9_]+$/),
-    fields: z.record(z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,31}$/),z.string().max(4000)).optional(),
+    fields: z.record(z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,31}$/),z.string().max(MAX_SCREEN_PLAN_LENGTH)).optional(),
   }).strict()).min(1).max(58),
 }).strict();
 const mcpHandler = createMcpHandler(
@@ -209,11 +211,16 @@ const mcpHandler = createMcpHandler(
     },async ({target,intents})=>guard(()=>prepare(target,intents)));
     server.registerTool("check_screen",{
       title:"Vérifier un plan Studio",
-      description:"Vérifie le plan proposé avant import. Expose les valeurs d’exemple implicites et les limites, sans enregistrer le projet. Envoyer seulement des valeurs fictives, jamais de secret.",
+      description:"Vérifie le plan proposé avant import. Expose les valeurs d’exemple implicites et les limites, sans enregistrer le projet. Plan JSON limité à 48 000 unités UTF‑16. Au-delà, vérifier localement dans Studio. Envoyer seulement des valeurs fictives, jamais de secret.",
       inputSchema:{plan:screen},
       annotations:{title:"Vérifier un plan Studio",...READ_ONLY},
     },async ({plan})=>guard(()=>{
-      if(JSON.stringify(plan).length>48000)throw new RegistryError("Plan trop volumineux.","Vérifiez le plan localement dans Studio.");
+      if (JSON.stringify(plan).length > MAX_SCREEN_PLAN_LENGTH) {
+        throw new RegistryError(
+          "Plan trop volumineux (48 000 unités UTF‑16 dans le JSON du plan).",
+          "Vérifiez le plan localement dans Studio.",
+        );
+      }
       try { return check(plan) }
       catch(error){throw new RegistryError(error instanceof Error ? error.message.slice(0,320) : "Plan invalide.","Corrigez les champs du plan fourni par prepare_screen.")}
     }));
