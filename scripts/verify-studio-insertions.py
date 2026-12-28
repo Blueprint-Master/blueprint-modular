@@ -53,6 +53,14 @@ def verify(browser, host, names):
                     r.url.startswith("http") and not r.url.startswith(host + "/") else None)
             page.set_default_timeout(5000)
             page.goto(host + "/atelier/")
+            if not i and width == 390:
+                slider = page.locator('.proofBar input[type="range"]')
+                frame = page.locator('.desk iframe')
+                slider.press("Home")
+                page.wait_for_function("() => document.querySelector('.desk iframe').clientWidth === 320")
+                page.get_by_role("button", name="Ajuster", exact=True).click()
+                page.wait_for_function("() => document.querySelector('.desk iframe').clientWidth > 320")
+                assert frame.evaluate("el => el.clientWidth") == int(slider.input_value())
             page.get_by_role("button", name="Ajouter" if width == 390 else "Bibliothèque", exact=True).first.click()
             options = page.locator(".catalog button")
             if not i:
@@ -76,7 +84,9 @@ def verify(browser, host, names):
                     page.get_by_label("Nom du fichier", exact=True).fill(value)
                     block.get_by_role("status").filter(has_text=value).wait_for()
                 else:
-                    title_input = page.locator("input:visible").first
+                    title_input = page.locator(
+                        'aside.side.right input:is(:not([type]), [type="text"]):visible'
+                    ).first
                     title_input.fill(value)
                     # Some bounded adapters render their configurable heading
                     # in the local wrapper rather than the Core component.
@@ -262,4 +272,3 @@ if __name__ == "__main__":
                 browser.close()
         finally:
             server.shutdown()
-
