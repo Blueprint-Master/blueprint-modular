@@ -19,6 +19,7 @@ NEXT = '.bpm-date-picker-popover button[aria-label]:last-of-type'
 
 def exercise_popup(driver, location, pointer=None, capture=None):
     clicks = []
+    wheel_steps = []
     def in_popup(expression, arg=None):
         return driver.evaluate(f"""arg => {{
             const [view] = chrome.extension.getViews({{type: "popup"}});
@@ -26,7 +27,9 @@ def exercise_popup(driver, location, pointer=None, capture=None):
         }}""", arg)
 
     def activate(selector, *, index=0, label=None):
-        target = in_popup("""(doc, {selector, index, label, pointer}) => {
+        arguments = {"selector": selector, "index": index, "label": label,
+                     "pointer": pointer is not None, "arm": False}
+        measure = """(doc, {selector, index, label, pointer, arm}) => {
             const elements = [...doc.querySelectorAll(selector)];
             const control = label === null ? elements[index]
                 : elements.find(element => element.textContent.trim() === label);
@@ -39,21 +42,49 @@ def exercise_popup(driver, location, pointer=None, capture=None):
             const rect = control.getBoundingClientRect();
             const x = Math.floor(rect.left + rect.width / 2);
             const y = Math.floor(rect.top + rect.height / 2);
-            const element = doc.elementFromPoint(x, y);
-            view.__calendarPointerHit = null;
-            doc.addEventListener('click', event => {
-                view.__calendarPointerHit = {
-                    trusted: event.isTrusted, hit: control.contains(event.target),
-                    screenX: event.screenX, screenY: event.screenY,
-                };
-            }, {capture: true, once: true});
+            const hit = control.contains(doc.elementFromPoint(x, y));
+            const dialog = control.closest('.bpm-date-picker-popover');
+            const clip = dialog?.getBoundingClientRect();
+            if (arm) {
+                if (!hit) throw new Error('Control was clipped after measuring it');
+                view.__calendarPointerHit = null;
+                doc.addEventListener('click', event => {
+                    view.__calendarPointerHit = {
+                        trusted: event.isTrusted, hit: control.contains(event.target),
+                        screenX: event.screenX, screenY: event.screenY,
+                    };
+                }, {capture: true, once: true});
+            }
             return {x: view.screenX + x, y: view.screenY + y, width: rect.width, height: rect.height,
                     scale: view.devicePixelRatio, viewportWidth: view.innerWidth, viewportHeight: view.innerHeight,
-                    localX: x, localY: y, domHit: element?.tagName ?? null};
-        }""", {"selector": selector, "index": index, "label": label, "pointer": pointer is not None})
+                    localX: x, localY: y, hit,
+                    scroll: clip ? {x: view.screenX + Math.floor(clip.left + clip.width / 2),
+                                    y: view.screenY + Math.floor(clip.top + clip.height / 2),
+                                    down: y > clip.top, top: dialog.scrollTop} : null};
+        }"""
+        target = in_popup(measure, arguments)
         if pointer is None:
             return
 
+        for _ in range(4):
+            scroll = target["scroll"]
+            if target["hit"] or scroll is None:
+                break
+            in_popup("doc => { doc.defaultView.__calendarWheelStable = null; }")
+            pointer.scroll(scroll["x"], scroll["y"], scroll["down"])
+            driver.wait_for_function("""top => {
+                const [view] = chrome.extension.getViews({type: 'popup'});
+                const calendar = view?.document.querySelector('.bpm-date-picker-popover');
+                if (!calendar || calendar.scrollTop === top) return false;
+                const current = calendar.scrollTop;
+                const previous = view.__calendarWheelStable;
+                view.__calendarWheelStable = {top: current, polls: previous?.top === current ? previous.polls + 1 : 0};
+                return view.__calendarWheelStable.polls >= 3;
+            }""", arg=scroll["top"], polling=50)
+            target = in_popup(measure, arguments)
+            wheel_steps.append({"label": label, "before": scroll["top"], "after": target["scroll"]["top"]})
+        assert target["hit"], (selector, label, target)
+        target = in_popup(measure, {**arguments, "arm": True})
         assert target["scale"] == 1, target
         assert 0 <= target["localX"] < target["viewportWidth"], target
         assert 0 <= target["localY"] < target["viewportHeight"], target
@@ -182,7 +213,7 @@ def exercise_popup(driver, location, pointer=None, capture=None):
     driver.evaluate("() => chrome.extension.getViews({type: 'popup'})[0].close()")
     driver.wait_for_function("() => chrome.extension.getViews({type: 'popup'}).length === 0")
     return {**result, **initial, "initialFields": placeholders, "dates": values,
-            "boundsVerified": True, "closed": True, "pointerClicks": clicks, "fieldLineCounts": field_lines}
+            "boundsVerified": True, "closed": True, "pointerClicks": clicks, "fieldLineCounts": field_lines, "wheelSteps": wheel_steps}
 
 
 def main(output, use_pointer=False):

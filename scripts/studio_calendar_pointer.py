@@ -25,11 +25,17 @@ class X11Pointer:
     def __exit__(self, *_):
         self.x11.XCloseDisplay(self.display)
 
-    def click(self, x, y):
+    def _press(self, x, y, button):
         assert self.xtst.XTestFakeMotionEvent(self.display, -1, x, y, 0)
-        assert self.xtst.XTestFakeButtonEvent(self.display, 1, 1, 0)
-        assert self.xtst.XTestFakeButtonEvent(self.display, 1, 0, 0)
+        assert self.xtst.XTestFakeButtonEvent(self.display, button, 1, 0)
+        assert self.xtst.XTestFakeButtonEvent(self.display, button, 0, 0)
         self.x11.XSync(self.display, 0)
+
+    def click(self, x, y):
+        self._press(x, y, 1)
+
+    def scroll(self, x, y, down):
+        self._press(x, y, 5 if down else 4)
 
 
 def capture_popup(rect, path):
