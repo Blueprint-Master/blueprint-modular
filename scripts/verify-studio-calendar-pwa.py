@@ -72,12 +72,16 @@ def install(browser, command, scope):
     context = browser.contexts[0]
     page = context.new_page()
     page.goto(scope)
-    page.wait_for_function("""async () =>
-        (await navigator.serviceWorker.getRegistration())?.active?.state === "activated"
-    """, timeout=15_000)
     ready = page.evaluate("""async () => {
-        const registration = await navigator.serviceWorker.ready;
-        return {scope: registration.scope, state: registration.active.state};
+        const deadline = performance.now() + 12000;
+        while (performance.now() < deadline) {
+            const registration = await navigator.serviceWorker.getRegistration();
+            if (registration?.active?.state === "activated") {
+                return {scope: registration.scope, state: registration.active.state};
+            }
+            await new Promise(resolve => setTimeout(resolve, 50));
+        }
+        throw new Error("The generated service worker did not finish precaching");
     }""")
     assert ready == {"scope": scope, "state": "activated"}, ready
     page.reload()
@@ -172,9 +176,11 @@ def main(output):
             with local_server(products) as origin:
                 for target in targets:
                     scope = f"{origin}{target}/"
-                    installations[target] = (scope, *install(browser, command, scope))
+                    pilot, source, window = install(browser, command, scope)
+                    pilot.close()
+                    installations[target] = (scope, source, window)
 
-            for target, (scope, pilot, source, window) in installations.items():
+            for target, (scope, source, window) in installations.items():
                 try:
                     urlopen(scope, timeout=1).close()
                 except URLError as error:
@@ -184,7 +190,6 @@ def main(output):
                 results[target].update(launch_offline(
                     browser, command, scope, source, window, output / f"Calendrier-PWA-{target}.png"
                 ))
-                pilot.close()
                 print(f"{target}: installed standalone, calendar verified after stopping HTTP", flush=True)
             version = browser.version
 
