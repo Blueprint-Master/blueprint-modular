@@ -171,21 +171,28 @@ def read_list_view_cases(page, contract):
     return result
 
 
-def read_detail_cases(context, endpoint, payload, contract):
+def fetch_detail(page, path):
+    return page.evaluate("""async path => {
+      const response = await fetch(path, {credentials: 'same-origin', redirect: 'manual'});
+      return {status: response.status, item: response.ok ? await response.json() : null};
+    }""", path)
+
+
+def read_detail_cases(page, endpoint, payload, contract):
     details = contract["details"]
     row_key, value_key = contract["rowKey"], contract["valueKey"]
     cases = []
     for label, item_id in details["ids"].items():
-        response = context.request.get(f"{endpoint}/{item_id}", max_redirects=0)
-        if response.status != 200:
-            cases.append({"row": label, "status": response.status, "passed": False})
+        response = fetch_detail(page, f"{endpoint}/{item_id}")
+        if response["status"] != 200:
+            cases.append({"row": label, "status": response["status"], "passed": False})
             continue
-        item = response.json()
+        item = response["item"]
         assert isinstance(item, dict), ("Expected a JSON detail object", label)
         single = {"rowKey": row_key, "valueKey": value_key, "expected": {label: contract["expected"][label]}}
         case, = read_api_cases([item], single)
         identity = item.get("id") == item_id
-        case.update(status=response.status, identity=identity, passed=case["passed"] and identity)
+        case.update(status=response["status"], identity=identity, passed=case["passed"] and identity)
         if details.get("compareSiblingFields"):
             original = next(row for row in payload if row[row_key] == label)
             actual_fields = {key: value for key, value in item.items() if key != value_key}
@@ -193,8 +200,8 @@ def read_detail_cases(context, endpoint, payload, contract):
             sibling_match = actual_fields == list_fields
             case.update(siblingFieldsMatch=sibling_match, passed=case["passed"] and sibling_match)
         cases.append(case)
-    absent = context.request.get(f"{endpoint}/{details['missingId']}", max_redirects=0)
-    return cases + [{"row": "missing-detail", "status": absent.status, "passed": absent.status == 404}]
+    absent = fetch_detail(page, f"{endpoint}/{details['missingId']}")
+    return cases + [{"row": "missing-detail", "status": absent["status"], "passed": absent["status"] == 404}]
 
 
 def check_authenticated(browser, url, base, recipe, width, evidence):
@@ -272,7 +279,7 @@ def check_authenticated(browser, url, base, recipe, width, evidence):
                                   for index, payload in enumerate(payloads, 1)
                                   for case in read_api_cases(payload, recipe["api"])]
             if details:
-                report["detailCases"] = read_detail_cases(context, endpoint, payloads[0], recipe["api"])
+                report["detailCases"] = read_detail_cases(page, recipe["endpoint"], payloads[0], recipe["api"])
                 report["anonymousDetailStatus"] = anonymous_detail
         return report
 
