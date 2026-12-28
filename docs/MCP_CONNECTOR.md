@@ -31,7 +31,7 @@ Régénérer le registre après toute mise à jour des composants ou des docs :
 npm run generate:mcp-registry
 ```
 
-## Outils exposés (4, read-only)
+## Outils exposés (6, read-only)
 
 Chaque outil porte `readOnlyHint: true` et `openWorldHint: false`, un schéma
 d'entrée typé, et une description « ce que fait l'outil ET quand l'utiliser ».
@@ -41,7 +41,15 @@ d'entrée typé, et une description « ce que fait l'outil ET quand l'utiliser �
 | `list_components` | `category?`, `cursor?` | Noms + description courte, **paginés par curseur** (`nextCursor`), filtrables par catégorie. Max 25/page. |
 | `search_components` | `query`, `cursor?` | Composants pertinents (match nom/description/catégorie/tags), triés. Paginé par curseur, max 15/page. |
 | `get_component` | `name` (`bpm.metric` ou `metric`) | Détail borné : description, **props/types**, exemple, associés/parents. |
-| `suggest_composition` | `need`, `limit?` (défaut 8, plafonné 12) | Composants répondant à un besoin en langage naturel. Réponse bornée. |
+| `suggest_composition` | `need`, `limit?` (défaut 8, plafonné 12), `target?` | Suggestions classées à partir du texte du registre. Réponse bornée. |
+| `prepare_screen` | `target`, `intents` | Étapes et contrats Studio utiles. Un besoin bloqué laisse le plan d’exemple absent. |
+| `check_screen` | `plan` | Validation Studio et inventaire des valeurs d’exemple reprises. |
+
+Les champs `associated` et `parent` renvoient uniquement des noms canoniques
+que `get_component` peut ouvrir. Ils documentent des relations du catalogue.
+La faisabilité d’un écran Studio se vérifie avec `prepare_screen` et `check_screen`.
+Le statut `uncurated` indique l’absence de validation humaine enregistrée.
+Seul `curated` indique une validation humaine.
 
 ### Conformité directory
 

@@ -154,8 +154,9 @@ const mcpHandler = createMcpHandler(
         title: "Détail d'un composant",
         description:
           "Retourne le détail complet d'un composant : description, props/types, exemple d'usage, " +
-          "composants associés/parents et couche sémantique (rôle, frame Ω, type d'indicateur, " +
-          "directionnalité, guidance agent — valeurs proposées, ontologie curée par l'humain). " +
+          "références disponibles dans le catalogue et couche sémantique (rôle, frame Ω, type d'indicateur, " +
+          "directionnalité, guidance agent). Les statuts séparent la documentation de sa revue : " +
+          "uncurated indique des annotations proposées ou en attente de revue, curated indique une validation humaine. " +
           "À UTILISER après list/search pour obtenir la signature exacte ET le sens du composant " +
           "avant de générer du code. Le nom accepte 'bpm.metric' ou 'metric'.",
         inputSchema: {
