@@ -32,6 +32,8 @@ jobs:
       - name: Build and install the reviewed wheel
         run: |
           npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix packages/core --ignore-scripts --no-audit --no-fund
+          npm run build --prefix packages/core
           npm ci --prefix bpm/frontend --ignore-scripts --no-audit --no-fund
           npm run build --prefix bpm/frontend
           python scripts/package-python-wheel.py "$RUNNER_TEMP/calendar-wheel" --revision "$GITHUB_SHA"
