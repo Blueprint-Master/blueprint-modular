@@ -89,8 +89,8 @@ def install(browser, command, scope):
     pilot = context.new_cdp_session(page)
     source = pilot.send("Target.getTargetInfo")["targetInfo"]["targetId"]
     window = command.send("Browser.getWindowForTarget", {"targetId": source})["windowId"]
-    command.send("PWA.install", {"manifestId": scope, "installUrlOrBundleUrl": scope})
-    state = command.send("PWA.getOsAppState", {"manifestId": scope})
+    pilot.send("PWA.install", {"manifestId": scope, "installUrlOrBundleUrl": scope})
+    state = pilot.send("PWA.getOsAppState", {"manifestId": scope})
     assert "fileHandlers" in state, state
     return page, source, window
 
@@ -127,10 +127,10 @@ def select_calendar(page):
     return expected
 
 
-def launch_offline(browser, command, scope, source, pilot_window, screenshot):
+def launch_offline(browser, command, launcher, scope, source, pilot_window, screenshot):
     context = browser.contexts[0]
     with context.expect_page() as requested:
-        launch = command.send("PWA.launch", {"manifestId": scope})
+        launch = launcher.send("PWA.launch", {"manifestId": scope})
     app = requested.value
     try:
         session = context.new_cdp_session(app)
@@ -172,6 +172,8 @@ def main(output):
 
         with chrome_profile(runtime, directory, output) as browser:
             command = browser.new_browser_cdp_session()
+            context = browser.contexts[0]
+            launcher = context.new_cdp_session(context.pages[0])
             installations = {}
             with local_server(products) as origin:
                 for target in targets:
@@ -188,7 +190,7 @@ def main(output):
                 else:
                     raise AssertionError(f"Local server still responds at {scope}")
                 results[target].update(launch_offline(
-                    browser, command, scope, source, window, output / f"Calendrier-PWA-{target}.png"
+                    browser, command, launcher, scope, source, window, output / f"Calendrier-PWA-{target}.png"
                 ))
                 print(f"{target}: installed standalone, calendar verified after stopping HTTP", flush=True)
             version = browser.version
