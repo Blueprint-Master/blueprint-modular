@@ -171,6 +171,32 @@ def read_list_view_cases(page, contract):
     return result
 
 
+def read_detail_cases(context, endpoint, payload, contract):
+    details = contract["details"]
+    row_key, value_key = contract["rowKey"], contract["valueKey"]
+    cases = []
+    for label, item_id in details["ids"].items():
+        response = context.request.get(f"{endpoint}/{item_id}", max_redirects=0)
+        if response.status != 200:
+            cases.append({"row": label, "status": response.status, "passed": False})
+            continue
+        item = response.json()
+        assert isinstance(item, dict), ("Expected a JSON detail object", label)
+        single = {"rowKey": row_key, "valueKey": value_key, "expected": {label: contract["expected"][label]}}
+        case, = read_api_cases([item], single)
+        identity = item.get("id") == item_id
+        case.update(status=response.status, identity=identity, passed=case["passed"] and identity)
+        if details.get("compareSiblingFields"):
+            original = next(row for row in payload if row[row_key] == label)
+            actual_fields = {key: value for key, value in item.items() if key != value_key}
+            list_fields = {key: value for key, value in original.items() if key != value_key}
+            sibling_match = actual_fields == list_fields
+            case.update(siblingFieldsMatch=sibling_match, passed=case["passed"] and sibling_match)
+        cases.append(case)
+    absent = context.request.get(f"{endpoint}/{details['missingId']}", max_redirects=0)
+    return cases + [{"row": "missing-detail", "status": absent.status, "passed": absent.status == 404}]
+
+
 def check_authenticated(browser, url, base, recipe, width, evidence):
     with browser.new_context(viewport={"width": width, "height": 900}) as context:
         page = context.new_page()
@@ -179,6 +205,11 @@ def check_authenticated(browser, url, base, recipe, width, evidence):
         login_api = base + "/api/auth/login"
         anonymous = context.request.get(endpoint, max_redirects=0).status
         assert anonymous == 401, ("Expected an authenticated read", anonymous)
+        details = recipe.get("api", {}).get("details")
+        if details:
+            first_id = next(iter(details["ids"].values()))
+            anonymous_detail = context.request.get(f"{endpoint}/{first_id}", max_redirects=0).status
+            assert anonymous_detail == 401, ("Expected an authenticated detail read", anonymous_detail)
         errors, blocked, responses = [], [], []
         page.on("pageerror", lambda error: errors.append(str(error)))
         destination = urlsplit(url)
@@ -236,9 +267,13 @@ def check_authenticated(browser, url, base, recipe, width, evidence):
         if "dashboard" in recipe:
             report["apiCases"] = dashboard_checks
         if "api" in recipe:
+            payloads = [response.json() for response in responses]
             report["apiCases"] = [dict(case, response=index)
-                                  for index, response in enumerate(responses, 1)
-                                  for case in read_api_cases(response.json(), recipe["api"])]
+                                  for index, payload in enumerate(payloads, 1)
+                                  for case in read_api_cases(payload, recipe["api"])]
+            if details:
+                report["detailCases"] = read_detail_cases(context, endpoint, payloads[0], recipe["api"])
+                report["anonymousDetailStatus"] = anonymous_detail
         return report
 
 
@@ -289,6 +324,17 @@ def main():
                 or any(value is not None and type(value) not in {str, int, float, bool}
                        for value in contract["expected"].values())):
             parser.error("Provide JSON scalar expectations for known table rows")
+        if "details" in contract:
+            details = contract["details"]
+            ids = details["ids"]
+            valid_id = re.compile(r"[A-Za-z0-9_-]+").fullmatch
+            if (not re.fullmatch(r"/api/[A-Za-z0-9_-]+", recipe["endpoint"])
+                    or not isinstance(ids, dict) or not ids or not ids.keys() <= contract["expected"].keys()
+                    or any(not isinstance(value, str) or not valid_id(value) for value in ids.values())
+                    or len(ids.values()) != len(set(ids.values()))
+                    or not isinstance(details["missingId"], str) or not valid_id(details["missingId"])
+                    or details["missingId"] in ids.values()):
+                parser.error("Provide known labels, unique detail IDs and a distinct missing ID for an entity route")
     if args.evidence:
         args.evidence.mkdir(exist_ok=True, parents=True)
     if args.authenticated:
@@ -309,7 +355,7 @@ def main():
     else:
         results = check_standalone(args, recipe)
     print(json.dumps(results, ensure_ascii=False, indent=2))
-    if not all(case["passed"] for result in results for case in result["cases"] + result.get("apiCases", [])):
+    if not all(case["passed"] for result in results for case in result["cases"] + result.get("apiCases", []) + result.get("detailCases", [])):
         raise SystemExit(1)
 
 
