@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { bpm, BpmI18nProvider } from "@blueprint-modular/core/essentials";
-import { essentials, problem } from "./essentials.js";
+import { essentials, problem, sliderStep } from "./essentials.js";
 import { number, rows } from "./engine.js";
 // A change of rows remounts this local preview, so old selections never
 // acquire a different meaning. IDs keep long names clear of the SVG edges.
@@ -1542,7 +1542,7 @@ export function Essential({ x, p, t }) {
           value: state ?? options[0],
         });
       case "slider":
-        return bpm.slider({ ...control, value: state ?? v, min: 0, max: m });
+        return bpm.slider({ ...control, value: state ?? v, min: 0, max: m, step: sliderStep(v, m) });
       case "rating":
         return wrap(bpm.rating({ value: state ?? v, onChange: set }));
       case "dateInput":

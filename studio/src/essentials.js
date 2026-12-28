@@ -792,7 +792,7 @@ const list = {
     "Curseur",
     3,
     { title: "Taille du texte", value: "24", reference: "64" },
-    percentage,
+    percentage + " Le pas suit la précision de la valeur et du maximum.",
   ],
   rating: [
     "Note sur cinq",
@@ -1045,6 +1045,17 @@ export const addedKit = Object.fromEntries(
 export const addedCore = Object.fromEntries(
   Object.entries(essentials).map(([key, b]) => [key, b.name]),
 );
+// A native range rounds to its step on load. Align both the configured
+// value and the upper bound with a grid starting at zero.
+export function sliderStep(value, maximum) {
+  const decimalPlaces = (number) => {
+    const [digits, exponent = "0"] = String(number).split("e");
+    return (digits.split(".")[1]?.length ?? 0) - Number(exponent);
+  };
+  const places = Math.max(0, decimalPlaces(value), decimalPlaces(maximum));
+  return Math.max(Number.MIN_VALUE, Number(`1e-${places}`));
+}
+
 const date = (s) =>
   /^\d{4}-\d{2}-\d{2}$/.test(s) &&
   Number.isFinite(Date.parse(s)) &&
