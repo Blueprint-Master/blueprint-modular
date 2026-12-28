@@ -26,6 +26,19 @@ def exercise_popup(driver, location, pointer=None, capture=None):
         }}""", arg)
 
     def activate(selector, *, index=0, label=None):
+        if pointer:
+            driver.wait_for_function("""({selector, index, label}) => {
+                const [view] = chrome.extension.getViews({type: 'popup'});
+                if (!view) return false;
+                const elements = [...view.document.querySelectorAll(selector)];
+                const control = label === null ? elements[index]
+                    : elements.find(element => element.textContent.trim() === label);
+                const rect = control?.getBoundingClientRect();
+                if (!rect || rect.width <= 0 || rect.height <= 0) return false;
+                const x = Math.floor(rect.left + rect.width / 2);
+                const y = Math.floor(rect.top + rect.height / 2);
+                return control.contains(view.document.elementFromPoint(x, y));
+            }""", arg={"selector": selector, "index": index, "label": label}, polling=50)
         target = in_popup("""(doc, {selector, index, label, pointer}) => {
             const elements = [...doc.querySelectorAll(selector)];
             const control = label === null ? elements[index]
@@ -39,7 +52,11 @@ def exercise_popup(driver, location, pointer=None, capture=None):
             const rect = control.getBoundingClientRect();
             const x = Math.floor(rect.left + rect.width / 2);
             const y = Math.floor(rect.top + rect.height / 2);
-            if (!control.contains(doc.elementFromPoint(x, y))) throw new Error('Control is obscured');
+            const element = doc.elementFromPoint(x, y);
+            if (!control.contains(element)) {
+                throw new Error(JSON.stringify({selector, index, label, x, y,
+                    hit: element?.outerHTML.slice(0, 100), width: view.innerWidth, height: view.innerHeight}));
+            }
             view.__calendarPointerHit = null;
             doc.addEventListener('click', event => {
                 view.__calendarPointerHit = {
