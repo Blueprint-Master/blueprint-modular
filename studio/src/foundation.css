@@ -12,3 +12,26 @@
   --studioFont: "DM Sans Variable", system-ui, sans-serif;
   font-family: var(--studioFont);
 }
+
+/* Shared lighting stays outside the embedded product. */
+.atelier .desk,
+.studioSite .msStage,
+.studioSite .msProductView {
+  --studio-surface:
+    radial-gradient(circle, #d6ebff32 .8px, transparent 1px) center / 16px 16px,
+    radial-gradient(ellipse at 86% 0%, #ffad7350, transparent 48%),
+    radial-gradient(ellipse at 12% 18%, #38628a, transparent 68%),
+    linear-gradient(155deg, #203852, #0d1d30 82%);
+  --studio-depth: 0 0 0 1px #ffffff42, 0 2px 4px #04102155,
+    0 14px 28px -8px #030e20b0;
+}
+:is(.atelier .stage, .studioSite) :is(button, a, summary, input):focus-visible {
+  outline: 3px solid #2268ab;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px white;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :is(.atelier .toolbar, .atelier .mobile, .studioSite .msFormats, .studioSite .msScroll) button {
+    transition: background-color 140ms, color 140ms, box-shadow 140ms;
+  }
+}
