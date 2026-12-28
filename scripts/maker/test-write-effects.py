@@ -62,6 +62,28 @@ class WriteEffectsTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             verify(contract, fixture)
 
+    def test_failed_write_preserves_the_observed_snapshot(self):
+        contract = deepcopy(fixture)
+        contract[0]["checks"][1]["unchangedFrom"] = {"phase": "edit", "fields": ["snapshot"]}
+        for before, after, expected in (({"deletedAt": "synthetic"}, {"deletedAt": "synthetic"}, True),
+                                        ({"deletedAt": "synthetic"}, {"deletedAt": None}, False),
+                                        (None, None, False)):
+            with self.subTest(before=before, after=after):
+                actual = deepcopy(fixture)
+                for check, value in zip(actual[0]["checks"], (before,after)):
+                    if value is not None:
+                        check["snapshot"] = value
+                result = verify(contract, actual)[1]
+                self.assertEqual(result["passed"], expected)
+
+    def test_unchanged_from_rejects_forward_and_repeated_fields(self):
+        for name, fields in (("invalid", ["snapshot"]), ("edit", ["snapshot", "snapshot"])):
+            with self.subTest(name=name, fields=fields):
+                contract = deepcopy(fixture)
+                contract[0]["checks"][1]["unchangedFrom"] = {"phase": name, "fields": fields}
+                with self.assertRaises(ValueError):
+                    verify(contract, fixture)
+
     def test_missing_and_duplicate_phases_fail(self):
         for checks in ([], fixture[0]["checks"] * 2):
             with self.subTest(checks=checks):

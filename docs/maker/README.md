@@ -123,3 +123,5 @@ python scripts/maker/verify-write-effects.py contrat.json recette-*.json
 Le script compare les faits exigés et signale leurs écarts, même si les comptes rendus déclarent le scénario réussi. Les essais ou phases manquants, surnuméraires ou répétés interrompent la vérification. La comparaison distingue une valeur nulle, un zéro numérique, un booléen et une chaîne. Le script ne lance aucune écriture.
 
 Pour une création, ajouter au besoin `"sameIdentity": ["responseId", "storedId", "detailId"]` à la phase. Les champs observés doivent désigner le même identifiant non vide. Le contrat peut rester figé avant la génération de cet identifiant.
+
+Après un échec réversible, `"unchangedFrom": {"phase": "deleted", "fields": ["snapshot"]}` compare les faits observés à une phase précédente du même essai. Les deux observations doivent contenir chaque champ comparé. Les valeurs dynamiques, par exemple la date de suppression, sont capturées dans la première phase.

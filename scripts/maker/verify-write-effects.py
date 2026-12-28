@@ -30,6 +30,24 @@ def identity_difference(fields, facts):
     return None
 
 
+def unchanged_differences(reference, earlier, facts):
+    if not isinstance(reference, dict) or set(reference) != {"phase", "fields"}:
+        raise ValueError("unchangedFrom requires a phase and fields")
+    name, fields = reference["phase"], reference["fields"]
+    if (not isinstance(name, str) or name not in earlier
+            or not isinstance(fields, list) or not fields
+            or any(not isinstance(field, str) or not field.strip() for field in fields)
+            or len(fields) != len(set(fields))):
+        raise ValueError("unchangedFrom requires an earlier phase and distinct field names")
+    previous = earlier[name]
+    return [
+        {"field": field, "referencePhase": name, "referencePresent": field in previous,
+         "present": field in facts, "expected": previous.get(field), "actual": facts.get(field)}
+        for field in fields
+        if field not in previous or field not in facts or canonical(previous[field]) != canonical(facts[field])
+    ]
+
+
 def verify(expectations, observations):
     def identity(run):
         return run["width"], run["firstGesture"]
@@ -47,9 +65,10 @@ def verify(expectations, observations):
         actual = index_unique(observed_runs[key]["checks"], phase)
         if not wanted or wanted.keys() != actual.keys():
             raise ValueError(f"Missing or unexpected phases for {key!r}")
+        earlier = {}
         for name, contract in wanted.items():
             facts = actual[name]
-            fields = ((field, value) for field, value in contract.items() if field not in ("phase", "sameIdentity"))
+            fields = ((field, value) for field, value in contract.items() if field not in ("phase", "sameIdentity", "unchangedFrom"))
             differences = [{"field": field, "present": field in facts,
                             "expected": value, "actual": facts.get(field)}
                            for field, value in fields
@@ -58,6 +77,9 @@ def verify(expectations, observations):
                 identity_issue = identity_difference(contract["sameIdentity"], facts)
                 if identity_issue:
                     differences.append(identity_issue)
+            if "unchangedFrom" in contract:
+                differences.extend(unchanged_differences(contract["unchangedFrom"], earlier, facts))
+            earlier[name] = facts
             results.append({"width": key[0], "firstGesture": key[1], "phase": name,
                             "passed": not differences, "differences": differences})
     return results
