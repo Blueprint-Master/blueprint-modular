@@ -138,6 +138,8 @@ Figer les attentes par phase. Pendant la panne, observer séparément l’alerte
 
 Pour une recette locale d’import, déclarer séparément les faits observables de l’interface et les effets lus en base. Un POST qui a réussi côté serveur peut produire un reçu illisible dans le navigateur. Le test doit alors établir la ligne enregistrée, l’incertitude visible et l’absence de renvoi automatique. Un refus définitif doit préserver les lignes précédentes et effacer le message de succès de l’essai précédent.
 
+Pour une trace GPX discontinue, préparer un fichier où les segments sont éloignés dans le temps et dans l’espace. Figer la distance et la durée attendues à partir des intervalles observés à l’intérieur des segments. Le reçu, le titre et les valeurs effectivement inscrites en base doivent tous correspondre. Une autre trace où une coordonnée ou l’ordre des heures est invalide permet de vérifier le refus et de comparer la base à son état précédent. Garder un témoin continu et un témoin CSV. La définition des segments figure dans le [schéma GPX 1.1](https://www.topografix.com/GPX/1/1/#type_trksegType).
+
 ### Modifier une date et une heure
 
 Vérifier ensemble l’heure visible dans le fuseau de l’application, l’instant envoyé et l’instant relu en base. Une édition d’un autre champ doit garder les secondes du départ initial. Lors d’un changement d’heure, vérifier que les heures sans instant correspondant ou avec deux instants possibles sont signalées avant envoi et que la valeur persistée reste identique.

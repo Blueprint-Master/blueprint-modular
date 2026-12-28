@@ -148,6 +148,29 @@ class WriteEffectsTests(unittest.TestCase):
                 changed[0]["checks"][phase][field] = wrong
                 self.assertFalse(verify(contract, changed)[phase]["passed"])
 
+    def test_gpx_receipt_cannot_confirm_unmeasured_distance_or_duration(self):
+        track = [{"titre": "Boucle discontinue", "horodatage": "2026-04-04T10:00:00.000Z",
+                  "distanceKm": 2.22, "dureeMinutes": 10, "vitesseMoyenne": 13.34}]
+        contract = [{"width": 390, "firstGesture": "gpx", "checks": [
+            {"phase": "discontinu", "status": 200, "response": {"imported": 1, "skipped": 0},
+             "confirmed": True, "new": track, "reread": True},
+            {"phase": "invalide", "status": 400, "confirmed": False, "new": [],
+             "unchangedFrom": {"phase": "discontinu", "fields": ["stored"]}},
+        ]}]
+        observations = deepcopy(contract)
+        for check in observations[0]["checks"]:
+            check.pop("unchangedFrom", None)
+            check["stored"] = track
+        self.assertTrue(all(result["passed"] for result in verify(contract, observations)))
+        for field, invalid in (("distanceKm", 2226.12), ("dureeMinutes", 65), ("vitesseMoyenne", 2054.88)):
+            with self.subTest(field=field):
+                changed = deepcopy(observations)
+                changed[0]["checks"][0]["new"][0][field] = invalid
+                self.assertFalse(verify(contract, changed)[0]["passed"])
+        self.assertFalse(verify(contract, [{**observations[0], "checks": [
+            observations[0]["checks"][0], {**observations[0]["checks"][1], "stored": []},
+        ]}])[1]["passed"])
+
     def test_missing_and_duplicate_phases_fail(self):
         for checks in ([], fixture[0]["checks"] * 2):
             with self.subTest(checks=checks):
