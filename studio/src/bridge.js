@@ -40,8 +40,7 @@ export function prepare(target, intents) {
   const wanted = new Set(
     steps.filter((s) => s.action === "ready").map((s) => s.options[0].name),
   );
-  const { product, core, task, rules, controls } = brief(target);
-  const selected = controls.filter((d) => wanted.has(d.name));
+  const { product, core, task, rules, controls } = brief(target, wanted);
   const example = result.components
     ? { target, title: "Mon écran", components: result.components }
     : null;
@@ -55,7 +54,7 @@ export function prepare(target, intents) {
     rules,
     steps,
     example,
-    controls: selected,
+    controls,
   };
 }
 export function check(data) {
