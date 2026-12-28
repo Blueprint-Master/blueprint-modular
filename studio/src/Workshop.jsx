@@ -467,7 +467,8 @@ export default function Workshop() {
             ? "library"
             : "",
     ),
-    [mode, deviceTo] = useState(device(p)),
+    [customWidth, resizePreview] = useState(null),
+    [mode, setMode] = useState(device(p)),
     [full, zoom] = useState(false),
     [panel, setPanel] = useState(""),
     [past, history] = useState([]),
@@ -477,6 +478,11 @@ export default function Workshop() {
     [saveStatus, save] = useState(restored.issue || "saved"),
     [busy, wait] = useState(false),
     [width, measure] = useState(0);
+  function deviceTo(next) {
+    resizePreview(null);
+    setMode(next);
+  }
+  const previewWidth = Math.min(width, customWidth ?? (devices[mode][2] || width));
   const workspace = useRef(),
     returnTo = useRef(),
     canvas = useRef(),
@@ -1510,7 +1516,7 @@ export default function Workshop() {
             </div>
             <div className="actions">
               <span className="pixels">
-                {Math.min(width, devices[mode][2] || width)} px
+                {previewWidth} px
               </span>
               {!full && (
                 <Tool
@@ -1521,7 +1527,11 @@ export default function Workshop() {
               )}
             </div>
           </div>
-          <div className="desk" ref={canvas}>
+          <div
+            className="desk"
+            ref={canvas}
+            style={{ "--preview-width": customWidth ? previewWidth + "px" : "100%" }}
+          >
             <Frame
               key={p.id + full}
               p={p}
@@ -1533,6 +1543,25 @@ export default function Workshop() {
               full={full}
             />
           </div>
+          {mode === "auto" && width > 320 && (
+            <div className="proofBar">
+              <label>
+                <span>Largeur</span>
+                <input
+                  type="range"
+                  min="320"
+                  max={width}
+                  value={previewWidth}
+                  aria-valuetext={previewWidth + " pixels"}
+                  onChange={(event) => resizePreview(event.target.valueAsNumber)}
+                />
+                <span>{previewWidth} px</span>
+              </label>
+              <button disabled={customWidth === null} onClick={() => resizePreview(null)}>
+                Ajuster
+              </button>
+            </div>
+          )}
           {!full && (
             <div className="mobile">
               <button onClick={(e) => drawer("left", e.currentTarget)}>
