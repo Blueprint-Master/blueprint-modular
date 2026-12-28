@@ -1,5 +1,6 @@
 """Exercise the calendar ZIP in Chromium's native extension action popup."""
 
+from contextlib import nullcontext
 from hashlib import file_digest
 import json
 import os
@@ -11,29 +12,69 @@ from zipfile import ZipFile
 from playwright.sync_api import sync_playwright
 
 
-def exercise_popup(driver, location):
+FIELDS = '.bpm-date-input-container [role=button], .bpm-date-range-picker [role=button]'
+DAYS = '.bpm-date-picker-popover button'
+NEXT = '.bpm-date-picker-popover button[aria-label]:last-of-type'
+
+
+def exercise_popup(driver, location, pointer=None, capture=None):
+    clicks = []
     def in_popup(expression, arg=None):
         return driver.evaluate(f"""arg => {{
             const [view] = chrome.extension.getViews({{type: "popup"}});
             return ({expression})(view.document, arg);
         }}""", arg)
 
+    def activate(selector, *, index=0, label=None):
+        target = in_popup("""(doc, {selector, index, label, pointer}) => {
+            const elements = [...doc.querySelectorAll(selector)];
+            const control = label === null ? elements[index]
+                : elements.find(element => element.textContent.trim() === label);
+            if (!control || control.disabled) throw new Error('Expected enabled control ' + (label ?? index));
+            if (!pointer) {
+                control.click();
+                return null;
+            }
+            const view = doc.defaultView;
+            const rect = control.getBoundingClientRect();
+            const x = Math.floor(rect.left + rect.width / 2);
+            const y = Math.floor(rect.top + rect.height / 2);
+            if (!control.contains(doc.elementFromPoint(x, y))) throw new Error('Control is obscured');
+            view.__calendarPointerHit = null;
+            doc.addEventListener('click', event => {
+                view.__calendarPointerHit = {
+                    trusted: event.isTrusted, hit: control.contains(event.target),
+                    screenX: event.screenX, screenY: event.screenY,
+                };
+            }, {capture: true, once: true});
+            return {x: view.screenX + x, y: view.screenY + y, width: rect.width, height: rect.height,
+                    scale: view.devicePixelRatio};
+        }""", {"selector": selector, "index": index, "label": label, "pointer": pointer is not None})
+        if pointer is None:
+            return
+
+        assert target["scale"] == 1, target
+        pointer.click(target["x"], target["y"])
+        try:
+            driver.wait_for_function("""() => chrome.extension.getViews({type: 'popup'})[0]
+                ?.__calendarPointerHit != null""", timeout=2500)
+        except Exception as error:
+            raise AssertionError(f"Native pointer click did not reach {selector} {label}: {target}") from error
+        event = in_popup("doc => doc.defaultView.__calendarPointerHit")
+        assert event["trusted"] and event["hit"], (target, event)
+        assert (event["screenX"], event["screenY"]) == (target["x"], target["y"]), (target, event)
+        clicks.append({"selector": selector, "label": label, "index": index, **target, **event})
+
     def toggle(field):
-        in_popup("(doc, field) => doc.querySelectorAll('.bpm-date-input-container [role=button], .bpm-date-range-picker [role=button]')[field].click()", field)
+        activate(FIELDS, index=field)
         driver.wait_for_function("""() => chrome.extension.getViews({type: 'popup'})[0]
             ?.document.querySelector('.bpm-date-picker-popover')""")
 
     def next_month():
-        in_popup("""doc => doc.querySelector(
-            '.bpm-date-picker-popover button[aria-label]:last-of-type').click()""")
+        activate(NEXT)
 
     def select(day):
-        in_popup("""(doc, day) => {
-            const button = [...doc.querySelectorAll('.bpm-date-picker-popover button')]
-                .find(button => button.textContent === String(day));
-            if (!button || button.disabled) throw new Error('Expected enabled day ' + day);
-            button.click();
-        }""", day)
+        activate(DAYS, label=str(day))
         driver.wait_for_function("""() => !chrome.extension.getViews({type: 'popup'})[0]
             ?.document.querySelector('.bpm-date-picker-popover')""")
 
@@ -106,13 +147,22 @@ def exercise_popup(driver, location):
     assert 0 < result["viewport"]["width"] <= 800, result
     assert result["scrollWidth"] <= result["viewport"]["width"], result
     assert not result["loadedExternalResources"], result
+    if capture:
+        from studio_calendar_pointer import capture_popup
+
+        screen = in_popup("""doc => {
+            const view = doc.defaultView;
+            return {x: view.screenX, y: view.screenY, width: view.innerWidth, height: view.innerHeight};
+        }""")
+        capture_popup(screen, capture)
+        result["screenshot"] = capture.name
     driver.evaluate("() => chrome.extension.getViews({type: 'popup'})[0].close()")
     driver.wait_for_function("() => chrome.extension.getViews({type: 'popup'}).length === 0")
     return {**result, **initial, "initialFields": placeholders, "dates": values,
-            "boundsVerified": True, "closed": True}
+            "boundsVerified": True, "closed": True, "pointerClicks": clicks}
 
 
-def main(output):
+def main(output, use_pointer=False):
     archive = output / "Calendrier-extension.zip"
     with archive.open("rb") as stream:
         digest = file_digest(stream, "sha256").hexdigest()
@@ -130,7 +180,8 @@ def main(output):
             Path(temporary) / "profile",
             channel="chromium",
             executable_path=os.getenv("MODULAR_TEST_MV3_CHROMIUM"),
-            args=[f"--disable-extensions-except={unpacked}", f"--load-extension={unpacked}"],
+            args=[f"--disable-extensions-except={unpacked}", f"--load-extension={unpacked}",
+                  "--force-device-scale-factor=1"],
             offline=True,
             headless=False,
         )
@@ -158,15 +209,29 @@ def main(output):
 
             browser_session = context.new_cdp_session(driver)
             version = browser_session.send("Browser.getVersion")["product"]
-            runs = [exercise_popup(driver, location) for _ in range(2)]
+            pointer_context = nullcontext()
+            if use_pointer:
+                from studio_calendar_pointer import X11Pointer
+
+                pointer_context = X11Pointer()
+            with pointer_context as pointer:
+                runs = [
+                    exercise_popup(driver, location, pointer,
+                                   output / f"Calendrier-MV3-Pointeur-{index}.png" if pointer else None)
+                    for index in (1, 2)
+                ]
+            if use_pointer:
+                assert all(len(run["pointerClicks"]) == 10 for run in runs), runs
             assert runs[0]["initialFields"] == runs[1]["initialFields"], runs
         finally:
             context.close()
     report = {"browser": version, "extensionId": extension_id, "archiveSha256": digest,
               "nativePopup": popup, "offline": True, "runs": runs}
-    (output / "Calendrier-extension-MV3.json").write_text(json.dumps(report, indent=2) + "\n")
-    print(f"{version}: calendar popup of installed MV3 extension verified twice")
+    report["input"] = "X11 pointer" if use_pointer else "DOM click"
+    name = "Calendrier-extension-MV3-Pointeur.json" if use_pointer else "Calendrier-extension-MV3.json"
+    (output / name).write_text(json.dumps(report, indent=2) + "\n")
+    print(f"{version}: calendar popup of installed MV3 extension verified twice ({report['input']})")
 
 
 if __name__ == "__main__":
-    main(Path(sys.argv[1]).resolve())
+    main(Path(sys.argv[1]).resolve(), use_pointer="--pointer" in sys.argv[2:])

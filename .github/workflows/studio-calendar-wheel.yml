@@ -6,6 +6,7 @@ on:
       - '.github/workflows/studio-calendar-wheel.yml'
       - 'scripts/verify-studio-calendar-wheel.py'
       - 'scripts/verify-studio-calendar-mv3.py'
+      - 'scripts/studio_calendar_pointer.py'
       - 'components/bpm/DateInput.tsx'
       - 'components/bpm/DateRangePicker.tsx'
       - 'components/bpm/DatePickerPopover.tsx'
@@ -49,6 +50,10 @@ jobs:
         run: |
           python -m playwright install chromium
           xvfb-run -a python scripts/verify-studio-calendar-mv3.py "$RUNNER_TEMP/calendar-recipe"
+      - name: Drive the native popup with the X11 pointer
+        run: |
+          python -m pip install Pillow==11.3.0
+          xvfb-run -a -s '-screen 0 1280x900x24' python scripts/verify-studio-calendar-mv3.py "$RUNNER_TEMP/calendar-recipe" --pointer
       - name: Preserve the example exports and screenshots
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
