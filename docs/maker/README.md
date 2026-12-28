@@ -143,6 +143,8 @@ Pour une trace GPX discontinue, préparer un fichier où les segments sont éloi
 
 Pour une vitesse dérivée de mesures GPX, vérifier séparément la valeur stockée, la liste et la fiche. Un petit arc non nul détecte une distance arrondie à zéro avant le calcul. Un trajet sous la durée minimale déclarée peut conserver ses mesures alors que la vitesse s’abstient. Le protocole doit distinguer cette abstention de la vitesse zéro et comparer les trois surfaces à une référence en unités explicites.
 
+Pour une application authentifiée, distinguer la visibilité du bouton d’import et l’autorisation serveur. Rejouer une session en attente, une vérification qui échoue puis réussit, un invité et un utilisateur qui peut écrire. Pour l’invité, vérifier la lecture, le refus serveur et la conservation des données. Rejouer le même import avec les rôles inscriptibles.
+
 ### Modifier une date et une heure
 
 Vérifier ensemble l’heure visible dans le fuseau de l’application, l’instant envoyé et l’instant relu en base. Une édition d’un autre champ doit garder les secondes du départ initial. Lors d’un changement d’heure, vérifier que les heures sans instant correspondant ou avec deux instants possibles sont signalées avant envoi et que la valeur persistée reste identique.

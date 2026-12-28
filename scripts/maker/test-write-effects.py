@@ -188,6 +188,24 @@ class WriteEffectsTests(unittest.TestCase):
                 changed[0]["checks"][phase]["rate"][surface] = candidate
                 self.assertFalse(verify(contract, changed)[phase]["passed"])
 
+    def test_import_affordance_waits_for_confirmed_session_and_preserves_viewer_refusal(self):
+        contract = [{"width": 390, "firstGesture": "import-session", "checks": [
+            {"phase": "pending", "button": False, "postCount": 0},
+            {"phase": "unavailable", "button": False, "retry": True, "postCount": 0},
+            {"phase": "recovered", "button": True, "postCount": 0},
+            {"phase": "viewer", "button": False, "readStatus": 200,
+             "importStatus": 403, "storageUnchanged": True},
+        ]}]
+        observations = deepcopy(contract)
+        self.assertTrue(all(result["passed"] for result in verify(contract, observations)))
+        for phase, field, invalid in ((0, "button", True), (1, "retry", False),
+                                      (2, "button", False), (3, "importStatus", 200),
+                                      (3, "storageUnchanged", False)):
+            with self.subTest(phase=phase, field=field):
+                changed = deepcopy(observations)
+                changed[0]["checks"][phase][field] = invalid
+                self.assertFalse(verify(contract, changed)[phase]["passed"])
+
     def test_missing_and_duplicate_phases_fail(self):
         for checks in ([], fixture[0]["checks"] * 2):
             with self.subTest(checks=checks):
