@@ -5,6 +5,7 @@ on:
     paths:
       - '.github/workflows/studio-calendar-wheel.yml'
       - 'scripts/verify-studio-calendar-wheel.py'
+      - 'scripts/verify-studio-calendar-mv3.py'
       - 'components/bpm/DateInput.tsx'
       - 'components/bpm/DateRangePicker.tsx'
       - 'components/bpm/DatePickerPopover.tsx'
@@ -44,7 +45,12 @@ jobs:
           export MODULAR_TEST_CHROMIUM="$(command -v google-chrome)"
           "$MODULAR_TEST_CHROMIUM" --version
           python scripts/verify-studio-calendar-wheel.py "$RUNNER_TEMP/calendar-recipe"
+      - name: Test the installed MV3 calendar action popup
+        run: |
+          python -m playwright install chromium
+          xvfb-run -a python scripts/verify-studio-calendar-mv3.py "$RUNNER_TEMP/calendar-recipe"
       - name: Preserve the example exports and screenshots
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: studio-calendar-recipe-${{ github.sha }}
