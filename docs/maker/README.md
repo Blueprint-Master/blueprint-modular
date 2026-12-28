@@ -133,3 +133,7 @@ Figer les attentes par phase. Pendant la panne, observer séparément l’alerte
 ### Paramètres sur écran étroit
 
 `python scripts/maker/verify-settings-viewport.py` vérifie la grille de recette dans Chromium hors réseau à 320, 390, 768 et 1 440 px. Deux déformations contrôlées vérifient que le diagnostic détecte séparément une carte trop large et une commande qui dépasse sa carte. Le module `viewport_geometry.py` peut aussi mesurer la grille de l’application générée en passant au navigateur son élément `[data-bpm-settings-grid]`.
+
+### Reçu d’import et effet enregistré
+
+Pour une recette locale d’import, déclarer séparément les faits observables de l’interface et les effets lus en base. Un POST qui a réussi côté serveur peut produire un reçu illisible dans le navigateur. Le test doit alors établir la ligne enregistrée, l’incertitude visible et l’absence de renvoi automatique. Un refus définitif doit préserver les lignes précédentes et effacer le message de succès de l’essai précédent.

@@ -104,6 +104,29 @@ class WriteEffectsTests(unittest.TestCase):
                 changed[0]["checks"][1][field] = invalid
                 self.assertFalse(verify(contract, changed)[1]["passed"])
 
+    def test_import_receipt_distinguishes_storage_from_confirmation(self):
+        contract = [{"width": 390, "firstGesture": "csv", "checks": [
+            {"phase": "partial", "confirmed": True, "unknown": False, "stored": 1, "posts": 1},
+            {"phase": "rejected", "confirmed": False, "unknown": False, "noStaleOnSelection": True,
+             "posts": 2, "unchangedFrom": {"phase": "partial", "fields": ["stored"]}},
+            {"phase": "unreadable", "confirmed": False, "unknown": True, "stored": 2,
+             "submitEnabled": False, "posts": 3},
+            {"phase": "transport", "confirmed": False, "unknown": True, "submitEnabled": False,
+             "posts": 4, "unchangedFrom": {"phase": "unreadable", "fields": ["stored"]}},
+        ]}]
+        observed = deepcopy(contract)
+        for check in observed[0]["checks"]:
+            if check.pop("unchangedFrom", None):
+                check["stored"] = 1 if check["phase"] == "rejected" else 2
+        self.assertTrue(all(case["passed"] for case in verify(contract, observed)))
+        for phase, field, wrong in ((1, "confirmed", True), (1, "stored", 2),
+                                    (2, "confirmed", True), (2, "stored", 0),
+                                    (2, "submitEnabled", True), (3, "posts", 5)):
+            with self.subTest(phase=phase, field=field):
+                changed = deepcopy(observed)
+                changed[0]["checks"][phase][field] = wrong
+                self.assertFalse(verify(contract, changed)[phase]["passed"])
+
     def test_missing_and_duplicate_phases_fail(self):
         for checks in ([], fixture[0]["checks"] * 2):
             with self.subTest(checks=checks):
