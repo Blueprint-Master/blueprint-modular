@@ -127,6 +127,27 @@ class WriteEffectsTests(unittest.TestCase):
                 changed[0]["checks"][phase][field] = wrong
                 self.assertFalse(verify(contract, changed)[phase]["passed"])
 
+    def test_datetime_keeps_the_edited_instant_and_refuses_ambiguous_wall_time(self):
+        contract = [{"width": 390, "firstGesture": "datetime", "checks": [
+            {"phase": "unchanged", "local": "2026-04-04T12:00", "stored": "2026-04-04T10:00:42.000Z",
+             "patches": 1},
+            {"phase": "edit", "local": "2026-04-04T14:37", "stored": "2026-04-04T12:37:00.000Z",
+             "payload": "2026-04-04T12:37:00.000Z", "patches": 2},
+            {"phase": "ambiguous", "errorVisible": True,
+             "unchangedFrom": {"phase": "edit", "fields": ["stored", "patches"]}},
+        ]}]
+        observed = deepcopy(contract)
+        observed[0]["checks"][2].pop("unchangedFrom")
+        observed[0]["checks"][2].update(stored="2026-04-04T12:37:00.000Z", patches=2)
+        self.assertTrue(all(case["passed"] for case in verify(contract, observed)))
+        for phase, field, wrong in ((0, "stored", "2026-04-04T10:00:00.000Z"),
+                                    (1, "local", "2026-04-04"), (1, "payload", "2026-04-04T14:37"),
+                                    (2, "patches", 3), (2, "errorVisible", False)):
+            with self.subTest(phase=phase, field=field):
+                changed = deepcopy(observed)
+                changed[0]["checks"][phase][field] = wrong
+                self.assertFalse(verify(contract, changed)[phase]["passed"])
+
     def test_missing_and_duplicate_phases_fail(self):
         for checks in ([], fixture[0]["checks"] * 2):
             with self.subTest(checks=checks):
