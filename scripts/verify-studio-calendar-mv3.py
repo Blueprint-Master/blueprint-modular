@@ -104,16 +104,18 @@ def exercise_popup(driver, location, pointer=None, capture=None):
     read_dates = """doc => [...doc.querySelectorAll(
         '.bpm-date-input-container [role=button], .bpm-date-range-picker [role=button]'
     )].map(button => button.textContent.trim())"""
-    placeholders = in_popup(read_dates)
-    if capture:
+    def capture_view(path):
         from studio_calendar_pointer import capture_popup
 
         screen = in_popup("""doc => {
             const view = doc.defaultView;
             return {x: view.screenX, y: view.screenY, width: view.innerWidth, height: view.innerHeight};
         }""")
-        print(f"Native popup bounds before pointer input: {screen}", flush=True)
-        capture_popup(screen, capture.with_stem(capture.stem + "-Initial"))
+        capture_popup(screen, path)
+
+    placeholders = in_popup(read_dates)
+    if capture:
+        capture_view(capture.with_stem(capture.stem + "-Initial"))
     toggle(0)
     next_month()
     select(1)
@@ -134,6 +136,19 @@ def exercise_popup(driver, location, pointer=None, capture=None):
     }""")
     assert values == [f"01/{month}", f"12/{month}", f"18/{month}"], values
     assert placeholders != values, values
+
+    if pointer:
+        field_lines = in_popup("""(doc, selector) => [...doc.querySelectorAll(selector)].map(control => {
+            const range = doc.createRange();
+            range.selectNodeContents(control.firstElementChild);
+            return range.getClientRects().length;
+        })""", FIELDS)
+        assert field_lines == [1, 1, 1], field_lines
+        assert all(hit["width"] >= 24 for hit in clicks if hit["label"] is not None), clicks
+    else:
+        field_lines = None
+    if capture:
+        capture_view(capture.with_stem(capture.stem + "-Dates"))
 
     toggle(1)
     assert disabled(19), "Start date must be on or before the selected end date"
@@ -159,19 +174,15 @@ def exercise_popup(driver, location, pointer=None, capture=None):
     assert 0 < result["viewport"]["width"] <= 800, result
     assert result["scrollWidth"] <= result["viewport"]["width"], result
     assert not result["loadedExternalResources"], result
+    if pointer:
+        assert result["viewport"]["width"] >= 320, result
     if capture:
-        from studio_calendar_pointer import capture_popup
-
-        screen = in_popup("""doc => {
-            const view = doc.defaultView;
-            return {x: view.screenX, y: view.screenY, width: view.innerWidth, height: view.innerHeight};
-        }""")
-        capture_popup(screen, capture)
+        capture_view(capture)
         result["screenshot"] = capture.name
     driver.evaluate("() => chrome.extension.getViews({type: 'popup'})[0].close()")
     driver.wait_for_function("() => chrome.extension.getViews({type: 'popup'}).length === 0")
     return {**result, **initial, "initialFields": placeholders, "dates": values,
-            "boundsVerified": True, "closed": True, "pointerClicks": clicks}
+            "boundsVerified": True, "closed": True, "pointerClicks": clicks, "fieldLineCounts": field_lines}
 
 
 def main(output, use_pointer=False):

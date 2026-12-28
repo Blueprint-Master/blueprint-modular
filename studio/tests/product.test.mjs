@@ -66,7 +66,11 @@ for (const target of Object.keys(targets))
         assert.deepEqual(JSON.parse(strFromU8(files["project.json"])), p);
         assert.ok(strFromU8(files["product.css"]).includes(sheet(p)));
         assert.equal(strFromU8(files["product.js"]), a.js);
+        assert.equal(Boolean(files["extension-frame.js"]), target === "extension");
         if (target === "extension") {
+          assert.match(strFromU8(files["index.html"]), /src="\.\/extension-frame\.js"/);
+          assert.match(strFromU8(files["product.css"]), /html\[data-bpm-native-extension\] body\{max-width:none\}/);
+          assert.match(strFromU8(files["extension-frame.js"]), /location\.protocol==="chrome-extension:"/);
           const m = JSON.parse(strFromU8(files["manifest.json"]));
           assert.equal(m.manifest_version, 3);
           assert.ok(files[m.action.default_popup]);

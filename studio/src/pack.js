@@ -39,7 +39,10 @@ export function produce(p, format, assets) {
     sheet(p) +
     "\n" +
     assets.css +
-    (ext ? "\nbody{width:370px;max-width:100vw}" : "");
+    (ext
+      ? "\nbody{width:370px;max-width:100vw}html[data-bpm-native-extension]{width:370px}" +
+        "html[data-bpm-native-extension] body{max-width:none}"
+      : "");
   const markup =
     '<!doctype html><html lang="' +
     p.lang +
@@ -52,6 +55,7 @@ export function produce(p, format, assets) {
     p.colors[1] +
     '">' +
     (pwa ? '<link rel="manifest" href="./app.webmanifest">' : "") +
+    (ext ? '<script src="./extension-frame.js"></script>' : "") +
     (single
       ? "<style>" + css + "</style>"
       : '<link rel="stylesheet" href="./product.css">') +
@@ -89,13 +93,18 @@ export function produce(p, format, assets) {
           : "Servir ce dossier par HTTP ou ouvrir index.html.") +
       "\n\nLes données de saisie restent dans ce navigateur. Les exemples sont à remplacer avant diffusion. Pour modifier ce produit, rouvrir project.json dans .modular. Les jetons CSS sont également dans product.css. identity.json décrit les deux modes. Charger foundations.css puis placer data-bpm-product avec la valeur id de ce fichier sur le conteneur. Les ressources Android de res contiennent couleurs et dimensions. Installer les polices natives séparément. Vérifier les droits des médias et polices avant redistribution.\n",
   };
-  if (ext)
+  if (ext) {
+    // The native Chrome action window derives its initial size from content.
+    // Avoid a viewport-relative cap during that negotiation. Extracted previews keep it.
+    files["extension-frame.js"] =
+      'if(location.protocol==="chrome-extension:")document.documentElement.setAttribute("data-bpm-native-extension","");';
     files["manifest.json"] = json({
       manifest_version: 3,
       version: "1.0.0",
       name: p.name,
       action: { default_popup: "index.html", default_title: p.name },
     });
+  }
   if (pwa) {
     files["app.webmanifest"] = json({
       name: p.name,
