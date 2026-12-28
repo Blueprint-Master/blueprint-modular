@@ -9,11 +9,9 @@ import json
 import os
 from pathlib import Path
 import re
-from subprocess import Popen
 import sys
 from tempfile import TemporaryDirectory
 from threading import Thread
-from time import monotonic, sleep
 from urllib.error import URLError
 from urllib.request import urlopen
 from zipfile import ZipFile
@@ -39,38 +37,18 @@ def local_server(directory):
             thread.join()
 
 
-@contextmanager
-def chrome_profile(runtime, directory, output):
-    profile = directory / "profile"
+def chrome_profile(runtime, directory):
     env = dict(os.environ, XDG_DATA_HOME=str(directory / "data"),
                XDG_CONFIG_HOME=str(directory / "config"))
-    binary = os.environ["MODULAR_TEST_CHROMIUM"]
-    with (output / "Calendrier-PWA-Chrome.log").open("wb") as log, Popen([
-        binary, f"--user-data-dir={profile}", "--remote-debugging-port=0",
-        "--no-first-run", "--no-default-browser-check", "--disable-background-networking",
-        "--enable-devtools-pwa-handler",
-        "--no-sandbox", "--window-size=1024,840", "about:blank",
-    ], env=env, stdout=log, stderr=log) as process:
-        port_file = profile / "DevToolsActivePort"
-        deadline = monotonic() + 15
-        try:
-            while not port_file.exists():
-                if process.poll() is not None or monotonic() >= deadline:
-                    raise RuntimeError("Chrome did not start. See Calendrier-PWA-Chrome.log")
-                sleep(0.05)
-            port = int(port_file.read_text().splitlines()[0])
-            browser = runtime.chromium.connect_over_cdp(f"http://127.0.0.1:{port}")
-            try:
-                yield browser
-            finally:
-                browser.close()
-        finally:
-            if process.poll() is None:
-                process.terminate()
+    binary = os.environ.get("MODULAR_TEST_CHROMIUM")
+    return runtime.chromium.launch_persistent_context(
+        directory / "profile", executable_path=binary, headless=False,
+        no_viewport=True, env=env,
+        args=["--enable-devtools-pwa-handler", "--window-size=1024,840"],
+    )
 
 
-def install(browser, command, scope):
-    context = browser.contexts[0]
+def install(context, scope):
     page = context.new_page()
     page.goto(scope)
     ready = page.evaluate("""async () => {
@@ -89,7 +67,7 @@ def install(browser, command, scope):
     page.wait_for_function("() => navigator.serviceWorker.controller !== null")
     pilot = context.new_cdp_session(page)
     source = pilot.send("Target.getTargetInfo")["targetInfo"]["targetId"]
-    window = command.send("Browser.getWindowForTarget", {"targetId": source})["windowId"]
+    window = pilot.send("Browser.getWindowForTarget", {"targetId": source})["windowId"]
     pilot.send("PWA.install", {"manifestId": scope, "installUrlOrBundleUrl": scope})
     state = pilot.send("PWA.getOsAppState", {"manifestId": scope})
     assert "fileHandlers" in state, state
@@ -128,15 +106,14 @@ def select_calendar(page):
     return expected
 
 
-def launch_offline(browser, command, launcher, scope, source, pilot_window, screenshot):
-    context = browser.contexts[0]
+def launch_offline(context, launcher, scope, source, pilot_window, screenshot):
     with context.expect_page() as requested:
         launch = launcher.send("PWA.launch", {"manifestId": scope})
     app = requested.value
     try:
         session = context.new_cdp_session(app)
         target = session.send("Target.getTargetInfo")["targetInfo"]["targetId"]
-        window = command.send("Browser.getWindowForTarget", {"targetId": target})["windowId"]
+        window = session.send("Browser.getWindowForTarget", {"targetId": target})["windowId"]
         assert target == launch["targetId"] and target != source, (target, launch, source)
         assert window != pilot_window, (window, pilot_window)
         app.wait_for_url(scope)
@@ -171,15 +148,14 @@ def main(output):
             with path.open("rb") as stream:
                 results[target] = {"zipSha256": file_digest(stream, "sha256").hexdigest()}
 
-        with chrome_profile(runtime, directory, output) as browser:
-            command = browser.new_browser_cdp_session()
-            context = browser.contexts[0]
+        context = chrome_profile(runtime, directory)
+        try:
             launcher = context.new_cdp_session(context.pages[0])
             installations = {}
             with local_server(products) as origin:
                 for target in targets:
                     scope = f"{origin}{target}/"
-                    pilot, source, window = install(browser, command, scope)
+                    pilot, source, window = install(context, scope)
                     pilot.close()
                     installations[target] = (scope, source, window)
 
@@ -191,10 +167,12 @@ def main(output):
                 else:
                     raise AssertionError(f"Local server still responds at {scope}")
                 results[target].update(launch_offline(
-                    browser, command, launcher, scope, source, window, output / f"Calendrier-PWA-{target}.png"
+                    context, launcher, scope, source, window, output / f"Calendrier-PWA-{target}.png"
                 ))
                 print(f"{target}: installed standalone, calendar verified after stopping HTTP", flush=True)
-            version = browser.version
+            version = launcher.send("Browser.getVersion")["product"]
+        finally:
+            context.close()
 
     (output / "Recette-PWA-Installee.json").write_text(json.dumps({
         "revision": os.getenv("GITHUB_SHA"), "browser": version, "targets": results,
