@@ -155,7 +155,6 @@ def verify(browser, host, names):
                 if settings.count():
                     settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
                 unread = component.locator("li").filter(has_text="Épreuve prête")
-                unread.hover()
                 unread.get_by_role("button", name="Marquer comme lu").click()
                 block.get_by_role("status").filter(has_text="Non lues · 0 / 2").wait_for()
             if key == "filePreview":
