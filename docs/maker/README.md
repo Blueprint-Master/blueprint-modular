@@ -110,3 +110,14 @@ Un contrat `dashboard.collections` peut aussi vérifier les listes imbriquées d
 Pour comparer une liste à la fiche servie par le même export, ajouter `api.details` à une recette authentifiée. `ids` associe des libellés de `api.expected` aux identifiants de recette. `missingId` est un identifiant distinct qui doit rendre 404 après connexion. L'option `compareSiblingFields` vérifie l'égalité du reste de la réponse avec la ligne de la liste quand les deux routes sont censées partager le même format. Chaque fiche est lue en GET et son identifiant est vérifié.
 
 In an authenticated detail recipe, optional `api.details.allowedMethods` declares the exact `list` and `detail` method sets. The checker requests OPTIONS on those two URLs and verifies a 204 and the Allow header. The request uses the logged-in page, claims no write permissions, and sends no mutation.
+
+
+## Comparer les effets observés d’une correction
+
+Figer les attentes avant le test. Le contrat JSON contient une liste d’essais identifiés par `width` et `firstGesture`. Chaque essai contient des `checks` identifiés par `phase`. Pour chaque phase, déclarer les champs utiles au verdict, par exemple `patchRequests`, `statuses`, `stored`, `rendered`, `detailValue` et `visibleError`. Collecter ces faits depuis l’interface, la réponse après rechargement et le stockage d’une instance de recette jetable.
+
+```sh
+python scripts/maker/verify-write-effects.py contrat.json recette-*.json
+```
+
+Le script compare les faits exigés et signale leurs écarts, même si les comptes rendus déclarent le scénario réussi. Les essais ou phases manquants, surnuméraires ou répétés interrompent la vérification. La comparaison distingue une valeur nulle, un zéro numérique, un booléen et une chaîne. Le script ne lance aucune écriture.

@@ -1,0 +1,66 @@
+"""Compare local browser/storage observations with a frozen write-effect contract."""
+import argparse
+import json
+from pathlib import Path
+
+
+def index_unique(rows, key):
+    indexed = {}
+    for row in rows:
+        identity = key(row)
+        if identity in indexed:
+            raise ValueError(f"Duplicate observation: {identity!r}")
+        indexed[identity] = row
+    return indexed
+
+
+def canonical(value):
+    return json.dumps(value, sort_keys=True, allow_nan=False)
+
+
+def verify(expectations, observations):
+    def identity(run):
+        return run["width"], run["firstGesture"]
+
+    def phase(check):
+        return check["phase"]
+
+    expected_runs = index_unique(expectations, identity)
+    observed_runs = index_unique(observations, identity)
+    if not expected_runs or expected_runs.keys() != observed_runs.keys():
+        raise ValueError("The observed viewport and gesture pairs must match the contract")
+    results = []
+    for key, expected in expected_runs.items():
+        wanted = index_unique(expected["checks"], phase)
+        actual = index_unique(observed_runs[key]["checks"], phase)
+        if not wanted or wanted.keys() != actual.keys():
+            raise ValueError(f"Missing or unexpected phases for {key!r}")
+        for name, contract in wanted.items():
+            facts = actual[name]
+            fields = ((field, value) for field, value in contract.items() if field != "phase")
+            differences = [{"field": field, "present": field in facts,
+                            "expected": value, "actual": facts.get(field)}
+                           for field, value in fields
+                           if field not in facts or canonical(facts[field]) != canonical(value)]
+            results.append({"width": key[0], "firstGesture": key[1], "phase": name,
+                            "passed": not differences, "differences": differences})
+    return results
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("contract", type=Path)
+    parser.add_argument("observations", nargs="+", type=Path)
+    args = parser.parse_args()
+    try:
+        cases = verify(json.loads(args.contract.read_text()),
+                       [json.loads(path.read_text()) for path in args.observations])
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        parser.error(str(error))
+    print(json.dumps(cases, ensure_ascii=False, indent=2))
+    if not all(case["passed"] for case in cases):
+        raise SystemExit(1)
+
+
+if __name__ == "__main__":
+    main()
