@@ -3,6 +3,7 @@
 import React, { useState, useRef } from "react";
 import { usePicker } from "./dialog-layer";
 import { useBpmLocale } from "./i18n";
+import { asCalendarDate, dayOrder, localCalendarDate } from "./calendar-days";
 
 const STRINGS = {
   fr: {
@@ -24,10 +25,6 @@ const STRINGS = {
     nextMonth: "Next month",
   },
 } as const;
-
-function toYMD(d: Date): string {
-  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
-}
 
 export interface DatePickerPopoverProps {
   anchorRef: React.RefObject<HTMLElement | null>;
@@ -58,8 +55,8 @@ export function DatePickerPopover({ anchorRef, value, min, max, onSelect, onClos
   const bpmLocale = useBpmLocale();
   const t = STRINGS[bpmLocale];
   const [viewMonth, setViewMonth] = useState(() => {
-    const d = value ? new Date(value) : new Date();
-    return new Date(d.getFullYear(), d.getMonth(), 1);
+    const d = asCalendarDate(value) ?? new Date();
+    return localCalendarDate(d.getFullYear(), d.getMonth(), 1);
   });
   const popoverRef = useRef<HTMLDivElement>(null);
 
@@ -67,38 +64,38 @@ export function DatePickerPopover({ anchorRef, value, min, max, onSelect, onClos
 
   const year = viewMonth.getFullYear();
   const month = viewMonth.getMonth();
-  const first = new Date(year, month, 1);
+  const first = localCalendarDate(year, month, 1);
   const firstDay = (first.getDay() + 6) % 7;
-  const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const prevMonthDays = new Date(year, month, 0).getDate();
-  const valueYMD = value ? toYMD(value) : null;
-  const minYMD = min ? toYMD(min) : null;
-  const maxYMD = max ? toYMD(max) : null;
+  const daysInMonth = localCalendarDate(year, month + 1, 0).getDate();
+  const prevMonthDays = localCalendarDate(year, month, 0).getDate();
+  const valueDay = value ? dayOrder(value) : NaN;
+  const minDay = min ? dayOrder(min) : -Infinity;
+  const maxDay = max ? dayOrder(max) : Infinity;
 
-  const cells: { date: Date; ymd: string; isCurrent: boolean; disabled: boolean }[] = [];
+  const cells: { date: Date; day: number; isCurrent: boolean; disabled: boolean }[] = [];
   for (let i = 0; i < firstDay; i++) {
     const d = prevMonthDays - firstDay + 1 + i;
-    const date = new Date(year, month - 1, d);
-    const ymd = toYMD(date);
-    const disabled = !!(minYMD && ymd < minYMD) || !!(maxYMD && ymd > maxYMD);
-    cells.push({ date, ymd, isCurrent: false, disabled });
+    const date = localCalendarDate(year, month - 1, d);
+    const day = dayOrder(date);
+    const disabled = day < minDay || day > maxDay;
+    cells.push({ date, day, isCurrent: false, disabled });
   }
   for (let d = 1; d <= daysInMonth; d++) {
-    const date = new Date(year, month, d);
-    const ymd = toYMD(date);
-    const disabled = !!(minYMD && ymd < minYMD) || !!(maxYMD && ymd > maxYMD);
-    cells.push({ date, ymd, isCurrent: true, disabled });
+    const date = localCalendarDate(year, month, d);
+    const day = dayOrder(date);
+    const disabled = day < minDay || day > maxDay;
+    cells.push({ date, day, isCurrent: true, disabled });
   }
   const rest = 42 - cells.length;
   for (let i = 0; i < rest; i++) {
-    const date = new Date(year, month + 1, i + 1);
-    const ymd = toYMD(date);
-    const disabled = !!(minYMD && ymd < minYMD) || !!(maxYMD && ymd > maxYMD);
-    cells.push({ date, ymd, isCurrent: false, disabled });
+    const date = localCalendarDate(year, month + 1, i + 1);
+    const day = dayOrder(date);
+    const disabled = day < minDay || day > maxDay;
+    cells.push({ date, day, isCurrent: false, disabled });
   }
 
-  const prevMonth = () => setViewMonth((m) => new Date(m.getFullYear(), m.getMonth() - 1, 1));
-  const nextMonth = () => setViewMonth((m) => new Date(m.getFullYear(), m.getMonth() + 1, 1));
+  const prevMonth = () => setViewMonth((m) => localCalendarDate(m.getFullYear(), m.getMonth() - 1, 1));
+  const nextMonth = () => setViewMonth((m) => localCalendarDate(m.getFullYear(), m.getMonth() + 1, 1));
 
   const content = (
     <div
@@ -159,11 +156,11 @@ export function DatePickerPopover({ anchorRef, value, min, max, onSelect, onClos
             {w}
           </div>
         ))}
-        {cells.map(({ date, ymd, isCurrent, disabled }) => {
-          const selected = valueYMD === ymd;
+        {cells.map(({ date, day, isCurrent, disabled }, index) => {
+          const selected = valueDay === day;
           return (
             <button
-              key={ymd}
+              key={index}
               type="button"
               disabled={disabled}
               onClick={() => !disabled && onSelect(date)}

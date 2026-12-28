@@ -3,15 +3,7 @@
 import React, { useState, useRef } from "react";
 import { DatePickerPopover } from "./DatePickerPopover";
 
-function formatDisplay(date: Date | string | null | undefined): string {
-  if (!date) return "";
-  const d = date instanceof Date ? date : new Date(String(date));
-  if (isNaN(d.getTime())) return "";
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${day}/${m}/${y}`;
-}
+import { asCalendarDate, dayOrder, formatCalendarDate } from "./calendar-days";
 
 /**
  * @component bpm.dateRangePicker
@@ -53,10 +45,12 @@ export function DateRangePicker(p: DateRangePickerProps) {
   const startRef = useRef<HTMLDivElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
 
-  const startVal = start ? (start instanceof Date ? start : new Date(String(start))) : null;
-  const endVal = end ? (end instanceof Date ? end : new Date(String(end))) : null;
-  const minDate = min ? (min instanceof Date ? min : new Date(String(min))) : null;
-  const maxDate = max ? (max instanceof Date ? max : new Date(String(max))) : null;
+  const startVal = asCalendarDate(start);
+  const endVal = asCalendarDate(end);
+  const minDate = asCalendarDate(min);
+  const maxDate = asCalendarDate(max);
+  const startMax = endVal && (!maxDate || dayOrder(endVal) < dayOrder(maxDate)) ? endVal : maxDate;
+  const endMin = startVal && (!minDate || dayOrder(startVal) > dayOrder(minDate)) ? startVal : minDate;
 
   const triggerStyle = (open: boolean) => ({
     padding: "8px 12px",
@@ -98,7 +92,7 @@ export function DateRangePicker(p: DateRangePickerProps) {
           style={triggerStyle(openStart)}
         >
           <span style={{ color: startVal ? "var(--bpm-text-primary)" : "var(--bpm-text-muted)" }}>
-            {formatDisplay(start) || "JJ/MM/AAAA"}
+            {formatCalendarDate(startVal) || "JJ/MM/AAAA"}
           </span>
           <span style={{ color: "var(--bpm-text-muted)", flexShrink: 0 }}>
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -123,7 +117,7 @@ export function DateRangePicker(p: DateRangePickerProps) {
           style={triggerStyle(openEnd)}
         >
           <span style={{ color: endVal ? "var(--bpm-text-primary)" : "var(--bpm-text-muted)" }}>
-            {formatDisplay(end) || "JJ/MM/AAAA"}
+            {formatCalendarDate(endVal) || "JJ/MM/AAAA"}
           </span>
           <span style={{ color: "var(--bpm-text-muted)", flexShrink: 0 }}>
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -137,7 +131,7 @@ export function DateRangePicker(p: DateRangePickerProps) {
           anchorRef={startRef}
           value={startVal}
           min={minDate}
-          max={maxDate ?? endVal ?? undefined}
+          max={startMax}
           onSelect={(date) => {
             onChange?.(date, endVal);
             setOpenStart(false);
@@ -149,7 +143,7 @@ export function DateRangePicker(p: DateRangePickerProps) {
         <DatePickerPopover
           anchorRef={endRef}
           value={endVal}
-          min={minDate ?? startVal ?? undefined}
+          min={endMin}
           max={maxDate}
           onSelect={(date) => {
             onChange?.(startVal, date);

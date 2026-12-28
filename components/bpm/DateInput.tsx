@@ -3,21 +3,7 @@
 import React, { useState, useRef } from "react";
 import { DatePickerPopover } from "./DatePickerPopover";
 
-function toInputValue(date: Date | string | null | undefined): string {
-  if (!date) return "";
-  if (date instanceof Date) return date.toISOString().split("T")[0];
-  return String(date).split("T")[0];
-}
-
-function formatDisplay(date: Date | string | null | undefined): string {
-  if (!date) return "";
-  const d = date instanceof Date ? date : new Date(String(date));
-  if (isNaN(d.getTime())) return "";
-  const y = d.getFullYear();
-  const m = String(d.getMonth() + 1).padStart(2, "0");
-  const day = String(d.getDate()).padStart(2, "0");
-  return `${day}/${m}/${y}`;
-}
+import { asCalendarDate, formatCalendarDate } from "./calendar-days";
 
 /**
  * @component bpm.dateInput
@@ -67,9 +53,9 @@ export function DateInput({
 }: DateInputProps) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLDivElement>(null);
-  const dateVal = value ? (value instanceof Date ? value : new Date(String(value))) : null;
-  const minDate = min ? (min instanceof Date ? min : new Date(String(min))) : null;
-  const maxDate = max ? (max instanceof Date ? max : new Date(String(max))) : null;
+  const dateVal = asCalendarDate(value);
+  const minDate = asCalendarDate(min);
+  const maxDate = asCalendarDate(max);
 
   const handleSelect = (date: Date) => {
     onChange?.(date);
@@ -110,7 +96,7 @@ export function DateInput({
           boxShadow: open ? "0 0 0 2px var(--bpm-accent-soft)" : "none",
         }}
       >
-        <span>{formatDisplay(value) || "JJ/MM/AAAA"}</span>
+        <span>{formatCalendarDate(dateVal) || "JJ/MM/AAAA"}</span>
         <span style={{ color: "var(--bpm-text-muted)", flexShrink: 0 }} aria-hidden>
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z" />
