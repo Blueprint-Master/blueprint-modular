@@ -145,6 +145,8 @@ Pour une vitesse dérivée de mesures GPX, vérifier séparément la valeur stoc
 
 Pour une application authentifiée, distinguer la visibilité du bouton d’import et l’autorisation serveur. Rejouer une session en attente, une vérification qui échoue puis réussit, un invité et un utilisateur qui peut écrire. Pour l’invité, vérifier la lecture, le refus serveur et la conservation des données. Rejouer le même import avec les rôles inscriptibles.
 
+Pour les exports de jeux de données dans les paramètres, vérifier un statut HTTP d’erreur, une réponse illisible et un objet d’erreur reçu avec HTTP 200. Chaque refus doit expliquer l’échec sans créer de fichier. Rejouer l’export avec une liste valide, puis avec une liste vide, et comparer les octets au témoin.
+
 ### Modifier une date et une heure
 
 Vérifier ensemble l’heure visible dans le fuseau de l’application, l’instant envoyé et l’instant relu en base. Une édition d’un autre champ doit garder les secondes du départ initial. Lors d’un changement d’heure, vérifier que les heures sans instant correspondant ou avec deux instants possibles sont signalées avant envoi et que la valeur persistée reste identique.

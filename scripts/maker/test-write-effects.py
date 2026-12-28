@@ -206,6 +206,25 @@ class WriteEffectsTests(unittest.TestCase):
                 changed[0]["checks"][phase][field] = invalid
                 self.assertFalse(verify(contract, changed)[phase]["passed"])
 
+    def test_settings_export_reports_errors_without_a_download_and_recovers(self):
+        contract = [{"width": 390, "firstGesture": "settings-export", "checks": [
+            {"phase": "http-error", "alert": True, "downloads": 0, "rowsUnchanged": True},
+            {"phase": "bad-shape", "alert": True, "downloads": 0, "rowsUnchanged": True},
+            {"phase": "json-retry", "alert": False, "downloads": 1, "rowsUnchanged": True,
+             "expectedContent": True},
+            {"phase": "empty-csv", "alert": False, "downloads": 1, "rowsUnchanged": True,
+             "expectedContent": True},
+        ]}]
+        observations = deepcopy(contract)
+        self.assertTrue(all(result["passed"] for result in verify(contract, observations)))
+        for phase, field, invalid in ((0, "alert", False), (1, "downloads", 1),
+                                      (2, "alert", True), (2, "rowsUnchanged", False),
+                                      (3, "expectedContent", False)):
+            with self.subTest(phase=phase, field=field):
+                changed = deepcopy(observations)
+                changed[0]["checks"][phase][field] = invalid
+                self.assertFalse(verify(contract, changed)[phase]["passed"])
+
     def test_missing_and_duplicate_phases_fail(self):
         for checks in ([], fixture[0]["checks"] * 2):
             with self.subTest(checks=checks):
