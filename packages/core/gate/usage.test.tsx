@@ -1,4 +1,4 @@
-import React from "react";
+import { interpret, judgmentLabel } from "../../../components/bpm/interpret";
 import { renderToStaticMarkup as html } from "react-dom/server";
 import { cleanup, fireEvent, render, waitFor } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
@@ -48,10 +48,12 @@ test("large sensor and prediction windows never spread samples as function argum
   const now=Date.now();
   const historical=Array.from({length:250000},(_,x)=>({x,y:x%2?1e308:-1e308}));
   const live=historical.map(({x,y})=>({timestamp:now-250000+x,value:y}));
-  for (const view of [html(bpm.liveChart({data:live,bufferDuration:600})),
-    html(bpm.predictiveChart({historical,predicted:[{x:250000,y:10}]}))]) {
+  const readings = html(bpm.liveChart({data:live,bufferDuration:600}));
+  const forecast = html(bpm.predictiveChart({historical,predicted:[{x:250000,y:10}]}));
+  expect(readings).toContain("250000");
+  expect(forecast).toContain("250001");
+  for (const view of [readings,forecast]) {
     expect(view).toContain("<path");
-    expect(view).toContain("250000");
     expect(view.length).toBeLessThan(500000);
     expect(view).not.toMatch(/Infinity|NaN/);
   }
@@ -87,4 +89,54 @@ test("queries preserve input on rejection and allow a deliberate retry", async (
   await waitFor(()=>expect(view.getByRole("status").textContent).toBe("OK"));
   expect(query).toHaveBeenCalledTimes(2);
   expect(view.container.textContent).not.toContain("auto_awesome");
+});
+
+test("read-only heatmap values expose their coordinates on focus, hover and Escape", () => {
+  const view = render(bpm.heatmap({
+    data: [[72]], xLabels: ["Mer"], yLabels: ["Jour"], colorScale: {min: "#eee", max: "#111"},
+  }));
+  const cell = view.getByRole("img", {name: "Jour · Mer · 72"});
+  fireEvent.focus(cell);
+  expect(view.getByRole("tooltip").textContent).toBe("Jour · Mer · 72");
+  fireEvent.keyDown(cell, {key: "Escape"});
+  expect(view.queryByRole("tooltip")).toBeNull();
+  fireEvent.mouseEnter(cell);
+  expect(view.getByRole("tooltip").textContent).toBe("Jour · Mer · 72");
+  fireEvent.mouseLeave(cell);
+  expect(view.queryByRole("tooltip")).toBeNull();
+});
+
+test("only measured heatmap values can invoke a cell action", () => {
+  const onCellClick = vi.fn();
+  const view = render(bpm.heatmap({
+    data: [[0, NaN]], xLabels: ["A", "B"], yLabels: ["X"], colorScale: {min: "#eee", max: "#111"}, onCellClick,
+  }));
+  fireEvent.click(view.getByRole("button", {name: "X · A · 0"}));
+  fireEvent.click(view.getByRole("img", {name: /X · B/}));
+  expect(onCellClick).toHaveBeenCalledTimes(1);
+  expect(onCellClick).toHaveBeenCalledWith(0, 0, 0);
+});
+
+test("a one-date forecast shows both bounds even without a filled area", () => {
+  const view = html(bpm.predictiveChart({
+    historical: [{x: 1, y: 1}], predicted: [{x: 2, y: 3}],
+    confidenceLower: [{x: 2, y: 2}], confidenceUpper: [{x: 2, y: 4}],
+  }));
+  const whisker = view.match(/<path d="M [^ ]+ ([^ ]+) V ([^ ]+) /);
+  expect(whisker).not.toBeNull();
+  expect(Number(whisker![2])).toBeGreaterThan(Number(whisker![1]));
+  expect(view.match(/<circle/g)).toHaveLength(2);
+});
+
+test("the empty inbox renders without an icon font", () => {
+  const view = html(bpm.notificationCenter({notifications: [], onMarkRead: vi.fn()}));
+  expect(view).toContain('role="status"');
+  expect(view).not.toContain("notifications_off");
+});
+
+test("an English reading carries its meaning beyond the number", () => {
+  const reading=interpret(12,{reference:10,direction:"higher_is_better",normalRange:[0,11]});
+  expect(judgmentLabel(reading,{locale:"en"})).toContain("vs reference");
+  expect(judgmentLabel(reading,{locale:"en"})).toContain("anomaly");
+  expect(judgmentLabel(reading,{locale:"fr"})).toContain("vs repère");
 });

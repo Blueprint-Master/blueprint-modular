@@ -322,13 +322,12 @@ function LocalAddress({ title, mode, values, t }) {
   </div>;
 }
 
-function LocalNotifications({ title, items, t }) {
+function LocalNotifications({ items, t }) {
   const [notifications, setNotifications] = useState(items);
   const unread = notifications.filter(item => !item.read).length;
   return <div className="local-notifications">
     <p>{t("Liste locale · aucun push, compte ni historique distant",
       "Local list · no push, account or remote history")}</p>
-    <h3>{title}</h3>
     {bpm.notificationCenter({
       notifications,
       maxVisible: 20,
@@ -683,6 +682,10 @@ function LocalLiveChart({ title, unit, bufferDuration, threshold, rows, t }) {
     value: number(value),
   }));
   const thresholds = threshold === "-" ? [] : [{ value: number(threshold), label: threshold + " " + unit }];
+  // Studio accepts whole-second offsets from -bufferDuration through 0.
+  // Leave one sampling step for the child render to read its own clock.
+  // Validation already rejects offsets outside the requested window.
+  const previewDuration = bufferDuration + 1;
   return <section className="local-live-chart">
     <h2>{title}</h2>
     <p>{t("Mesures déjà fournies · aucune connexion, collecte, prédiction ou actualisation distante",
@@ -692,12 +695,13 @@ function LocalLiveChart({ title, unit, bufferDuration, threshold, rows, t }) {
       <div>{t("Décalage","Offset")}<strong>{rows.at(-1)[0]} s</strong></div>
       {threshold !== "-" && <div>{t("Seuil","Threshold")}<strong>{threshold} {unit}</strong></div>}
     </div>
-    {bpm.liveChart({ data, bufferDuration, thresholds, width: 720, height: 260 })}
+    {bpm.liveChart({ data, bufferDuration: previewDuration, thresholds, width: 720, height: 260 })}
     <details>
       <summary>{t("Consulter les relevés","View readings")}</summary>
       <ol>{rows.map(([offset,value])=><li key={offset}>{offset} s · {value} {unit}</li>)}</ol>
     </details>
-    <p role="status">{t("Mesures fournies", "Supplied measurements")} · {data.length} · {unit}</p>
+    <p role="status">{t("Mesures fournies", "Supplied measurements")} · {data.length} · {unit}
+      {" · "}{t("Fenêtre", "Window")} · {bufferDuration} s</p>
   </section>;
 }
 
@@ -1279,7 +1283,7 @@ export function Essential({ x, p, t }) {
           title={label} mode={body} values={r[0]} t={t} />);
       case "notificationCenter":
         return wrap(<LocalNotifications key={JSON.stringify([label, x.lines])}
-          title={label} items={r.map(([id, type, timestamp, read, title, message]) => ({
+          items={r.map(([id, type, timestamp, read, title, message]) => ({
             id, type, timestamp, read: read === "read", title, message,
           }))} t={t} />);
       case "filePreview":
@@ -1290,7 +1294,7 @@ export function Essential({ x, p, t }) {
           title={label} placeholder={body} rows={r} t={t} />);
       case "predictiveChart":
         return wrap(<LocalPredictive key={JSON.stringify([label, body, x.lines])}
-          title={label} rows={r} todayX={number(body)} t={t} />);
+          rows={r} todayX={number(body)} t={t} />);
       case "invoiceTemplate":
         return <LocalInvoice key={JSON.stringify([label, body, x.lines])}
           title={label} header={body} rows={r} t={t} />;

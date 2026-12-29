@@ -77,8 +77,14 @@ export function PredictiveChart({
     {en ? "Forecast unavailable" : "Prévision indisponible"}
   </span>;
   if (![innerW,innerH].every(n=>Number.isFinite(n) && n>0) ||
-      (todayX != null && !Number.isFinite(todayX)) ||
-      !historical.length && !predicted.length) return unavailable;
+      (todayX != null && !Number.isFinite(todayX))) return unavailable;
+  if (!historical.length && !predicted.length) {
+    const message = en ? "No forecast data" : "Aucune donnée de prévision";
+    return <svg viewBox={`0 0 ${width} ${height}`} width={width} height={height} className={className}
+      style={{ maxWidth: "100%", height: "auto" }} role="img" aria-label={message} data-judgment="abstain">
+      <text x="50%" y="50%" textAnchor="middle" fill="currentColor">{message}</text>
+    </svg>;
+  }
   let minX = Infinity, maxX = -Infinity, minY = 0, maxY = 1;
   for (const series of [historical,predicted,confidenceUpper ?? [],confidenceLower ?? []]) {
     for (const point of series) {
@@ -104,17 +110,23 @@ export function PredictiveChart({
   const histPath = pathLine(hist,sx,sy);
   const predPath = pathLine(pred,sx,sy);
   let bandPath = "";
+  let interval: { x: number; top: number; bottom: number } | null = null;
   let reducedBand = false;
   if (confidenceUpper?.length || confidenceLower?.length) {
     if (!confidenceUpper || !confidenceLower || confidenceUpper.length !== confidenceLower.length ||
         confidenceUpper.some((p,i)=> p.x !== confidenceLower[i].x || p.y < confidenceLower[i].y ||
           (i>0 && p.x<=confidenceUpper[i-1].x))) return unavailable;
-    // Keep both boundaries on the same x coordinates, including either side's extrema.
-    const ids = [...new Set([...representatives(confidenceUpper,innerW),
-      ...representatives(confidenceLower,innerW)])].sort((a,b)=>a-b);
-    reducedBand = ids.length < confidenceUpper.length;
-    const points = ids.map(i=>confidenceUpper[i]).concat(ids.reverse().map(i=>confidenceLower[i]));
-    bandPath = "M " + points.map(p=>sx(p.x)+","+sy(p.y)).join(" L ") + " Z";
+    if (confidenceUpper.length === 1) {
+      // A one-date interval has no fill area. Draw a capped range instead.
+      interval = {x: sx(confidenceUpper[0].x), top: sy(confidenceUpper[0].y), bottom: sy(confidenceLower[0].y)};
+    } else {
+      // Keep both boundaries on the same x coordinates, including either side's extrema.
+      const ids = [...new Set([...representatives(confidenceUpper,innerW),
+        ...representatives(confidenceLower,innerW)])].sort((a,b)=>a-b);
+      reducedBand = ids.length < confidenceUpper.length;
+      const points = ids.map(i=>confidenceUpper[i]).concat(ids.reverse().map(i=>confidenceLower[i]));
+      bandPath = "M " + points.map(p=>sx(p.x)+","+sy(p.y)).join(" L ") + " Z";
+    }
   }
   const reduced = reducedBand || hist.length < historical.length || pred.length < predicted.length;
   const caption = en ? "Forecast" : "Prévision";
@@ -142,6 +154,10 @@ export function PredictiveChart({
       {bandPath ? (
         <path d={bandPath} fill="var(--bpm-accent-soft)" stroke="none" opacity={0.85} />
       ) : null}
+      {interval && (
+        <path d={`M ${interval.x} ${interval.top} V ${interval.bottom} M ${interval.x-5} ${interval.top} h 10 M ${interval.x-5} ${interval.bottom} h 10`}
+          stroke="var(--bpm-accent)" strokeWidth={2} fill="none" />
+      )}
       {hist.length === 1 ? <circle cx={sx(hist[0].x)} cy={sy(hist[0].y)} r={3} fill="var(--bpm-accent)"/> : histPath ? (
         <path
           d={histPath}
@@ -162,7 +178,7 @@ export function PredictiveChart({
           opacity={0.6}
         />
       ) : null}
-      {pred.length === 1 ? <circle cx={sx(pred[0].x)} cy={sy(pred[0].y)} r={4}
+      {pred.length === 1 ? <circle cx={sx(pred[0].x)} cy={sy(pred[0].y)} r={4} strokeDasharray="4 2"
         stroke={judgment ? judgmentColor(judgment) : "var(--bpm-accent)"} strokeWidth={2} fill="var(--bpm-surface)" /> : predPath ? (
         <path
           d={predPath}

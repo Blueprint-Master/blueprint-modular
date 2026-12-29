@@ -49,7 +49,7 @@ export function FunnelChart({
     maximum = Math.max(maximum, stage.value);
   }
   if (!stages.length) return <div className={className} role="status">{en ? "No data" : "Aucune donnée"}</div>;
-  // Stages overlap: a subscriber is also a visitor. Never add their counts.
+  // The first stage is the denominator because stages overlap.
   const rate = new Intl.NumberFormat(en ? "en-US" : "fr-FR", { style: "percent", maximumFractionDigits: 1 });
   return (
     <div className={className} style={{ maxWidth: "100%", color: "var(--bpm-text-primary)", fontVariantNumeric: "tabular-nums" }}>

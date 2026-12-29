@@ -246,8 +246,9 @@ export function judgmentLabel(j: Judgment, opts: { locale?: string; unit?: strin
 
   const unit = opts.unit ? `\u00a0${opts.unit}` : "";
   const difference = j.level.difference;
-  const parts = [`${arrow} ${difference >= 0 ? "+" : "−"}${gapStr}${unit} vs repère`];
-  if (j.trend) parts.push(`tendance ${trendArrow(j)}`);
-  if (j.anomaly?.status === "abnormal") parts.push("anomalie");
+  const en = opts.locale?.startsWith("en");
+  const parts = [`${arrow} ${difference >= 0 ? "+" : "−"}${gapStr}${unit} vs ${en ? "reference" : "repère"}`];
+  if (j.trend) parts.push(`${en ? "trend" : "tendance"} ${trendArrow(j)}`);
+  if (j.anomaly?.status === "abnormal") parts.push(en ? "anomaly" : "anomalie");
   return parts.join(" · ");
 }
