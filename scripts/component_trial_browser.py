@@ -71,5 +71,16 @@ def check_trial(origin):
             english = page.frame_locator("iframe")
             expect(english.locator("section.metric")).to_contain_text("vs reference")
             expect(english.locator("section.lineChart svg")).to_have_attribute("aria-label", "5 values, range 43 to 76")
+            page.goto(origin + "/")
+            hero = page.locator(".msHero")
+            example = hero.frame_locator("iframe").frame_locator("iframe")
+            expect(example.locator(".watch")).to_be_visible(timeout=12000)
+            hero.get_by_role("button", name="Minuit", exact=True).click()
+            expect(example.locator("html")).to_have_attribute("data-theme", "dark")
+            edit = hero.locator(".msLaunch .msAction").get_attribute("href")
+            assert parse_qs(urlsplit(edit).query) == {
+                "model": ["site"], "lang": ["fr"], "palette": ["Minuit"]
+            }
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
             page.close()
         browser.close()

@@ -89,6 +89,7 @@ import {
 import registry from "@/lib/generated/bpm-components.json";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { fmt } from "@/lib/i18n";
+import { SelectionTrial } from "./ComponentTrial";
 import { PlanoTile } from "@/components/plano/PlanoTile";
 
 /**
@@ -292,6 +293,9 @@ export function ComponentsCatalogue() {
         </div>
       </header>
 
+      {(family || searchQuery.trim()) && (
+        <SelectionTrial en={locale === "en"} names={filteredCategories.flatMap(cat => cat.items.map(item => item.name))} />
+      )}
       {filteredCategories.map((cat) => (
         <section key={cat.name} className="plano-family" aria-labelledby={`fam-${slugify(cat.name)}`}>
           <h2 id={`fam-${slugify(cat.name)}`} className="plano-family-title">

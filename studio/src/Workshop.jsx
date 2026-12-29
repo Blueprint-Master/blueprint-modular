@@ -1,3 +1,4 @@
+import { isPalette } from "./palettes.js";
 import { trial } from "./trial.js";
 import { Gallery, specimen } from "./Gallery.jsx";
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
@@ -106,10 +107,10 @@ const devices = {
 const device = (p) =>
   ({ app: "phone", extension: "popup" })[p.target] || "auto";
 const Ic = ({ type, ...rest }) => React.createElement(blockIcons[type], rest);
-function Tool({ icon: Icon, label, active, ...rest }) {
+function Tool({ icon: Icon, label, active, className = "", ...rest }) {
   return (
     <button
-      className={"tool " + (active ? "active" : "")}
+      className={"tool " + (active ? "active " : "") + className}
       aria-label={label}
       title={label}
       {...rest}
@@ -193,10 +194,12 @@ function Dialog({ title, close, children, wide = false, library = false }) {
     </dialog>
   );
 }
-function Frame({ p, pageId, select, selected, go, mode, full, trialPreview }) {
+function Frame({ p, pageId, select, selected, go, mode, full, trialPreview, scale = 1, exitPreview }) {
   const ref = useRef(),
     map = useRef(new Map()),
-    [doc, setDoc] = useState(null);
+    [doc, setDoc] = useState(null),
+    [localPage, navigate] = useState(null);
+  const screen = go ? pageId : localPage || pageId || p.pages[0].id;
   const store = {
     get: (k) => map.current.get(k),
     put: (k, v) => map.current.set(k, v),
@@ -222,7 +225,7 @@ function Frame({ p, pageId, select, selected, go, mode, full, trialPreview }) {
   }, [doc, styling, p]);
   useEffect(() => {
     doc?.defaultView?.scrollTo(0, 0);
-  }, [pageId, doc]);
+  }, [screen, doc]);
   useEffect(() => {
     if (selected)
       doc?.querySelector(".selected")?.scrollIntoView({ block: "nearest" });
@@ -238,6 +241,16 @@ function Frame({ p, pageId, select, selected, go, mode, full, trialPreview }) {
     ready();
     return () => window.removeEventListener("message", check);
   }, [doc, trialPreview]);
+  useEffect(() => {
+    if (!doc || !exitPreview) return;
+    function leave(event) {
+      if (event.key === "Escape" && !event.defaultPrevented &&
+          !doc.querySelector("dialog[open]") && !event.target.closest?.("input,textarea,select,[contenteditable]"))
+        exitPreview();
+    }
+    doc.addEventListener("keydown", leave);
+    return () => doc.removeEventListener("keydown", leave);
+  }, [doc, exitPreview]);
   const width = devices[mode][2];
   return (
     <div
@@ -247,6 +260,10 @@ function Frame({ p, pageId, select, selected, go, mode, full, trialPreview }) {
       <iframe
         ref={ref}
         title="Produit interactif"
+        style={scale < 1 ? {
+          width, maxWidth: "none", height: 100 / scale + "%",
+          transformOrigin: "0 0", transform: "scale(" + scale + ")",
+        } : undefined}
         onLoad={() => setDoc(ref.current.contentDocument)}
         srcDoc="<!doctype html><html><head></head><body></body></html>"
       />
@@ -254,9 +271,9 @@ function Frame({ p, pageId, select, selected, go, mode, full, trialPreview }) {
         createPortal(
           <Product
             p={p}
-            screen={pageId}
+            screen={screen}
             store={store}
-            onGo={go}
+            onGo={go || navigate}
             select={select}
             selected={selected}
           />,
@@ -464,11 +481,35 @@ const forms = {
   metric: metricHint,
   dial: "Fuseau IANA, par exemple Europe/Paris.",
 };
+function modelFrom(name, en, finish) {
+  if (name?.startsWith("trial:")) return trial(name, en);
+  const p = specimen(name, en);
+  return p && Object.hasOwn(targets, name) && isPalette(finish)
+    ? { ...p, ...preset(p, palettes[finish]) }
+    : p;
+}
 export function Showcase({ name, en }) {
-  const [project] = useState(() => name?.startsWith("trial:") ? trial(name, en) : specimen(name, en));
+  const [project] = useState(() => modelFrom(name, en));
+  const [finish, paint] = useState(null);
+  const sampleModel = Object.hasOwn(targets, name);
+  useEffect(() => {
+    if (!sampleModel || window === window.parent) return;
+    function receive(event) {
+      if (event.origin !== location.origin || event.source !== window.parent) return;
+      const data = event.data;
+      if (data?.type === "modular:palette" && isPalette(data.name)) paint(data.name);
+    }
+    window.addEventListener("message", receive);
+    return () => window.removeEventListener("message", receive);
+  }, [sampleModel]);
+  // Derive both initial and alternate colours from the same pristine model.
+  // Never remount the product while a visitor is using its controls.
+  const rendered = React.useMemo(() => finish
+    ? { ...project, ...preset(project, palettes[finish]) }
+    : project, [finish, project]);
   return project ? (
     <div className="atelier showcase">
-      <Frame p={project} mode="auto" full trialPreview={name?.startsWith("trial:")} />
+      <Frame p={rendered} mode="auto" full trialPreview={sampleModel || name?.startsWith("trial:")} />
     </div>
   ) : (
     <p role="status">{en ? "Unknown example" : "Modèle inconnu"}</p>
@@ -478,7 +519,7 @@ export default function Workshop() {
   const [model] = useState(() => {
     const params = new URLSearchParams(location.search);
     const name = params.get("model");
-    return (name?.startsWith("trial:") ? trial : specimen)(name, params.get("lang") === "en");
+    return modelFrom(name, params.get("lang") === "en", params.get("palette"));
   });
   const [restored] = useState(restore);
   const [all, setAll] = useState(restored.projects),
@@ -499,6 +540,7 @@ export default function Workshop() {
             : "",
     ),
     [customWidth, resizePreview] = useState(null),
+    [actual, magnify] = useState(false),
     [mode, setMode] = useState(device(p)),
     [full, zoom] = useState(false),
     [panel, setPanel] = useState(""),
@@ -511,9 +553,17 @@ export default function Workshop() {
     [width, measure] = useState(0);
   function deviceTo(next) {
     resizePreview(null);
+    magnify(false);
     setMode(next);
   }
-  const previewWidth = Math.min(width, customWidth ?? (devices[mode][2] || width));
+  // Keep the advertised CSS viewport even on a narrow phone. Only scale
+  // the painted iframe, never the media queries inside the product.
+  const previewWidth = devices[mode][2] || Math.min(width, customWidth ?? width);
+  const cramped = width > 0 && previewWidth > width;
+  const scale = cramped && !actual ? width / previewWidth : 1;
+  const selectedPalette = Object.keys(palettes).find(
+    name => String(palettes[name]) === String(p.colors)
+  );
   const workspace = useRef(),
     returnTo = useRef(),
     canvas = useRef(),
@@ -525,6 +575,28 @@ export default function Workshop() {
     x = page.blocks.find((b) => b.id === selected),
     idx = page.blocks.indexOf(x),
     errors = auditProduct(p);
+  const previewOpener = useRef(null);
+  function openPreview(event) {
+    previewOpener.current = returnTo.current || event.currentTarget;
+    drawer("");
+    zoom(true);
+  }
+  const closePreview = React.useCallback(() => zoom(false), []);
+  useLayoutEffect(() => {
+    const opener = previewOpener.current;
+    if (full) {
+      workspace.current?.querySelector(".closePreview")?.focus({ preventScroll: true });
+    } else if (opener) {
+      previewOpener.current = null;
+      // The toolbar and mobile buttons are recreated when preview closes.
+      const target = [
+        opener,
+        opener.matches(".settingsTrigger") && workspace.current?.querySelector(".settingsTrigger"),
+        workspace.current?.querySelector(".expandPreview"),
+      ].find((button) => button && button.getClientRects().length);
+      target?.focus({ preventScroll: true });
+    }
+  }, [full]);
   function initialGrid() {
     const available = sources(p);
     const item =
@@ -675,7 +747,7 @@ export default function Workshop() {
         return;
       }
       if (e.key === "Escape" && !modal) {
-        zoom(false);
+        if (full) closePreview();
         drawer("");
       }
       if (
@@ -705,6 +777,7 @@ export default function Workshop() {
       const url = new URL(location.href);
       if (url.searchParams.has("model") || url.searchParams.has("assistant")) {
         url.searchParams.delete("model");
+        url.searchParams.delete("palette");
         url.searchParams.delete("assistant");
         if (location.protocol !== "file:")
           window.history.replaceState(null, "", url);
@@ -1041,7 +1114,7 @@ export default function Workshop() {
   const style = (
     <>
       <div className="between">
-        <h3>Palette</h3>
+        <h3>Palette <span className="paletteName">{selectedPalette || "Personnalisée"}</span></h3>
         <button className="charter" onClick={() => open("charter")}>
           Réutiliser
         </button>
@@ -1067,13 +1140,14 @@ export default function Workshop() {
         />
         Suivre le système à l’export
       </label>
-      <div className="palettes">
+      <div className="palettes" role="group" aria-label="Palettes">
         {Object.entries(palettes).map(([name, colors]) => (
           <button
             key={name}
             title={name}
             aria-label={name}
-            className={String(colors) === String(p.colors) ? "chosen" : ""}
+            aria-pressed={name === selectedPalette}
+            className={name === selectedPalette ? "chosen" : ""}
             onClick={() => patch(preset(p, colors))}
           >
             <span
@@ -1081,9 +1155,11 @@ export default function Workshop() {
                 background:
                   "linear-gradient(130deg," +
                   colors[0] +
-                  " 55%," +
+                  " 47%," +
+                  colors[3] +
+                  " 47% 54%," +
                   colors[1] +
-                  " 55%)",
+                  " 54%)",
               }}
             />
           </button>
@@ -1211,10 +1287,7 @@ export default function Workshop() {
       </p>
       <button
         className="border"
-        onClick={() => {
-          drawer("");
-          zoom(true);
-        }}
+        onClick={openPreview}
       >
         <Play />
         Essayer le parcours
@@ -1389,7 +1462,7 @@ export default function Workshop() {
               icon={Settings}
               onClick={() => open("settings")}
             />
-            <button className="try" onClick={() => zoom(true)}>
+            <button className="try" onClick={openPreview}>
               <Play />
               Aperçu
             </button>
@@ -1427,7 +1500,7 @@ export default function Workshop() {
           close={() => drawer("")}
         >
           <button className="project" onClick={() => open("projects")}>
-            <span className="square">
+            <span className="square" style={{ background: p.colors[1], color: p.colors[2], borderBottom: "3px solid "+p.colors[3] }}>
               <FolderOpen />
             </span>
             <span>
@@ -1447,7 +1520,7 @@ export default function Workshop() {
             </div>
             {p.pages.map((q) => (
               <div key={q.id} className={"row " + (q === page ? "active" : "")}>
-                <button onClick={() => go(q.id)}>
+                <button aria-current={q === page ? "page" : undefined} onClick={() => go(q.id)}>
                   {React.createElement(screenIcon(q, q === p.pages[0]))}
                   {q.name || "Sans titre"}
                 </button>
@@ -1483,9 +1556,11 @@ export default function Workshop() {
                 }
                 key={b.id}
               >
-                <button onClick={() => choose(b.id)}>
+                <button aria-pressed={b === x && tab === "Bloc"} onClick={() => choose(b.id)}>
                   <Ic type={b.type} />
-                  <span>{kit[b.type][0]}</span>
+                  <span>{kit[b.type][0]}
+                    <small>{b.title || b.over || (b.type === "mast" ? p.name : "") || (core[b.type] ? "bpm." + core[b.type] : "")}</small>
+                  </span>
                   <GripVertical />
                 </button>
               </div>
@@ -1527,9 +1602,9 @@ export default function Workshop() {
           <div className="toolbar">
             <div className="actions">
               {full ? (
-                <button onClick={() => zoom(false)}>
+                <button className="closePreview" onClick={closePreview} aria-label="Fermer">
                   <X />
-                  Fermer
+                  <span>Fermer</span>
                 </button>
               ) : (
                 <>
@@ -1561,25 +1636,27 @@ export default function Workshop() {
               ))}
             </div>
             <div className="actions">
-              <span className="pixels">
-                {previewWidth} px
-              </span>
+              <span className="pixels">{previewWidth} px</span>
               {!full && (
                 <Tool
+                  className="expandPreview"
                   icon={Maximize2}
                   label="Plein écran"
-                  onClick={() => zoom(true)}
+                  onClick={openPreview}
                 />
               )}
             </div>
           </div>
           <div
             className="desk"
+            data-pan={cramped && actual || undefined}
             ref={canvas}
             style={{ "--preview-width": customWidth ? previewWidth + "px" : "100%" }}
           >
             <Frame
               key={p.id + full}
+              scale={scale}
+              exitPreview={full ? closePreview : undefined}
               p={p}
               mode={mode}
               pageId={page.id}
@@ -1589,6 +1666,15 @@ export default function Workshop() {
               full={full}
             />
           </div>
+          {mode !== "auto" && (
+            <div className="proofBar deviceSize">
+              <span>{mode === "popup" ? "Extension" : devices[mode][1]} · {previewWidth} px</span>
+              <span>{Math.round(scale * 100)} %</span>
+              {cramped && <button aria-pressed={actual} onClick={() => magnify(!actual)}>
+                {actual ? "Ajuster" : "Taille réelle"}
+              </button>}
+            </div>
+          )}
           {mode === "auto" && width > 320 && (
             <div className="proofBar">
               <label>
@@ -1651,6 +1737,7 @@ export default function Workshop() {
             {["Style", "Bloc", "Contrôle"].map((l) => (
               <button
                 key={l}
+                aria-pressed={l === tab}
                 className={l === tab ? "current" : ""}
                 onClick={() => {
                   show(l);
@@ -1687,6 +1774,7 @@ export default function Workshop() {
             />
           </div>
           <div className="modelActions">
+            <small>Les saisies d’essai ne sont pas copiées.</small>
             <button className="border" onClick={close}>
               Annuler
             </button>
