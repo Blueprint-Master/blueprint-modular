@@ -58,6 +58,9 @@ jobs:
           python scripts/package-python-wheel.py "${{ runner.temp }}/modular-wheel" --revision "$GITHUB_SHA" --check-reproducible
           python -m pip install --no-deps "${{ runner.temp }}"/modular-wheel/*.whl
 
+      - name: Compare the Maker consumer contract with the installed wheel
+        run: python scripts/verify-maker-wheel-contract.py
+
       - name: Run all six loading layouts from the installed wheel
         run: |
           python -m pip install playwright==1.56.0
