@@ -67,7 +67,38 @@ function currentValue(choice: Choice): string {
   return choice.kind === "select" ? choice.el.value : String(choice.el.checked);
 }
 
+import { ComponentTrial } from "@/components/site/ComponentTrial";
+
 export function FicheWorkbench() {
+  const path = usePathname() ?? "";
+  const { locale } = useI18n();
+  const entry = registry.components.find(c => path === "/composants/" + c.slug);
+  const [slot, setSlot] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!entry) return;
+    // Dedicated pages bypass [slug]. Leave the server-rendered trial intact when present.
+    const host = document.createElement("div");
+    const attach = () => {
+      const header = document.querySelector(".doc-page-header");
+      if (!header) return false;
+      if (!header.parentElement?.querySelector(".bmTrial")) {
+        header.after(host);
+        setSlot(host);
+      }
+      return true;
+    };
+    const observer = new MutationObserver(() => { if (attach()) observer.disconnect(); });
+    if (!attach()) observer.observe(document.body, {subtree:true, childList:true});
+    return () => { observer.disconnect(); host.remove(); setSlot(null); };
+  }, [entry]);
+  return <>
+    {entry && slot && createPortal(<ComponentTrial key={entry.name} name={entry.name}
+      en={locale==="en"} suggested={[]} />, slot)}
+    <FicheControls />
+  </>;
+}
+
+function FicheControls() {
   const pathname = usePathname() ?? "";
   const { locale } = useI18n();
   const t = STRINGS[locale === "en" ? "en" : "fr"];
