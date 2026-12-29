@@ -67,6 +67,10 @@ function binding(name) {
 }
 function studioInfo(item) {
   const result = { ...item, studio: binding(item.name) };
+  if (item.name === "bpm.liveGauge") {
+    result.meaning = "Jauge locale d’une mesure et de son plafond. Une valeur hors échelle reste visible.";
+    result.constraints = "Plafond strictement positif. Les seuils de couleur de Core ne sont pas configurables dans Studio.";
+  }
   if (item.name === "bpm.signaturePad") {
     result.meaning = "Ardoise de dessin temporaire. Aucun enregistrement, envoi ou acte de signature.";
     if ("use" in result) result.use = "Dessiner et effacer dans la vue.";

@@ -31,6 +31,20 @@ def make_exports(target, out):
         dict(name="bpm.liveGauge", fields=dict(title=label, value=value, reference=maximum))
         for label, value, maximum, _ in CASES
     ])
+    report = bpm.studio_check(plan)
+    assert report["valid"] and report["target"] == target
+    assert len(report["items"]) == len(CASES)
+    assert all("seuils" in item.get("limits", "").lower() for item in report["items"])
+    contract = next(item for item in bpm.studio_catalogue()["components"] if item["name"] == "bpm.liveGauge")
+    assert contract["fields"] == ["title", "value", "reference"]
+    assert "seuil" not in contract["usage"].lower()
+    unsupported = dict(plan, components=[dict(name="bpm.liveGauge", fields=dict(warningAbove="6"))])
+    try:
+        bpm.studio_check(unsupported)
+    except ValueError:
+        pass
+    else:
+        raise AssertionError((target, "warningAbove"))
     (folder / "plan.json").write_text(json.dumps(plan, ensure_ascii=False, indent=2))
     (folder / "standalone.html").write_bytes(bpm.studio_export(plan))
     zipped = folder / "export.zip"
