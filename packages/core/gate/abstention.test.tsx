@@ -3,9 +3,44 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { bpm, interpret, judgmentLabel, type InterpretContext } from "../src/index";
+import { BpmI18nProvider } from "../../../components/bpm/i18n";
 
 const base = { reference: 10, direction: "higher_is_better" } as const;
 const basis = { unit: "km/h", source: "example", quality: "verified", period: "day" } as const;
+describe("Line chart comparison status", () => {
+  const data = [{ x: 0, y: 8 }, { x: 1, y: 12 }];
+  const incompatible = { ...base, measures: { observed: basis, target: { ...basis, unit: "mph" } } };
+
+  it.each([
+    ["fr", "Comparaison indisponible"],
+    ["en", "Comparison unavailable"],
+  ] as const)("shows a caption for a traceable series without a comparison in %s", (locale, label) => {
+    const view = render(<BpmI18nProvider locale={locale}>
+      {bpm.lineChart({ data, context: incompatible })}
+    </BpmI18nProvider>);
+    const chart = screen.getByRole("img", { name: label });
+    expect(chart.getAttribute("data-judgment")).toBe("abstain");
+    const caption = screen.getByText(label);
+    expect(caption.getAttribute("aria-hidden")).toBe("true");
+    expect(caption.closest("svg")).toBeNull();
+    expect(chart.querySelector("path")?.getAttribute("d")).toMatch(/^M.*L/);
+    expect(chart.querySelector("line")).toBeNull();
+
+    view.rerender(<BpmI18nProvider locale={locale}>
+      {bpm.lineChart({ data, context: base })}
+    </BpmI18nProvider>);
+    expect(screen.queryByText(label)).toBeNull();
+    expect(screen.getByRole("img").querySelector("line")).not.toBeNull();
+  });
+
+  it("only announces series unavailability when the series itself is invalid", () => {
+    render(bpm.lineChart({ data: [], context: base }));
+    expect(screen.getByRole("status").textContent).toBe("Série indisponible");
+    expect(screen.queryByRole("img")).toBeNull();
+    expect(screen.queryByText("Comparaison indisponible")).toBeNull();
+  });
+});
+
 describe("Abstention is distinct from equality", () => {
   for (const [label, value, reason] of [
     ["empty", [], "trajectory"], ["wrong type", "3", "value"], ["null", null, "value"],

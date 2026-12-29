@@ -130,10 +130,11 @@ export function DataExplorerClassic({
   }, [data, columns, search, sortKey, sortDir]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
-  const paginated = useMemo(() => {
-    const start = (Math.min(page,totalPages) - 1) * pageSize;
-    return filtered.slice(start, start + pageSize);
-  }, [filtered, page, pageSize, totalPages]);
+  const currentPage = Math.min(page, totalPages);
+  // Commit the surviving page so later growth does not restore an inaccessible page.
+  if (currentPage !== page) setPage(currentPage);
+  const start = (currentPage - 1) * pageSize;
+  const paginated = filtered.slice(start, start + pageSize);
 
   const handleExportCsv = () => {
     // Export the entire filtered selection, including rows on other pages.
@@ -257,7 +258,7 @@ export function DataExplorerClassic({
       {totalPages > 1 && (
         <div style={{ padding: 12, borderTop: "1px solid var(--bpm-border)" }}>
           <Pagination
-            page={Math.min(page,totalPages)}
+            page={currentPage}
             totalPages={totalPages}
             onPageChange={setPage}
             pageSize={pageSize}

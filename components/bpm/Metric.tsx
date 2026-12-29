@@ -5,6 +5,7 @@ import React from "react";
 import { useBPMContext } from "@/lib/ai/context";
 import {
   interpret,
+  lastValue,
   trajectoryIssue,
   judgmentColor,
   judgmentLabel,
@@ -136,9 +137,11 @@ export function Metric({
   const judgment: Judgment | null = context
     ? interpret(typeof value === "number" || Array.isArray(value) ? value : NaN, context)
     : null;
-  const sortedTraj = trajectory && judgment?.level.status !== "abstain" && (judgment || !trajectoryIssue(trajectory))
-    ? [...trajectory].sort((a,b) => Number(a.t) - Number(b.t)) : null;
-  const numericValue = sortedTraj?.length ? sortedTraj[sortedTraj.length - 1].v : NaN;
+  const numericValue = trajectory
+    ? judgment?.current ?? (trajectoryIssue(trajectory) ? NaN : lastValue(trajectory))
+    : NaN;
+  const sortedTraj = trajectory && judgment?.trend
+    ? [...trajectory].sort((a, b) => Number(a.t) - Number(b.t)) : null;
   const trendToSparkline: Record<string, SparklineTrend> = {
     improving: "up",
     worsening: "down",
@@ -164,11 +167,13 @@ export function Metric({
     if (!currency || currency === "") return `${sign}${fmt}`;
     return `${sign}${fmt} ${sym}`;
   };
-  const displayNumber = (n: number) => valueDecimals == null && context
+  const displayNumber = (n: number) => valueDecimals == null && (context || trajectory)
     ? n.toLocaleString(locale, { maximumSignificantDigits: 17, useGrouping: valueGrouping })
     : formatWithLocale(n, valueDecimals ?? 0);
+  const textValue = typeof value === "string" ? value.trim() : null;
+  // Maker uses the em dash to represent an absent observation.
   const available = Array.isArray(value) ? Number.isFinite(numericValue)
-    : typeof value === "string" ? value.trim().length > 0 : Number.isFinite(value);
+    : textValue === null ? Number.isFinite(value) : textValue !== "" && textValue !== "—";
   // A separate variation must not contradict a refused comparison.
   const delta = available && judgment?.level.status !== "abstain" ? suppliedDelta : null;
   const displayValue = !available ? "—" : Array.isArray(value)

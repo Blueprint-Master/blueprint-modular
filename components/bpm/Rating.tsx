@@ -59,12 +59,25 @@ export function Rating(props: RatingProps) {
     context,
   } = props;
   const en = useBpmLocale() === "en";
-  const v = Math.max(0, Math.min(max, Math.round(value)));
+  // Keep the number of interactive controls bounded. A rating scale is discrete.
+  if (!Number.isSafeInteger(max) || max < 1 || max > 100 ||
+      !Number.isFinite(value) || value < 0 || value > max) {
+    return <span role="status" data-judgment="abstain">
+      {en ? "Rating unavailable" : "Note indisponible"}
+    </span>;
+  }
   const stars = Array.from({ length: max }, (_, i) => i + 1);
+  const numberLabel = en ? String(value) : String(value).replace(".", ",");
+  const historyJudgment = context && Array.isArray(history) &&
+    history.every(point => point && Number.isFinite(point.v) && point.v >= 0 && point.v <= max)
+    ? interpret(history, context)
+    : null;
+  // The explicit score drives the verdict. History can add a trend only for that same score.
   const judgment = context
-    ? interpret(history ?? value, context)
+    ? historyJudgment?.current === value ? historyJudgment : interpret(value, context)
     : null;
   const filledColor = judgment ? judgmentColor(judgment) : "var(--bpm-accent)";
+  const judgmentText = judgment ? judgmentLabel(judgment, { locale: en ? "en" : "fr" }) : "";
 
   return (
     <div
@@ -72,15 +85,16 @@ export function Rating(props: RatingProps) {
       role="group"
       aria-label={
         (en ? "Rating " : "Note ") +
-        v +
+        numberLabel +
         (en ? " out of " : " sur ") +
         max +
-        (judgment ? " — " + judgmentLabel(judgment) : "")
+        (judgmentText ? " — " + judgmentText : "")
       }
       data-judgment={judgment ? judgment.level.status : undefined}
     >
       {stars.map((star) => {
-        const filled = star <= v;
+        const filled = star <= value;
+        const partial = value - (star - 1);
         return (
           <button
             key={star}
@@ -96,19 +110,32 @@ export function Rating(props: RatingProps) {
               cursor: disabled ? "default" : "pointer",
             }}
             aria-label={star + (en ? " out of " : " sur ") + max}
-            aria-pressed={star === v}
+            aria-pressed={star === value}
           >
-            {filled ? "★" : "☆"}
+            {partial > 0 && partial < 1 ? (
+              <span aria-hidden="true" style={{ position: "relative", display: "inline-block" }}>
+                ☆
+                <span style={{
+                  position: "absolute",
+                  inset: 0,
+                  clipPath: `inset(0 ${100 - partial * 100}% 0 0)`,
+                  color: filledColor,
+                }}>★</span>
+              </span>
+            ) : filled ? "★" : "☆"}
           </button>
         );
       })}
+      {!Number.isInteger(value) && (
+        <span className="text-xs ml-1" aria-hidden="true">{`${numberLabel} / ${max}`}</span>
+      )}
       {judgment && (
         <span
           role="status"
           className="text-xs ml-1"
           style={{ color: filledColor }}
         >
-          {judgment.level.status === "abstain" ? judgmentLabel(judgment) : <>{judgment.level.gap >= 0 ? "▲" : "▼"}{" "}
+          {judgment.level.status === "abstain" ? judgmentText : <>{judgment.level.gap >= 0 ? "▲" : "▼"}{" "}
           {Math.abs(judgment.level.gap).toFixed(1)} vs cible
           {judgment.trend ? ` ${trendArrow(judgment)}` : ""}</>}
         </span>
