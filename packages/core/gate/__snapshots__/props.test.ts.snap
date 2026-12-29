@@ -1057,6 +1057,7 @@ exports[`bpm prop surface snapshot > prop names match committed snapshot (additi
     "size",
     "strokeWidth",
     "className",
+    "label",
     "context",
   ],
   "promptInput": [

@@ -1,11 +1,13 @@
 "use client";
 
 import { useBpmLocale } from "./i18n";
-import React, { useMemo } from "react";
+import React from "react";
 import {
   interpret,
   judgmentColor,
   judgmentLabel,
+  lastValue,
+  trajectoryIssue,
   trendArrow,
   type InterpretContext,
   type TrajectoryPoint,
@@ -22,6 +24,7 @@ import {
  * @param {number} [props.max=100] - Valeur maximale. Optionnel.
  * @param {number} [props.size=72] - Diamètre en pixels. Optionnel.
  * @param {number} [props.strokeWidth=8] - Épaisseur du trait. Optionnel.
+ * @param {string} [props.label] - Nom accessible de la progression. Optionnel.
  * @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel.
  * @param {InterpretContext} [props.context] - Contexte de jugement : couleur de l'anneau selon l'écart au repère, flèche de tendance au centre si trajectoire. Optionnel.
  *
@@ -34,6 +37,7 @@ export interface ProgressRingProps {
   size?: number;
   strokeWidth?: number;
   className?: string;
+  label?: string;
   /** Contexte de jugement { reference, direction, comparisonFrame? } : l'anneau prend la couleur du jugement (favorable/neutre/défavorable) au lieu de l'accent. Additif : sans context, rendu inchangé. */
   context?: InterpretContext;
 }
@@ -47,24 +51,33 @@ export function ProgressRing({
   size = 72,
   strokeWidth = 8,
   className = "",
+  label,
   context,
 }: ProgressRingProps) {
-  const r = useMemo(() => (size - strokeWidth) / 2, [size, strokeWidth]);
-  const c = 2 * Math.PI * r;
   const en = useBpmLocale() === "en";
+  const r = (size - strokeWidth) / 2;
+  const c = 2 * Math.PI * r;
+  if (!Number.isFinite(c) || !Number.isFinite(strokeWidth) || r <= 0 || strokeWidth <= 0) {
+    return <span role="status" data-judgment="abstain">
+      {en ? "Progress ring unavailable" : "Anneau de progression indisponible"}
+    </span>;
+  }
+
   const judgment = context ? interpret(value, context) : null;
-  const current = Array.isArray(value)
-    ? (judgment ?? interpret(value, {reference: 0, direction:"higher_is_better"})).current
-    : value;
-  if (current == null || !Number.isFinite(current) || !Number.isFinite(max) ||
+  // A missing comparison still permits a valid observed progression.
+  let current = judgment?.current ?? value;
+  if (Array.isArray(current)) {
+    current = trajectoryIssue(current) ? NaN : lastValue(current);
+  }
+  if (!Number.isFinite(current) || !Number.isFinite(max) ||
       current < 0 || current > max || max <= 0) {
     return <span role="status" data-judgment="abstain">
       {en ? "Measurement unavailable" : "Mesure indisponible"}
     </span>;
   }
+  const comparison = judgment ? judgmentLabel(judgment, { locale: en ? "en" : "fr" }) : undefined;
   const stroke = judgment ? judgmentColor(judgment) : "var(--bpm-accent)";
-  const pct = Math.min(1, Math.max(0, max <= 0 ? 0 : current / max));
-  const dash = c * (1 - pct);
+  const dash = c * (1 - current / max);
 
   return (
     <svg
@@ -76,10 +89,11 @@ export function ProgressRing({
       aria-valuemin={0}
       aria-valuemax={max}
       role="progressbar"
-      aria-label={judgment ? judgmentLabel(judgment) : undefined}
+      aria-label={label?.trim() || (en ? "Progress" : "Progression")}
+      aria-description={comparison}
       data-judgment={judgment ? judgment.level.status : undefined}
     >
-      {judgment && <title>{judgmentLabel(judgment)}</title>}
+      {comparison && <title>{comparison}</title>}
       <circle
         cx={size / 2}
         cy={size / 2}
@@ -96,6 +110,7 @@ export function ProgressRing({
         stroke={stroke}
         strokeWidth={strokeWidth}
         strokeLinecap="round"
+        opacity={current === 0 ? 0 : undefined}
         strokeDasharray={`${c}`}
         strokeDashoffset={dash}
         transform={`rotate(-90 ${size / 2} ${size / 2})`}

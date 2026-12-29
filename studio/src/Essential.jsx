@@ -1570,7 +1570,7 @@ export function Essential({ x, p, t }) {
       case "progressRing":
         return wrap(
           <div className="gauge">
-            {bpm.progressRing({ value: v, max: m, size: 104 })}
+            {bpm.progressRing({ value: v, max: m, size: 104, label })}
             <span>
               {v} / {m}
             </span>
