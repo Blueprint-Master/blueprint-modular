@@ -286,14 +286,17 @@ export function NotificationCenter({
                 {n.actionLabel}
               </button>
             )}
-          </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-end" }}>
-            {hover && !n.read && (
+            {/* Keep actions reachable by touch and keyboard without hover. */}
+            {!n.read && (
               <button
                 type="button"
                 onClick={(e) => { stopRowClick(e); onMarkRead(n.id); }}
                 style={{
-                  fontSize: 11,
+                  display: "block",
+                  minHeight: 44,
+                  marginTop: 6,
+                  maxWidth: "100%",
+                  fontSize: 13,
                   padding: "4px 8px",
                   border: "1px solid var(--bpm-border)",
                   borderRadius: "var(--bpm-radius-sm)",
@@ -305,12 +308,16 @@ export function NotificationCenter({
                 {t.markRead}
               </button>
             )}
-            {hover && n.read && onDismiss && (
+            {n.read && onDismiss && (
               <button
                 type="button"
                 onClick={(e) => { stopRowClick(e); onDismiss(n.id); }}
                 style={{
-                  fontSize: 11,
+                  display: "block",
+                  minHeight: 44,
+                  marginTop: 6,
+                  maxWidth: "100%",
+                  fontSize: 13,
                   padding: "4px 8px",
                   border: "1px solid var(--bpm-border)",
                   borderRadius: "var(--bpm-radius-sm)",

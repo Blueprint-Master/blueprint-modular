@@ -1,5 +1,6 @@
 "use client";
 
+import { measureFormat } from "./measure-format";
 import React from "react";
 import { useBPMContext } from "@/lib/ai/context";
 import {
@@ -152,15 +153,9 @@ export function Metric({
   };
   currency ??= context ? context.measures?.observed?.unit ?? "" : "EUR";
   const sym = typeof currency === "string" && currency && currency !== "%" ? (Object.prototype.hasOwnProperty.call(symbols,currency) ? symbols[currency] : currency) : "";
-  const locale = valueLocale ?? "fr-FR";
+  const { locale, fixed: formatWithLocale } = measureFormat(valueLocale, valueGrouping);
   // Écart au repère : en points pour un taux, dans la devise sinon (cf. differenceUnit de l'artefact).
   const judgmentFormat = { locale, unit: judgmentUnit || (currency === "%" ? "pt" : sym || undefined) };
-  const formatWithLocale = (n: number, decimals: number) =>
-    n.toLocaleString(locale, {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
-      useGrouping: valueGrouping,
-    });
   const formatDelta = (d: number) => {
     if (typeof d !== "number" || !Number.isFinite(d)) return "";
     const sign = d > 0 ? "+" : d < 0 ? "-" : "";

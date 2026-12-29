@@ -116,9 +116,12 @@ function leastSquaresSlope(points: TrajectoryPoint[]): number {
   for (const p of points) {
     const x = (toMs(p.t) - t0) / span; // t ∈ [0, 1]
     sx += x;
-    sy += p.v;
+    // A vertical translation leaves the slope unchanged. Remove the common
+    // offset before accumulation so large balances cannot invent a trend.
+    const y = p.v - points[0].v;
+    sy += y;
     sxx += x * x;
-    sxy += x * p.v;
+    sxy += x * y;
   }
   const denom = n * sxx - sx * sx;
   if (denom === 0) return 0;

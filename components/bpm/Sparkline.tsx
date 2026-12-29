@@ -1,9 +1,11 @@
 "use client";
 
+import { sparklineGeometry } from "./sparkline-geometry";
 import { useBpmLocale } from "./i18n";
 import React, { useMemo } from "react";
 import {
   interpret,
+  trajectoryIssue,
   judgmentLabel,
   type InterpretContext,
   type Judgment,
@@ -60,18 +62,11 @@ export function Sparkline({
   context,
 }: SparklineProps) {
   const en = useBpmLocale() === "en";
-  const series = useMemo(() => {
-    if (trajPoints) {
-      if (interpret(trajPoints, {reference:0, direction:"higher_is_better"}).level.status === "abstain") return [];
-      return [...trajPoints]
-        .sort(
-          (a, b) =>
-            (a.t instanceof Date ? a.t.getTime() : a.t) -
-            (b.t instanceof Date ? b.t.getTime() : b.t)
-        )
-        .map((p) => p.v);
-    }
-    return values;
+  const {series, times} = useMemo(() => {
+    if (!trajPoints) return { series: values, times: undefined };
+    if (trajectoryIssue(trajPoints)) return { series: [], times: undefined };
+    const sorted = [...trajPoints].sort((a,b) => Number(a.t) - Number(b.t));
+    return { series: sorted.map(p => p.v), times: sorted.map(p => Number(p.t)) };
   }, [values, trajPoints]);
 
   const judgment: Judgment | null = useMemo(() => {
@@ -82,29 +77,9 @@ export function Sparkline({
     return interpret(traj, context);
   }, [context, series, trajPoints]);
 
-  const geom = useMemo(() => {
-    if (!series.length) return { line: "", refY: null as number | null };
-    let min = Math.min(...series);
-    let max = Math.max(...series);
-    if (judgment && judgment.level.status !== "abstain" && context) {
-      min = Math.min(min, context.reference);
-      max = Math.max(max, context.reference);
-    }
-    const r = max - min || 1;
-    const pad = 2;
-    const w = width - pad * 2;
-    const h = height - pad * 2;
-    const line = series
-      .map((v, i) => {
-        const x = pad + (i / Math.max(1, series.length - 1)) * w;
-        const y = pad + h - ((v - min) / r) * h;
-        return `${x},${y}`;
-      })
-      .join(" ");
-    const refY =
-      judgment && judgment.level.status !== "abstain" && context ? pad + h - ((context.reference - min) / r) * h : null;
-    return { line, refY };
-  }, [series, width, height, judgment, context]);
+  const reference = judgment && judgment.level.status !== "abstain" ? context?.reference : undefined;
+  const geom = useMemo(() => sparklineGeometry(series, width, height, reference, times),
+    [series, width, height, reference, times]);
 
   const judgedTrend: SparklineTrend | null = judgment?.trend
     ? judgment.trend.status === "improving"
@@ -115,10 +90,10 @@ export function Sparkline({
     : null;
   const stroke = trendColor[judgment?.level.status === "abstain" ? "flat" : judgedTrend ?? trend];
 
-  if ((context && !series.length) || !series.every(Number.isFinite)) {
+  if (!geom && (context || trajPoints || series.length)) {
     return <span role="status" data-judgment="abstain">{en ? "Measurement unavailable" : "Mesure indisponible"}</span>;
   }
-  if (!series.length) {
+  if (!geom) {
     return (
       <svg width={width} height={height} className={className} aria-hidden>
         <line x1={2} y1={height / 2} x2={width - 2} y2={height / 2} stroke="var(--bpm-border)" strokeWidth={1} />

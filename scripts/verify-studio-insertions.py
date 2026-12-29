@@ -53,6 +53,36 @@ def verify(browser, host, names):
                     r.url.startswith("http") and not r.url.startswith(host + "/") else None)
             page.set_default_timeout(5000)
             page.goto(host + "/atelier/")
+            if not i:
+                active = page.locator('.devices button[aria-pressed="true"]')
+                for hover in (False, True):
+                    if hover:
+                        active.hover()
+                    # Wait for any CSS transitions, then compare actual rendered colours.
+                    ratio = active.evaluate("""async button => {
+                        await new Promise(resolve => requestAnimationFrame(resolve));
+                        await Promise.all(button.getAnimations().map(anim => anim.finished));
+                        const luminance = color => color.match(/[0-9.]+/g).slice(0,3)
+                            .map(v => v/255)
+                            .map(v => v <= .04045 ? v/12.92 : ((v+.055)/1.055)**2.4)
+                            .reduce((sum,v,i) => sum + v*[.2126,.7152,.0722][i],0);
+                        const a = luminance(getComputedStyle(button.querySelector('svg')).color);
+                        const b = luminance(getComputedStyle(button).backgroundColor);
+                        return (Math.max(a,b)+.05)/(Math.min(a,b)+.05);
+                    }""")
+                    assert ratio >= 3, (width, hover, ratio)
+                assert page.locator('.proofBar').evaluate("""bar => {
+                    const center = el => {const r = el.getBoundingClientRect(); return r.y + r.height / 2};
+                    return Math.abs(center(bar.querySelector('input')) - center(bar.querySelector('button'))) <= 1;
+                }""")
+            if not i and width == 390:
+                slider = page.locator('.proofBar input[type="range"]')
+                frame = page.locator('.desk iframe')
+                slider.press("Home")
+                page.wait_for_function("() => document.querySelector('.desk iframe').clientWidth === 320")
+                page.get_by_role("button", name="Ajuster", exact=True).click()
+                page.wait_for_function("() => document.querySelector('.desk iframe').clientWidth > 320")
+                assert frame.evaluate("el => el.clientWidth") == int(slider.input_value())
             page.get_by_role("button", name="Ajouter" if width == 390 else "Bibliothèque", exact=True).first.click()
             options = page.locator(".catalog button")
             if not i:
@@ -76,7 +106,9 @@ def verify(browser, host, names):
                     page.get_by_label("Nom du fichier", exact=True).fill(value)
                     block.get_by_role("status").filter(has_text=value).wait_for()
                 else:
-                    title_input = page.locator("input:visible").first
+                    title_input = page.locator(
+                        'aside.side.right input:is(:not([type]), [type="text"]):visible'
+                    ).first
                     title_input.fill(value)
                     # Some bounded adapters render their configurable heading
                     # in the local wrapper rather than the Core component.
@@ -145,7 +177,6 @@ def verify(browser, host, names):
                 if settings.count():
                     settings.locator('[aria-label="Fermer le panneau"]').evaluate("button => button.click()")
                 unread = component.locator("li").filter(has_text="Épreuve prête")
-                unread.hover()
                 unread.get_by_role("button", name="Marquer comme lu").click()
                 block.get_by_role("status").filter(has_text="Non lues · 0 / 2").wait_for()
             if key == "filePreview":
@@ -262,4 +293,3 @@ if __name__ == "__main__":
                 browser.close()
         finally:
             server.shutdown()
-

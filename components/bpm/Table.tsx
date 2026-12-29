@@ -1,5 +1,6 @@
 "use client";
 
+import { measureFormat } from "./measure-format";
 import React, { useState, useMemo } from "react";
 import "./Table.css";
 import { useIsMobile } from "@/hooks/useIsMobile";
@@ -134,7 +135,7 @@ function numericColumn(col?: TableColumn) {
 function sortKey(raw: unknown, grouped: boolean): number | string | null {
   // Preserve custom renderers that use a nested sorting value.
   const val = raw && typeof raw === "object" && "value" in raw ? raw.value : raw;
-  if (val == null || (typeof val === "string" && !val.trim())) return null;
+  if (val == null || (typeof val === "number" && !Number.isFinite(val)) || (typeof val === "string" && !val.trim())) return null;
   return readMeasure(val, grouped) ?? String(val).toLowerCase();
 }
 
@@ -188,16 +189,10 @@ export function Table({
   const [sortColumn, setSortColumn] = useState<string | null>(defaultSortColumn);
   const [sortDirection, setSortDirection] = useState<"asc" | "desc">(defaultSortDirection);
 
-  const locale = valueLocale ?? "fr-FR";
-  const formatNumber = (n: number, decimals: number) =>
-    n.toLocaleString(locale, {
-      minimumFractionDigits: decimals,
-      maximumFractionDigits: decimals,
-      useGrouping: valueGrouping,
-    });
+  const { fixed: formatNumber } = measureFormat(valueLocale, valueGrouping);
 
   const formatCellValue = (val: unknown, col: TableColumn): React.ReactNode => {
-    if (val == null) return "—";
+    if (val == null || (typeof val === "number" && !Number.isFinite(val))) return "—";
     const num = readMeasure(val, numericColumn(col));
     if (num != null) {
       const decimals = col.decimals ?? valueDecimals;
@@ -239,14 +234,17 @@ export function Table({
   }), [columns, data]);
 
   const sortedData = useMemo(() => {
-    if (!sortColumn) return data;
+    // Maker may intentionally sort on a date omitted from the visible columns.
+    // Ignore a removed interactive column unless it is the requested default.
+    if (!sortColumn || (sortColumn !== defaultSortColumn &&
+        !columns.some(col => col.key === sortColumn))) return data;
     const grouped = numericColumn(columns.find(c => c.key === sortColumn));
     const direction = sortDirection === "asc" ? 1 : -1;
     return data
       .map(row => ({ row, value: sortKey(row[sortColumn], grouped) }))
       .sort((a, b) => order(a.value, b.value, direction))
       .map(entry => entry.row);
-  }, [columns, data, sortColumn, sortDirection]);
+  }, [columns, data, defaultSortColumn, sortColumn, sortDirection]);
 
   /* UN SEUL CADRE (fix 07/07 — « bordures non fermées aux angles ») : le
      wrapper porte l'unique bordure extérieure (+ radius) ; les cellules ne
@@ -276,7 +274,8 @@ export function Table({
     for (const row of data) {
       const raw = row[col.key];
       if (col.total === "count") {
-        if (raw != null && raw !== "") aggregate.add(1);
+        if (raw != null && !(typeof raw === "string" && !raw.trim()) &&
+            !(typeof raw === "number" && !Number.isFinite(raw))) aggregate.add(1);
       } else {
         const value = readMeasure(raw, true);
         if (value != null) aggregate.add(value);
