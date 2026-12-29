@@ -319,7 +319,7 @@ def verify(browser, host, names):
                 page.set_viewport_size({"width": 320, "height": 700})
                 page.goto(host + "/atelier/index.html?showcase=trial:app:dark:" + name[4:])
                 frame = page.frame_locator('iframe[title="Produit interactif"]')
-                piece = frame.locator("main > section")
+                piece = frame.locator("main.app > section")
                 piece.wait_for()
                 assert piece.count() == 1 and results[-1]["block"] in piece.get_attribute("class").split(), name
                 assert piece.locator(".blockFailure").count() == 0, name
