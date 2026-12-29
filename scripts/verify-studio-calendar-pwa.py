@@ -131,10 +131,16 @@ def launch_offline(context, launcher, scope, source, pilot_window, screenshot):
     app = requested.value
     try:
         session = context.new_cdp_session(app)
-        target = session.send("Target.getTargetInfo")["targetInfo"]["targetId"]
-        window = session.send("Browser.getWindowForTarget", {"targetId": target})["windowId"]
-        assert target == launch["targetId"] and target != source, (target, launch, source)
-        assert window != pilot_window, (window, pilot_window)
+        target = session.send("Target.getTargetInfo")["targetInfo"]
+        window = session.send("Browser.getWindowForTarget", {"targetId": target["targetId"]})["windowId"]
+        launched = launcher.send("Target.getTargetInfo", {"targetId": launch["targetId"]})["targetInfo"]
+        launched_window = launcher.send("Browser.getWindowForTarget", {
+            "targetId": launched["targetId"],
+        })["windowId"]
+        # PWA.launch returns the tab target. Playwright attaches to its page target.
+        assert launched["type"] == "tab" and target["type"] == "page", (launched, target)
+        assert window == launched_window and window != pilot_window, (window, launched_window, pilot_window)
+        assert target["targetId"] != source
         app.wait_for_url(scope)
         assert app.evaluate("matchMedia('(display-mode: standalone)').matches")
         response = app.reload()
@@ -145,6 +151,7 @@ def launch_offline(context, launcher, scope, source, pilot_window, screenshot):
         app.screenshot(path=screenshot)
         return {"manifestId": scope, "installed": True, "separateWindow": True,
                 "standalone": True, "serverStopped": True, "navigationFromServiceWorker": True,
+                "launchTargetType": launched["type"],
                 "dates": dates, "boundsVerified": True, "viewport": app.evaluate(
                     "() => ({width: innerWidth, height: innerHeight})")}
     finally:
