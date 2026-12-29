@@ -24,9 +24,10 @@ export function prepare(target, intents) {
     intents.map((i) => i.trim()),
     target,
   );
-  const steps = result.steps.map(({ action, candidates }, i) => ({
+  const steps = result.steps.map(({ action, candidates, limitation }, i) => ({
     position: i + 1,
     action,
+    ...(limitation ? { limitation } : {}),
     options: candidates
       .slice(0, action === "review" ? 3 : 1)
       .map(({ name, meaning, studio, review }) => ({

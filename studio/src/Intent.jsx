@@ -8,19 +8,19 @@ const messages = {
   ready: "Prêt à ajouter",
   sample: "Exemple local à raccorder",
 };
-function Choice({ c, add }) {
+function Choice({ c, add, limited }) {
   const d = info(c.name),
     b = c.studio;
   return (
     <article>
       <div>
         <h4>{b.label || c.name}</h4>
-        {b.insertable ? (
+        {b.insertable && !limited ? (
           <button onClick={() => add(b.type)}>
             Ajouter{b.sampleOnly ? " l’exemple" : ""}
           </button>
         ) : (
-          <small>Référence React</small>
+          <small>{limited ? "À résoudre" : "Référence React"}</small>
         )}
       </div>
       <code>
@@ -100,12 +100,12 @@ export function Intent({ q, set, target, add, insert }) {
           </button>
         )}
       </div>
-      {result.steps.map(({ query, candidates, action }, i) => (
+      {result.steps.map(({ query, candidates, action, limitation }, i) => (
         <section key={i + query}>
           <h3>{query}</h3>
-          <p>{messages[action]}</p>
+          <p>{limitation || messages[action]}</p>
           {candidates.map((c) => (
-            <Choice key={c.name} c={c} add={add} />
+            <Choice key={c.name} c={c} add={add} limited={Boolean(limitation)} />
           ))}
         </section>
       ))}

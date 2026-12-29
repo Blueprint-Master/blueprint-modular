@@ -69,7 +69,7 @@ function studioInfo(item) {
   const result = { ...item, studio: binding(item.name) };
   if (item.name === "bpm.liveGauge") {
     result.meaning = "Jauge locale d’une mesure et de son plafond. Une valeur hors échelle reste visible.";
-    result.constraints = "Plafond strictement positif. Les seuils de couleur de Core ne sont pas configurables dans Studio.";
+    result.constraints = "Mesure fournie et plafond strictement positif. Les seuils de couleur de Core et l’acquisition en direct ne sont pas configurables dans Studio.";
   }
   if (item.name === "bpm.signaturePad") {
     result.meaning = "Ardoise de dessin temporaire. Aucun enregistrement, envoi ou acte de signature.";
@@ -661,6 +661,32 @@ export function find(query, target) {
     candidates: r.candidates.map(studioInfo),
   };
 }
+// A gauge has a supplied reading and a ceiling. Color thresholds and live
+// acquisition require separate integration. Match explicit requests only.
+function gaugeRequirement(words) {
+  const limits = /\b(?:warningabove|criticalabove|seuils?(?:\s+(?:critiques?|d[’']alerte|de couleur))?|(?:(?:colou?r(?:ed)?|alarm|warning|critical)\s+)?thresholds?|(?:flux\s+en\s+)?temps reel|real[ -]?time|en direct)\b/g;
+  let ambiguous = false;
+  for (const match of words.matchAll(limits)) {
+    const prefix = words.slice(0, match.index);
+    if (/\b(?:sans|without|no|ni|nor)(?:\s+(?:aucun|aucune|de|les?|des))?\s+$/.test(prefix))
+      continue;
+    if (/^(?:seuils?|thresholds?)$/.test(match[0])) {
+      ambiguous = true;
+      continue;
+    }
+    return {
+      action: "integrate",
+      limitation: /temps reel|real[ -]?time|en direct/.test(match[0])
+        ? "Studio attend une mesure fournie. L’acquisition en direct demande une intégration."
+        : "Studio ne configure pas les seuils d’alerte ou de couleur de la jauge. Leur rendu demande une intégration.",
+    };
+  }
+  if (ambiguous) return {
+    action: "review",
+    limitation: "Précisez le maximum de l’échelle ou un seuil d’alerte distinct.",
+  };
+}
+
 export function plan(intents, target) {
   if (!Array.isArray(intents) || !intents.length || intents.length > 12)
     throw Error("Une à douze intentions attendues.");
@@ -677,13 +703,15 @@ export function plan(intents, target) {
     const chatGap = top?.name === "bpm.chat" &&
       /\b(en direct|live|conseiller|humain|human|ollama|localhost|modele|model|api|serveur|server|sync\w*|synchron\w*|compte|account|historique|gener\w*|inference)\b/.test(words) &&
       !/\b(sans|without|no)\s+(?:modele|model|ollama|ia|ai|api|serveur|server|reseau|network|compte|account|historique)\b/.test(words);
+    const gauge = top?.name === "bpm.liveGauge" && r.status !== "ambiguous"
+      ? gaugeRequirement(words) : undefined;
     const capabilityGap = pdfGap || mapGap ||
       chatGap ||
       (top?.name === "bpm.mapLayerControl" && /\bitineraire\b/.test(words)) ||
       (top?.name === "bpm.locationField" && /\b(gps|geolocal\w*|arriere-plan|background|suiv\w*|track\w*)\b/.test(words)) ||
       (top?.name === "bpm.routePlanner" && /\b(route|routier\w*|itineraire|optimis\w*|trafic|traffic|navigation|temps reel|real[ -]?time|en direct|live)\b/.test(words) &&
         !(/\b(orthodromique|great[ -]?circle)\b/.test(words) && /\b(sans|without|no)\b/.test(words)));
-    const action = !top
+    const action = gauge?.action ?? (!top
       ? "unmatched"
       : capabilityGap
         ? "integrate"
@@ -694,10 +722,11 @@ export function plan(intents, target) {
           ? "integrate"
           : top.studio.sampleOnly
             ? "sample"
-            : "ready";
+            : "ready");
     return {
       query,
       action,
+      ...(gauge ? { limitation: gauge.limitation } : {}),
       status: r.status,
       candidates: r.candidates.slice(0, 3),
     };

@@ -8,10 +8,16 @@ on:
       - 'components/bpm/interpret.ts'
       - 'tests/live-gauge-contract.cjs'
       - 'scripts/verify-live-gauge-wheel.py'
+      - 'scripts/verify-gauge-intent-studio.py'
       - 'scripts/verify-progress-ring-wheel.py'
       - 'scripts/build-studio.mjs'
       - 'studio/src/Essential.jsx'
       - 'studio/src/essentials.js'
+      - 'studio/src/planner.js'
+      - 'studio/src/bridge.js'
+      - 'studio/src/Intent.jsx'
+      - 'studio/tests/gauge-intents.json'
+      - 'studio/tests/gauge-intents.test.mjs'
       - 'studio/src/pack.js'
       - 'studio/scripts/assets.mjs'
       - 'bpm/studio.py'
@@ -61,6 +67,11 @@ jobs:
           cmp gauge-proofs/exports/report.json gauge-proofs/studio-exports/report.json
           sha256sum studio-product.js gauge-proofs/exports/site/product.js > gauge-proofs/RENDERER-SHA256.txt
           (cd gauge-wheel && sha256sum ./*.whl) > gauge-proofs/WHEEL-SHA256.txt
+      - name: Exercise intent and insertion in the built Studio library
+        run: |
+          node --test studio/tests/gauge-intents.test.mjs | tee "$RUNNER_TEMP/gauge-proofs/intent.tap"
+          npm run build --prefix studio
+          MODULAR_TEST_CHROMIUM="$(command -v google-chrome)" python scripts/verify-gauge-intent-studio.py studio/dist "$RUNNER_TEMP/gauge-proofs/library"
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: studio-live-gauge-${{ github.sha }}
