@@ -72,6 +72,8 @@ def install(context, scope):
     pilot.send("PWA.install", {"manifestId": scope, "installUrlOrBundleUrl": scope})
     state = pilot.send("PWA.getOsAppState", {"manifestId": scope})
     assert "fileHandlers" in state, state
+    # Installing from a URL through CDP initially uses Chrome's browser-tab preference.
+    pilot.send("PWA.changeAppUserSettings", {"manifestId": scope, "displayMode": "standalone"})
     return page, source, window
 
 
@@ -151,7 +153,7 @@ def launch_offline(context, launcher, scope, source, pilot_window, screenshot):
         app.screenshot(path=screenshot)
         return {"manifestId": scope, "installed": True, "separateWindow": True,
                 "standalone": True, "serverStopped": True, "navigationFromServiceWorker": True,
-                "launchTargetType": launched["type"],
+                "launchTargetType": launched["type"], "chromeDisplayPreference": "standalone",
                 "dates": dates, "boundsVerified": True, "viewport": app.evaluate(
                     "() => ({width: innerWidth, height: innerHeight})")}
     finally:
