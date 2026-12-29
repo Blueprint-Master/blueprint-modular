@@ -18,12 +18,15 @@ test("Judgments follow the interface language independently of number formatting
       bpm.lineChart({ data, context }), bpm.barChart({ data, context }),
       bpm.areaChart({ data, context }), bpm.scatterChart({ data, context }),
       bpm.progress({ ...reading, max: 5 }), bpm.progressRing({ ...reading, max: 5 }),
-      bpm.liveGauge({ ...reading, min: 0, max: 5 }), bpm.rating(reading),
+      bpm.liveGauge({ ...reading, min: 0, max: 5 }),
     ]) {
       const html = render(element);
       expect(html).toContain(locale === "en" ? "vs reference" : "vs repère");
       expect(html).not.toContain(locale === "fr" ? "vs reference" : "vs repère");
     }
+    const score = render(bpm.rating(reading));
+    expect(score).toContain(locale === "en" ? "vs target" : "vs cible");
+    expect(score).not.toContain(locale === "en" ? "vs cible" : "vs target");
     const invalid = render(bpm.metric({ label: "Test", valueLocale, value: NaN, context }));
     expect(invalid).toContain(locale === "en" ? "Comparison unavailable" : "Comparaison indisponible");
   }

@@ -77,7 +77,7 @@ export function Rating(props: RatingProps) {
     ? historyJudgment?.current === value ? historyJudgment : interpret(value, context)
     : null;
   const filledColor = judgment ? judgmentColor(judgment) : "var(--bpm-accent)";
-  const judgmentText = judgment ? judgmentLabel(judgment, { locale, language: locale }) : "";
+  const judgmentText = judgment ? judgmentLabel(judgment, { locale, language: locale, referenceKind: "target" }) : "";
 
   return (
     <div
