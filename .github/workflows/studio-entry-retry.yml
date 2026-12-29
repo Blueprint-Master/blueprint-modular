@@ -8,6 +8,7 @@ on:
       - 'studio/src/Product.jsx'
       - 'studio/scripts/assets.mjs'
       - 'studio/scripts/storage-fixtures.mjs'
+      - 'studio/scripts/stage-entry-wheel-fixtures.py'
       - 'studio/scripts/check-entry-retry.py'
       - 'studio/scripts/check-entry-storage.py'
       - 'studio/tests/entry-store.test.mjs'
@@ -57,6 +58,17 @@ jobs:
           python studio/scripts/check-entry-retry.py "$RUNNER_TEMP/entries/reference" "$RUNNER_TEMP/entries/proofs-reference" --reference
           python studio/scripts/check-entry-retry.py "$RUNNER_TEMP/entries/candidate" "$RUNNER_TEMP/entries/proofs"
           python studio/scripts/check-entry-storage.py "$RUNNER_TEMP/entries/candidate" "$RUNNER_TEMP/entries/proofs"
+      - name: Replay the same entry scenarios with the installed Python renderer
+        run: |
+          npm ci --prefix bpm/frontend --ignore-scripts --no-audit --no-fund
+          npm run build --prefix bpm/frontend
+          python scripts/package-python-wheel.py "$RUNNER_TEMP/entries-wheel" --revision "$GITHUB_SHA" --check-reproducible
+          python -m pip install --no-deps "$RUNNER_TEMP"/entries-wheel/*.whl
+          (cd "$RUNNER_TEMP/entries-wheel" && sha256sum ./*.whl) > "$RUNNER_TEMP/entries/WHEEL-SHA256.txt"
+          cd "$RUNNER_TEMP"
+          python "$GITHUB_WORKSPACE/studio/scripts/stage-entry-wheel-fixtures.py" entries/candidate entries/python-renderer
+          export MODULAR_TEST_CHROMIUM="$(command -v google-chrome)"
+          python "$GITHUB_WORKSPACE/studio/scripts/check-entry-retry.py" entries/python-renderer entries/proofs-python
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:
           name: studio-entry-retry-${{ github.sha }}
