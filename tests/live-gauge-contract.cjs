@@ -107,3 +107,11 @@ for (const props of [
     assert.doesNotMatch(html, /<svg/);
   });
 }
+
+test("number bounds reject JavaScript symbols and big integers before subtraction", () => {
+  for (const props of [{ min: Symbol("celsius") }, { max: 80n }]) {
+    const html = render({ ...bounds, value: 42, ...props });
+    assert.match(html, /Mesure indisponible/);
+    assert.doesNotMatch(html, /<svg/);
+  }
+});

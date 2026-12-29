@@ -78,9 +78,9 @@ export function LiveGauge({
   let current = judgment?.current ?? value;
   if (Array.isArray(current)) current = trajectoryIssue(current) ? NaN : lastValue(current);
 
-  const span = max - min;
+  const span = Number.isFinite(min) && Number.isFinite(max) ? max - min : NaN;
   if (!Object.prototype.hasOwnProperty.call(sizeMap, size) || !Number.isFinite(current) ||
-      !Number.isFinite(min) || !Number.isFinite(max) || !Number.isFinite(span) || span <= 0) {
+      !Number.isFinite(span) || span <= 0) {
     return <span role="status" data-judgment="abstain">
       {en ? "Measurement unavailable" : "Mesure indisponible"}
     </span>;
