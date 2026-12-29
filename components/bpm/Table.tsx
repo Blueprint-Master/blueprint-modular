@@ -27,7 +27,7 @@ const STRINGS = {
  * @param {boolean} [props.striped=true] - Lignes alternées. Optionnel.
  * @param {boolean} [props.hover=true] - Surbrillance au survol. Optionnel.
  * @param {function} [props.onRowClick] - Callback au clic sur une ligne. Optionnel.
- * @param {string} [props.defaultSortColumn] - Colonne triée par défaut. Optionnel.
+ * @param {string} [props.defaultSortColumn] - Clé de tri initiale, même hors des colonnes affichées.
  * @param {"asc"|"desc"} [props.defaultSortDirection="asc"] - Direction de tri par défaut. Optionnel.
  * @param {string} [props.name] - Nom pour référence IA. Optionnel.
  * @param {string} [props.keyColumn] - Colonne d'ID unique. Optionnel.
@@ -234,14 +234,17 @@ export function Table({
   }), [columns, data]);
 
   const sortedData = useMemo(() => {
-    if (!sortColumn || !columns.some(col => col.key === sortColumn)) return data;
+    // Maker may intentionally sort on a date omitted from the visible columns.
+    // Ignore a removed interactive column unless it is the requested default.
+    if (!sortColumn || (sortColumn !== defaultSortColumn &&
+        !columns.some(col => col.key === sortColumn))) return data;
     const grouped = numericColumn(columns.find(c => c.key === sortColumn));
     const direction = sortDirection === "asc" ? 1 : -1;
     return data
       .map(row => ({ row, value: sortKey(row[sortColumn], grouped) }))
       .sort((a, b) => order(a.value, b.value, direction))
       .map(entry => entry.row);
-  }, [columns, data, sortColumn, sortDirection]);
+  }, [columns, data, defaultSortColumn, sortColumn, sortDirection]);
 
   /* UN SEUL CADRE (fix 07/07 — « bordures non fermées aux angles ») : le
      wrapper porte l'unique bordure extérieure (+ radius) ; les cellules ne
