@@ -34,8 +34,14 @@ def exercise(page, path, width, screenshots):
     query.fill("  LILLE ")
     explorer.get_by_role("button", name="Code").press("Enter")
     assert cells.all_text_contents() == ["001", "=Essai", "Lille", "003", "Reliure", "Lille"]
-    explorer.get_by_role("button", name="Page suivante").click()
+    next_page = explorer.get_by_role("button", name="Page suivante")
+    previous_page = explorer.get_by_role("button", name="Page précédente")
+    assert explorer.get_by_text("Page 1 sur 2").is_visible()
+    assert previous_page.is_disabled()
+    next_page.click()
+    assert explorer.get_by_text("Page 2 sur 2").is_visible()
     assert cells.all_text_contents() == ["004", "Bois;Métal", "Lille"]
+    assert next_page.is_disabled() and previous_page.is_enabled()
     with page.expect_download() as download:
         explorer.get_by_role("button", name="Exporter CSV").click()
     csv = download.value.path().read_bytes().decode("utf-8-sig")
@@ -93,12 +99,11 @@ def verify(out, screenshots):
                 archive.extractall(folder)
             for width in (390, 1440):
                 exercise(page, folder / "index.html", width, screenshots)
-            if target == "site":
-                single = out / "standalone" / "index.html"
-                single.parent.mkdir(exist_ok=True)
-                single.write_bytes(bpm.studio_export(plan))
-                for width in (390, 1440):
-                    exercise(page, single, width, screenshots)
+            single = out / f"{target}-standalone" / "index.html"
+            single.parent.mkdir(exist_ok=True)
+            single.write_bytes(bpm.studio_export(plan))
+            for width in (390, 1440):
+                exercise(page, single, width, screenshots)
         sparse = out / "average.html"
         sparse.write_bytes(bpm.studio_export(dict(target="site", title="Délais", components=[
             dict(name="bpm.pivotTable", fields=dict(title="Moyenne", body="avg",
