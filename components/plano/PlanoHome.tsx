@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import registry from "@/lib/generated/bpm-components.json";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { featured } from "@/lib/plano/families";
+import { SelectionTrial } from "@/components/site/ComponentTrial";
 import { PlanoTile } from "@/components/plano/PlanoTile";
 import { livePreviewFor } from "@/components/site/ComponentsCatalogue";
 import type { DemoSuggestion, SuggestResponse } from "@/lib/built-for-ai/types";
@@ -87,23 +88,33 @@ export function PlanoHome({ embedded = false }: {embedded?:boolean}={}) {
   const [developed, setDeveloped] = useState(0);
   const resultRef = useRef<HTMLElement>(null);
 
+  const pending = useRef<AbortController | null>(null);
+  useEffect(() => () => pending.current?.abort(), []);
+
   async function compose(text: string) {
     const value = text.trim();
     if (!value) return;
+    pending.current?.abort();
+    const request = new AbortController();
+    pending.current = request;
     setState({ kind: "loading", need: value });
     setDeveloped(0);
     try {
       const res = await fetch("/api/built-for-ai/suggest", {
         method: "POST",
+        signal: request.signal,
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ need: value, limit: 6 }),
       });
       const data = (await res.json()) as SuggestResponse | { ok: false };
+      if (request.signal.aborted) return;
       if (!res.ok || !("result" in data)) {
         setState({ kind: "error" });
         return;
       }
-      const suggestions = data.result.suggestions.filter((s) => s.verified);
+      const suggestions = data.result.suggestions.filter((s) =>
+        s.verified && registry.components.some(item => item.slug === s.slug && item.name === s.name)
+      );
       if (prefersReducedMotion()) setDeveloped(suggestions.length);
       setState({
         kind: "done",
@@ -112,7 +123,9 @@ export function PlanoHome({ embedded = false }: {embedded?:boolean}={}) {
         fallback: data.source === "fallback",
       });
     } catch {
-      setState({ kind: "error" });
+      if (!request.signal.aborted) setState({ kind: "error" });
+    } finally {
+      if (pending.current === request) pending.current = null;
     }
   }
 
@@ -160,9 +173,13 @@ export function PlanoHome({ embedded = false }: {embedded?:boolean}={}) {
           value={need}
           rows={3}
           placeholder={t.placeholder}
-          onChange={(e) => setNeed(e.target.value)}
+          onChange={(e) => {
+            pending.current?.abort();
+            setNeed(e.target.value);
+            setState({ kind: "idle" });
+          }}
           onKeyDown={(e) => {
-            if (e.key === "Enter" && !e.shiftKey) {
+            if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) {
               e.preventDefault();
               void compose(need);
             }
@@ -173,6 +190,7 @@ export function PlanoHome({ embedded = false }: {embedded?:boolean}={}) {
             {t.pieces(total)}
           </Link>
           <button type="submit" className="plano-send" aria-label={t.send} aria-busy={state.kind === "loading"} disabled={state.kind === "loading"}>
+            {embedded && t.send}
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
               <path d="M5 12h14M13 6l6 6-6 6" />
             </svg>
@@ -235,6 +253,10 @@ export function PlanoHome({ embedded = false }: {embedded?:boolean}={}) {
           </>
         ) : null}
       </section>
+
+      {embedded && state.kind === "done" && state.suggestions.length > 0 && (
+        <SelectionTrial names={state.suggestions.map(item => item.name)} en={locale === "en"} />
+      )}
 
       <section className="plano-library" aria-labelledby="plano-library-title">
         <div className="plano-library-head">

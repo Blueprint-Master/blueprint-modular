@@ -262,20 +262,12 @@ section.hero > div {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: clamp(28px, 5vw, 76px) var(--pad) clamp(55px, 9vw, 126px);
+  padding: clamp(20px, 3.2vw, 48px) var(--pad) clamp(36px, 5vw, 64px);
   overflow: hidden;
   background:
-    radial-gradient(
-      ellipse at 68% 58%,
-      color-mix(in srgb, var(--gold) 32%, var(--paper)),
-      transparent 48%
-    ),
-    linear-gradient(
-      154deg,
-      var(--paper) 10%,
-      var(--soft) 42%,
-      color-mix(in srgb, var(--accent) 29%, var(--paper))
-    );
+    radial-gradient(ellipse at 55% 78%, color-mix(in srgb, var(--gold) 36%, var(--paper)), transparent 46%),
+    linear-gradient(158deg, var(--paper) 10%, var(--soft) 42%,
+      color-mix(in srgb, var(--accent) 32%, var(--paper)));
 }
 section.hero > div:after {
   content: "";
@@ -288,23 +280,56 @@ section.hero > div:after {
   background-size: 140px;
 }
 .hills {
+  --mountain: color-mix(in srgb, var(--accent) 66%, #1d4058);
+  --shore: color-mix(in srgb, var(--accent) 52%, #06162a);
   position: absolute;
   bottom: -1px;
   left: 0;
   width: 100%;
-  height: min(78%, 43vw);
+  height: min(76%, 38vw);
   z-index: -1;
+}
+html[data-theme="dark"] .hills {
+  --mountain: color-mix(in srgb, var(--gold) 36%, #132a43);
+  --shore: color-mix(in srgb, var(--paper) 50%, #031225);
+}
+.chronometer {
+  position: relative;
+  width: 46%;
+  flex: none;
+  text-align: center;
 }
 .watch {
   display: block;
-  width: 45%;
-  filter: drop-shadow(0 13px 10px #0a20354d);
-  z-index: 1;
-  flex: none;
+  width: 100%;
+  filter: drop-shadow(0 2px 2px #0a16264d) drop-shadow(0 13px 10px #0a20354d);
 }
-.intro {
-  width: 53%;
+.dialCaption {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: .4em .95em;
+  max-width: 100%;
+  border-radius: 20px;
+  padding: .38em 1em;
+  margin-top: .55em;
+  background: var(--paper);
+  color: var(--text);
+  box-shadow: 0 1px 5px #03142529;
+  font-size: .82em;
+  line-height: 1.4;
 }
+.dialCaption span {
+  text-transform: uppercase;
+  font-size: .86em;
+  font-weight: 720;
+  letter-spacing: .12em;
+}
+.dialCaption time { font-size: 1em; }
+.intro { width: 52%; min-width: 0; }
+.hero .intro h1 { font-size: clamp(1.65em, 5.2vw, 4em); }
 .intro p {
   max-width: 31ch;
   margin: 1.1em 0 1.45em;
@@ -375,8 +400,14 @@ time {
   text-align: center;
 }
 .focus .watch {
-  width: min(90%, 420px);
+  width: min(90%, clamp(144px, 100dvh - 238px, 420px));
   margin: 0 auto 1em;
+}
+@media (max-height: 540px) {
+  .app .focus .watch { margin-bottom: .35em; }
+  .app .focus h1 { font-size: 1.3em; }
+  .app .focus time { margin-block: .2em; font-size: 1.45em; }
+  .app .dial { margin-block: .25em; }
 }
 .focus time {
   font-size: clamp(1.7em, 8vw, 3em);
@@ -489,26 +520,35 @@ hr {
   .burger {
     display: flex;
   }
+  .mast header {
+    min-height: 56px;
+    padding: .36em 0;
+  }
   section.hero > div {
+    /* Reserve the masthead and the time caption in short, narrow views. */
+    --dial-size: clamp(160px, min(68vw, 100vh - 116px), 330px);
     flex-direction: column;
     text-align: center;
-    padding: 1.7em var(--pad) 2em;
+    padding: 0;
+    background: var(--paper);
   }
   .intro,
-  .intro p {
+  .intro p { width: 100%; margin-inline: auto; }
+  section.hero .intro { padding: 1.45em var(--pad) 1.65em; }
+  .hero .chronometer {
+    order: -1;
     width: 100%;
-    margin-inline: auto;
+    padding: 12px var(--pad) 18px;
+    background: linear-gradient(160deg, var(--paper), transparent 78%);
   }
-  .hero .watch {
-    width: min(78vw, 330px);
-    margin-top: 1em;
+  .hero .watch { width: min(100%, var(--dial-size)); margin: auto; }
+  .hero .hills {
+    top: 0;
+    height: calc(var(--dial-size) + 60px);
+    background: radial-gradient(ellipse at 66% 64%, color-mix(in srgb, var(--gold) 32%, var(--paper)), var(--soft));
   }
-  .hills {
-    height: 51%;
-  }
-  .intro h1 {
-    font-size: clamp(2em, 9.5vw, 3em);
-  }
+  .hero .intro h1 { font-size: clamp(2em, 9.5vw, 3em); }
+  .hero .intro small { margin-bottom: .7em; }
   main.extension .intro h1 {
     font-size: clamp(2em, 9.5cqi, 3em);
   }
@@ -581,9 +621,6 @@ main {
 }
 html {
   scrollbar-width: thin;
-}
-section.hero .intro {
-  padding-bottom: 0.5em;
 }
 .graph-key {
   display: flex;

@@ -69,6 +69,57 @@ def verify_palette(options, names, width):
     assert all(icons) and len(set(icons)) == len(labels), (width, "missing or repeated icon")
 
 
+def verify_model_handoff(browser, host):
+    """Use actual nested documents, not the editor's size or colour labels."""
+    page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    page.set_default_timeout(10000)
+    try:
+        # Stand in for the site, served separately from this static build.
+        page.goto(host + "/atelier/index.html?showcase=site")
+        page.set_content('<iframe src="/atelier/index.html?showcase=site" width="360" height="420"></iframe>')
+        outer = page.frame_locator("iframe")
+        product = outer.frame_locator("iframe")
+        product.locator(".watch").wait_for()
+        assert product.locator(".watch").evaluate("""el => {
+            const rect = el.getBoundingClientRect();
+            return rect.y >= 0 && rect.bottom <= el.ownerDocument.defaultView.innerHeight;
+        }""")
+        page.evaluate("""() => document.querySelector("iframe").contentWindow.postMessage(
+            {type:"modular:palette",name:"Minuit"}, location.origin)""")
+        product.locator('html[data-theme="dark"]').wait_for()
+        product.get_by_role("button", name="Ouvrir le cadran").click()
+        product.locator('.focus .watch').wait_for()
+        assert product.locator("html").get_attribute("data-theme") == "dark"
+        page.goto(host + "/atelier/index.html?model=site&palette=Minuit")
+        page.get_by_role("button", name="Créer une copie").click()
+        frame = page.locator(".desk iframe")
+        page.frame_locator(".desk iframe").locator('html[data-theme="dark"]').wait_for()
+        page.get_by_label("Tablette", exact=True).click()
+        page.get_by_text("Taille réelle", exact=True).wait_for()
+        assert frame.evaluate("el => el.contentWindow.innerWidth") == 768
+        assert frame.evaluate("el => el.getBoundingClientRect().width <= innerWidth")
+        page.get_by_text("Taille réelle", exact=True).click()
+        assert frame.evaluate("el => el.getBoundingClientRect().width") == 768
+        assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+        page.get_by_text("Ajuster", exact=True).click()
+        assert frame.evaluate("el => el.contentWindow.innerWidth") == 768
+        # Both entry points must restore focus even when Escape comes from
+        # the product's document and the toolbar buttons are recreated.
+        for trigger in (".bar .try", ".toolbar .expandPreview"):
+            page.locator(trigger).press("Enter")
+            page.locator(".closePreview:focus").wait_for()
+            page.frame_locator(".desk iframe").locator(".word").press("Escape")
+            page.locator(trigger + ":focus").wait_for()
+        page.reload()
+        page.frame_locator(".desk iframe").locator('html[data-theme="dark"]').wait_for()
+        assert not page.locator("dialog").count()
+        projects = page.evaluate("JSON.parse(localStorage.getItem('modular-ateliers-v2'))")
+        assert len(projects) == 2 and projects[0]["id"] != projects[1]["id"]
+        assert projects[0]["colors"][1] == "#0e2036" and projects[1]["colors"][1] == "#faf8f3"
+    finally:
+        page.close()
+
+
 def verify(browser, host, names):
     changed = {"bpm." + name for name in (
         "button", "title", "modal", "confirmModal", "drawer", "column", "grid",
@@ -349,6 +400,7 @@ if __name__ == "__main__":
                 for case in measure_assistant_format(browser, host):
                     assert case["chevronGap"] >= 4 and case["height"] >= 40, case
                     assert case["viewport"] and case["noPageOverflow"], case
+                verify_model_handoff(browser, host)
                 verify(browser, host, names)
                 browser.close()
         finally:

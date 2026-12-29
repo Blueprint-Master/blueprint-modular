@@ -33,11 +33,13 @@ function Preview({args, title, en, retry}: {args:string; title:string; en:boolea
   </>;
 }
 
-export function ComponentTrial({name, en, suggested}: {name:string; en:boolean; suggested:string[]}) {
+export function ComponentTrial({name, en, suggested, initialOthers = []}: {
+  name:string; en:boolean; suggested:string[]; initialOthers?:string[];
+}) {
   const [phone, narrow] = useState(false);
   const [dark, shade] = useState(false);
   const [cycle, restart] = useState(0);
-  const [others, select] = useState<string[]>([]);
+  const [others, select] = useState<string[]>(initialOthers);
   const [query, search] = useState("");
   const [stopped, stop] = useState(false);
   const scenario = useRef<HTMLDivElement>(null);
@@ -118,4 +120,24 @@ export function ComponentTrial({name, en, suggested}: {name:string; en:boolean; 
         <a href={STUDIO+"?model="+args}>{en?"Open in Studio":"Ouvrir dans Studio"}<ArrowUpRight/></a></div>
     </div>
   </section>;
+}
+
+// Use the same editable trial as the detail page. Only public, canonical names
+// from the local registry can enter the URL, never a search or a written brief.
+const known = new Set(registry.components.map(item => item.name));
+export function SelectionTrial({ names, en }: { names: string[]; en: boolean }) {
+  const valid = Array.from(new Set(names.filter(name => known.has(name))));
+  const initial = valid.slice(0, 3);
+  const [shown, show] = useState(false);
+  if (!initial.length) return null;
+  const label = valid.length > 3
+    ? (en ? "Try the first 3 components" : "Essayer les 3 premiers composants")
+    : valid.length === 1
+      ? (en ? "Try this component" : "Essayer ce composant")
+      : (en ? "Try these components together" : "Essayer ces composants ensemble");
+  return <details className="msSelection" onToggle={event => show(event.currentTarget.open)}>
+    <summary>{label}</summary>
+    {shown && <ComponentTrial key={initial.join(":")} name={initial[0]} en={en}
+      suggested={valid} initialOthers={initial.slice(1)} />}
+  </details>;
 }

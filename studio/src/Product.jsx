@@ -36,10 +36,11 @@ function useTime() {
   }, []);
   return now;
 }
-function ClockFace({ x, hero, move }) {
+function ClockFace({ x, hero, move, t }) {
   const now = useTime(),
     time = parts(now, x.zone);
-  const watch = <Dial zone={x.zone} now={now} />;
+  if (!time) return <aside role="status">{t("Fuseau horaire inconnu", "Unknown time zone")}</aside>;
+  const watch = <Dial zone={x.zone} time={time} />;
   if (hero)
     return (
       <div className="hero">
@@ -52,7 +53,13 @@ function ClockFace({ x, hero, move }) {
             {x.action}
           </button>
         </div>
-        {watch}
+        <div className="chronometer">
+          {watch}
+          <div className="dialCaption">
+            <span>{x.zone.split("/").pop().replaceAll("_", " ")}</span>
+            <time>{time.hour}:{time.minute}:{time.second}</time>
+          </div>
+        </div>
       </div>
     );
   return (
@@ -72,8 +79,9 @@ function Cities({ x, lang }) {
       <h2>{x.title}</h2>
       <div className="cities">
         {rows(x.lines).map(([name, z], i) => {
-          const time = parts(now, z),
-            night = time.hour >= 19 || time.hour < 7,
+          const time = parts(now, z);
+          if (!time) return <div key={i}>{name} · {lang === "en" ? "Unknown time zone" : "Fuseau horaire inconnu"}</div>;
+          const night = time.hour >= 19 || time.hour < 7,
             Icon = night ? Moon : Sun;
           return (
             <div key={i}>
@@ -438,7 +446,7 @@ function Piece({ x, p, move, page, t, store, prefs, change, prefsLocked }) {
       return <nav className="bottom">{items}</nav>;
     case "hero":
     case "dial":
-      return <ClockFace x={x} hero={x.type === "hero"} move={move} />;
+      return <ClockFace x={x} hero={x.type === "hero"} move={move} t={t} />;
     case "clocks":
       return <Cities x={x} lang={p.lang} />;
     case "timer":
