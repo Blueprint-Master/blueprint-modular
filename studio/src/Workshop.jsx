@@ -193,7 +193,7 @@ function Dialog({ title, close, children, wide = false, library = false }) {
     </dialog>
   );
 }
-function Frame({ p, pageId, select, selected, go, mode, full }) {
+function Frame({ p, pageId, select, selected, go, mode, full, trialPreview }) {
   const ref = useRef(),
     map = useRef(new Map()),
     [doc, setDoc] = useState(null);
@@ -227,6 +227,17 @@ function Frame({ p, pageId, select, selected, go, mode, full }) {
     if (selected)
       doc?.querySelector(".selected")?.scrollIntoView({ block: "nearest" });
   }, [selected, doc]);
+  useEffect(() => {
+    if (!doc || !trialPreview || window.parent === window) return;
+    const ready = () => window.parent.postMessage("modular:trial-ready", location.origin);
+    function check(event) {
+      if (event.origin === location.origin && event.source === window.parent &&
+          event.data === "modular:trial-check") ready();
+    }
+    window.addEventListener("message", check);
+    ready();
+    return () => window.removeEventListener("message", check);
+  }, [doc, trialPreview]);
   const width = devices[mode][2];
   return (
     <div
@@ -457,7 +468,7 @@ export function Showcase({ name, en }) {
   const [project] = useState(() => name?.startsWith("trial:") ? trial(name, en) : specimen(name, en));
   return project ? (
     <div className="atelier showcase">
-      <Frame p={project} mode="auto" full />
+      <Frame p={project} mode="auto" full trialPreview={name?.startsWith("trial:")} />
     </div>
   ) : (
     <p role="status">{en ? "Unknown example" : "Modèle inconnu"}</p>

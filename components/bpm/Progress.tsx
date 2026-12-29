@@ -50,7 +50,8 @@ export function Progress({
   className = "",
   context,
 }: ProgressProps) {
-  const en = useBpmLocale() === "en";
+  const locale = useBpmLocale();
+  const en = locale === "en";
   if (value === undefined && !context) value = 0;
   const judgment = context ? interpret(value ?? NaN, context) : null;
   const current = Array.isArray(value)
@@ -98,7 +99,7 @@ export function Progress({
       </div>
       {judgment && (
         <div role="status" className="text-xs mt-1" style={{ color: fillColor, marginTop:5 }}>
-          {judgmentLabel(judgment, {locale: en ? "en" : "fr"})}
+          {judgmentLabel(judgment, { locale, language: locale })}
         </div>
       )}
     </div>

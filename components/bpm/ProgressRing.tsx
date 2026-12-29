@@ -54,7 +54,8 @@ export function ProgressRing({
   label,
   context,
 }: ProgressRingProps) {
-  const en = useBpmLocale() === "en";
+  const locale = useBpmLocale();
+  const en = locale === "en";
   const r = (size - strokeWidth) / 2;
   const c = 2 * Math.PI * r;
   if (!Number.isFinite(c) || !Number.isFinite(strokeWidth) || r <= 0 || strokeWidth <= 0) {
@@ -75,7 +76,7 @@ export function ProgressRing({
       {en ? "Measurement unavailable" : "Mesure indisponible"}
     </span>;
   }
-  const comparison = judgment ? judgmentLabel(judgment, { locale: en ? "en" : "fr" }) : undefined;
+  const comparison = judgment ? judgmentLabel(judgment, { locale, language: locale }) : undefined;
   const stroke = judgment ? judgmentColor(judgment) : "var(--bpm-accent)";
   const dash = c * (1 - current / max);
 

@@ -73,7 +73,8 @@ export function LiveGauge({
   className = "",
   context,
 }: LiveGaugeProps) {
-  const en = useBpmLocale() === "en";
+  const locale = useBpmLocale();
+  const en = locale === "en";
   const judgment = context ? interpret(value, context) : null;
   let current = judgment?.current ?? value;
   if (Array.isArray(current)) current = trajectoryIssue(current) ? NaN : lastValue(current);
@@ -149,7 +150,7 @@ export function LiveGauge({
       {limits && !zones && <span role="status">{en ? "Thresholds unavailable" : "Seuils indisponibles"}</span>}
       {judgment && (
         <span role="status" style={{ fontSize: 11, color: judgmentColor(judgment) }}>
-          {judgmentLabel(judgment, { locale: en ? "en" : "fr" })}
+          {judgmentLabel(judgment, { locale, language: locale })}
         </span>
       )}
     </div>

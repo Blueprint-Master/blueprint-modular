@@ -230,8 +230,11 @@ export function trendArrow(j: Judgment): string {
 }
 
 /** Libellé court du jugement, ex. "▲ +12 vs repère · tendance ↘ · anomalie". */
-export function judgmentLabel(j: Judgment, opts: { locale?: string; unit?: string; language?: "fr" | "en" } = {}): string {
-  if (j.level.status === "abstain") return opts.locale?.startsWith("en") ? "Comparison unavailable" : "Comparaison indisponible";
+export function judgmentLabel(j: Judgment, opts: { locale?: string; unit?: string; language?: "fr" | "en"; referenceKind?: "reference" | "target" } = {}): string {
+  if (j.level.status === "abstain") {
+    const english = opts.language ? opts.language === "en" : opts.locale?.startsWith("en");
+    return english ? "Comparison unavailable" : "Comparaison indisponible";
+  }
   const arrow = j.level.status === "favorable" ? "▲" : j.level.status === "unfavorable" ? "▼" : "•";
   const gapAbs = Math.abs(j.level.gap);
   // Même écriture que la valeur affichée : séparateurs et virgule de la locale, deux
@@ -248,7 +251,10 @@ export function judgmentLabel(j: Judgment, opts: { locale?: string; unit?: strin
   const difference = j.level.difference;
   // Formatting metadata alone does not set the language of an exported report.
   const en = opts.language === "en";
-  const parts = [`${arrow} ${difference >= 0 ? "+" : "−"}${gapStr}${unit} vs ${en ? "reference" : "repère"}`];
+  const basis = opts.referenceKind === "target"
+    ? (en ? "target" : "cible")
+    : (en ? "reference" : "repère");
+  const parts = [`${arrow} ${difference >= 0 ? "+" : "−"}${gapStr}${unit} vs ${basis}`];
   if (j.trend) parts.push(`${en ? "trend" : "tendance"} ${trendArrow(j)}`);
   if (j.anomaly?.status === "abnormal") parts.push(en ? "anomaly" : "anomalie");
   return parts.join(" · ");

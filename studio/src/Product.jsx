@@ -6,6 +6,7 @@ import { portableKit } from "./portableKit.js";
 import { More } from "./More.jsx";
 import React, { useState, useEffect, useRef } from "react";
 import { bpm } from "@blueprint-modular/core/artifact";
+import { BpmI18nProvider } from "@blueprint-modular/core/essentials";
 import {
   Sun,
   Moon,
@@ -752,7 +753,9 @@ export function Product({ p, screen, onGo, store, select, selected }) {
           }}
         >
           <BlockBoundary block={x} t={t} select={select}>
-            <Piece {...{ x, p, page, move, t, prefs, change, store, prefsLocked: Boolean(issue) }} />
+            <BpmI18nProvider locale={p.lang}>
+              <Piece {...{ x, p, page, move, t, prefs, change, store, prefsLocked: Boolean(issue) }} />
+            </BpmI18nProvider>
           </BlockBoundary>
         </section>
       ))}
