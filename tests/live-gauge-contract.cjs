@@ -50,6 +50,7 @@ for (const [label, policy] of [
   ["identical", { warningAbove: 50, criticalAbove: 50 }],
   ["out of bounds", { warningAbove: -1, criticalAbove: 90 }],
   ["not finite", { warningAbove: 20, criticalAbove: Infinity }],
+  ["untyped threshold", { warningAbove: "20", criticalAbove: 60 }],
 ]) {
   test(`bad threshold pair ${label} keeps the needle and declines colors`, () => {
     const html = render({ ...bounds, value: 42, ...policy });
@@ -98,6 +99,7 @@ test("a single optional threshold retains uncolored gauge behavior", () => {
 for (const props of [
   {value: NaN}, {value: []}, {value: [null]}, {value: [{t: 0, v: 1},{t: 0,v: 2}]},
   {value: 42,max: 0}, {value: 42,min: -1e308,max: 1e308},
+  {value: 42,min: null}, {value: 42,max: "80"},
 ]) {
   test(`invalid observation or scale abstains: ${JSON.stringify(props)}`, () => {
     const html = render({ ...bounds, ...props });

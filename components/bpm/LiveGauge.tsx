@@ -80,7 +80,7 @@ export function LiveGauge({
 
   const span = max - min;
   if (!Object.hasOwn(sizeMap, size) || !Number.isFinite(current) ||
-      !Number.isFinite(span) || span <= 0) {
+      !Number.isFinite(min) || !Number.isFinite(max) || !Number.isFinite(span) || span <= 0) {
     return <span role="status" data-judgment="abstain">
       {en ? "Measurement unavailable" : "Mesure indisponible"}
     </span>;
@@ -104,7 +104,7 @@ export function LiveGauge({
   // Named thresholds are ordered. A reversed pair must not silently swap meanings.
   const limits = warningAbove != null && criticalAbove != null
     ? { warning: warningAbove, critical: criticalAbove } : null;
-  const zones = limits &&
+  const zones = limits && Number.isFinite(limits.warning) && Number.isFinite(limits.critical) &&
     min <= limits.warning && limits.warning < limits.critical && limits.critical <= max
     ? limits : null;
 
