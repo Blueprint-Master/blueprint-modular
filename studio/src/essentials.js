@@ -828,7 +828,7 @@ const list = {
     "Jauge",
     2,
     { title: "Capacité", value: "42", reference: "80" },
-    percentage,
+    "Valeur numérique et maximum strictement positif. Une mesure hors échelle reste visible sans aiguille.",
   ],
   labelValue: [
     "Libellé et valeur",
@@ -1935,10 +1935,11 @@ export function problem(x, r, num) {
   if (["checkbox", "toggle"].includes(k) && ![0, 1].includes(v))
     return invalid();
   if (
-    ["slider", "progress", "progressRing", "liveGauge"].includes(k) &&
+    ["slider", "progress", "progressRing"].includes(k) &&
     (m <= 0 || v < 0 || v > m)
   )
     return invalid();
+  if (k === "liveGauge" && m <= 0) return invalid();
   if (k === "rating" && (!Number.isInteger(v) || v < 0 || v > 5))
     return invalid();
   if (k === "colorPicker" && !/^#[a-f\d]{6}$/i.test(x.body)) return invalid();

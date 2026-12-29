@@ -6,6 +6,8 @@ import {
   interpret,
   judgmentColor,
   judgmentLabel,
+  lastValue,
+  trajectoryIssue,
   trendArrow,
   type InterpretContext,
   type TrajectoryPoint,
@@ -71,32 +73,26 @@ export function LiveGauge({
   className = "",
   context,
 }: LiveGaugeProps) {
-  const { w, h, stroke } = sizeMap[size];
-  const cx = w / 2;
-  const cy = h - 4;
-  const r = Math.min(w * 0.42, (h - 8) * 0.9);
-
   const en = useBpmLocale() === "en";
   const judgment = context ? interpret(value, context) : null;
-  const current = Array.isArray(value)
-    ? (judgment ?? interpret(value, {reference: 0, direction:"higher_is_better"})).current
-    : value;
-  if (current == null || !Number.isFinite(current) || !Number.isFinite(max) ||
-      !Number.isFinite(min) || max <= min || !Number.isFinite(max - min) ||
-      (warningAbove != null && !Number.isFinite(warningAbove)) ||
-      (criticalAbove != null && !Number.isFinite(criticalAbove))) {
+  let current = judgment?.current ?? value;
+  if (Array.isArray(current)) current = trajectoryIssue(current) ? NaN : lastValue(current);
+
+  const span = max - min;
+  if (!Object.hasOwn(sizeMap, size) || !Number.isFinite(current) ||
+      !Number.isFinite(span) || span <= 0) {
     return <span role="status" data-judgment="abstain">
       {en ? "Measurement unavailable" : "Mesure indisponible"}
     </span>;
   }
-  const angleFor = (v: number) => {
-    if (max <= min) return 180;
-    const x = Math.min(1, Math.max(0, (v - min) / (max - min)));
-    return 180 + x * 180;
-  };
-
-  const needleAngle = angleFor(current);
-  const pN = polar(cx, cy, r * 0.9, needleAngle);
+  const scale = current < min ? "below" : current > max ? "above" : "within";
+  const { w, h, stroke } = sizeMap[size];
+  const cx = w / 2;
+  const cy = h - 4;
+  const r = Math.min(w * 0.42, (h - 8) * 0.9);
+  const angleFor = (v: number) => 180 + ((v - min) / span) * 180;
+  const angle = scale === "within" ? angleFor(current) : null;
+  const needle = angle === null ? null : polar(cx, cy, r * 0.9, angle);
 
   const arcPath = (a0: number, a1: number) => {
     const p0 = polar(cx, cy, r, a0);
@@ -105,42 +101,37 @@ export function LiveGauge({
     return `M ${p0.x} ${p0.y} A ${r} ${r} 0 ${large} 1 ${p1.x} ${p1.y}`;
   };
 
-  const lo = warningAbove != null && criticalAbove != null ? Math.min(warningAbove, criticalAbove) : null;
-  const hi = warningAbove != null && criticalAbove != null ? Math.max(warningAbove, criticalAbove) : null;
+  // Named thresholds are ordered. A reversed pair must not silently swap meanings.
+  const limits = warningAbove != null && criticalAbove != null
+    ? { warning: warningAbove, critical: criticalAbove } : null;
+  const zones = limits &&
+    min <= limits.warning && limits.warning < limits.critical && limits.critical <= max
+    ? limits : null;
 
   return (
     <div
       className={className}
       style={{ display: "inline-flex", flexDirection: "column", alignItems: "center" }}
+      data-scale={scale}
       data-judgment={judgment ? judgment.level.status : undefined}
     >
-      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-label={label ?? "Gauge"}>
+      <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} role="img" aria-label={label || (en ? "Gauge" : "Jauge")}>
         <path d={arcPath(180, 360)} fill="none" stroke="var(--bpm-border)" strokeWidth={stroke} strokeLinecap="round" opacity={0.45} />
-        {lo != null && hi != null && max > min ? (
+        {angle !== null && (zones ? (
           <>
-            <path d={arcPath(180, angleFor(lo))} fill="none" stroke="var(--bpm-success)" strokeWidth={stroke} strokeLinecap="round" opacity={0.85} />
-            <path d={arcPath(angleFor(lo), angleFor(hi))} fill="none" stroke="var(--bpm-warning)" strokeWidth={stroke} strokeLinecap="round" opacity={0.9} />
-            <path d={arcPath(angleFor(hi), 360)} fill="none" stroke="var(--bpm-error)" strokeWidth={stroke} strokeLinecap="round" />
+            {zones.warning > min && <path d={arcPath(180, angleFor(zones.warning))} fill="none" stroke="var(--bpm-success)" strokeWidth={stroke} strokeLinecap="round" opacity={0.85} />}
+            <path d={arcPath(angleFor(zones.warning), angleFor(zones.critical))} fill="none" stroke="var(--bpm-warning)" strokeWidth={stroke} strokeLinecap="round" opacity={0.9} />
+            {zones.critical < max && <path d={arcPath(angleFor(zones.critical), 360)} fill="none" stroke="var(--bpm-error)" strokeWidth={stroke} strokeLinecap="round" />}
           </>
-        ) : (
-          <path
-            d={arcPath(180, needleAngle)}
-            fill="none"
-            stroke="var(--bpm-accent)"
-            strokeWidth={stroke}
-            strokeLinecap="round"
-          />
-        )}
-        <line
-          x1={cx}
-          y1={cy}
-          x2={pN.x}
-          y2={pN.y}
-          stroke="var(--bpm-text-primary)"
-          strokeWidth={2.5}
-          strokeLinecap="round"
+        ) : angle > 180 && (
+          <path d={arcPath(180, angle)} fill="none" stroke="var(--bpm-accent)"
+            strokeWidth={stroke} strokeLinecap="round" />
+        ))}
+        {needle && <line
+          x1={cx} y1={cy} x2={needle.x} y2={needle.y}
+          stroke="var(--bpm-text-primary)" strokeWidth={2.5} strokeLinecap="round"
           style={{ transition: "stroke 0.2s ease" }}
-        />
+        />}
         <circle cx={cx} cy={cy} r={5} fill="var(--bpm-surface)" stroke="var(--bpm-border)" strokeWidth={1.5} />
       </svg>
       {label ? <span style={{ fontSize: 12, color: "var(--bpm-text-secondary)", marginTop: 2 }}>{label}</span> : null}
@@ -151,12 +142,14 @@ export function LiveGauge({
           color: judgment ? judgmentColor(judgment) : "var(--bpm-text-primary)",
         }}
       >
-        {Array.isArray(value) ? current : value}
+        {String(current).replace(".", en ? "." : ",")}
         {judgment?.trend ? ` ${trendArrow(judgment)}` : ""}
       </span>
+      {scale !== "within" && <span role="status">{en ? "Out of scale" : "Hors échelle"}</span>}
+      {limits && !zones && <span role="status">{en ? "Thresholds unavailable" : "Seuils indisponibles"}</span>}
       {judgment && (
         <span role="status" style={{ fontSize: 11, color: judgmentColor(judgment) }}>
-          {judgmentLabel(judgment)}
+          {judgmentLabel(judgment, { locale: en ? "en" : "fr" })}
         </span>
       )}
     </div>

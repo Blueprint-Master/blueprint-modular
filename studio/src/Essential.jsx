@@ -1580,15 +1580,17 @@ export function Essential({ x, p, t }) {
       }
       case "sparkline":
         return wrap(bpm.sparkline({ values, width: 240, height: 56 }), true);
-      case "liveGauge":
+      case "liveGauge": {
+        const separator = t(",", ".");
         return wrap(
           <div className="gauge">
             {bpm.liveGauge({ value: v, min: 0, max: m })}
             <span>
-              {v} / {m}
+              {String(v).replace(".", separator)} / {String(m).replace(".", separator)}
             </span>
           </div>,
         );
+      }
       case "labelValue":
         return bpm.labelValue({ label, value: body, valueStyle: "bold" });
       case "table":

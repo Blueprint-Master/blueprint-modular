@@ -1,0 +1,68 @@
+name: Studio live gauge exports
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/studio-live-gauge.yml'
+      - 'components/bpm/LiveGauge.tsx'
+      - 'components/bpm/interpret.ts'
+      - 'tests/live-gauge-contract.cjs'
+      - 'scripts/verify-live-gauge-wheel.py'
+      - 'scripts/verify-progress-ring-wheel.py'
+      - 'scripts/build-studio.mjs'
+      - 'studio/src/Essential.jsx'
+      - 'studio/src/essentials.js'
+      - 'studio/src/pack.js'
+      - 'studio/scripts/assets.mjs'
+      - 'bpm/studio.py'
+
+permissions:
+  contents: read
+
+jobs:
+  installed-wheel:
+    name: Verify the Core gauge and the installed Studio exports
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.3.0
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Run the gauge contract against the reviewed Core source
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          mkdir -p "$RUNNER_TEMP/gauge-proofs"
+          node --test tests/live-gauge-contract.cjs | tee "$RUNNER_TEMP/gauge-proofs/core.tap"
+      - name: Build the Studio renderer and install the reproducible wheel
+        run: |
+          npm ci --prefix packages/core --ignore-scripts --no-audit --no-fund
+          npm run build --prefix packages/core
+          node studio/scripts/vendor-core.mjs
+          npm ci --prefix studio --ignore-scripts --no-audit --no-fund
+          (cd studio && node --input-type=module -e 'import {assets} from "./scripts/assets.mjs"; process.stdout.write(assets().js);') > "$RUNNER_TEMP/studio-product.js"
+          cp studio/package-lock.json "$RUNNER_TEMP/gauge-proofs/Studio-Lock-Utilise.json"
+          npm ci --prefix bpm/frontend --ignore-scripts --no-audit --no-fund
+          npm run build --prefix bpm/frontend
+          python scripts/package-python-wheel.py "$RUNNER_TEMP/gauge-wheel" --revision "$GITHUB_SHA" --check-reproducible
+          python -m pip install --no-deps "$RUNNER_TEMP"/gauge-wheel/*.whl
+          python -m pip install playwright==1.56.0
+      - name: Compare the two renderers in the four offline targets
+        run: |
+          export MODULAR_TEST_CHROMIUM="$(command -v google-chrome)"
+          cd "$RUNNER_TEMP"
+          python "$GITHUB_WORKSPACE/scripts/verify-live-gauge-wheel.py" gauge-proofs/exports gauge-proofs/screenshots
+          python "$GITHUB_WORKSPACE/scripts/verify-live-gauge-wheel.py" gauge-proofs/studio-exports gauge-proofs/studio-screenshots gauge-proofs/exports studio-product.js
+          cmp gauge-proofs/exports/report.json gauge-proofs/studio-exports/report.json
+          sha256sum studio-product.js gauge-proofs/exports/site/product.js > gauge-proofs/RENDERER-SHA256.txt
+          (cd gauge-wheel && sha256sum ./*.whl) > gauge-proofs/WHEEL-SHA256.txt
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: studio-live-gauge-${{ github.sha }}
+          path: ${{ runner.temp }}/gauge-proofs
+          if-no-files-found: error
