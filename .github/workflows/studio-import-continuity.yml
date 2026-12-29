@@ -44,6 +44,9 @@ jobs:
           git show "$BASE_SHA:studio/src/Workshop.jsx" > studio/src/Workshop.jsx
           npm run build --prefix studio
           mv studio/dist "$RUNNER_TEMP/recipe/reference/atelier"
+          for variant in reference candidate; do
+            cp studio/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2               "$RUNNER_TEMP/recipe/$variant/atelier/dm-sans.woff2"
+          done
       - name: Exercise all profiles and preserve both outcomes
         run: |
           export MODULAR_TEST_CHROMIUM="$(command -v google-chrome)"
