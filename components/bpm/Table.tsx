@@ -27,7 +27,7 @@ const STRINGS = {
  * @param {boolean} [props.striped=true] - Lignes alternées. Optionnel.
  * @param {boolean} [props.hover=true] - Surbrillance au survol. Optionnel.
  * @param {function} [props.onRowClick] - Callback au clic sur une ligne. Optionnel.
- * @param {string} [props.defaultSortColumn] - Clé de tri initiale, même hors des colonnes affichées.
+ * @param {string} [props.defaultSortColumn] - Colonne triée par défaut. Optionnel.
  * @param {"asc"|"desc"} [props.defaultSortDirection="asc"] - Direction de tri par défaut. Optionnel.
  * @param {string} [props.name] - Nom pour référence IA. Optionnel.
  * @param {string} [props.keyColumn] - Colonne d'ID unique. Optionnel.
