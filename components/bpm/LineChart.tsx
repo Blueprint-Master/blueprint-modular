@@ -85,9 +85,13 @@ export function LineChart(p: LineChartProps) {
       minY = Math.min(minY, ys[i]);
       maxY = Math.max(maxY, ys[i]);
     }
-    if (judgment && judgment.level.status !== "abstain" && context) {
-      minY = Math.min(minY, context.reference);
-      maxY = Math.max(maxY, context.reference);
+    const reference = judgment && judgment.level.status !== "abstain" ? context?.reference : undefined;
+    const order = xs.map((_, i) => i);
+    if (reference !== undefined) {
+      // Draw the same chronological trajectory that interpret uses for a verdict.
+      order.sort((a, b) => xs[a] - xs[b]);
+      minY = Math.min(minY, reference);
+      maxY = Math.max(maxY, reference);
     }
     const pad = 10;
     const w = width - pad * 2;
@@ -95,22 +99,24 @@ export function LineChart(p: LineChartProps) {
     const xScale = (v: number) => pad + unitPosition(v, minX, maxX) * w;
     const yScale = (v: number) => height - pad - unitPosition(v, minY, maxY) * h;
     return {
-      path: "M" + data.map((_, i) => xScale(xs[i]) + "," + yScale(ys[i])).join("L"),
-      refY: judgment && judgment.level.status !== "abstain" && context ? yScale(context.reference) : null,
+      path: "M" + order.map(i => xScale(xs[i]) + "," + yScale(ys[i])).join("L"),
+      refY: reference !== undefined ? yScale(reference) : null,
     };
   }, [data, width, height, judgment, context, xs, invalid]);
   if (invalid || (context && !data.length)) return <div role="status" data-judgment="abstain">{locale === "en" ? "Series unavailable" : "Série indisponible"}</div>;
   if (!data.length) return <div className={"bpm-line-chart w-full max-w-full " + className} style={{ aspectRatio: `${width}/${height}`, maxWidth: width, background: "var(--bpm-bg-secondary)", borderRadius: "var(--bpm-radius)" }} />;
   const stroke = judgment ? judgmentColor(judgment) : color;
+  const label = judgment ? judgmentLabel(judgment, { locale }) : undefined;
+  const abstained = judgment?.level.status === "abstain";
   return (
-    <div className="w-full max-w-full overflow-hidden" style={{ aspectRatio: `${width}/${height}` }}>
+    <div className="w-full max-w-full overflow-hidden" style={{ aspectRatio: abstained ? undefined : `${width}/${height}` }}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className={"bpm-line-chart " + className}
         style={{ width: "100%", height: "auto", overflow: "visible" }}
         preserveAspectRatio="xMidYMid meet"
         role={judgment ? "img" : undefined}
-        aria-label={judgment ? judgmentLabel(judgment, {locale}) : undefined}
+        aria-label={label}
         data-judgment={judgment ? judgment.level.status : undefined}
       >
         {geom.refY != null && (
@@ -127,6 +133,13 @@ export function LineChart(p: LineChartProps) {
         )}
         <path d={geom.path} fill="none" stroke={stroke} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
       </svg>
+      {abstained && (
+        <p aria-hidden="true" style={{
+          color: "var(--bpm-text-secondary, currentColor)", fontSize: "0.875rem", margin: "0.25rem 0 0",
+        }}>
+          {label}
+        </p>
+      )}
     </div>
   );
 }
