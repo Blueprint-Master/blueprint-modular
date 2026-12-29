@@ -78,7 +78,7 @@ export function LineChart(p: LineChartProps) {
     data.length + " valeurs, de " + source.minY.toLocaleString("fr-FR",{maximumSignificantDigits:17}) + " à " + source.maxY.toLocaleString("fr-FR",{maximumSignificantDigits:17})) : undefined;
   if (!geom) return <div className={"bpm-line-chart w-full max-w-full " + className} style={{ aspectRatio: `${width}/${height}`, maxWidth: width, background: "var(--bpm-bg-secondary)", borderRadius: "var(--bpm-radius)" }} />;
   const stroke = judgment ? judgmentColor(judgment) : color;
-  const label = judgment ? judgmentLabel(judgment, { locale }) : summary;
+  const label = judgment ? judgmentLabel(judgment, { locale, language: locale }) : summary;
   const abstained = judgment?.level.status === "abstain";
   return (
     <div className="w-full max-w-full overflow-hidden" style={{ aspectRatio: abstained || geom.count < data.length ? undefined : `${width}/${height}` }}>

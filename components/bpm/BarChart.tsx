@@ -93,7 +93,7 @@ export function BarChart(p: BarChartProps) {
         style={{ width: "100%", height: "auto" }}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={judgment ? judgmentLabel(judgment, {locale}) : summary}
+        aria-label={judgment ? judgmentLabel(judgment, { locale, language: locale }) : summary}
         data-judgment={judgment ? judgment.level.status : undefined}
       >
         {geom.bars.map((b, i) => (

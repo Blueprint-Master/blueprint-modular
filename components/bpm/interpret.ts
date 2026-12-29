@@ -231,7 +231,10 @@ export function trendArrow(j: Judgment): string {
 
 /** Libellé court du jugement, ex. "▲ +12 vs repère · tendance ↘ · anomalie". */
 export function judgmentLabel(j: Judgment, opts: { locale?: string; unit?: string; language?: "fr" | "en" } = {}): string {
-  if (j.level.status === "abstain") return opts.locale?.startsWith("en") ? "Comparison unavailable" : "Comparaison indisponible";
+  if (j.level.status === "abstain") {
+    const english = opts.language ? opts.language === "en" : opts.locale?.startsWith("en");
+    return english ? "Comparison unavailable" : "Comparaison indisponible";
+  }
   const arrow = j.level.status === "favorable" ? "▲" : j.level.status === "unfavorable" ? "▼" : "•";
   const gapAbs = Math.abs(j.level.gap);
   // Même écriture que la valeur affichée : séparateurs et virgule de la locale, deux

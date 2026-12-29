@@ -1660,14 +1660,18 @@ export function Essential({ x, p, t }) {
         return bpm.labelValue({ label, value: body, valueStyle: "bold" });
       case "table":
       case "comparison": {
-        const columns = r[0].map((s, i) => ({ key: columnKey(i), label: s }));
+        // These columns carry untyped text. Keep codes, years, percentages
+        // and decimal precision verbatim. Table sorts the underlying values.
+        const columns = r[0].map((s, i) => ({
+          key: columnKey(i), label: s, render: value => String(value),
+        }));
         const data = r
           .slice(1)
           .map((row) =>
             Object.fromEntries(
               row.map((s, i) => [
                 columnKey(i),
-                i > 0 && /^(-?[1-9]\d{0,12}|0)$/.test(s) ? Number(s) : s,
+                k === "comparison" && i > 0 && /^(-?[1-9]\d{0,12}|0)$/.test(s) ? Number(s) : s,
               ]),
             ),
           );

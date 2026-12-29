@@ -6,7 +6,6 @@ import {
   interpret,
   judgmentColor,
   judgmentLabel,
-  trendArrow,
   type InterpretContext,
   type TrajectoryPoint,
 } from "./interpret";
@@ -58,7 +57,8 @@ export function Rating(props: RatingProps) {
     history,
     context,
   } = props;
-  const en = useBpmLocale() === "en";
+  const locale = useBpmLocale();
+  const en = locale === "en";
   // Keep the number of interactive controls bounded. A rating scale is discrete.
   if (!Number.isSafeInteger(max) || max < 1 || max > 100 ||
       !Number.isFinite(value) || value < 0 || value > max) {
@@ -77,7 +77,7 @@ export function Rating(props: RatingProps) {
     ? historyJudgment?.current === value ? historyJudgment : interpret(value, context)
     : null;
   const filledColor = judgment ? judgmentColor(judgment) : "var(--bpm-accent)";
-  const judgmentText = judgment ? judgmentLabel(judgment, { locale: en ? "en" : "fr" }) : "";
+  const judgmentText = judgment ? judgmentLabel(judgment, { locale, language: locale }) : "";
 
   return (
     <div
@@ -135,9 +135,7 @@ export function Rating(props: RatingProps) {
           className="text-xs ml-1"
           style={{ color: filledColor }}
         >
-          {judgment.level.status === "abstain" ? judgmentText : <>{judgment.level.gap >= 0 ? "▲" : "▼"}{" "}
-          {Math.abs(judgment.level.gap).toFixed(1)} vs cible
-          {judgment.trend ? ` ${trendArrow(judgment)}` : ""}</>}
+          {judgmentText}
         </span>
       )}
     </div>
