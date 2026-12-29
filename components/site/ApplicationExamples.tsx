@@ -14,7 +14,7 @@ export function ApplicationExamples() {
   const { locale } = useI18n(), en = locale === "en";
   const [query, search] = useState("");
   const [id, pick] = useState("kizanami");
-  const [failed, setFailed] = useState("");
+  const [failedPreviews, setFailedPreviews] = useState(() => new Set<string>());
   const [practice, setPractice] = useState("");
   useEffect(() => {
     function restore() {
@@ -83,14 +83,17 @@ export function ApplicationExamples() {
               {active.id === "modular" ? (en ? "Open Studio" : "Ouvrir Studio") : (en ? "Visit the product site" : "Voir le site de l’application")}
             </a> : <p>{en ? "No public download listed." : "Aucun téléchargement public référencé."}</p>}
           </div>
-          {product.image && failed !== active.id && <figure className="msProductView">
+          {product.image && !failedPreviews.has(active.id) ? <figure className="msProductView">
             {/* Public presentation images only. No private original in the repository. */}
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={product.image} referrerPolicy="no-referrer" alt={(en ? "Preview of " : "Aperçu de ") + active.name}
-              onError={() => setFailed(active.id)} />
+              onError={() => setFailedPreviews(previous => new Set(previous).add(active.id))} />
             <figcaption>{active.name} · {previewLabel(product, en)} · {en ? "All rights reserved" : "Tous droits réservés"}</figcaption>
-          </figure>}
-          {!product.image && <p className="msKicker">{en ? "Verified screenshot not yet available." : "Aperçu de version vérifié non disponible."}</p>}
+          </figure> : <p className="msKicker">
+            {product.image
+              ? (en ? "Could not load the preview." : "Impossible de charger l’aperçu.")
+              : (en ? "Verified screenshot not yet available." : "Aperçu de version vérifié non disponible.")}
+          </p>}
         </section>
         <p className="msRights">{en ? rights.en : rights.fr}</p>
         <details onToggle={e => setPractice(e.currentTarget.open ? active.id : "")}>

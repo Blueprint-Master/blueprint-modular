@@ -22,7 +22,7 @@ export function specimen(name, en = false) {
 
 export function Gallery({ Frame, activate }) {
   const [id, pick] = useState(showcases[0].id);
-  const [failed, fail] = useState("");
+  const [failedPreviews, setFailedPreviews] = useState(() => new Set());
   const [preview, show] = useState(null);
   const s = showcases.find((t) => t.id === id);
   const product = applications[id];
@@ -52,14 +52,16 @@ export function Gallery({ Frame, activate }) {
         <a href={product.url || page} target="_blank" rel="noopener noreferrer">
           {product.url ? "Ouvrir le site du produit" : "Voir la fiche publique"}
         </a>
-        {product.image && failed !== id ? (
+        {product.image && !failedPreviews.has(id) ? (
           <figure style={{margin: "16px 0"}}>
             <img alt={"Aperçu de " + s.name} referrerPolicy="no-referrer"
               src={"https://blueprint-modular.com" + product.image} style={{display: "block", maxWidth: "100%", maxHeight: 240, margin: "0 auto"}}
-              onError={() => fail(id)} />
+              onError={() => setFailedPreviews(previous => new Set(previous).add(id))} />
             <figcaption><small>{previewLabel(product)}</small></figcaption>
           </figure>
-        ) : <p><small>Aperçu de version vérifié non disponible.</small></p>}
+        ) : <p><small>{product.image
+          ? "Impossible de charger l’aperçu."
+          : "Aperçu de version vérifié non disponible."}</small></p>}
         <p><small>{rights.fr}</small></p>
       </div>
       <div className="caseMenu" key={id}>

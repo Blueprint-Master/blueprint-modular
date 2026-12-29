@@ -2,6 +2,10 @@ import { bpm, type TableColumn } from '@blueprint-modular/core';
 const columns:TableColumn[]=[{key:'a',label:'Jour',render(value){return String(value)}}];
 bpm.table({columns,data:[{a:1}]});
 bpm.syncStatus({state:"failed"});
+bpm.skyMap({
+  raUnit: "hours",
+  points: [{ id: "sirius", label: "Sirius", ra: 6.7525, dec: -16.7161 }],
+});
 bpm.tabs({tabs:["Jour","Soir"]});
 bpm.spinner();
 bpm.page({children:"Demain"});

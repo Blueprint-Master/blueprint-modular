@@ -1,0 +1,11 @@
+{
+  "endpoint": "/fixture",
+  "rowColumn": "Entrée",
+  "valueColumn": "Valeur calculée",
+  "rows": [
+    {"label": "Valeur", "value": 30},
+    {"label": "Zéro", "value": 0},
+    {"label": "Indisponible", "value": null}
+  ],
+  "expected": {"Valeur": "30", "Zéro": "0", "Indisponible": "—"}
+}

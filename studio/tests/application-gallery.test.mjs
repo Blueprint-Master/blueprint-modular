@@ -35,7 +35,7 @@ test("Each public product has its own description and neutral exercise", () => {
     assert.notEqual(s.name, s.plan.title);
     for (const { name } of showcases) assert.ok(!JSON.stringify(s.plan).includes(name), name);
   }
-  assert.equal(Object.values(applications).filter(p => p.image).length, 28);
+  assert.equal(Object.values(applications).filter(p => p.image).length, 29);
   assert.equal(Object.values(applications).filter(p => p.icon).length, 34);
   assert.doesNotMatch(JSON.stringify(applications), /drive\.google|github\.com|chatgpt\.com|\.(apk|zip|aab)\b/i);
   assert.doesNotMatch(JSON.stringify(showcases.map(exercise)), /https?:|product-previews|data:image|\.apk\b|\.zip\b/i);
@@ -100,4 +100,51 @@ test("Studio shows an actual web build separately from the launcher", () => {
   assert.equal(20 + size + size % 2, bytes.length);
   assert.equal(bytes.readUInt16LE(26) & 0x3fff, 222);
   assert.equal(bytes.readUInt16LE(28) & 0x3fff, 480);
+});
+
+test("Ticadence labels the delivered embedded interface and signals the later trial", () => {
+  const product = applications.ticadence;
+  assert.equal(product.image, "/product-previews/ticadence-view.webp");
+  assert.equal(product.iconVersion, "1.0.0");
+  assert.equal(previewLabel(product), "HTML embarqué · hors ligne 1.0.0 · Version plus récente signalée");
+  assert.equal(previewLabel(product, true), "Embedded HTML · offline 1.0.0 · Newer build reported");
+  const bytes = readFileSync(new URL("../../public" + product.image, import.meta.url));
+  assert.equal(bytes.toString("ascii", 8, 16), "WEBPVP8 ");
+  assert.equal(bytes.readUInt32LE(4) + 8, bytes.length);
+  const size = bytes.readUInt32LE(16);
+  assert.equal(20 + size + (size % 2), bytes.length);
+  assert.equal(bytes.readUInt16LE(26) & 0x3fff, 222);
+  assert.equal(bytes.readUInt16LE(28) & 0x3fff, 480);
+});
+
+test("Mémomaki shows the current verified embedded HTML and launcher in both languages", () => {
+  const product = applications.memomaki;
+  assert.equal(product.iconVersion, "2.18.6");
+  assert.equal(product.iconKind, "launcher");
+  assert.equal(previewLabel(product), "HTML embarqué · hors ligne 2.18.6");
+  assert.equal(previewLabel(product, true), "Embedded HTML · offline 2.18.6");
+  for (const [file, width, height] of [[product.icon, 88, 88], [product.image, 222, 480]]) {
+    const bytes = readFileSync(new URL("../../public" + file, import.meta.url));
+    assert.equal(bytes.toString("ascii", 8, 16), "WEBPVP8 ");
+    const size = bytes.readUInt32LE(16);
+    assert.equal(20 + size + size % 2, bytes.length);
+    assert.equal(bytes.readUInt16LE(26) & 0x3fff, width);
+    assert.equal(bytes.readUInt16LE(28) & 0x3fff, height);
+  }
+});
+
+test("Mojinobi identifies the archived Android build and launcher in both languages", () => {
+  const product = applications.mojinobi;
+  assert.equal(product.iconVersion, "2.17.1");
+  assert.equal(product.iconKind, "launcher");
+  assert.equal(previewLabel(product), "HTML embarqué · hors ligne 2.17.1");
+  assert.equal(previewLabel(product, true), "Embedded HTML · offline 2.17.1");
+  for (const [file, width, height] of [[product.icon, 88, 88], [product.image, 222, 480]]) {
+    const bytes = readFileSync(new URL("../../public" + file, import.meta.url));
+    assert.equal(bytes.toString("ascii", 8, 16), "WEBPVP8 ");
+    const size = bytes.readUInt32LE(16);
+    assert.equal(20 + size + size % 2, bytes.length);
+    assert.equal(bytes.readUInt16LE(26) & 0x3fff, width);
+    assert.equal(bytes.readUInt16LE(28) & 0x3fff, height);
+  }
 });
