@@ -1,6 +1,6 @@
 """Install the Studio app and desktop calendar ZIPs in Chrome and relaunch offline."""
 
-from contextlib import contextmanager
+from contextlib import ExitStack, contextmanager
 from datetime import datetime, timezone
 from functools import partial
 from hashlib import file_digest
@@ -68,6 +68,7 @@ def install(context, scope):
     pilot = context.new_cdp_session(page)
     source = pilot.send("Target.getTargetInfo")["targetInfo"]["targetId"]
     window = pilot.send("Browser.getWindowForTarget", {"targetId": source})["windowId"]
+    assert pilot.send("Page.getAppId")["appId"] == scope
     pilot.send("PWA.install", {"manifestId": scope, "installUrlOrBundleUrl": scope})
     state = pilot.send("PWA.getOsAppState", {"manifestId": scope})
     assert "fileHandlers" in state, state
@@ -104,6 +105,24 @@ def select_calendar(page):
     page.keyboard.press("Escape")
     expect(calendar).to_have_count(0)
     return expected
+
+
+def check_shared_origin_identity(context, products, targets):
+    """Observe the identity overlap without installing either subpath."""
+    identities = {}
+    with local_server(products) as origin:
+        for target in targets:
+            scope = f"{origin}{target}/"
+            page = context.new_page()
+            try:
+                page.goto(scope)
+                session = context.new_cdp_session(page)
+                identity = session.send("Page.getAppId")
+                identities[target] = {"start": scope, "id": identity["appId"]}
+            finally:
+                page.close()
+        assert {entry["id"] for entry in identities.values()} == {origin}, identities
+    return identities
 
 
 def launch_offline(context, launcher, scope, source, pilot_window, screenshot):
@@ -151,10 +170,11 @@ def main(output):
         context = chrome_profile(runtime, directory)
         try:
             launcher = context.new_cdp_session(context.pages[0])
+            shared_origin = check_shared_origin_identity(context, products, targets)
             installations = {}
-            with local_server(products) as origin:
+            with ExitStack() as servers:
                 for target in targets:
-                    scope = f"{origin}{target}/"
+                    scope = servers.enter_context(local_server(products / target))
                     pilot, source, window = install(context, scope)
                     pilot.close()
                     installations[target] = (scope, source, window)
@@ -176,6 +196,7 @@ def main(output):
 
     (output / "Recette-PWA-Installee.json").write_text(json.dumps({
         "revision": os.getenv("GITHUB_SHA"), "browser": version, "targets": results,
+        "sharedOriginIdentityOverlap": shared_origin,
     }, ensure_ascii=False, indent=2) + "\n")
 
 
