@@ -61,7 +61,7 @@ export function produce(p, format, assets) {
     assets.css +
     (ext
       ? "\nbody{width:370px;max-width:100%}html[data-bpm-native-extension]{width:370px}" +
-        "html[data-bpm-native-extension] body{max-width:none}"
+        "@media(min-width:320px){html[data-bpm-native-extension]{max-width:100%}}"
       : "");
   const markup =
     '<!doctype html><html lang="' +
@@ -116,7 +116,8 @@ export function produce(p, format, assets) {
   };
   if (ext) {
     // The native Chrome action window derives its initial size from content.
-    // Avoid a viewport-relative cap during that negotiation. Extracted previews keep it.
+    // Provide an intrinsic size while Chrome negotiates the popup, then
+    // respect the client area, which excludes any vertical scrollbar.
     files["extension-frame.js"] =
       'if(location.protocol==="chrome-extension:")document.documentElement.setAttribute("data-bpm-native-extension","");';
     files["manifest.json"] = json({

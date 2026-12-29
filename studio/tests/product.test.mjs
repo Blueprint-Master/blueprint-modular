@@ -69,7 +69,9 @@ for (const target of Object.keys(targets))
         assert.equal(Boolean(files["extension-frame.js"]), target === "extension");
         if (target === "extension") {
           assert.match(strFromU8(files["index.html"]), /src="\.\/extension-frame\.js"/);
-          assert.match(strFromU8(files["product.css"]), /html\[data-bpm-native-extension\] body\{max-width:none\}/);
+          const css = strFromU8(files["product.css"]);
+          assert.ok(css.includes("body{width:370px;max-width:100%}"));
+          assert.ok(css.includes("@media(min-width:320px){html[data-bpm-native-extension]{max-width:100%}}"));
           assert.match(strFromU8(files["extension-frame.js"]), /location\.protocol==="chrome-extension:"/);
           const m = JSON.parse(strFromU8(files["manifest.json"]));
           assert.equal(m.manifest_version, 3);
