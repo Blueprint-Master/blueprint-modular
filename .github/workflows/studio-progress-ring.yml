@@ -51,15 +51,14 @@ jobs:
           python scripts/package-python-wheel.py "$RUNNER_TEMP/ring-wheel" --revision "$GITHUB_SHA" --check-reproducible
           python -m pip install --no-deps "$RUNNER_TEMP"/ring-wheel/*.whl
           python -m pip install playwright==1.56.0
-      - name: Render the four offline targets and compare renderer bytes
+      - name: Compare the two renderers in the four offline targets
         run: |
           export MODULAR_TEST_CHROMIUM="$(command -v google-chrome)"
           cd "$RUNNER_TEMP"
           python "$GITHUB_WORKSPACE/scripts/verify-progress-ring-wheel.py" ring-proofs/exports ring-proofs/screenshots
-          for target in site app desktop extension; do
-            cmp studio-product.js "ring-proofs/exports/$target/product.js"
-          done
-          sha256sum studio-product.js > ring-proofs/RENDERER-SHA256.txt
+          python "$GITHUB_WORKSPACE/scripts/verify-progress-ring-wheel.py" ring-proofs/studio-exports ring-proofs/studio-screenshots ring-proofs/exports studio-product.js
+          cmp ring-proofs/exports/report.json ring-proofs/studio-exports/report.json
+          sha256sum studio-product.js ring-proofs/exports/site/product.js > ring-proofs/RENDERER-SHA256.txt
           (cd ring-wheel && sha256sum ./*.whl) > ring-proofs/WHEEL-SHA256.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         with:

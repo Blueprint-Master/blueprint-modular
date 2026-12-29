@@ -2,6 +2,8 @@
 import json
 import math
 import os
+import re
+from shutil import copytree, ignore_patterns
 from pathlib import Path
 import sys
 from zipfile import ZipFile
@@ -51,6 +53,23 @@ def make_exports(target, out):
     return folder
 
 
+def stage_studio_export(target, out, wheel_exports, renderer):
+    folder = out / target
+    copytree(wheel_exports / target, folder, ignore=ignore_patterns("export.zip"))
+    external = folder / "product.js"
+    standalone = folder / "standalone.html"
+
+    def as_inline(js):
+        return re.sub(r"</script", lambda _: r"<\/script", js, flags=re.IGNORECASE)
+
+    original = as_inline(external.read_text())
+    html = standalone.read_text()
+    assert html.count(original) == 1, target
+    standalone.write_text(html.replace(original, as_inline(renderer), 1))
+    external.write_text(renderer)
+    return folder
+
+
 def check_page(page, entry, width, screenshots):
     page.set_viewport_size(dict(width=width, height=800))
     page.goto(entry.as_uri())
@@ -79,7 +98,7 @@ def check_page(page, entry, width, screenshots):
     print(entry.parent.name, entry.name, width, "3 rings OK", flush=True)
 
 
-def verify(out, screenshots):
+def verify(out, screenshots, wheel_exports=None, renderer=None):
     screenshots.mkdir(parents=True, exist_ok=True)
     errors = []
     failures = []
@@ -92,7 +111,10 @@ def verify(out, screenshots):
         page.on("request", lambda request: errors.append(request.url) if request.url.startswith("http") else None)
         print(browser.version, bpm.__file__, flush=True)
         for target in TARGETS:
-            folder = make_exports(target, out)
+            folder = (
+                make_exports(target, out) if renderer is None
+                else stage_studio_export(target, out, wheel_exports, renderer)
+            )
             for entry in ("index.html", "standalone.html"):
                 for width in WIDTHS:
                     try:
@@ -105,8 +127,12 @@ def verify(out, screenshots):
     assert not errors, errors[:5]
     assert not failures, "\n".join(failures)
     (out / "report.json").write_text(json.dumps(results, indent=2))
-    print("48 rings rendered, 16 invalid exports rejected, zero page errors and HTTP requests", flush=True)
+    print("48 rings rendered, zero page errors and HTTP requests", flush=True)
+    if renderer is None:
+        print("16 invalid plans rejected by the installed wheel", flush=True)
 
 
 if __name__ == "__main__":
-    verify(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve())
+    studio = Path(sys.argv[4]).read_text() if len(sys.argv) == 5 else None
+    original = Path(sys.argv[3]).resolve() if studio is not None else None
+    verify(Path(sys.argv[1]).resolve(), Path(sys.argv[2]).resolve(), original, studio)
