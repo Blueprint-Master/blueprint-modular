@@ -1527,3 +1527,6 @@ fieldset button {
   color: var(--accent);
   text-underline-offset: .18em;
 }
+
+.blockFailure {padding:1rem;border:1px solid currentColor;border-radius:var(--bpm-radius);overflow-wrap:anywhere}
+.blockFailure button {font:inherit;min-height:44px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;padding:8px 12px;margin:6px 6px 0 0}

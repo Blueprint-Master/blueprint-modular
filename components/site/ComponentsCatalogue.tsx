@@ -241,34 +241,23 @@ const CATALOGUE_LABELS = {
   },
 } as const;
 
+const normalizeSearch = (s:string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .toLowerCase().replace(/[-_]+/g," ");
+const categories = groupByCategory(registry.components);
+const searchable = new Map(registry.components.map(item=>[item.slug,normalizeSearch(
+  item.name + " " + item.name.replace(/([a-z])([A-Z])/g,"$1 $2") + " " + item.description + " " + item.category
+)]));
 export function ComponentsCatalogue() {
   const { dict, locale } = useI18n();
   const L = CATALOGUE_LABELS[locale];
   const [searchQuery, setSearchQuery] = useState("");
-  const categories = groupByCategory(registry.components);
-
-  const keywords = useMemo(
-    () =>
-      searchQuery
-        .trim()
-        .toLowerCase()
-        .split(/\s+/)
-        .filter(Boolean),
-    [searchQuery]
-  );
-
+  const [family, chooseFamily] = useState("");
   const filteredCategories = useMemo(() => {
-    if (keywords.length === 0) return categories;
-    return categories
-      .map((cat) => ({
-        name: cat.name,
-        items: cat.items.filter((item) => {
-          const text = `${item.name} ${item.description} ${cat.name}`.toLowerCase();
-          return keywords.every((kw) => text.includes(kw));
-        }),
-      }))
-      .filter((cat) => cat.items.length > 0);
-  }, [categories, keywords]);
+    const terms = normalizeSearch(searchQuery.trim()).split(/\s+/);
+    return categories.filter(cat=>!family || cat.name===family).map(cat=>({
+      name:cat.name, items:cat.items.filter(item=>terms.every(t=>searchable.get(item.slug)?.includes(t)))
+    })).filter(cat=>cat.items.length);
+  },[searchQuery,family]);
 
   return (
     <div className="plano-catalogue">
@@ -290,9 +279,17 @@ export function ComponentsCatalogue() {
             {L.playground}
           </Link>
         </div>
+        <div className="btFilters">
+          <select aria-label={locale==="en"?"Category":"Famille"} value={family} onChange={e=>chooseFamily(e.target.value)}>
+            <option value="">{locale==="en"?"All categories":"Toutes les familles"}</option>
+            {categories.map(cat=><option key={cat.name} value={cat.name}>{cat.name} · {cat.items.length}</option>)}
+          </select>
+          {(family||searchQuery) && <button type="button" onClick={()=>{chooseFamily("");setSearchQuery("")}}>
+            {locale==="en"?"Clear filters":"Effacer les filtres"}</button>}
         <p className="plano-catalogue-count" aria-live="polite">
           {L.count(filteredCategories.reduce((n, c) => n + c.items.length, 0))}
         </p>
+        </div>
       </header>
 
       {filteredCategories.map((cat) => (

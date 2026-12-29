@@ -1,3 +1,4 @@
+import { trial } from "./trial.js";
 import { Gallery, specimen } from "./Gallery.jsx";
 import React, { useState, useEffect, useRef, useLayoutEffect } from "react";
 import { createPortal } from "react-dom";
@@ -259,25 +260,32 @@ function Library({ add, target, all, clone, insert, activate }) {
     [group, filter] = useState(() =>
       new URLSearchParams(location.search).get("examples") === "1" ? 9 : -1,
     ),
-    [api, load] = useState([]);
+    [api, load] = useState([]),
+    [unavailable, setUnavailable] = useState(false),
+    [retry, again] = useState(0),
+    [focusName, inspect] = useState("");
+  const focused = React.useMemo(() => focusName ? trial("trial:" + target + ":light:" + focusName) : null,
+    [focusName, target]);
   const results = useRef();
   useLayoutEffect(() => {
     if (results.current) results.current.scrollTop = 0;
   }, [q, group]);
   useEffect(() => {
-    if (group === 5) import("./reference.js").then((m) => load(m.default));
-  }, [group]);
-  const matches = (s) =>
-    s
-      .toLowerCase()
-      .normalize("NFD")
-      .replace(/[\u0300-\u036f]/g, "")
-      .includes(
-        q
-          .toLowerCase()
-          .normalize("NFD")
-          .replace(/[\u0300-\u036f]/g, ""),
-      );
+    if (group !== 5 || api.length) return;
+    let active = true;
+    setUnavailable(false);
+    import("./reference.js").then(m => {
+      if (active) load(m.default);
+    }).catch(() => { if (active) setUnavailable(true); });
+    return () => { active = false; };
+  }, [group, retry, api.length]);
+  const normalized = value => value.toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").trim();
+  const terms = normalized(q).split(/\s+/);
+  const matches = text => {
+    const haystack = normalized(text);
+    return terms.every(term => haystack.includes(term));
+  };
   const hits = Object.entries(kit).filter(
     ([k, [name, g]]) =>
       (group === -1 || group === g) &&
@@ -296,7 +304,7 @@ function Library({ add, target, all, clone, insert, activate }) {
               placeholder="Chercher un bloc ou décrire un besoin"
               aria-label="Rechercher un composant"
               value={q}
-              onChange={(e) => set(e.target.value)}
+              onChange={(e) => { inspect(""); set(e.target.value); }}
             />
           </div>
         )}
@@ -314,7 +322,7 @@ function Library({ add, target, all, clone, insert, activate }) {
               key={l}
               className={group === i - 1 ? "active" : ""}
               aria-pressed={group === i - 1}
-              onClick={() => filter(i - 1)}
+              onClick={() => { inspect(""); filter(i - 1); }}
             >
               {l}
             </button>
@@ -358,15 +366,26 @@ function Library({ add, target, all, clone, insert, activate }) {
           ))}
         {group === 5 ? (
           <>
-            <p>
-              {refs.length} fiches publiques · Core 0.4.3. Les blocs intégrés
-              peuvent être ajoutés au projet.
-            </p>
+            {unavailable ? <p role="alert">La bibliothèque ne répond pas.
+              <button onClick={() => again(n => n + 1)}>Réessayer</button></p>
+              : <p role="status">{api.length ? refs.length + " fiches publiques · Essayez un bloc avant de l’ajouter." : "Chargement des fiches…"}</p>}
             {refs.map(([name, desc, guide, props, example, status]) => {
               const type = Object.keys(core).find((k) => core[k] === name);
               return (
-                <details key={name}>
+                <details key={name} onToggle={e => {
+                  if (!e.currentTarget.open && focusName === name) inspect("");
+                }}>
                   <summary>bpm.{name}</summary>
+                  {type && <div className="tryActions">
+                    <button className="border" aria-expanded={focusName === name}
+                      onClick={()=>inspect(focusName === name ? "" : name)}>
+                      <Eye/>{focusName === name ? "Fermer l’essai" : "Essayer"}
+                    </button>
+                    <button className="primary" onClick={()=>add(type)}><Plus/>Ajouter au projet</button>
+                  </div>}
+                  {focused && focusName === name && <div className="tryStage">
+                    <Frame key={name} p={focused} mode={device(focused)} full />
+                  </div>}
                   <p>{desc}</p>
                   {status === "needs-curation" && (
                     <p>
@@ -376,11 +395,7 @@ function Library({ add, target, all, clone, insert, activate }) {
                   <p>{guide}</p>
                   <pre>{example}</pre>
                   <pre>{props}</pre>
-                  {type && (
-                    <button className="primary" onClick={() => add(type)}>
-                      Ajouter au projet
-                    </button>
-                  )}
+
                 </details>
               );
             })}
@@ -406,7 +421,8 @@ function Library({ add, target, all, clone, insert, activate }) {
         {group < 7 &&
           group !== -1 &&
           group !== 6 &&
-          !(group === 5 ? refs : hits).length && <p>Aucun résultat.</p>}
+          (group !== 5 || api.length > 0) && !(group === 5 ? refs : hits).length &&
+          <p role="status">Aucun résultat. <button onClick={() => {set(""); filter(-1);}}>Tout afficher</button></p>}
       </div>
     </>
   );
@@ -438,20 +454,20 @@ const forms = {
   dial: "Fuseau IANA, par exemple Europe/Paris.",
 };
 export function Showcase({ name, en }) {
-  const [project] = useState(() => specimen(name, en));
+  const [project] = useState(() => name?.startsWith("trial:") ? trial(name, en) : specimen(name, en));
   return project ? (
     <div className="atelier showcase">
       <Frame p={project} mode="auto" full />
     </div>
   ) : (
-    <p>Modèle inconnu</p>
+    <p role="status">{en ? "Unknown example" : "Modèle inconnu"}</p>
   );
 }
 export default function Workshop() {
   const [model] = useState(() => {
     const params = new URLSearchParams(location.search);
     const name = params.get("model");
-    return specimen(name, params.get("lang") === "en");
+    return (name?.startsWith("trial:") ? trial : specimen)(name, params.get("lang") === "en");
   });
   const [restored] = useState(restore);
   const [all, setAll] = useState(restored.projects),

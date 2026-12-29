@@ -107,6 +107,8 @@ def main(application, model_url):
         if os.environ.get("MODULAR_TEST_CHROMIUM"):
             from module_catalogue_browser import verify
             verify(origin)
+            from component_trial_browser import check_trial
+            check_trial(origin)
     with server():
         verify_after_restart(read, analyses)
         assert json.loads(read("/api/calendar/" + event_id))["title"] == record

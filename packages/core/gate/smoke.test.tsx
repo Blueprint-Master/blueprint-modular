@@ -2,6 +2,7 @@
  * Smoke render gate — mounts every bpm.* export with minimal props.
  * Any thrown exception = FAIL (names the offending component).
  */
+import { createElement, StrictMode } from "react";
 import { render, cleanup } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { bpm } from "../src/bpm";
@@ -28,13 +29,16 @@ describe("bpm smoke render", () => {
     it(`bpm.${key} renders without throw`, () => {
       const fn = bpm[key] as (props: Record<string, unknown>) => React.ReactElement;
       const props = (FIXTURES[key] ?? {}) as Record<string, unknown>;
-      const element = fn(props);
-      const { container } = render(element);
-      for (const shape of container.querySelectorAll("svg *")) {
+      const mount = () => createElement(StrictMode, null, fn({ ...props }));
+      const { container, rerender, unmount } = render(mount());
+      rerender(mount());
+      for (const shape of container.querySelectorAll("svg, svg *")) {
         for (const attribute of Array.from(shape.attributes)) {
           expect(attribute.value).not.toMatch(/NaN|Infinity/);
         }
       }
+      unmount();
+      expect(container.childElementCount).toBe(0);
     });
   }
 });

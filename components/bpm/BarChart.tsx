@@ -1,5 +1,7 @@
 "use client";
 
+import { useBpmLocale } from "./i18n";
+import { plotInput, unitPosition, representatives } from "./plot-scale";
 import React, { useMemo } from "react";
 import {
   interpret,
@@ -47,47 +49,49 @@ export interface BarChartProps {
  */
 export function BarChart(p: BarChartProps) {
   const { data, width = 400, height = 200, color = "var(--bpm-accent)", className = "", context } = p;
+  const locale = useBpmLocale();
+  const source = useMemo(() => plotInput(data), [data]);
+  const invalid = !source || !Number.isFinite(width) || !Number.isFinite(height) ||
+    width <= 0 || height <= 0;
   const judgment = useMemo(() => {
-    if (!context || !data.length) return null;
-    const traj = data.map((d, i) => ({
-      t: typeof d.x === "number" ? d.x : i,
-      v: d.y,
-    }));
-    return interpret(traj, context);
-  }, [data, context]);
+    if (!context || !source || !data.length) return null;
+    return interpret(data.map((d,i)=>({ t: typeof d.x === "number" ? d.x : i, v:d.y })), context);
+  }, [data, source, context]);
   const geom = useMemo(() => {
-    if (!data.length) return { bars: [], refY: null as number | null };
-    const ys = data.map((d) => d.y);
-    const reference = judgment && judgment.level.status !== "abstain" && context ? context.reference : 0;
-    const maxY = Math.max(0, reference, ...ys);
-    const minY = Math.min(0, reference, ...ys);
-    const pad = 20;
-    const barW = Math.max(2, (width - pad * 2) / data.length - 4);
-    const h = height - pad * 2;
-    const y = (value: number) => height - pad - ((value - minY) / (maxY - minY || 1)) * h;
-    return {
-      bars: data.map((d, i) => ({
-        x: pad + i * ((width - pad * 2) / data.length) + 2,
-        w: barW,
-        h: Math.abs(y(d.y) - y(0)),
-        y: Math.min(y(d.y), y(0)),
-        fill: context ? judgmentColor(interpret(d.y, context)) : color,
-      })),
-      refY: judgment && judgment.level.status !== "abstain" && context ? y(context.reference) : null,
-    };
-  }, [data, width, height, judgment, context, color]);
-  if (!data.length) {
+    if (invalid || !source || !data.length) return null;
+
+    const reference = judgment && judgment.level.status !== "abstain" ? context?.reference : undefined;
+    const minY = Math.min(source.minY, reference ?? Infinity, 0);
+    const maxY = Math.max(source.maxY, reference ?? -Infinity, 0);
+    const pad = Math.min(20,width/4,height/4);
+    const w=width-2*pad, h=height-2*pad;
+    const y = (v:number) => height - pad - unitPosition(v,minY,maxY)*h;
+    const refY = reference === undefined ? null : y(reference);
+    const indices = representatives(data,w);
+    const slot = w / data.length;
+    const thickness = Math.max(slot - 4, slot * .6);
+    return { pad, refY, count:indices.length, bars:indices.map(i => ({
+      x: pad + i * slot + (slot-thickness)/2, w:thickness,
+      h:Math.abs(y(data[i].y)-y(0)), y:Math.min(y(data[i].y),y(0)),
+      fill:context ? judgmentColor(interpret(data[i].y,context)) : color,
+    })) };
+  }, [data, width, height, judgment, context, color, source, invalid]);
+  if (invalid || (context && !data.length)) return <div role="status" data-judgment="abstain">{locale === "en" ? "Series unavailable" : "Série indisponible"}</div>;
+  const summary = source ? (locale === "en" ?
+    data.length + " values, range " + source.minY + " to " + source.maxY :
+    data.length + " valeurs, de " + source.minY.toLocaleString("fr-FR",{maximumSignificantDigits:17}) + " à " + source.maxY.toLocaleString("fr-FR",{maximumSignificantDigits:17})) : undefined;
+  if (!geom) {
     return <div className={"bpm-bar-chart w-full max-w-full " + className} style={{ aspectRatio: `${width}/${height}`, maxWidth: width, background: "var(--bpm-bg-secondary)", borderRadius: "var(--bpm-radius)" }} />;
   }
   return (
-    <div className="w-full max-w-full overflow-hidden" style={{ aspectRatio: `${width}/${height}` }}>
+    <div className="w-full max-w-full overflow-hidden" style={{ aspectRatio: geom.count < data.length ? undefined : `${width}/${height}` }}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className={"bpm-bar-chart " + className}
         style={{ width: "100%", height: "auto" }}
         preserveAspectRatio="xMidYMid meet"
-        role={judgment ? "img" : undefined}
-        aria-label={judgment ? judgmentLabel(judgment) : undefined}
+        role="img"
+        aria-label={judgment ? judgmentLabel(judgment, {locale}) : summary}
         data-judgment={judgment ? judgment.level.status : undefined}
       >
         {geom.bars.map((b, i) => (
@@ -95,9 +99,9 @@ export function BarChart(p: BarChartProps) {
         ))}
         {geom.refY != null && (
           <line
-            x1={20}
+            x1={geom.pad}
             y1={geom.refY}
-            x2={width - 20}
+            x2={width - geom.pad}
             y2={geom.refY}
             stroke="var(--bpm-text-secondary)"
             strokeWidth={1}
@@ -106,6 +110,9 @@ export function BarChart(p: BarChartProps) {
           />
         )}
       </svg>
+      {geom.count < data.length && <small>{locale === "en" ?
+        geom.count + " of " + data.length + " points shown" :
+        geom.count + " points affichés sur " + data.length}</small>}
     </div>
   );
 }
