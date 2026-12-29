@@ -96,6 +96,7 @@ function parseLlmsTxt(text) {
 
 function main() {
   const catalogue = JSON.parse(fs.readFileSync(COMPONENTS_JSON, "utf-8")).components;
+  const names = new Set(catalogue.map((component) => component.name));
   const detail = parseLlmsTxt(fs.readFileSync(LLMS_TXT, "utf-8"));
   const semantics = JSON.parse(fs.readFileSync(SEMANTICS_JSON, "utf-8")).components;
 
@@ -106,6 +107,9 @@ function main() {
   const components = catalogue.map((c) => {
     const d = detail[c.name.toLowerCase()] ?? {};
     const sem = semantics[c.slug];
+    // Only expose documentation references with an endpoint in this catalogue.
+    const associated = d.associated?.filter((name) => names.has(name));
+    const parent = d.parent?.filter((name) => names.has(name));
     if (d.props) withProps++;
     if (d.example) withExample++;
     if (sem) withSemantics++;
@@ -150,7 +154,7 @@ function main() {
       c.category,
       d.fullDescription,
       d.props,
-      ...(d.associated ?? []),
+      ...(associated ?? []),
       semanticHaystack(sem),
     ]
       .filter(Boolean)
@@ -166,8 +170,8 @@ function main() {
       fullDescription: d.fullDescription,
       props: d.props,
       example: d.example,
-      associated: d.associated,
-      parent: d.parent,
+      associated,
+      parent,
       semantics: sem,
       _haystack: haystack,
     };

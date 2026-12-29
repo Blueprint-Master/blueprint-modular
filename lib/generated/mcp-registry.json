@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-20T12:52:30.055Z",
+  "generatedAt": "2026-12-29T07:42:24.485Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -454,13 +454,9 @@
       "props": "  src?: string | null  — URL de l'image de l'avatar.\n  alt?: string  — Texte alternatif (accessibilité).\n  initials?: string  — Initiales affichées si pas d'image. Ex. \"JD\".\n  size?: AvatarSize  — Taille de l'avatar. Valeurs : 'small' | 'medium' | 'large'. Default: 'medium'.\n  className?: string\n  variant?: \"default\" | \"sidebar\"  — Affiche l'avatar dans un bloc type sidebar : avatar + name + subtitle, optionnellement bouton déconnexion. Valeurs : 'default' | 'sidebar'. Default: 'default'.\n  name?: string  — Nom affiché à côté de l'avatar (variant sidebar).\n  subtitle?: string  — Sous-titre (ex. email) sous le nom (variant sidebar).\n  onLogout?: () => void  — Callback déconnexion (variant sidebar) ; si fourni, affiche un bouton.\n  logoutLabel?: string  — Libellé du bouton déconnexion (variant sidebar). Default: 'Se déconnecter'.\n  editable?: boolean  — Active le mode édition : overlay crayon au survol, file picker au clic.\n  onImageChange?: (file: File) => void  — Callback appelé avec le File sélectionné.",
       "example": "bpm.avatar({ src: \"/photo.jpg\", size: \"medium\", name: \"Jean Dupont\", variant: \"sidebar\" })",
       "associated": [
-        "bpm.userMenu",
         "bpm.badge"
       ],
-      "parent": [
-        "bpm.sidebar",
-        "bpm.navbar"
-      ],
+      "parent": [],
       "semantics": {
         "semanticRole": "affichage",
         "frame": "entity",
@@ -479,7 +475,7 @@
         "status": "needs-curation",
         "curationQuestion": "Ω n'a pas de frame « acteur » : avatar (et orgChart) sont rattachés à entity par défaut. Faut-il introduire un frame acteur/identité dans le seed Ω, ou les rattacher à permission (Role) ?"
       },
-      "_haystack": "bpm.avatar avatar Avatar utilisateur. Affichage de données Avatar utilisateur avec image ou initiales, mode sidebar optionnel (nom + sous-titre + déconnexion).   src?: string | null  — URL de l'image de l'avatar.\n  alt?: string  — Texte alternatif (accessibilité).\n  initials?: string  — Initiales affichées si pas d'image. Ex. \"JD\".\n  size?: AvatarSize  — Taille de l'avatar. Valeurs : 'small' | 'medium' | 'large'. Default: 'medium'.\n  className?: string\n  variant?: \"default\" | \"sidebar\"  — Affiche l'avatar dans un bloc type sidebar : avatar + name + subtitle, optionnellement bouton déconnexion. Valeurs : 'default' | 'sidebar'. Default: 'default'.\n  name?: string  — Nom affiché à côté de l'avatar (variant sidebar).\n  subtitle?: string  — Sous-titre (ex. email) sous le nom (variant sidebar).\n  onLogout?: () => void  — Callback déconnexion (variant sidebar) ; si fourni, affiche un bouton.\n  logoutLabel?: string  — Libellé du bouton déconnexion (variant sidebar). Default: 'Se déconnecter'.\n  editable?: boolean  — Active le mode édition : overlay crayon au survol, file picker au clic.\n  onImageChange?: (file: File) => void  — Callback appelé avec le File sélectionné. bpm.userMenu bpm.badge affichage entity Représenter un acteur (utilisateur, contact) de façon compacte : initiales ou photo. bpm.activityFeed bpm.commentThread bpm.table Illustration générique (bpm.image) ou statut d'un acteur (bpm.badge). Fournir initials pour le repli si la photo manque et alt pour l’image. Une identité affichée ne suffit pas à vérifier un droit."
+      "_haystack": "bpm.avatar avatar Avatar utilisateur. Affichage de données Avatar utilisateur avec image ou initiales, mode sidebar optionnel (nom + sous-titre + déconnexion).   src?: string | null  — URL de l'image de l'avatar.\n  alt?: string  — Texte alternatif (accessibilité).\n  initials?: string  — Initiales affichées si pas d'image. Ex. \"JD\".\n  size?: AvatarSize  — Taille de l'avatar. Valeurs : 'small' | 'medium' | 'large'. Default: 'medium'.\n  className?: string\n  variant?: \"default\" | \"sidebar\"  — Affiche l'avatar dans un bloc type sidebar : avatar + name + subtitle, optionnellement bouton déconnexion. Valeurs : 'default' | 'sidebar'. Default: 'default'.\n  name?: string  — Nom affiché à côté de l'avatar (variant sidebar).\n  subtitle?: string  — Sous-titre (ex. email) sous le nom (variant sidebar).\n  onLogout?: () => void  — Callback déconnexion (variant sidebar) ; si fourni, affiche un bouton.\n  logoutLabel?: string  — Libellé du bouton déconnexion (variant sidebar). Default: 'Se déconnecter'.\n  editable?: boolean  — Active le mode édition : overlay crayon au survol, file picker au clic.\n  onImageChange?: (file: File) => void  — Callback appelé avec le File sélectionné. bpm.badge affichage entity Représenter un acteur (utilisateur, contact) de façon compacte : initiales ou photo. bpm.activityFeed bpm.commentThread bpm.table Illustration générique (bpm.image) ou statut d'un acteur (bpm.badge). Fournir initials pour le repli si la photo manque et alt pour l’image. Une identité affichée ne suffit pas à vérifier un droit."
     },
     {
       "slug": "panel",
@@ -731,8 +727,7 @@
       "example": "bpm.column({ columns: 3, gap: \"1rem\", children: [<Card />, <Card />, <Card />] })",
       "associated": [
         "bpm.grid",
-        "bpm.container",
-        "bpm.row"
+        "bpm.container"
       ],
       "parent": [
         "bpm.page",
@@ -754,7 +749,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.column column Diviser la page en 1, 2, 3 ou plus colonnes. Mise en page Conteneur en grille pour organiser le contenu en colonnes avec espacement configurable.   columns?: number  — Nombre de colonnes (1, 2, 3, 4, etc.).\n  gap?: number | string  — Espacement entre les colonnes (CSS, ex. \"1rem\", 16).\n  className?: string\n  children?: React.ReactNode bpm.grid bpm.container bpm.row conteneur section Diviser l'écran en colonnes de contenus hétérogènes (formulaire + aide, liste + résumé). bpm.card bpm.container Grille d'éléments homogènes (bpm.grid) ou vue liste/détail liée (bpm.masterDetail). Les colonnes coexistent sans dépendance de sélection entre elles."
+      "_haystack": "bpm.column column Diviser la page en 1, 2, 3 ou plus colonnes. Mise en page Conteneur en grille pour organiser le contenu en colonnes avec espacement configurable.   columns?: number  — Nombre de colonnes (1, 2, 3, 4, etc.).\n  gap?: number | string  — Espacement entre les colonnes (CSS, ex. \"1rem\", 16).\n  className?: string\n  children?: React.ReactNode bpm.grid bpm.container conteneur section Diviser l'écran en colonnes de contenus hétérogènes (formulaire + aide, liste + résumé). bpm.card bpm.container Grille d'éléments homogènes (bpm.grid) ou vue liste/détail liée (bpm.masterDetail). Les colonnes coexistent sans dépendance de sélection entre elles."
     },
     {
       "slug": "emptystate",
@@ -858,8 +853,7 @@
       "props": "  trigger*: React.ReactNode\n  children*: React.ReactNode\n  placement?: \"top\" | \"bottom\" | \"left\" | \"right\"\n  className?: string",
       "example": "bpm.popover({ trigger: <button>Info</button>, children: <p>Contenu</p>, placement: \"bottom\" })",
       "associated": [
-        "bpm.tooltip",
-        "bpm.dropdown"
+        "bpm.tooltip"
       ],
       "parent": [
         "bpm.button",
@@ -882,7 +876,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.popover popover Contenu au clic ou au survol (popover). Mise en page Bulle contextuelle positionnée autour d'un déclencheur avec fermeture au clic extérieur.   trigger*: React.ReactNode\n  children*: React.ReactNode\n  placement?: \"top\" | \"bottom\" | \"left\" | \"right\"\n  className?: string bpm.tooltip bpm.dropdown conteneur section Contenu contextuel ancré à un déclencheur (détail, mini-formulaire, menu) sans quitter la page. bpm.button bpm.labelValue Aide d'un mot (bpm.tooltip), tâche bloquante (bpm.modal), panneau de travail (bpm.drawer). Contenu court, lié à l'élément déclencheur."
+      "_haystack": "bpm.popover popover Contenu au clic ou au survol (popover). Mise en page Bulle contextuelle positionnée autour d'un déclencheur avec fermeture au clic extérieur.   trigger*: React.ReactNode\n  children*: React.ReactNode\n  placement?: \"top\" | \"bottom\" | \"left\" | \"right\"\n  className?: string bpm.tooltip conteneur section Contenu contextuel ancré à un déclencheur (détail, mini-formulaire, menu) sans quitter la page. bpm.button bpm.labelValue Aide d'un mot (bpm.tooltip), tâche bloquante (bpm.modal), panneau de travail (bpm.drawer). Contenu court, lié à l'élément déclencheur."
     },
     {
       "slug": "button",
@@ -894,9 +888,7 @@
       "props": "  children?: React.ReactNode\n  onClick?: () => void\n  variant?: ButtonVariant\n  size?: ButtonSize\n  raised?: boolean  — Toolbar : ghost avec hover surface + shadow\n  icon?: string | null\n  iconRight?: string | null\n  loading?: boolean\n  disabled?: boolean\n  fullWidth?: boolean\n  type?: \"button\" | \"submit\" | \"reset\"\n  className?: string\n  style?: React.CSSProperties",
       "example": "bpm.button({ children: \"Enregistrer\", variant: \"primary\", icon: \"check\", onClick: () => save() })",
       "associated": [
-        "bpm.fab",
-        "bpm.iconButton",
-        "bpm.buttonGroup"
+        "bpm.fab"
       ],
       "parent": [
         "bpm.modal",
@@ -922,7 +914,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.button button Bouton d'action (primary, secondary, outline). Interaction Bouton d'action avec variantes (primary, secondary, outline, ghost, destructive, link), tailles et icônes.   children?: React.ReactNode\n  onClick?: () => void\n  variant?: ButtonVariant\n  size?: ButtonSize\n  raised?: boolean  — Toolbar : ghost avec hover surface + shadow\n  icon?: string | null\n  iconRight?: string | null\n  loading?: boolean\n  disabled?: boolean\n  fullWidth?: boolean\n  type?: \"button\" | \"submit\" | \"reset\"\n  className?: string\n  style?: React.CSSProperties bpm.fab bpm.iconButton bpm.buttonGroup action event Déclencher un événement de domaine ou une transition : créer, valider, lancer. La variante reflète la priorité de l'action. bpm.confirmModal bpm.modal bpm.toast Navigation entre pages (lien/bpm.topNav) ou bascule d'état persistante (bpm.checkbox, toggle). L'action correspond à un DomainEvent.trigger ou à une Transition de workflow. Action destructive → garde via bpm.confirmModal (BusinessRule guard)."
+      "_haystack": "bpm.button button Bouton d'action (primary, secondary, outline). Interaction Bouton d'action avec variantes (primary, secondary, outline, ghost, destructive, link), tailles et icônes.   children?: React.ReactNode\n  onClick?: () => void\n  variant?: ButtonVariant\n  size?: ButtonSize\n  raised?: boolean  — Toolbar : ghost avec hover surface + shadow\n  icon?: string | null\n  iconRight?: string | null\n  loading?: boolean\n  disabled?: boolean\n  fullWidth?: boolean\n  type?: \"button\" | \"submit\" | \"reset\"\n  className?: string\n  style?: React.CSSProperties bpm.fab action event Déclencher un événement de domaine ou une transition : créer, valider, lancer. La variante reflète la priorité de l'action. bpm.confirmModal bpm.modal bpm.toast Navigation entre pages (lien/bpm.topNav) ou bascule d'état persistante (bpm.checkbox, toggle). L'action correspond à un DomainEvent.trigger ou à une Transition de workflow. Action destructive → garde via bpm.confirmModal (BusinessRule guard)."
     },
     {
       "slug": "theme",
@@ -938,8 +930,7 @@
         "bpm.pageLayout"
       ],
       "parent": [
-        "bpm.topNav",
-        "bpm.sidebar"
+        "bpm.topNav"
       ],
       "semantics": {
         "semanticRole": "action",
@@ -1197,12 +1188,9 @@
       "props": "  label?: string\n  value?: Date | string | null\n  onChange?: (value: Date | null) => void\n  disabled?: boolean\n  help?: string | null\n  min?: Date | string | null\n  max?: Date | string | null\n  error?: string | null  — Message d'erreur du CHAMP : contour rouge + message sous le champ (role=alert, aria-invalid). Additif : défaut null = rendu inchangé.",
       "example": "bpm.dateInput({ label: \"Date de livraison\", value: new Date(), onChange: setDate })",
       "associated": [
-        "bpm.dateRangePicker",
-        "bpm.datePickerPopover"
+        "bpm.dateRangePicker"
       ],
-      "parent": [
-        "bpm.form"
-      ],
+      "parent": [],
       "semantics": {
         "semanticRole": "saisie",
         "frame": "entity",
@@ -1219,7 +1207,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.dateInput dateinput Sélecteur de date. Interaction Champ de saisie de date avec calendrier popover et format FR (JJ/MM/AAAA).   label?: string\n  value?: Date | string | null\n  onChange?: (value: Date | null) => void\n  disabled?: boolean\n  help?: string | null\n  min?: Date | string | null\n  max?: Date | string | null\n  error?: string | null  — Message d'erreur du CHAMP : contour rouge + message sous le champ (role=alert, aria-invalid). Additif : défaut null = rendu inchangé. bpm.dateRangePicker bpm.datePickerPopover saisie entity Saisir une date ponctuelle (Field date/datetime) : échéance, date d'événement. bpm.wizardForm bpm.timeInput Période ou intervalle (bpm.dateRangePicker), heure seule (bpm.timeInput). Format ISO en donnée, affichage localisé (AppSpecMeta.locale)."
+      "_haystack": "bpm.dateInput dateinput Sélecteur de date. Interaction Champ de saisie de date avec calendrier popover et format FR (JJ/MM/AAAA).   label?: string\n  value?: Date | string | null\n  onChange?: (value: Date | null) => void\n  disabled?: boolean\n  help?: string | null\n  min?: Date | string | null\n  max?: Date | string | null\n  error?: string | null  — Message d'erreur du CHAMP : contour rouge + message sous le champ (role=alert, aria-invalid). Additif : défaut null = rendu inchangé. bpm.dateRangePicker saisie entity Saisir une date ponctuelle (Field date/datetime) : échéance, date d'événement. bpm.wizardForm bpm.timeInput Période ou intervalle (bpm.dateRangePicker), heure seule (bpm.timeInput). Format ISO en donnée, affichage localisé (AppSpecMeta.locale)."
     },
     {
       "slug": "daterangepicker",
@@ -1231,12 +1219,10 @@
       "props": "  label?: string\n  start?: Date | string | null\n  end?: Date | string | null\n  onChange?: (start: Date | null, end: Date | null) => void\n  disabled?: boolean\n  min?: Date | string | null\n  max?: Date | string | null",
       "example": "bpm.dateRangePicker({ label: \"Période\", start: startDate, end: endDate, onChange: (s, e) => setRange(s, e) })",
       "associated": [
-        "bpm.dateInput",
-        "bpm.datePickerPopover"
+        "bpm.dateInput"
       ],
       "parent": [
-        "bpm.filterPanel",
-        "bpm.form"
+        "bpm.filterPanel"
       ],
       "semantics": {
         "semanticRole": "saisie",
@@ -1256,7 +1242,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.dateRangePicker daterangepicker Sélecteur de plage de dates. Interaction Sélecteur de plage de dates avec deux champs (début/fin) et calendriers popover coordonnés.   label?: string\n  start?: Date | string | null\n  end?: Date | string | null\n  onChange?: (start: Date | null, end: Date | null) => void\n  disabled?: boolean\n  min?: Date | string | null\n  max?: Date | string | null bpm.dateInput bpm.datePickerPopover saisie entity Saisir une période (début/fin) : filtre temporel d'une série, plage de validité. bpm.lineChart bpm.filterPanel bpm.dataExplorer Date unique (bpm.dateInput). Sert typiquement de cadre temporel aux indicateurs de type série (période-sur-période). Début ≤ fin ; bornes incluses à expliciter."
+      "_haystack": "bpm.dateRangePicker daterangepicker Sélecteur de plage de dates. Interaction Sélecteur de plage de dates avec deux champs (début/fin) et calendriers popover coordonnés.   label?: string\n  start?: Date | string | null\n  end?: Date | string | null\n  onChange?: (start: Date | null, end: Date | null) => void\n  disabled?: boolean\n  min?: Date | string | null\n  max?: Date | string | null bpm.dateInput saisie entity Saisir une période (début/fin) : filtre temporel d'une série, plage de validité. bpm.lineChart bpm.filterPanel bpm.dataExplorer Date unique (bpm.dateInput). Sert typiquement de cadre temporel aux indicateurs de type série (période-sur-période). Début ≤ fin ; bornes incluses à expliciter."
     },
     {
       "slug": "timeinput",
@@ -1269,7 +1255,6 @@
       "example": "bpm.timeInput({ label: \"Heure de début\", value: time, onChange: setTime })",
       "associated": [
         "bpm.dateInput",
-        "bpm.timePickerPopover",
         "bpm.scheduler"
       ],
       "parent": [
@@ -1293,7 +1278,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.timeInput timeinput Saisie de l'heure. Interaction Champ de sélection d'heure avec popover heures/minutes.   label?: string\n  value?: Date | string | null\n  onChange?: (value: Date | null) => void\n  disabled?: boolean\n  min?: string\n  max?: string bpm.dateInput bpm.timePickerPopover bpm.scheduler saisie entity Saisir une heure seule (créneau, horaire récurrent). bpm.dateInput bpm.wizardForm Date complète (bpm.dateInput) ou durée libre (bpm.numberInput + unité). S'associe à bpm.dateInput quand le champ est un datetime."
+      "_haystack": "bpm.timeInput timeinput Saisie de l'heure. Interaction Champ de sélection d'heure avec popover heures/minutes.   label?: string\n  value?: Date | string | null\n  onChange?: (value: Date | null) => void\n  disabled?: boolean\n  min?: string\n  max?: string bpm.dateInput bpm.scheduler saisie entity Saisir une heure seule (créneau, horaire récurrent). bpm.dateInput bpm.wizardForm Date complète (bpm.dateInput) ou durée libre (bpm.numberInput + unité). S'associe à bpm.dateInput quand le champ est un datetime."
     },
     {
       "slug": "rating",
@@ -1344,9 +1329,7 @@
         "bpm.filePreview",
         "bpm.button"
       ],
-      "parent": [
-        "bpm.form"
-      ],
+      "parent": [],
       "semantics": {
         "semanticRole": "saisie",
         "frame": "entity",
@@ -1375,12 +1358,9 @@
       "props": "  label?: string\n  value?: string\n  onChange?: (value: string) => void\n  help?: string | null\n  disabled?: boolean",
       "example": "bpm.colorPicker({ label: \"Couleur principale\", value: \"#00a3e2\", onChange: setColor })",
       "associated": [
-        "bpm.input",
-        "bpm.select"
+        "bpm.input"
       ],
-      "parent": [
-        "bpm.form"
-      ],
+      "parent": [],
       "semantics": {
         "semanticRole": "saisie",
         "frame": "meta",
@@ -1397,7 +1377,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.colorPicker colorpicker Sélecteur de couleur. Interaction Sélecteur de couleur avec aperçu et affichage du code hexadécimal.   label?: string\n  value?: string\n  onChange?: (value: string) => void\n  help?: string | null\n  disabled?: boolean bpm.input bpm.select saisie meta Choisir une couleur : branding, catégorisation visuelle d'une entité (étiquette, calendrier). bpm.chip bpm.badge Choix dans une palette fermée imposée (bpm.selectbox d'EnumValues colorées). Valeur hex ; si la couleur encode un état métier, préférer les couleurs sémantiques d'Ω (EnumValue.color)."
+      "_haystack": "bpm.colorPicker colorpicker Sélecteur de couleur. Interaction Sélecteur de couleur avec aperçu et affichage du code hexadécimal.   label?: string\n  value?: string\n  onChange?: (value: string) => void\n  help?: string | null\n  disabled?: boolean bpm.input saisie meta Choisir une couleur : branding, catégorisation visuelle d'une entité (étiquette, calendrier). bpm.chip bpm.badge Choix dans une palette fermée imposée (bpm.selectbox d'EnumValues colorées). Valeur hex ; si la couleur encode un état métier, préférer les couleurs sémantiques d'Ω (EnumValue.color)."
     },
     {
       "slug": "chip",
@@ -1409,12 +1389,10 @@
       "props": "  label*: React.ReactNode\n  onDelete?: () => void\n  onClick?: () => void\n  variant?: ChipVariant\n  disabled?: boolean\n  className?: string",
       "example": "bpm.chip({ label: \"React\", variant: \"primary\", onDelete: () => removeTag(\"React\") })",
       "associated": [
-        "bpm.badge",
-        "bpm.tag"
+        "bpm.badge"
       ],
       "parent": [
-        "bpm.filterPanel",
-        "bpm.form"
+        "bpm.filterPanel"
       ],
       "semantics": {
         "semanticRole": "affichage",
@@ -1433,7 +1411,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.chip chip Pastille / chip. Interaction Étiquette interactive avec label et bouton de suppression optionnel pour tags ou filtres actifs.   label*: React.ReactNode\n  onDelete?: () => void\n  onClick?: () => void\n  variant?: ChipVariant\n  disabled?: boolean\n  className?: string bpm.badge bpm.tag affichage entity Pastille interactive : tag, filtre actif révocable, sélection multiple visible. bpm.filterPanel bpm.autocomplete bpm.input Statut de workflow non interactif (bpm.badge). Représente une valeur choisie/retirable, pas un état du système."
+      "_haystack": "bpm.chip chip Pastille / chip. Interaction Étiquette interactive avec label et bouton de suppression optionnel pour tags ou filtres actifs.   label*: React.ReactNode\n  onDelete?: () => void\n  onClick?: () => void\n  variant?: ChipVariant\n  disabled?: boolean\n  className?: string bpm.badge affichage entity Pastille interactive : tag, filtre actif révocable, sélection multiple visible. bpm.filterPanel bpm.autocomplete bpm.input Statut de workflow non interactif (bpm.badge). Représente une valeur choisie/retirable, pas un état du système."
     },
     {
       "slug": "message",
@@ -1648,10 +1626,7 @@
         "bpm.breadcrumbs",
         "bpm.tabs"
       ],
-      "parent": [
-        "bpm.pageHeader",
-        "bpm.navbar"
-      ],
+      "parent": [],
       "semantics": {
         "semanticRole": "navigation",
         "frame": "section",
@@ -1752,9 +1727,7 @@
       "props": "  src*: string\n  controls?: boolean\n  loop?: boolean\n  muted?: boolean\n  width?: number\n  height?: number\n  className?: string",
       "example": "bpm.video({ src: \"/videos/demo.mp4\", controls: true, width: 640, height: 360 })",
       "associated": [
-        "bpm.image",
-        "bpm.carousel",
-        "bpm.lightbox"
+        "bpm.image"
       ],
       "parent": [
         "bpm.card",
@@ -1777,7 +1750,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.video video Lecteur vidéo. Média Lecteur vidéo HTML5 avec contrôles natifs et options de lecture en boucle/silencieux.   src*: string\n  controls?: boolean\n  loop?: boolean\n  muted?: boolean\n  width?: number\n  height?: number\n  className?: string bpm.image bpm.carousel bpm.lightbox affichage entity Restituer un contenu vidéo (démonstration, captation liée à une entité). bpm.card bpm.filePreview Simple image (bpm.image) ou audio seul (bpm.audio). URL de média accessible ; poids/chargement à considérer."
+      "_haystack": "bpm.video video Lecteur vidéo. Média Lecteur vidéo HTML5 avec contrôles natifs et options de lecture en boucle/silencieux.   src*: string\n  controls?: boolean\n  loop?: boolean\n  muted?: boolean\n  width?: number\n  height?: number\n  className?: string bpm.image affichage entity Restituer un contenu vidéo (démonstration, captation liée à une entité). bpm.card bpm.filePreview Simple image (bpm.image) ou audio seul (bpm.audio). URL de média accessible ; poids/chargement à considérer."
     },
     {
       "slug": "html",
@@ -1829,8 +1802,7 @@
       ],
       "parent": [
         "bpm.card",
-        "bpm.grid",
-        "bpm.tableauxDeBord"
+        "bpm.grid"
       ],
       "semantics": {
         "semanticRole": "indicateur",
@@ -1887,8 +1859,7 @@
       ],
       "parent": [
         "bpm.card",
-        "bpm.grid",
-        "bpm.tableauxDeBord"
+        "bpm.grid"
       ],
       "semantics": {
         "semanticRole": "indicateur",
@@ -1940,8 +1911,7 @@
       ],
       "parent": [
         "bpm.card",
-        "bpm.grid",
-        "bpm.tableauxDeBord"
+        "bpm.grid"
       ],
       "semantics": {
         "semanticRole": "indicateur",
@@ -2097,7 +2067,6 @@
       "example": "bpm.topNav({ title: \"Mon App\", titleHref: \"/\", items: [{ label: \"Accueil\", href: \"/\" }, { label: \"Aide\", onClick: showHelp }] })",
       "associated": [
         "bpm.pageLayout",
-        "bpm.sidebar",
         "bpm.breadcrumb"
       ],
       "parent": [
@@ -2121,7 +2090,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.topNav topnav Barre de navigation supérieure (titre + liens). Navigation Barre de navigation horizontale avec titre/logo et liens/boutons.   title?: React.ReactNode\n  titleHref?: string\n  items?: TopNavItem[]\n  className?: string bpm.pageLayout bpm.sidebar bpm.breadcrumb navigation section Navigation principale horizontale entre les sections de premier niveau de l'application. bpm.pageLayout bpm.theme bpm.avatar Hiérarchie profonde (bpm.breadcrumb) ou navigation lourde multi-niveaux (sidebar de bpm.pageLayout). Entrées = Sections Ω de premier niveau ; l'entrée active est signalée."
+      "_haystack": "bpm.topNav topnav Barre de navigation supérieure (titre + liens). Navigation Barre de navigation horizontale avec titre/logo et liens/boutons.   title?: React.ReactNode\n  titleHref?: string\n  items?: TopNavItem[]\n  className?: string bpm.pageLayout bpm.breadcrumb navigation section Navigation principale horizontale entre les sections de premier niveau de l'application. bpm.pageLayout bpm.theme bpm.avatar Hiérarchie profonde (bpm.breadcrumb) ou navigation lourde multi-niveaux (sidebar de bpm.pageLayout). Entrées = Sections Ω de premier niveau ; l'entrée active est signalée."
     },
     {
       "slug": "fab",
@@ -2133,8 +2102,7 @@
       "props": "  icon?: React.ReactNode\n  label?: string\n  onClick?: () => void\n  position?: \"bottom-right\" | \"bottom-left\" | \"top-right\" | \"top-left\"\n  className?: string",
       "example": "bpm.fab({ icon: <PlusIcon />, label: \"Nouveau\", onClick: create, position: \"bottom-right\" })",
       "associated": [
-        "bpm.button",
-        "bpm.iconButton"
+        "bpm.button"
       ],
       "parent": [
         "bpm.page",
@@ -2157,7 +2125,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.fab fab Bouton d'action flottant (FAB). Interaction Bouton d'action flottant (Floating Action Button) positionné en coin d'écran pour action principale.   icon?: React.ReactNode\n  label?: string\n  onClick?: () => void\n  position?: \"bottom-right\" | \"bottom-left\" | \"top-right\" | \"top-left\"\n  className?: string bpm.button bpm.iconButton action event Action primaire unique et récurrente d'un écran, accessible en permanence (créer, ajouter). bpm.modal bpm.crud bpm.toast Actions secondaires ou multiples (bpm.button) ; écrans sans action dominante. Une seule FAB par écran ; l'icône doit suffire à dire l'action."
+      "_haystack": "bpm.fab fab Bouton d'action flottant (FAB). Interaction Bouton d'action flottant (Floating Action Button) positionné en coin d'écran pour action principale.   icon?: React.ReactNode\n  label?: string\n  onClick?: () => void\n  position?: \"bottom-right\" | \"bottom-left\" | \"top-right\" | \"top-left\"\n  className?: string bpm.button action event Action primaire unique et récurrente d'un écran, accessible en permanence (créer, ajouter). bpm.modal bpm.crud bpm.toast Actions secondaires ou multiples (bpm.button) ; écrans sans action dominante. Une seule FAB par écran ; l'icône doit suffire à dire l'action."
     },
     {
       "slug": "treeview",
@@ -2169,9 +2137,7 @@
       "props": "  nodes?: TreeviewNode[]\n  onSelect?: (node: TreeviewNode) => void\n  selectedId?: string | null\n  className?: string",
       "example": "bpm.treeview({ nodes: [{ id: \"1\", label: \"Parent\", children: [{ id: \"1.1\", label: \"Enfant\" }] }], onSelect: handleSelect })",
       "associated": [
-        "bpm.sidebar",
-        "bpm.accordion",
-        "bpm.menu"
+        "bpm.accordion"
       ],
       "parent": [
         "bpm.card",
@@ -2195,7 +2161,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.treeview treeview Arbre de nœuds repliables et sélectionnables. Affichage de données Arborescence hiérarchique dépliable avec sélection de nœud.   nodes?: TreeviewNode[]\n  onSelect?: (node: TreeviewNode) => void\n  selectedId?: string | null\n  className?: string bpm.sidebar bpm.accordion bpm.menu affichage entity Hiérarchie de nœuds explorables (arborescence de dossiers, taxonomie, relations parent-enfant). bpm.masterDetail bpm.drawer bpm.labelValue Hiérarchie d'acteurs (bpm.orgChart) ou liste plate (bpm.table). Relation parent-enfant réelle entre entités (Field relation) ; profondeur raisonnable."
+      "_haystack": "bpm.treeview treeview Arbre de nœuds repliables et sélectionnables. Affichage de données Arborescence hiérarchique dépliable avec sélection de nœud.   nodes?: TreeviewNode[]\n  onSelect?: (node: TreeviewNode) => void\n  selectedId?: string | null\n  className?: string bpm.accordion affichage entity Hiérarchie de nœuds explorables (arborescence de dossiers, taxonomie, relations parent-enfant). bpm.masterDetail bpm.drawer bpm.labelValue Hiérarchie d'acteurs (bpm.orgChart) ou liste plate (bpm.table). Relation parent-enfant réelle entre entités (Field relation) ; profondeur raisonnable."
     },
     {
       "slug": "timeline",
@@ -2421,8 +2387,7 @@
       "example": "bpm.approvalFlow({ steps: [{ id: \"1\", approver: \"Marie\", status: \"approved\" }, { id: \"2\", approver: \"Jean\", status: \"pending\" }] })",
       "associated": [
         "bpm.stepper",
-        "bpm.timeline",
-        "bpm.workflow"
+        "bpm.timeline"
       ],
       "semantics": {
         "semanticRole": "composite",
@@ -2442,7 +2407,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.approvalFlow approvalflow Flux de validation multi-étapes (approuvé / en attente / rejeté). Affichage de données Circuit de validation successif avec approbateurs et commentaire. Une action locale cible uniquement la première étape en attente, après approbations ou dispenses explicites, hors rejet ou état incohérent. Le service métier contrôle les droits et la persistance.   steps*: ApprovalStep[]\n  onApprove?: (stepId: string, comment?: string) => void\n  onReject?: (stepId: string, comment?: string) => void\n  direction?: \"horizontal\" | \"vertical\"\n  showCommentInput?: boolean\n  className?: string bpm.stepper bpm.timeline bpm.workflow composite workflow Présenter les approbateurs successifs et enregistrer leur décision avec un commentaire éventuel. bpm.statusTracker bpm.commentThread bpm.changelog Un parcours de saisie relève de bpm.wizardForm. Une validation visuelle ne confère aucun droit. Identifier chaque étape et son responsable. Relier onApprove et onReject au service qui vérifie les droits et persiste la décision."
+      "_haystack": "bpm.approvalFlow approvalflow Flux de validation multi-étapes (approuvé / en attente / rejeté). Affichage de données Circuit de validation successif avec approbateurs et commentaire. Une action locale cible uniquement la première étape en attente, après approbations ou dispenses explicites, hors rejet ou état incohérent. Le service métier contrôle les droits et la persistance.   steps*: ApprovalStep[]\n  onApprove?: (stepId: string, comment?: string) => void\n  onReject?: (stepId: string, comment?: string) => void\n  direction?: \"horizontal\" | \"vertical\"\n  showCommentInput?: boolean\n  className?: string bpm.stepper bpm.timeline composite workflow Présenter les approbateurs successifs et enregistrer leur décision avec un commentaire éventuel. bpm.statusTracker bpm.commentThread bpm.changelog Un parcours de saisie relève de bpm.wizardForm. Une validation visuelle ne confère aucun droit. Identifier chaque étape et son responsable. Relier onApprove et onReject au service qui vérifie les droits et persiste la décision."
     },
     {
       "slug": "orgchart",
@@ -2568,7 +2533,6 @@
       "props": "  commands*: Command[]\n  isOpen?: boolean  — Mode contrôlé : si défini, l’ouverture au clavier doit être gérée via `onRequestOpen`.\n  onClose*: () => void\n  onRequestOpen?: () => void  — Appelé sur Cmd/Ctrl+K lorsque `isOpen` est fourni (mode contrôlé).\n  placeholder?: string\n  className?: string",
       "example": "bpm.commandPalette({ commands: [{ id: \"save\", label: \"Enregistrer\", action: save }], onClose: () => setOpen(false) })",
       "associated": [
-        "bpm.searchModal",
         "bpm.autocomplete"
       ],
       "parent": [
@@ -2591,7 +2555,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.commandPalette commandpalette Palette de commandes modale (fuzzy, clavier, Cmd+K). Navigation Palette de commandes modale avec recherche floue, navigation clavier et raccourcis (Cmd/Ctrl+K).   commands*: Command[]\n  isOpen?: boolean  — Mode contrôlé : si défini, l’ouverture au clavier doit être gérée via `onRequestOpen`.\n  onClose*: () => void\n  onRequestOpen?: () => void  — Appelé sur Cmd/Ctrl+K lorsque `isOpen` est fourni (mode contrôlé).\n  placeholder?: string\n  className?: string bpm.searchModal bpm.autocomplete navigation section Accès clavier universel (Cmd+K) aux commandes et destinations : recherche floue sur tout ce que l'app sait faire. bpm.topNav bpm.pageLayout Navigation primaire visible (bpm.topNav) — la palette complète, elle ne remplace pas. Index des Sections et DomainEvents déclenchables ; public à l'aise avec le clavier."
+      "_haystack": "bpm.commandPalette commandpalette Palette de commandes modale (fuzzy, clavier, Cmd+K). Navigation Palette de commandes modale avec recherche floue, navigation clavier et raccourcis (Cmd/Ctrl+K).   commands*: Command[]\n  isOpen?: boolean  — Mode contrôlé : si défini, l’ouverture au clavier doit être gérée via `onRequestOpen`.\n  onClose*: () => void\n  onRequestOpen?: () => void  — Appelé sur Cmd/Ctrl+K lorsque `isOpen` est fourni (mode contrôlé).\n  placeholder?: string\n  className?: string bpm.autocomplete navigation section Accès clavier universel (Cmd+K) aux commandes et destinations : recherche floue sur tout ce que l'app sait faire. bpm.topNav bpm.pageLayout Navigation primaire visible (bpm.topNav) — la palette complète, elle ne remplace pas. Index des Sections et DomainEvents déclenchables ; public à l'aise avec le clavier."
     },
     {
       "slug": "image",
@@ -2677,13 +2641,9 @@
       "props": "  label?: string\n  placeholder?: string\n  value?: string\n  onChange?: (value: string) => void  — Texte SAISI — appelé à chaque frappe ET à la sélection. Ne distingue pas les deux : voir `onSelect`.\n  onSelect?: (option: AutocompleteOption) => void\n  options*: AutocompleteOption[]\n  error?: string | null  — Message d'erreur du CHAMP : contour rouge + message sous le champ (role=alert, aria-invalid). Additif : défaut null.\n  className?: string",
       "example": "bpm.autocomplete({ label: \"Ville\", options: [{ value: \"paris\", label: \"Paris\" }], onChange: (v) => console.log(v) })",
       "associated": [
-        "bpm.select",
-        "bpm.input",
-        "bpm.combobox"
+        "bpm.input"
       ],
-      "parent": [
-        "bpm.form"
-      ],
+      "parent": [],
       "semantics": {
         "semanticRole": "saisie",
         "frame": "entity",
@@ -2701,7 +2661,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.autocomplete autocomplete Champ de saisie avec suggestions. Interaction Champ de saisie avec autocomplétion filtrant les options selon la valeur entrée.   label?: string\n  placeholder?: string\n  value?: string\n  onChange?: (value: string) => void  — Texte SAISI — appelé à chaque frappe ET à la sélection. Ne distingue pas les deux : voir `onSelect`.\n  onSelect?: (option: AutocompleteOption) => void\n  options*: AutocompleteOption[]\n  error?: string | null  — Message d'erreur du CHAMP : contour rouge + message sous le champ (role=alert, aria-invalid). Additif : défaut null.\n  className?: string bpm.select bpm.input bpm.combobox saisie entity Trouver une valeur par la frappe dans un grand référentiel : champ relation (Field relation) ou longue énumération. bpm.chip bpm.wizardForm bpm.input Petites listes fermées (bpm.selectbox, bpm.radioGroup) ou texte libre sans référentiel (bpm.input). Suggestions issues d'une Entity cible ; la valeur retenue est une référence, pas un texte."
+      "_haystack": "bpm.autocomplete autocomplete Champ de saisie avec suggestions. Interaction Champ de saisie avec autocomplétion filtrant les options selon la valeur entrée.   label?: string\n  placeholder?: string\n  value?: string\n  onChange?: (value: string) => void  — Texte SAISI — appelé à chaque frappe ET à la sélection. Ne distingue pas les deux : voir `onSelect`.\n  onSelect?: (option: AutocompleteOption) => void\n  options*: AutocompleteOption[]\n  error?: string | null  — Message d'erreur du CHAMP : contour rouge + message sous le champ (role=alert, aria-invalid). Additif : défaut null.\n  className?: string bpm.input saisie entity Trouver une valeur par la frappe dans un grand référentiel : champ relation (Field relation) ou longue énumération. bpm.chip bpm.wizardForm bpm.input Petites listes fermées (bpm.selectbox, bpm.radioGroup) ou texte libre sans référentiel (bpm.input). Suggestions issues d'une Entity cible ; la valeur retenue est une référence, pas un texte."
     },
     {
       "slug": "plotlychart",
@@ -2967,8 +2927,7 @@
       "example": "bpm.drawer({ open: true, onClose: close, title: \"Détails\", side: \"right\", children: <Content /> })",
       "associated": [
         "bpm.modal",
-        "bpm.panel",
-        "bpm.sidebar"
+        "bpm.panel"
       ],
       "parent": [
         "bpm.page",
@@ -2991,7 +2950,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.drawer drawer Tiroir / panneau latéral (détail, formulaire, filtres). Mise en page Panneau latéral glissant (gauche ou droite) avec overlay et fermeture par Escape ou clic extérieur.   children*: React.ReactNode\n  open*: boolean\n  onClose*: () => void\n  title?: React.ReactNode\n  side?: \"left\" | \"right\"\n  width?: number | string\n  className?: string bpm.modal bpm.panel bpm.sidebar conteneur section Panneau latéral de travail : détail, formulaire ou filtres consultés en parallèle du contenu principal. bpm.labelValue bpm.filterPanel bpm.button Décision bloquante (bpm.modal, bpm.confirmModal) ou contenu ancré ponctuel (bpm.popover). Le contexte principal reste visible ; contenu plus riche qu'un popover."
+      "_haystack": "bpm.drawer drawer Tiroir / panneau latéral (détail, formulaire, filtres). Mise en page Panneau latéral glissant (gauche ou droite) avec overlay et fermeture par Escape ou clic extérieur.   children*: React.ReactNode\n  open*: boolean\n  onClose*: () => void\n  title?: React.ReactNode\n  side?: \"left\" | \"right\"\n  width?: number | string\n  className?: string bpm.modal bpm.panel conteneur section Panneau latéral de travail : détail, formulaire ou filtres consultés en parallèle du contenu principal. bpm.labelValue bpm.filterPanel bpm.button Décision bloquante (bpm.modal, bpm.confirmModal) ou contenu ancré ponctuel (bpm.popover). Le contexte principal reste visible ; contenu plus riche qu'un popover."
     },
     {
       "slug": "pagination",
@@ -3143,8 +3102,7 @@
       "props": "  title*: string\n  items*: SidebarItem[]\n  currentItem*: string\n  onNavigate*: (key: string) => void\n  children*: React.ReactNode\n  defaultCollapsed?: boolean\n  renderIcon?: (name: string, size: number) => React.ReactNode  — Optional local renderer for decorative navigation and menu icons.\n  theme?: \"light\" | \"dark\"  — Thème courant (optionnel). Si fourni avec onThemeChange, affiche le bouton thème en bas de la sidebar (aligné .Maker).\n  onThemeChange?: (theme: \"light\" | \"dark\") => void  — Callback changement de thème (clair ↔ sombre). Affiche le bouton thème en bas si défini.\n  brandLogo?: React.ReactNode\n  brandEyebrow?: string\n  activeItemStyle?: \"soft\" | \"solid\"\n  footer?: React.ReactNode",
       "example": "bpm.pageLayout({ title: \"Mon App\", items: [{ key: \"home\", label: \"Accueil\", icon: \"home\" }], currentItem: \"home\", onNavigate: setPage, children: <Content /> })",
       "associated": [
-        "bpm.topNav",
-        "bpm.sidebar"
+        "bpm.topNav"
       ],
       "parent": [
         "bpm.page"
@@ -3166,7 +3124,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.pageLayout pagelayout Layout avec sidebar repliable, titre et zone de contenu. Mise en page Layout d'application avec sidebar rétractable, navigation par icônes Material et switch de thème.   title*: string\n  items*: SidebarItem[]\n  currentItem*: string\n  onNavigate*: (key: string) => void\n  children*: React.ReactNode\n  defaultCollapsed?: boolean\n  renderIcon?: (name: string, size: number) => React.ReactNode  — Optional local renderer for decorative navigation and menu icons.\n  theme?: \"light\" | \"dark\"  — Thème courant (optionnel). Si fourni avec onThemeChange, affiche le bouton thème en bas de la sidebar (aligné .Maker).\n  onThemeChange?: (theme: \"light\" | \"dark\") => void  — Callback changement de thème (clair ↔ sombre). Affiche le bouton thème en bas si défini.\n  brandLogo?: React.ReactNode\n  brandEyebrow?: string\n  activeItemStyle?: \"soft\" | \"solid\"\n  footer?: React.ReactNode bpm.topNav bpm.sidebar conteneur section Ossature d'écran applicatif : sidebar de navigation repliable, titre, zone de contenu. bpm.topNav bpm.breadcrumb bpm.container Pages sans navigation latérale (bpm.topNav seul) ou sous-zones (bpm.container). La sidebar liste les Sections Ω ; un seul pageLayout par écran."
+      "_haystack": "bpm.pageLayout pagelayout Layout avec sidebar repliable, titre et zone de contenu. Mise en page Layout d'application avec sidebar rétractable, navigation par icônes Material et switch de thème.   title*: string\n  items*: SidebarItem[]\n  currentItem*: string\n  onNavigate*: (key: string) => void\n  children*: React.ReactNode\n  defaultCollapsed?: boolean\n  renderIcon?: (name: string, size: number) => React.ReactNode  — Optional local renderer for decorative navigation and menu icons.\n  theme?: \"light\" | \"dark\"  — Thème courant (optionnel). Si fourni avec onThemeChange, affiche le bouton thème en bas de la sidebar (aligné .Maker).\n  onThemeChange?: (theme: \"light\" | \"dark\") => void  — Callback changement de thème (clair ↔ sombre). Affiche le bouton thème en bas si défini.\n  brandLogo?: React.ReactNode\n  brandEyebrow?: string\n  activeItemStyle?: \"soft\" | \"solid\"\n  footer?: React.ReactNode bpm.topNav conteneur section Ossature d'écran applicatif : sidebar de navigation repliable, titre, zone de contenu. bpm.topNav bpm.breadcrumb bpm.container Pages sans navigation latérale (bpm.topNav seul) ou sous-zones (bpm.container). La sidebar liste les Sections Ω ; un seul pageLayout par écran."
     },
     {
       "slug": "scrollcontainer",
@@ -3178,8 +3136,7 @@
       "props": "  children*: React.ReactNode\n  height?: string | number  — Hauteur du conteneur (défaut '100%').\n  maxHeight?: string | number  — Hauteur max pour limiter le scroll.\n  direction?: \"vertical\" | \"horizontal\" | \"both\"  — Direction du scroll (défaut 'vertical').\n  hideScrollbar?: boolean  — Masquer la scrollbar visuelle (défaut false).\n  className?: string",
       "example": "bpm.scrollContainer({ children: <Content />, height: 400, direction: \"vertical\", hideScrollbar: true })",
       "associated": [
-        "bpm.table",
-        "bpm.list"
+        "bpm.table"
       ],
       "parent": [
         "bpm.panel",
@@ -3202,7 +3159,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.scrollContainer scrollcontainer Conteneur avec défilement interne (hauteur max, scrollbar optionnelle). Mise en page Conteneur avec scroll vertical, horizontal ou bidirectionnel et option pour masquer la scrollbar.   children*: React.ReactNode\n  height?: string | number  — Hauteur du conteneur (défaut '100%').\n  maxHeight?: string | number  — Hauteur max pour limiter le scroll.\n  direction?: \"vertical\" | \"horizontal\" | \"both\"  — Direction du scroll (défaut 'vertical').\n  hideScrollbar?: boolean  — Masquer la scrollbar visuelle (défaut false).\n  className?: string bpm.table bpm.list conteneur section Contenir un contenu long dans une hauteur bornée avec défilement interne (logs, listes denses). bpm.activityFeed bpm.codeBlock bpm.table Pagination de collections (bpm.pagination) ou laisser défiler la page entière. Hauteur max signifiante ; le défilement interne ne doit pas cacher d'information critique."
+      "_haystack": "bpm.scrollContainer scrollcontainer Conteneur avec défilement interne (hauteur max, scrollbar optionnelle). Mise en page Conteneur avec scroll vertical, horizontal ou bidirectionnel et option pour masquer la scrollbar.   children*: React.ReactNode\n  height?: string | number  — Hauteur du conteneur (défaut '100%').\n  maxHeight?: string | number  — Hauteur max pour limiter le scroll.\n  direction?: \"vertical\" | \"horizontal\" | \"both\"  — Direction du scroll (défaut 'vertical').\n  hideScrollbar?: boolean  — Masquer la scrollbar visuelle (défaut false).\n  className?: string bpm.table conteneur section Contenir un contenu long dans une hauteur bornée avec défilement interne (logs, listes denses). bpm.activityFeed bpm.codeBlock bpm.table Pagination de collections (bpm.pagination) ou laisser défiler la page entière. Hauteur max signifiante ; le défilement interne ne doit pas cacher d'information critique."
     },
     {
       "slug": "labelvalue",
@@ -3380,8 +3337,7 @@
       "example": "bpm.crud({ title: \"Clients\", endpoint: \"/api/clients\", columns: [...], fields: [...] })",
       "associated": [
         "bpm.table",
-        "bpm.modal",
-        "bpm.form"
+        "bpm.modal"
       ],
       "parent": [
         "bpm.page",
@@ -3404,7 +3360,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.crud crud Page CRUD (liste, formulaire, colonnes, champs, endpoint). Utilitaires Page CRUD complète avec table paginée, recherche et modales. `mode: \"local\"` fournit un brouillon éphémère sans appel API ; `remote` conserve les appels REST historiques.   title*: string\n  endpoint?: string  — URL REST requise en mode `remote`; ignorée en mode `local`.\n  columns*: CrudColumn[]\n  fields*: CrudField[]\n  domain?: string\n  semantic?: string\n  idKey?: string  — Champ utilisé comme identifiant pour GET/PUT/DELETE (défaut: \"id\").\n  mode?: \"remote\" | \"local\"  — Mode historique distant ou brouillon local sans requête réseau.\n  initialData?: Record<string, unknown>[]  — Lignes initiales du brouillon local. Elles ne sont ni sauvegardées ni synchronisées.\n  onDataChange?: (rows: Record<string, unknown>[]) => void  — Informe l'appelant après une mutation locale, sans promettre de persistance. bpm.table bpm.modal bpm.form composite entity Gestion complète d'une Entity en un composant : liste, formulaire, colonnes, champs, endpoint (LayoutType crud-table). bpm.confirmModal bpm.toast bpm.filterPanel Écrans sur mesure où la composition fine est requise (bpm.table + bpm.modal + champs) ou exploration analytique (bpm.dataExplorer). Entity avec Fields typés et endpoint REST ; les actions create/update/delete suivent les permissions (Role.actions)."
+      "_haystack": "bpm.crud crud Page CRUD (liste, formulaire, colonnes, champs, endpoint). Utilitaires Page CRUD complète avec table paginée, recherche et modales. `mode: \"local\"` fournit un brouillon éphémère sans appel API ; `remote` conserve les appels REST historiques.   title*: string\n  endpoint?: string  — URL REST requise en mode `remote`; ignorée en mode `local`.\n  columns*: CrudColumn[]\n  fields*: CrudField[]\n  domain?: string\n  semantic?: string\n  idKey?: string  — Champ utilisé comme identifiant pour GET/PUT/DELETE (défaut: \"id\").\n  mode?: \"remote\" | \"local\"  — Mode historique distant ou brouillon local sans requête réseau.\n  initialData?: Record<string, unknown>[]  — Lignes initiales du brouillon local. Elles ne sont ni sauvegardées ni synchronisées.\n  onDataChange?: (rows: Record<string, unknown>[]) => void  — Informe l'appelant après une mutation locale, sans promettre de persistance. bpm.table bpm.modal composite entity Gestion complète d'une Entity en un composant : liste, formulaire, colonnes, champs, endpoint (LayoutType crud-table). bpm.confirmModal bpm.toast bpm.filterPanel Écrans sur mesure où la composition fine est requise (bpm.table + bpm.modal + champs) ou exploration analytique (bpm.dataExplorer). Entity avec Fields typés et endpoint REST ; les actions create/update/delete suivent les permissions (Role.actions)."
     },
     {
       "slug": "gps",
@@ -3792,9 +3748,7 @@
         "bpm.input",
         "bpm.autocomplete"
       ],
-      "parent": [
-        "bpm.form"
-      ],
+      "parent": [],
       "semantics": {
         "semanticRole": "saisie",
         "frame": "entity",
@@ -3986,10 +3940,7 @@
         "bpm.breadcrumb",
         "bpm.tabs"
       ],
-      "parent": [
-        "bpm.pageHeader",
-        "bpm.navbar"
-      ],
+      "parent": [],
       "semantics": {
         "semanticRole": "navigation",
         "frame": "section",
@@ -4316,7 +4267,6 @@
       "props": "  items*: ContextMenuItem[]\n  trigger*: React.ReactNode\n  triggerOn?: \"contextmenu\" | \"click\"\n  className?: string",
       "example": "bpm.contextMenu({ items: [{ id: \"copy\", label: \"Copier\", onSelect: copy }], trigger: <Button>...</Button>, triggerOn: \"contextmenu\" })",
       "associated": [
-        "bpm.dropdown",
         "bpm.popover"
       ],
       "semantics": {
@@ -4336,7 +4286,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.contextMenu contextmenu Menu contextuel positionné dynamiquement, déclenché par clic droit ou clic simple. Interaction Menu contextuel positionné dynamiquement, déclenché par clic droit ou clic simple.   items*: ContextMenuItem[]\n  trigger*: React.ReactNode\n  triggerOn?: \"contextmenu\" | \"click\"\n  className?: string bpm.dropdown bpm.popover action section Proposer des actions secondaires liées à la ligne ou à l’objet ciblé. bpm.table bpm.groupedList bpm.button Une action essentielle doit avoir une commande visible, par exemple bpm.button. Relier chaque entrée à l’objet courant. Rendre les actions disponibles par clic simple et au clavier sans exiger de clic droit."
+      "_haystack": "bpm.contextMenu contextmenu Menu contextuel positionné dynamiquement, déclenché par clic droit ou clic simple. Interaction Menu contextuel positionné dynamiquement, déclenché par clic droit ou clic simple.   items*: ContextMenuItem[]\n  trigger*: React.ReactNode\n  triggerOn?: \"contextmenu\" | \"click\"\n  className?: string bpm.popover action section Proposer des actions secondaires liées à la ligne ou à l’objet ciblé. bpm.table bpm.groupedList bpm.button Une action essentielle doit avoir une commande visible, par exemple bpm.button. Relier chaque entrée à l’objet courant. Rendre les actions disponibles par clic simple et au clavier sans exiger de clic droit."
     },
     {
       "slug": "copyfield",
@@ -4469,8 +4419,7 @@
       "props": "  to?: string\n  subject?: string\n  body?: string\n  templates?: EmailTemplate[]\n  useRichText?: boolean\n  onSend?: (payload: { to: string; subject: string; bodyHtml: string }) => void\n  onCancel?: () => void\n  className?: string",
       "example": "bpm.emailComposer({ to: \"client@exemple.fr\", templates: [...], onSend: sendEmail, useRichText: true })",
       "associated": [
-        "bpm.richTextEditor",
-        "bpm.form"
+        "bpm.richTextEditor"
       ],
       "semantics": {
         "semanticRole": "composite",
@@ -4488,7 +4437,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.emailComposer emailcomposer Formulaire de composition d'email avec éditeur riche, modèles prédéfinis et envoi. Interaction Formulaire de composition d'email avec éditeur riche, modèles prédéfinis et envoi.   to?: string\n  subject?: string\n  body?: string\n  templates?: EmailTemplate[]\n  useRichText?: boolean\n  onSend?: (payload: { to: string; subject: string; bodyHtml: string }) => void\n  onCancel?: () => void\n  className?: string bpm.richTextEditor bpm.form composite connector Préparer un courriel avec destinataire, objet, corps et modèle éventuel, puis transmettre le brouillon au service d’envoi. bpm.richTextEditor bpm.confirmModal Pour enregistrer uniquement du texte, employer bpm.textarea. Ouvrir le formulaire ne livre aucun message. Vérifier le destinataire et le contenu avant onSend. Ne confirmer l’envoi qu’après réponse du service."
+      "_haystack": "bpm.emailComposer emailcomposer Formulaire de composition d'email avec éditeur riche, modèles prédéfinis et envoi. Interaction Formulaire de composition d'email avec éditeur riche, modèles prédéfinis et envoi.   to?: string\n  subject?: string\n  body?: string\n  templates?: EmailTemplate[]\n  useRichText?: boolean\n  onSend?: (payload: { to: string; subject: string; bodyHtml: string }) => void\n  onCancel?: () => void\n  className?: string bpm.richTextEditor composite connector Préparer un courriel avec destinataire, objet, corps et modèle éventuel, puis transmettre le brouillon au service d’envoi. bpm.richTextEditor bpm.confirmModal Pour enregistrer uniquement du texte, employer bpm.textarea. Ouvrir le formulaire ne livre aucun message. Vérifier le destinataire et le contenu avant onSend. Ne confirmer l’envoi qu’après réponse du service."
     },
     {
       "slug": "errorsummary",
@@ -4864,9 +4813,7 @@
       "props": "  items*: T[]\n  groupBy*: keyof T\n  renderItem*: (item: T, index: number) => React.ReactNode\n  renderGroupHeader?: (key: string, count: number) => React.ReactNode\n  sortGroups?: \"asc\" | \"desc\"\n  collapsible?: boolean\n  defaultCollapsed?: boolean",
       "example": "bpm.groupedList({ items: users, groupBy: \"department\", renderItem: (u) => <span>{u.name}</span>, collapsible: true })",
       "associated": [
-        "bpm.list",
-        "bpm.accordion",
-        "bpm.dataList"
+        "bpm.accordion"
       ],
       "semantics": {
         "semanticRole": "conteneur",
@@ -4884,7 +4831,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.groupedList groupedlist Liste générique avec regroupement automatique par clé, en-têtes de groupe personnalisables et sections repliables. Affichage de données Liste générique avec regroupement automatique par clé, en-têtes de groupe personnalisables et sections repliables.   items*: T[]\n  groupBy*: keyof T\n  renderItem*: (item: T, index: number) => React.ReactNode\n  renderGroupHeader?: (key: string, count: number) => React.ReactNode\n  sortGroups?: \"asc\" | \"desc\"\n  collapsible?: boolean\n  defaultCollapsed?: boolean bpm.list bpm.accordion bpm.dataList conteneur entity Répartir des éléments sous des en-têtes de groupe, avec sections repliables au besoin. bpm.badge bpm.inlineEdit Pour agréger des valeurs à deux dimensions, utiliser bpm.pivotTable. Définir une clé de groupe stable, un libellé pour les valeurs absentes et un rendu renderItem qui conserve l’identité de chaque ligne."
+      "_haystack": "bpm.groupedList groupedlist Liste générique avec regroupement automatique par clé, en-têtes de groupe personnalisables et sections repliables. Affichage de données Liste générique avec regroupement automatique par clé, en-têtes de groupe personnalisables et sections repliables.   items*: T[]\n  groupBy*: keyof T\n  renderItem*: (item: T, index: number) => React.ReactNode\n  renderGroupHeader?: (key: string, count: number) => React.ReactNode\n  sortGroups?: \"asc\" | \"desc\"\n  collapsible?: boolean\n  defaultCollapsed?: boolean bpm.accordion conteneur entity Répartir des éléments sous des en-têtes de groupe, avec sections repliables au besoin. bpm.badge bpm.inlineEdit Pour agréger des valeurs à deux dimensions, utiliser bpm.pivotTable. Définir une clé de groupe stable, un libellé pour les valeurs absentes et un rendu renderItem qui conserve l’identité de chaque ligne."
     },
     {
       "slug": "heatmap",
@@ -5053,7 +5000,6 @@
         "bpm.geofence"
       ],
       "parent": [
-        "bpm.form",
         "bpm.card",
         "bpm.modal",
         "bpm.container"
@@ -5837,7 +5783,6 @@
       "props": "  view*: \"day\" | \"week\" | \"month\"\n  events*: SchedulerEvent[]\n  resources?: SchedulerResource[]\n  onEventClick*: (ev: SchedulerEvent) => void\n  onSlotClick*: (dayStart: Date, hour: number) => void\n  startHour?: number\n  endHour?: number\n  locale?: string  — Locale BCP-47 des dates ET des libellés de navigation. Absente = locale du moteur (comportement historique).\n  labels?: SchedulerNavLabels  — Surcharge des trois mots que `Intl` ne rend pas. Absente = dérivée de `locale`.",
       "example": "bpm.scheduler({ view: \"week\", events: [{ id: \"1\", title: \"Réunion\", start: \"2024-01-15T10:00\", end: \"2024-01-15T11:00\" }], onEventClick: handleEvent, onSlotClick: handleSlot })",
       "associated": [
-        "bpm.calendar",
         "bpm.timeline"
       ],
       "semantics": {
@@ -5857,7 +5802,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.scheduler scheduler Calendrier/agenda avec vues jour, semaine et mois, gestion d'événements et de ressources. Affichage de données Calendrier/agenda avec vues jour, semaine et mois, gestion d'événements et de ressources.   view*: \"day\" | \"week\" | \"month\"\n  events*: SchedulerEvent[]\n  resources?: SchedulerResource[]\n  onEventClick*: (ev: SchedulerEvent) => void\n  onSlotClick*: (dayStart: Date, hour: number) => void\n  startHour?: number\n  endHour?: number\n  locale?: string  — Locale BCP-47 des dates ET des libellés de navigation. Absente = locale du moteur (comportement historique).\n  labels?: SchedulerNavLabels  — Surcharge des trois mots que `Intl` ne rend pas. Absente = dérivée de `locale`. bpm.calendar bpm.timeline composite event Agenda autoporteur d'événements positionnés dans le temps (jour/semaine/mois) : afficher, créer au clic sur un créneau, répartir par ressource. bpm.timeline bpm.badge bpm.drawer Planning de tâches à dépendances (bpm.gantt) ou historique chronologique en lecture seule (bpm.timeline). Événements datés (start/end, ressource optionnelle) projetés sur une grille calendaire ; le clic sur créneau ouvre la création."
+      "_haystack": "bpm.scheduler scheduler Calendrier/agenda avec vues jour, semaine et mois, gestion d'événements et de ressources. Affichage de données Calendrier/agenda avec vues jour, semaine et mois, gestion d'événements et de ressources.   view*: \"day\" | \"week\" | \"month\"\n  events*: SchedulerEvent[]\n  resources?: SchedulerResource[]\n  onEventClick*: (ev: SchedulerEvent) => void\n  onSlotClick*: (dayStart: Date, hour: number) => void\n  startHour?: number\n  endHour?: number\n  locale?: string  — Locale BCP-47 des dates ET des libellés de navigation. Absente = locale du moteur (comportement historique).\n  labels?: SchedulerNavLabels  — Surcharge des trois mots que `Intl` ne rend pas. Absente = dérivée de `locale`. bpm.timeline composite event Agenda autoporteur d'événements positionnés dans le temps (jour/semaine/mois) : afficher, créer au clic sur un créneau, répartir par ressource. bpm.timeline bpm.badge bpm.drawer Planning de tâches à dépendances (bpm.gantt) ou historique chronologique en lecture seule (bpm.timeline). Événements datés (start/end, ressource optionnelle) projetés sur une grille calendaire ; le clic sur créneau ouvre la création."
     },
     {
       "slug": "searchfield",
@@ -6436,9 +6381,7 @@
       "props": "  data*: TreemapItem[]\n  width?: number\n  height?: number\n  className?: string\n  context?: InterpretContext  — Contexte de jugement { reference, direction } : chaque tuile est jugée individuellement par interpret vs le repère (contour coloré par le verdict hors zone neutre, data-judgment par tuile). Pas de verdict agrégé : un total de tuiles hétérogènes n'a pas de jugement unique. Additif : sans context, rendu inchangé.",
       "example": "bpm.treemap({ data: [{ name: \"A\", value: 50 }, { name: \"B\", value: 30 }], width: 400, height: 300 })",
       "associated": [
-        "bpm.heatmap",
-        "bpm.pieChart",
-        "bpm.sunburst"
+        "bpm.heatmap"
       ],
       "semantics": {
         "semanticRole": "indicateur",
@@ -6470,7 +6413,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.treemap treemap Visualisation treemap (carte de chaleur hiérarchique) en SVG avec algorithme squarify. Graphiques Visualisation treemap (carte de chaleur hiérarchique) en SVG avec algorithme squarify.   data*: TreemapItem[]\n  width?: number\n  height?: number\n  className?: string\n  context?: InterpretContext  — Contexte de jugement { reference, direction } : chaque tuile est jugée individuellement par interpret vs le repère (contour coloré par le verdict hors zone neutre, data-judgment par tuile). Pas de verdict agrégé : un total de tuiles hétérogènes n'a pas de jugement unique. Additif : sans context, rendu inchangé. bpm.heatmap bpm.pieChart bpm.sunburst indicateur kpi distribution contextuel contextuel Repérer les principales contributions à un ensemble par des surfaces proportionnelles. bpm.table bpm.barChart Pour des contributions négatives ou une réconciliation entre deux soldes, utiliser bpm.waterfall. Fournir des valeurs non négatives dans une unité commune. Comparer les tuiles au même repère uniquement si leurs définitions sont homogènes. contraste-avec bpm.barChart Les aires indiquent les parts d’un ensemble, les longueurs alignées les écarts entre catégories."
+      "_haystack": "bpm.treemap treemap Visualisation treemap (carte de chaleur hiérarchique) en SVG avec algorithme squarify. Graphiques Visualisation treemap (carte de chaleur hiérarchique) en SVG avec algorithme squarify.   data*: TreemapItem[]\n  width?: number\n  height?: number\n  className?: string\n  context?: InterpretContext  — Contexte de jugement { reference, direction } : chaque tuile est jugée individuellement par interpret vs le repère (contour coloré par le verdict hors zone neutre, data-judgment par tuile). Pas de verdict agrégé : un total de tuiles hétérogènes n'a pas de jugement unique. Additif : sans context, rendu inchangé. bpm.heatmap indicateur kpi distribution contextuel contextuel Repérer les principales contributions à un ensemble par des surfaces proportionnelles. bpm.table bpm.barChart Pour des contributions négatives ou une réconciliation entre deux soldes, utiliser bpm.waterfall. Fournir des valeurs non négatives dans une unité commune. Comparer les tuiles au même repère uniquement si leurs définitions sont homogènes. contraste-avec bpm.barChart Les aires indiquent les parts d’un ensemble, les longueurs alignées les écarts entre catégories."
     },
     {
       "slug": "undonotice",
@@ -6511,9 +6454,7 @@
       "props": "  data*: WaterfallDatum[]\n  width?: number\n  height?: number\n  className?: string\n  context?: InterpretContext  — Contexte de jugement { reference, direction } : le cumul FINAL de la cascade est jugé par interpret — verdict écart au repère révélé sous le graphique (role=status), data-judgment. Additif : sans context, rendu inchangé.",
       "example": "bpm.waterfall({ data: [{ label: \"Début\", value: 100, type: \"start\" }, { label: \"+Ventes\", value: 50 }, { label: \"Total\", value: 150, type: \"total\" }] })",
       "associated": [
-        "bpm.barChart",
-        "bpm.stackedBarChart",
-        "bpm.kpi"
+        "bpm.barChart"
       ],
       "semantics": {
         "semanticRole": "indicateur",
@@ -6546,7 +6487,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.waterfall waterfall Graphique en cascade (waterfall chart) montrant l'évolution cumulative de valeurs positives/négatives. Graphiques Graphique en cascade (waterfall chart) montrant l'évolution cumulative de valeurs positives/négatives.   data*: WaterfallDatum[]\n  width?: number\n  height?: number\n  className?: string\n  context?: InterpretContext  — Contexte de jugement { reference, direction } : le cumul FINAL de la cascade est jugé par interpret — verdict écart au repère révélé sous le graphique (role=status), data-judgment. Additif : sans context, rendu inchangé. bpm.barChart bpm.stackedBarChart bpm.kpi indicateur kpi monetaire scalaire-kpi contextuel cumule Réconcilier deux soldes par leurs contributions positives et négatives dans un graphique en cascade. bpm.metric bpm.table Pour une série de niveaux successifs sans flux explicatifs, employer bpm.lineChart. Identifier le niveau initial, les variations signées et le total. Vérifier séparément que la somme des variations explique l’écart entre les soldes. contraste-avec bpm.barChart Une cascade montre comment chaque variation transforme le solde de départ."
+      "_haystack": "bpm.waterfall waterfall Graphique en cascade (waterfall chart) montrant l'évolution cumulative de valeurs positives/négatives. Graphiques Graphique en cascade (waterfall chart) montrant l'évolution cumulative de valeurs positives/négatives.   data*: WaterfallDatum[]\n  width?: number\n  height?: number\n  className?: string\n  context?: InterpretContext  — Contexte de jugement { reference, direction } : le cumul FINAL de la cascade est jugé par interpret — verdict écart au repère révélé sous le graphique (role=status), data-judgment. Additif : sans context, rendu inchangé. bpm.barChart indicateur kpi monetaire scalaire-kpi contextuel cumule Réconcilier deux soldes par leurs contributions positives et négatives dans un graphique en cascade. bpm.metric bpm.table Pour une série de niveaux successifs sans flux explicatifs, employer bpm.lineChart. Identifier le niveau initial, les variations signées et le total. Vérifier séparément que la somme des variations explique l’écart entre les soldes. contraste-avec bpm.barChart Une cascade montre comment chaque variation transforme le solde de départ."
     },
     {
       "slug": "worldclock",

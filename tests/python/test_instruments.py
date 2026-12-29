@@ -36,3 +36,64 @@ class Instruments(unittest.TestCase):
         with self.assertRaises(ValueError):
             bpm.metric("A", 10, delta=1, context={})
         self.assertEqual(bpm.get_current_nodes(), [])
+
+    def test_calendar_axis_preserves_civil_dates_and_projects_observations(self):
+        context = dict(reference=10, direction="higher_is_better")
+        series = [
+            {"x": "2024-02-28", "y": 8, "internal": "discard"},
+            {"x": "2024-02-29", "y": 12},
+            {"x": "2024-03-01", "y": 13},
+        ]
+        bpm.line_chart(series, context=context)
+        node, = bpm.get_current_nodes()
+        self.assertEqual(node, {
+            "type": "lineChart",
+            "props": {
+                "data": [{"x": row["x"], "y": row["y"]} for row in series],
+                "context": context,
+            },
+        })
+
+    def test_calendar_axis_rejects_noncanonical_dates_and_mixed_units_atomically(self):
+        for x in ("2026-02-29", "2024-02-30", "2024-2-29", "20240229",
+                  "2024-W09-4", "2024-02-29T00:00:00Z", "2024-02-29\n",
+                  "29/02/2024", "12", True, None, 1709251200000):
+            with self.subTest(x=x), self.assertRaises(ValueError):
+                bpm.line_chart([{"x": "2024-02-28", "y": 10}, {"x": x, "y": 12}])
+        self.assertEqual(bpm.get_current_nodes(), [])
+
+    def test_numeric_axis_keeps_numeric_types_and_zero(self):
+        bpm.line_chart([{"x": -1.5, "y": 8}, {"x": 0, "y": 12}])
+        node, = bpm.get_current_nodes()
+        self.assertEqual(node["props"]["data"], [{"x": -1.5, "y": 8}, {"x": 0, "y": 12}])
+
+    def test_calendar_axis_without_comparison_rejects_repeated_dates_atomically(self):
+        for second_value in (8, 13):
+            with self.subTest(second_value=second_value), self.assertRaisesRegex(ValueError, "distinct"):
+                bpm.line_chart([{"x": "2024-02-28", "y": 8},
+                                {"x": "2024-03-01", "y": 12},
+                                {"x": "2024-02-28", "y": second_value}])
+        self.assertEqual(bpm.get_current_nodes(), [])
+
+    def test_calendar_axis_without_comparison_sorts_a_copy(self):
+        series = [{"x": "2026-03-10", "y": 9}, {"x": "2026-03-01", "y": 2},
+                  {"x": "2026-03-04", "y": 7.25}]
+        snapshot = [row.copy() for row in series]
+        bpm.line_chart(series)
+        node, = bpm.get_current_nodes()
+        self.assertEqual(node["props"]["data"], [snapshot[1], snapshot[2], snapshot[0]])
+        self.assertNotIn("context", node["props"])
+        self.assertEqual(series, snapshot)
+
+    def test_calendar_axis_with_comparison_keeps_duplicates_for_visible_abstention(self):
+        series = [{"x": "2024-02-28", "y": 8}, {"x": "2024-02-28", "y": 13}]
+        context = dict(reference=10, direction="higher_is_better")
+        bpm.line_chart(series, context=context)
+        node, = bpm.get_current_nodes()
+        self.assertEqual(node["props"], {"data": series, "context": context})
+
+    def test_numeric_axis_keeps_repeated_coordinates_and_input_order(self):
+        series = [{"x": 10, "y": 8}, {"x": 4, "y": 2}, {"x": 10, "y": 13}]
+        bpm.line_chart(series)
+        node, = bpm.get_current_nodes()
+        self.assertEqual(node["props"]["data"], series)

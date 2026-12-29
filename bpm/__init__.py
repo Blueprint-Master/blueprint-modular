@@ -5,7 +5,7 @@ APIs composants (title, button, write, metric, etc.) pour bpm run app.py.
 """
 __version__ = "0.1.57"
 
-from typing import Any, Callable, Optional, TypeVar
+from typing import Any, Callable, Optional, TypeVar, Union
 
 # --- Rendu : nœuds collectés pendant l'exécution du script ---
 _current_nodes: list[dict[str, Any]] = []
@@ -84,6 +84,15 @@ def _instrument_number(value):
     raise ValueError("Expected a finite number representable in JavaScript")
 
 
+def _instrument_value(value):
+    if not isinstance(value, list):
+        return _instrument_number(value)
+    if not all(isinstance(point, dict) for point in value):
+        raise ValueError("Expected a list of trajectory points")
+    return [dict(t=_instrument_number(point.get("t")), v=_instrument_number(point.get("v")))
+            for point in value]
+
+
 def _comparison(context):
     """Transport only the supported Core fields. React evaluates the comparison once."""
     if context is None:
@@ -118,12 +127,34 @@ def _comparison(context):
     return {"context": out}
 
 
+def _civil_date_axis(value: Any) -> str:
+    from datetime import date
+
+    if isinstance(value, str):
+        try:
+            if date.fromisoformat(value).isoformat() == value:
+                return value
+        except ValueError:
+            pass
+    raise ValueError("Expected a civil date in YYYY-MM-DD format")
+
+
 def line_chart(data: list[dict], *, context: Optional[dict] = None) -> None:
-    """Plot numeric x/y observations. The browser receives no other columns."""
+    """Plot finite y values against numbers or YYYY-MM-DD civil dates on one axis.
+
+    Without a comparison, civil dates are distinct and plotted chronologically.
+    Comparison series go to Core in the supplied order for its judgment.
+    """
     if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
         raise ValueError("Expected a list of points")
-    points = [dict(x=_instrument_number(row.get("x")), y=_instrument_number(row.get("y")))
+    civil_dates = bool(data) and isinstance(data[0].get("x"), str)
+    parse_x = _civil_date_axis if civil_dates else _instrument_number
+    points = [dict(x=parse_x(row.get("x")), y=_instrument_number(row.get("y")))
               for row in data]
+    if civil_dates and context is None:
+        if len({point["x"] for point in points}) != len(points):
+            raise ValueError("Expected distinct civil dates")
+        points.sort(key=lambda point: point["x"])
     _node("lineChart", data=points, **_comparison(context))
 
 
@@ -165,21 +196,30 @@ def metric(
     name: Optional[str] = None,
     context: Optional[dict] = None,
 ) -> _MetricRef:
-    """Affiche une métrique (valeur, label, delta optionnel). Si name est fourni, la métrique peut être référencée dans le chat IA via $metric:name ou @name."""
+    """Affiche une valeur ou le dernier relevé d'une série {t, v} (t en millisecondes).
+
+    Avec un contexte, Core évalue la comparaison. Le nom permet de référencer
+    la métrique dans le chat via $metric:name ou @name.
+    """
     props: dict[str, Any] = {"label": str(label), "value": value, "delta": delta}
     if name is not None:
         if not isinstance(name, str):
             raise ValueError("Expected a metric name string")
         props["name"] = name
     if context is not None:
-        _instrument_number(value)
+        props["value"] = _instrument_value(value)
         if delta is not None:
             raise ValueError("Use the comparison context alone to avoid conflicting deltas")
         props.update(_comparison(context))
     else:
         props["value"] = _metric_scalar(value)
+        if isinstance(value, list) and value:
+            try:
+                props["value"] = _instrument_value(value)
+            except ValueError:
+                props["value"] = None
         props["delta"] = _metric_scalar(delta)
-        if props["value"] is None:
+        if props["value"] is None or (isinstance(value, str) and value.strip() == "—"):
             props.update(value="—", delta=None, unavailable="value")
         elif delta is not None and props["delta"] is None and not isinstance(delta, str):
             props["unavailable"] = "delta"
@@ -218,15 +258,15 @@ def badge(label: str, *, variant: str = "default") -> None:
 
 
 def progress(
-    value: float,
+    value: Union[float, list[dict[str, float]]],
     max: float = 100,
     *,
     label: Optional[str] = None,
     show_value: bool = False,
     context: Optional[dict] = None,
 ) -> None:
-    """Barre de progression (value sur une échelle 0..max). show_value affiche la valeur."""
-    _node("progress", value=_instrument_number(value), max=_instrument_number(max),
+    """Affiche un nombre ou l'observation courante d'une série {t, v} (t en millisecondes)."""
+    _node("progress", value=_instrument_value(value), max=_instrument_number(max),
           label=label, showValue=show_value, **_comparison(context))
 
 

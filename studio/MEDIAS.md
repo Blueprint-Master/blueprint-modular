@@ -10,7 +10,7 @@ Le fichier complet, y compris ses éventuelles métadonnées, est incorporé au 
 {"target":"site","title":"Signaux","components":[{"name":"bpm.audio"},{"name":"bpm.video"}]}
 ```
 
-Sans fichier, on obtient deux signaux synthétiques. Pour fournir un extrait, passer dans fields un titre title, une description alt et media au format data:audio/wav;base64,… ou data:video/webm;base64,… sans espaces. Les URL distantes sont refusées. Le contrôle structurel ne prouve pas le décodage intégral. Vérifier la lecture sur le navigateur de destination. Les plans textuels de check_screen et Python restent limités à 500 000 caractères, même quand la composition directe ou l’éditeur accepte davantage. Utiliser de petits extraits ou remplacer le fichier dans l’éditeur.
+Sans fichier, on obtient deux signaux synthétiques. Pour fournir un extrait, passer dans fields un titre title, une description alt et media au format data:audio/wav;base64,… ou data:video/webm;base64,… sans espaces. Les URL distantes sont refusées. Le contrôle structurel ne prouve pas le décodage intégral. Vérifier la lecture sur le navigateur de destination. Le point d’entrée MCP HTTP `check_screen` limite le JSON du plan à 48 000 unités UTF-16. Pour un plan plus volumineux, vérifier et joindre les médias dans Studio. Le lecteur de plans local admet jusqu’à 500 000 unités UTF-16, même quand la composition directe ou l’éditeur accepte davantage.
 
 ## Recette locale
 

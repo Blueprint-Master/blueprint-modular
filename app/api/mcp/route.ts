@@ -11,7 +11,7 @@
  *  - Descriptions « ce que fait l'outil ET quand l'utiliser ».
  *  - Sorties nettoyées : uniquement la donnée catalogue (pas d'ID interne/chemin/
  *    timestamp/champ debug).
- *  - Pagination par curseur + plafond de tokens sur list/search ; get_component borné.
+ *  - Pagination par curseur et taille de page bornée sur list/search ; get_component borné.
  *  - Erreurs structurées et actionnables (jamais 500/400 nu).
  *  - Timeout borné + rate-limiting basique par IP.
  *
@@ -89,13 +89,15 @@ async function guard<T>(run: () => T): Promise<ReturnType<typeof ok> | ReturnTyp
   }
 }
 
+// Limit the serialized plan before the Studio bridge builds and audits it.
+const MAX_SCREEN_PLAN_LENGTH = 48_000;
 const format = z.enum(["site","app","desktop","extension"]);
 const screen = z.object({
   target: format,
   title: z.string().trim().min(1).max(60),
   components: z.array(z.object({
     name: z.string().max(80).regex(/^bpm[.][a-zA-Z0-9_]+$/),
-    fields: z.record(z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,31}$/),z.string().max(4000)).optional(),
+    fields: z.record(z.string().regex(/^[A-Za-z][A-Za-z0-9_]{0,31}$/),z.string().max(MAX_SCREEN_PLAN_LENGTH)).optional(),
   }).strict()).min(1).max(58),
 }).strict();
 const mcpHandler = createMcpHandler(
@@ -118,7 +120,7 @@ const mcpHandler = createMcpHandler(
           cursor: z
             .string()
             .optional()
-            .describe("Curseur de pagination renvoyé par un appel précédent (nextCursor). Optionnel."),
+            .describe("Curseur nextCursor de la page précédente, avec le même outil et les mêmes filtres. En cas de changement, repartir sans curseur."),
         },
         annotations: { title: "Lister les composants", ...READ_ONLY },
       },
@@ -140,7 +142,7 @@ const mcpHandler = createMcpHandler(
           cursor: z
             .string()
             .optional()
-            .describe("Curseur de pagination renvoyé par un appel précédent (nextCursor). Optionnel."),
+            .describe("Curseur nextCursor de la page précédente, avec le même outil et les mêmes filtres. En cas de changement, repartir sans curseur."),
         },
         annotations: { title: "Rechercher des composants", ...READ_ONLY },
       },
@@ -154,8 +156,9 @@ const mcpHandler = createMcpHandler(
         title: "Détail d'un composant",
         description:
           "Retourne le détail complet d'un composant : description, props/types, exemple d'usage, " +
-          "composants associés/parents et couche sémantique (rôle, frame Ω, type d'indicateur, " +
-          "directionnalité, guidance agent — valeurs proposées, ontologie curée par l'humain). " +
+          "références disponibles dans le catalogue et couche sémantique (rôle, frame Ω, type d'indicateur, " +
+          "directionnalité, guidance agent). Les statuts séparent la documentation de sa revue : " +
+          "uncurated indique des annotations proposées ou en attente de revue, curated indique une validation humaine. " +
           "À UTILISER après list/search pour obtenir la signature exacte ET le sens du composant " +
           "avant de générer du code. Le nom accepte 'bpm.metric' ou 'metric'.",
         inputSchema: {
@@ -183,7 +186,7 @@ const mcpHandler = createMcpHandler(
         title: "Suggérer une composition",
         description:
           "Suggère une liste de composants Blueprint Modular répondant à un besoin décrit en langage " +
-          "naturel, en raisonnant sur la couche sémantique (rôle, frame Ω, guidance) : chaque " +
+          "naturel, par classement textuel du registre et de ses annotations sémantiques : chaque " +
           "suggestion explicite son sens (meaning) et ses associations sémantiques (pairWith). " +
           "À UTILISER pour partir d'une intention d'écran (ex. 'un dashboard avec des métriques " +
           "et un graphique') et obtenir les briques pertinentes. Pour créer un artefact ou un HTML autonome dans Claude ou ChatGPT, utiliser target=html dès la conception. Décrire le besoin sans transmettre les données métier.",
@@ -209,11 +212,16 @@ const mcpHandler = createMcpHandler(
     },async ({target,intents})=>guard(()=>prepare(target,intents)));
     server.registerTool("check_screen",{
       title:"Vérifier un plan Studio",
-      description:"Vérifie le plan proposé avant import. Expose les valeurs d’exemple implicites et les limites, sans enregistrer le projet. Envoyer seulement des valeurs fictives, jamais de secret.",
+      description:"Vérifie le plan proposé avant import. Expose les valeurs d’exemple implicites et les limites, sans enregistrer le projet. Plan JSON limité à 48 000 unités UTF‑16. Au-delà, vérifier localement dans Studio. Envoyer seulement des valeurs fictives, jamais de secret.",
       inputSchema:{plan:screen},
       annotations:{title:"Vérifier un plan Studio",...READ_ONLY},
     },async ({plan})=>guard(()=>{
-      if(JSON.stringify(plan).length>48000)throw new RegistryError("Plan trop volumineux.","Vérifiez le plan localement dans Studio.");
+      if (JSON.stringify(plan).length > MAX_SCREEN_PLAN_LENGTH) {
+        throw new RegistryError(
+          "Plan trop volumineux (48 000 unités UTF‑16 dans le JSON du plan).",
+          "Vérifiez le plan localement dans Studio.",
+        );
+      }
       try { return check(plan) }
       catch(error){throw new RegistryError(error instanceof Error ? error.message.slice(0,320) : "Plan invalide.","Corrigez les champs du plan fourni par prepare_screen.")}
     }));
