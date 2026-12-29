@@ -186,3 +186,65 @@ html:has(.studioSite){scrollbar-gutter:auto;background:#fff}
   border-color: var(--blue);
   box-shadow: 0 0 0 3px #174e831c, 0 8px 26px #0e1e3212;
 }
+
+/* Live component workbench. Keep site typography outside the embedded product. */
+.bmTrial {
+  --bt-ink:#10243a; --bt-line:#d8e1eb; --bt-sub:#475c72;
+  color:var(--bt-ink); background:#fff; max-width:1080px; min-width:0;
+  border:1px solid var(--bt-line); border-radius:18px; overflow:hidden;
+  box-shadow:0 18px 48px -30px #1027466b; margin:24px 0 42px;
+  font: 450 .94rem/1.45 "DM Sans Variable",system-ui,sans-serif;
+}
+.bmTrial :is(button,input,summary,a) { font:inherit; min-width:0; color:inherit; }
+.bmTrial :is(button,summary,a) {
+  display:inline-flex; align-items:center; justify-content:center; cursor:pointer;
+  border:0; border-radius:9px; gap:7px; background:none;
+  padding:8px 12px; min-height:44px; font-size:.88rem; font-weight:600; overflow-wrap:anywhere;
+}
+.bmTrial summary::-webkit-details-marker{display:none}
+.bmTrial svg { width:17px; height:17px; flex:none }
+.bmTrial :is(button,summary):hover{background:#edf3f8}
+.bmTrial :is(button,summary,input,a):focus-visible{outline:3px solid #3475b0;outline-offset:-3px}
+.btTools,.btTools>div,.btFoot,.btSet { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.btTools,.btFoot {justify-content:space-between}
+.btTools {padding:8px 14px}
+.btTools strong {letter-spacing:-.02em; padding-inline:4px}
+.btTools button {min-width:44px}
+.btTools button[aria-pressed=true]:not([aria-label]) {background:var(--bt-ink);color:#fff;box-shadow:inset 0 -3px #f36c44}
+.btSurface {
+  position:relative;display:grid;place-items:center;grid-template-columns:minmax(0,1fr);
+  padding:clamp(10px,2vw,24px);background:
+   radial-gradient(#cfdff62e .8px,transparent 1px) center/16px 16px,
+   radial-gradient(ellipse at 86% 0%, #ffad7347, transparent 53%),
+   linear-gradient(135deg,#365a80,#0e1e32 90%);
+}
+.btSurface>span {position:absolute;padding:10px 16px;background:#10243a;color:white;border-radius:12px;pointer-events:none}
+.btSurface iframe {border:0; width:100%;height:clamp(330px,52vh,630px);border-radius:10px;background:white;box-shadow:0 16px 30px -8px #030e20b0}
+.btSurface[data-phone=true] iframe {max-width:390px;height:clamp(380px,65vh,710px);border-radius:20px;outline:5px solid #091522}
+.btCompose {padding:14px 18px}
+.btSet b,.btSet button {font:600 .85rem/1.3 ui-monospace,monospace;overflow-wrap:anywhere}
+.btSet button {background:#ebf1f8}
+.btCompose details {margin:8px 0}
+.btCompose summary {color:#174e83;padding-inline:0}
+.btCompose input {border:1px solid #8da3ba;border-radius:8px;width:100%;min-height:44px;padding:8px 12px;background:white}
+.btOptions {overflow:auto;max-height:230px;display:grid;gap:4px;margin:6px 0}
+.btOptions button {display:grid;justify-content:stretch;gap:1px;text-align:left}
+.btOptions span,.btFoot small {color:var(--bt-sub);font-weight:450}
+.btFoot {border-top:1px solid var(--bt-line);padding-top:12px;margin-top:12px;gap:12px}
+.btFoot a {background:#f36c44;color:#101e31;text-decoration:none}
+.btFoot a:hover {background:#ff875e}
+.btFoot small {flex:1 1 200px;max-width:46ch}
+@media(max-width:600px){
+  .btTools{justify-content:center;padding:8px}
+  .btTools>div{justify-content:center;gap:2px}
+  .btTools button{padding-inline:7px;gap:4px}
+  .btCompose{padding:12px}
+  .btFoot a{width:100%}
+}
+.plano-catalogue .btFilters {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-block:14px}
+.btFilters select,.btFilters button,.msFoot .btRestart {border:1px solid var(--bpm-border,#bdcbd8);border-radius:8px;font:inherit;background:transparent;color:inherit;padding:8px 12px;min-height:44px;max-width:100%;cursor:pointer}
+.btFilters select {background:var(--bpm-surface,#fff);color:var(--bpm-text-primary,#14283c)}
+.btFilters .plano-catalogue-count {margin:0 0 0 auto}
+.msFoot .btRestart {display:inline-flex;align-items:center;justify-content:center;flex:none}
+.studioSite .msFoot {flex-wrap:wrap;gap:10px}
+.studioSite .msFoot a {min-height:44px;display:inline-flex;align-items:center}

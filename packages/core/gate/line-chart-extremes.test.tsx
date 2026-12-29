@@ -19,5 +19,12 @@ it("scales a dense series without passing its samples as function arguments", ()
   const path = pathFor(data);
   expect(path?.startsWith("M10,190L")).toBe(true);
   expect(path?.endsWith("L390,10")).toBe(true);
-  expect(path?.split("L").length).toBe(data.length);
+  // The SVG is sampled. Both extrema must survive in every source bucket.
+  const columns = Array.from({length:380},()=>new Set<number>());
+  for (const pair of path!.slice(1).split("L")) {
+    const [x,y] = pair.split(",").map(Number);
+    columns[Math.min(379, Math.ceil((Math.round((x-10)*(data.length-1)/380)+1)*380/data.length)-1)].add(y);
+  }
+  expect(columns.every(c=>c.has(10) && c.has(190))).toBe(true);
+  expect(path!.split("L").length).toBeLessThanOrEqual(4*380);
 });

@@ -1,7 +1,7 @@
 "use client";
 import {useState} from "react";
 import Link from "next/link";
-import {Globe2,Smartphone,Monitor,Puzzle} from "lucide-react";
+import {Globe2,Smartphone,Monitor,Puzzle,RotateCcw} from "lucide-react";
 import {useI18n} from "@/lib/i18n/LocaleProvider";
 import {STUDIO} from "./SiteNav";
 import registry from "@/lib/generated/bpm-components.json";
@@ -14,6 +14,7 @@ const modes=[
 ];
 export function StudioHero(){
  const {locale}=useI18n(),en=locale==="en";
+ const [cycle,restart]=useState(0);
  const [mode,pick]=useState(modes[0]);
  return <section className="msHero msContainer">
  <div className="msIntro">
@@ -27,8 +28,8 @@ export function StudioHero(){
  <div className="msDemo">
  <div role="group" aria-label={en?"Preview format":"Format de l’aperçu"} className="msFormats">{modes.map(m=><button key={m.key} aria-pressed={mode===m} onClick={()=>pick(m)}><m.icon aria-hidden/>{en?m.en:m.fr}</button>)}</div>
  <div className="msStage" data-target={mode.key}>
- <iframe title={en?"Interactive example":"Exemple interactif"} key={mode.key+locale} src={"/atelier/index.html?showcase="+mode.key+"&lang="+locale}/></div>
- <div className="msFoot"><span>{en?"Interactive preview":"Aperçu interactif"}</span><a href={STUDIO+"?model="+mode.key+"&lang="+locale}>{en?"Open this template in Studio":"Ouvrir ce modèle dans Studio"}</a></div>
+ <iframe title={en?"Interactive example":"Exemple interactif"} key={mode.key+locale+cycle} src={"/atelier/index.html?showcase="+mode.key+"&lang="+locale}/></div>
+ <div className="msFoot"><button type="button" className="btRestart" aria-label={en?"Restart example":"Réinitialiser l’exemple"} onClick={()=>restart(v=>v+1)}><RotateCcw size={17}/></button><a href={STUDIO+"?model="+mode.key+"&lang="+locale}>{en?"Open this template in Studio":"Ouvrir ce modèle dans Studio"}</a></div>
  </div>
  </section>
 }

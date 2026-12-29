@@ -683,6 +683,26 @@ function Piece({ x, p, move, page, t, store, prefs, change, prefsLocked }) {
     }
   }
 }
+// Keep failures local to the offending block, including in an offline export.
+export class BlockBoundary extends React.Component {
+  state = { broken: false, block: this.props.block };
+  static getDerivedStateFromProps(props, state) {
+    return props.block !== state.block ? { block: props.block, broken: false } : null;
+  }
+  static getDerivedStateFromError() { return { broken: true }; }
+  render() {
+    if (!this.state.broken) return this.props.children;
+    const { block, t, select } = this.props;
+    return <div role="alert" className="blockFailure">
+      <strong>{block.title || block.type}</strong>
+      <p>{t("Impossible d’afficher ce bloc.", "This block could not be displayed.")}</p>
+      <button type="button" onClick={() => this.setState({broken:false})}>
+        {t("Réessayer","Retry")}</button>
+      {select && <button type="button" onClick={() => select(block.id)}>
+        {t("Modifier le bloc","Edit block")}</button>}
+    </div>;
+  }
+}
 export function Product({ p, screen, onGo, store, select, selected }) {
   const [local, go] = useState(() => globalThis.location?.hash.slice(1) || "");
   const page = p.pages.find((q) => q.id === (screen || local)) || p.pages[0],
@@ -731,7 +751,9 @@ export function Product({ p, screen, onGo, store, select, selected }) {
               select(x.id);
           }}
         >
-          <Piece {...{ x, p, page, move, t, prefs, change, store, prefsLocked: Boolean(issue) }} />
+          <BlockBoundary block={x} t={t} select={select}>
+            <Piece {...{ x, p, page, move, t, prefs, change, store, prefsLocked: Boolean(issue) }} />
+          </BlockBoundary>
         </section>
       ))}
     </main>

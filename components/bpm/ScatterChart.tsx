@@ -1,5 +1,7 @@
 "use client";
 
+import { useBpmLocale } from "./i18n";
+import { plotInput, unitPosition, scatterIndices } from "./plot-scale";
 import React, { useMemo } from "react";
 import {
   interpret,
@@ -48,60 +50,53 @@ export interface ScatterChartProps {
 }
 
 export function ScatterChart({ data, width = 400, height = 200, color = "var(--bpm-accent)", radius = 4, className = "", context }: ScatterChartProps) {
+  const locale = useBpmLocale();
+  const source = useMemo(() => plotInput(data, true), [data]);
+  const invalid = !source || !Number.isFinite(width) || !Number.isFinite(height) ||
+    width <= 0 || height <= 0 || !Number.isFinite(radius) || radius < 0;
   const judgment = useMemo(() => {
-    if (!context || !data.length) return null;
-    const traj = [...data].sort((a, b) => a.x - b.x).map((d) => ({ t: d.x, v: d.y }));
-    return interpret(traj, context);
-  }, [data, context]);
-
+    if (!context || !source || !data.length) return null;
+    return interpret(data.map((d,i)=>({ t: source.ordered ? source.xs[i] : NaN, v:d.y })), context);
+  }, [data, source, context]);
   const geom = useMemo(() => {
-    if (!data.length) return { points: [] as { cx: number; cy: number; fill: string; abnormal: boolean }[], refY: null as number | null };
-    const xs = data.map((d) => d.x);
-    const ys = data.map((d) => d.y);
-    const minX = Math.min(...xs);
-    const maxX = Math.max(...xs);
-    let minY = Math.min(...ys);
-    let maxY = Math.max(...ys);
-    if (judgment && judgment.level.status !== "abstain" && context) {
-      minY = Math.min(minY, context.reference);
-      maxY = Math.max(maxY, context.reference);
-    }
-    const rangeX = maxX - minX || 1;
-    const rangeY = maxY - minY || 1;
-    const pad = 20;
-    const w = width - pad * 2;
-    const h = height - pad * 2;
-    return {
-      points: data.map((d) => {
-        const j = context ? interpret(d.y, context) : null;
-        return {
-          cx: pad + ((d.x - minX) / rangeX) * w,
-          cy: height - pad - ((d.y - minY) / rangeY) * h,
-          fill: j ? judgmentColor(j) : color,
-          abnormal: j?.anomaly?.status === "abnormal",
-        };
-      }),
-      refY: judgment && judgment.level.status !== "abstain" && context ? height - pad - ((context.reference - minY) / rangeY) * h : null,
-    };
-  }, [data, width, height, judgment, context, color]);
-
-  if (!data.length) return <div className={"bpm-scatter-chart w-full max-w-full " + className} style={{ aspectRatio: `${width}/${height}`, maxWidth: width, background: "var(--bpm-bg-secondary)", borderRadius: "var(--bpm-radius)" }} />;
+    if (invalid || !source || !data.length) return null;
+    const {xs,minX,maxX} = source;
+    const reference = judgment && judgment.level.status !== "abstain" ? context?.reference : undefined;
+    const minY = Math.min(source.minY, reference ?? Infinity);
+    const maxY = Math.max(source.maxY, reference ?? -Infinity);
+    const pad = Math.min(20,width/4,height/4);
+    const w=width-2*pad, h=height-2*pad;
+    const x = (v:number) => pad + unitPosition(v,minX,maxX)*w;
+    const y = (v:number) => height - pad - unitPosition(v,minY,maxY)*h;
+    const refY = reference === undefined ? null : y(reference);
+    const indices = scatterIndices(data,x,y,width,height);
+    return { pad, refY, count:indices.length, points:indices.map(i => {
+      const d=data[i], j=context ? interpret(d.y,context) : null;
+      return { cx:x(d.x), cy:y(d.y), fill:j ? judgmentColor(j) : color,
+        abnormal:j?.anomaly?.status==="abnormal" };
+    }) };
+  }, [data, width, height, judgment, context, color, source, invalid]);
+  if (invalid || (context && !data.length)) return <div role="status" data-judgment="abstain">{locale === "en" ? "Series unavailable" : "Série indisponible"}</div>;
+  const summary = source ? (locale === "en" ?
+    data.length + " values, range " + source.minY + " to " + source.maxY :
+    data.length + " valeurs, de " + source.minY.toLocaleString("fr-FR",{maximumSignificantDigits:17}) + " à " + source.maxY.toLocaleString("fr-FR",{maximumSignificantDigits:17})) : undefined;
+  if (!geom) return <div className={"bpm-scatter-chart w-full max-w-full " + className} style={{ aspectRatio: `${width}/${height}`, maxWidth: width, background: "var(--bpm-bg-secondary)", borderRadius: "var(--bpm-radius)" }} />;
   return (
-    <div className="w-full max-w-full overflow-hidden" style={{ aspectRatio: `${width}/${height}` }}>
+    <div className="w-full max-w-full overflow-hidden" style={{ aspectRatio: geom.count < data.length ? undefined : `${width}/${height}` }}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className={"bpm-scatter-chart " + className}
         style={{ width: "100%", height: "auto" }}
         preserveAspectRatio="xMidYMid meet"
-        role={judgment ? "img" : undefined}
-        aria-label={judgment ? judgmentLabel(judgment) : undefined}
+        role="img"
+        aria-label={judgment ? judgmentLabel(judgment, {locale}) : summary}
         data-judgment={judgment ? judgment.level.status : undefined}
       >
         {geom.refY != null && (
           <line
-            x1={20}
+            x1={geom.pad}
             y1={geom.refY}
-            x2={width - 20}
+            x2={width - geom.pad}
             y2={geom.refY}
             stroke="var(--bpm-text-secondary)"
             strokeWidth={1}
@@ -122,6 +117,9 @@ export function ScatterChart({ data, width = 400, height = 200, color = "var(--b
           />
         ))}
       </svg>
+      {geom.count < data.length && <small>{locale === "en" ?
+        geom.count + " of " + data.length + " points shown" :
+        geom.count + " points affichés sur " + data.length}</small>}
     </div>
   );
 }

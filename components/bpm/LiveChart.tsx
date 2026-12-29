@@ -1,5 +1,6 @@
 "use client";
 
+import { representatives, unitPosition } from "./plot-scale";
 import { useBpmLocale } from "./i18n";
 import React, { useEffect, useMemo, useState } from "react";
 import {
@@ -52,12 +53,7 @@ interface ChartGeom {
   linePath: string;
   pad: number;
   wInner: number;
-  minT: number;
-  maxT: number;
-  minV: number;
-  maxV: number;
-  rT: number;
-  rV: number;
+  count: number;
   sx: (t: number) => number;
   sy: (v: number) => number;
 }
@@ -81,15 +77,15 @@ export function LiveChart({
   const now = useMemo(() => Math.max(tick, Date.now()), [tick, data]);
 
   useEffect(() => {
-    if (refreshInterval == null || refreshInterval <= 0) return;
+    if (refreshInterval == null || !Number.isFinite(refreshInterval) || refreshInterval <= 0 || refreshInterval > 2147483647) return;
     const id = setInterval(() => setNow(Date.now()), refreshInterval);
     return () => clearInterval(id);
   }, [refreshInterval]);
 
   const windowMs = bufferDuration * 1000;
   const filtered = useMemo(
-    () => data.filter((d) => d?.timestamp >= now - windowMs && (!context || d.timestamp <= now)).sort((a, b) => a.timestamp - b.timestamp),
-    [data, now, windowMs, context]
+    () => data.filter((d) => d?.timestamp >= now - windowMs && d.timestamp <= now).sort((a, b) => a.timestamp - b.timestamp),
+    [data, now, windowMs]
   );
 
   const judgment = useMemo(() => {
@@ -102,38 +98,48 @@ export function LiveChart({
 
   const geom = useMemo((): ChartGeom | null => {
     if (!filtered.length) return null;
-    const ts = filtered.map((x) => x.timestamp);
-    const vs = filtered.map((x) => x.value);
-    const thr = thresholds.map((t) => t.value);
+    const minT = filtered[0].timestamp;
+    const maxT = filtered[filtered.length-1].timestamp;
+    const thr = thresholds.map((t) => t?.value);
     if (judgment && judgment.level.status !== "abstain" && context) thr.push(context.reference);
-    const minT = Math.min(...ts);
-    const maxT = Math.max(...ts);
-    const minV = Math.min(...vs, ...(thr.length ? thr : [0]));
-    const maxV = Math.max(...vs, ...(thr.length ? thr : [1]));
-    const rT = maxT - minT || 1;
-    const rV = maxV - minV || 1;
-    const pad = 12;
+    let minV = thr.length ? Infinity : 0;
+    let maxV = thr.length ? -Infinity : 1;
+    for (const v of thr) {
+      minV = Math.min(minV, v);
+      maxV = Math.max(maxV, v);
+    }
+    const series = filtered.map(({timestamp:x,value:y}) => {
+      minV = Math.min(minV, y);
+      maxV = Math.max(maxV, y);
+      return {x,y};
+    });
+    const pad = Math.min(12,width/4,height/4);
     const wInner = width - pad * 2;
     const hInner = height - pad * 2;
-    const sx = (t: number) => pad + ((t - minT) / rT) * wInner;
-    const sy = (v: number) => height - pad - ((v - minV) / rV) * hInner;
-    const linePath = filtered.map((p, i) => `${i === 0 ? "M" : "L"} ${sx(p.timestamp)} ${sy(p.value)}`).join(" ");
-    return { linePath, pad, wInner, minT, maxT, minV, maxV, rT, rV, sx, sy };
+    const sx = (t: number) => minT === maxT ? width/2 : pad + unitPosition(t,minT,maxT) * wInner;
+    const sy = (v: number) => minV === maxV ? height/2 : height - pad - unitPosition(v,minV,maxV) * hInner;
+    const ids = representatives(series,wInner);
+    const linePath = ids.map((j,i) => {
+      const p = series[j];
+      return (i === 0 ? "M " : "L ") + sx(p.x) + " " + sy(p.y);
+    }).join(" ");
+    return { linePath, pad, wInner, count:ids.length, sx, sy };
   }, [filtered, width, height, thresholds, judgment, context]);
 
   const thresholdLines = useMemo(() => {
     if (!geom) return [];
     return thresholds.map((th) => ({
-      y: geom.sy(th.value),
+      y: geom.sy(th?.value),
       x1: geom.pad,
       x2: geom.pad + geom.wInner,
-      label: th.label,
+      label: th?.label,
     }));
   }, [geom, thresholds]);
 
-  if (data.some(d => !Number.isFinite(d?.timestamp)) ||
+  if (![windowMs,width,height].every(x=>Number.isFinite(x) && x>0) ||
+      data.some(d => !Number.isFinite(d?.timestamp)) ||
       filtered.some(d => !Number.isFinite(d.value)) ||
-      thresholds.some(t => !Number.isFinite(t.value))) {
+      thresholds.some(t => !Number.isFinite(t?.value))) {
     return <span role="status" data-judgment="abstain">{en ? "Measurement unavailable" : "Mesure indisponible"}</span>;
   }
   return (
@@ -142,8 +148,8 @@ export function LiveChart({
         width="100%"
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="xMidYMid meet"
-        role={judgment ? "img" : undefined}
-        aria-label={judgment ? judgmentLabel(judgment) : undefined}
+        role="img"
+        aria-label={judgment ? judgmentLabel(judgment, { locale: en ? "en" : "fr", language: en ? "en" : "fr" }) : (en ? "Live readings" : "Mesures en direct") + " · " + filtered.length}
         data-judgment={judgment ? judgment.level.status : undefined}
         style={{
           display: "block",
@@ -177,7 +183,10 @@ export function LiveChart({
             opacity={0.6}
           />
         )}
-        {geom?.linePath ? (
+        {geom && filtered.length === 1 ?
+          <circle cx={geom.sx(filtered[0].timestamp)} cy={geom.sy(filtered[0].value)}
+            r={Math.min(3,geom.pad)} fill={judgment ? judgmentColor(judgment) : "var(--bpm-accent)"} /> :
+          geom?.linePath ? (
           <path
             d={geom.linePath}
             fill="none"
@@ -188,13 +197,16 @@ export function LiveChart({
           />
         ) : (
           <text x={width / 2} y={height / 2} textAnchor="middle" fill="var(--bpm-text-secondary)" fontSize={12}>
-            Aucune donnée dans la fenêtre
+            {en ? "No data in this window" : "Aucune donnée dans la fenêtre"}
           </text>
         )}
       </svg>
+      {geom && geom.count < filtered.length && <small>{en ?
+        geom.count + " of " + filtered.length + " points shown" :
+        geom.count + " points affichés sur " + filtered.length}</small>}
       {judgment && (
         <div role="status" style={{ fontSize: 12, marginTop: 4, color: judgmentColor(judgment) }}>
-          {judgmentLabel(judgment)}
+          {judgmentLabel(judgment,{locale: en ? "en" : "fr", language: en ? "en" : "fr"})}
         </div>
       )}
     </div>

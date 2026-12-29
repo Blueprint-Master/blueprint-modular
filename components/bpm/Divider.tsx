@@ -37,11 +37,12 @@ export function Divider({
   color = "var(--bpm-border)",
   className = "",
 }: DividerProps) {
+  const size = Number.isFinite(thickness) ? Math.max(0, thickness) : 1;
   const lineStyle: React.CSSProperties = {
     background: color,
     ...(orientation === "horizontal"
-      ? { height: Math.max(0, thickness), minHeight: Math.max(0, thickness) }
-      : { width: Math.max(0, thickness), minWidth: Math.max(0, thickness) }),
+      ? { height: size, minHeight: size }
+      : { width: size, minWidth: size }),
   };
   if (orientation === "vertical") {
     return (
@@ -58,12 +59,14 @@ export function Divider({
       className={`bpm-divider flex items-center gap-2 ${className}`.trim()}
       role="separator"
       aria-orientation="horizontal"
+      aria-label={label || undefined}
+      style={{ minWidth: 0, maxWidth: "100%" }}
     >
-      <span className="flex-1" style={{ ...lineStyle, height: Math.max(0, thickness) }} />
+      <span className="flex-1" style={lineStyle} />
       {label != null && (
-        <span className="text-sm px-2 shrink-0" style={{ color: "var(--bpm-text-secondary)" }}>{label}</span>
+        <span className="text-sm px-2" style={{ color: "var(--bpm-text-secondary)", minWidth: 0, overflowWrap: "anywhere", textAlign: "center" }}>{label}</span>
       )}
-      <span className="flex-1" style={{ ...lineStyle, height: Math.max(0, thickness) }} />
+      <span className="flex-1" style={lineStyle} />
     </div>
   );
 }

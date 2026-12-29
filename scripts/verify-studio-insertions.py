@@ -313,6 +313,18 @@ def verify(browser, host, names):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             results.append(dict(width=width, component=name, block=block.get_attribute("class").split()[0],
                                 edited=name in changed))
+            assert page.frame_locator('iframe[title="Produit interactif"]').locator(".blockFailure").count() == 0, name
+            if width == 390:
+                # The public example is a fresh, isolated document, not the editor.
+                page.set_viewport_size({"width": 320, "height": 700})
+                page.goto(host + "/atelier/index.html?showcase=trial:app:dark:" + name[4:])
+                frame = page.frame_locator('iframe[title="Produit interactif"]')
+                piece = frame.locator("main.app > section")
+                piece.wait_for()
+                assert piece.count() == 1 and results[-1]["block"] in piece.get_attribute("class").split(), name
+                assert piece.locator(".blockFailure").count() == 0, name
+                assert piece.evaluate("el => el.offsetHeight > 0 && el.childElementCount > 0"), name
+                assert frame.locator("html").get_attribute("data-theme") == "dark"
             page.close()
     assert not errors, errors[:5]
     print(json.dumps(results, indent=2))

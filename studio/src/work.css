@@ -1969,3 +1969,18 @@ body:has(.atelier) {
   .atelier .proofBar { min-height: 32px; }
   .atelier .proofBar :is(button, input[type="range"]) { height: 32px; min-height: 32px; }
 }
+
+.atelier .tryStage {
+  display:flex;
+  justify-content:center;
+  height:clamp(280px,48dvh,520px);
+  padding:14px;
+  min-width:0;
+  background:linear-gradient(145deg,#345677,#122437);
+  border-radius:12px;
+}
+.atelier .tryActions {display:flex;flex-wrap:wrap;gap:8px;margin-block:12px}
+.atelier .tryActions button,.atelier .libraryResults summary {min-height:44px}
+.atelier .libraryResults summary {cursor:pointer;padding-block:12px;overflow-wrap:anywhere}
+.atelier .libraryResults details {min-width:0;overflow-wrap:anywhere;border-bottom:1px solid var(--line)}
+.atelier .libraryResults pre {white-space:pre-wrap;overflow-wrap:anywhere}

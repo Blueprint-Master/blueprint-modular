@@ -194,9 +194,11 @@ export function NotificationCenter({
           background: "var(--bpm-surface)",
         }}
       >
-        <span className="material-symbols-outlined" aria-hidden style={{ fontSize: 40, display: "block", marginBottom: 8 }}>
-          notifications_off
-        </span>
+        <svg aria-hidden="true" width="32" height="32" viewBox="0 0 24 24"
+          fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"
+          style={{display: "block", margin: "0 auto 8px"}}>
+          <path d="M5 10V9a7 7 0 0 1 14 0v1c0 3 1 5 2 7H3c1-2 2-4 2-7ZM10 20a2.5 2.5 0 0 0 4 0" />
+        </svg>
         {effEmptyMessage}
       </div>
     );
@@ -214,10 +216,12 @@ export function NotificationCenter({
           onClick: () => onItemClick(n.id),
           onKeyDown: (e: React.KeyboardEvent<HTMLLIElement>) => {
             // Entrée ET Espace : un élément qui se dit `button` doit les deux.
+            // Native buttons inside the row own their keyboard activation.
+            if (e.target !== e.currentTarget || e.nativeEvent.isComposing) return;
             if (e.key !== "Enter" && e.key !== " ") return;
             // Sans ça, Espace fait défiler la page SOUS la liste.
             e.preventDefault();
-            onItemClick(n.id);
+            if (!e.repeat) onItemClick(n.id);
           },
         }
       : {};
@@ -238,6 +242,7 @@ export function NotificationCenter({
         {...rowInteractionProps(n)}
         style={{
           borderBottom: "1px solid var(--bpm-border)",
+          overflowWrap: "anywhere",
           padding: "12px 14px",
           background: hover ? "color-mix(in srgb, var(--bpm-accent) 6%, var(--bpm-surface))" : n.read ? "color-mix(in srgb, var(--bpm-border) 35%, var(--bpm-surface))" : "var(--bpm-surface)",
           opacity: n.read ? 0.85 : 1,
@@ -273,6 +278,9 @@ export function NotificationCenter({
                 onClick={(e) => { stopRowClick(e); n.onAction?.(); }}
                 style={{
                   marginTop: 8,
+                  minHeight: 44,
+                  maxWidth: "100%",
+                  overflowWrap: "anywhere",
                   padding: "4px 10px",
                   fontSize: 12,
                   borderRadius: "var(--bpm-radius-sm)",
@@ -357,6 +365,7 @@ export function NotificationCenter({
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between",
+          flexWrap: "wrap",
           gap: 8,
           padding: "12px 14px",
           borderBottom: "1px solid var(--bpm-border)",

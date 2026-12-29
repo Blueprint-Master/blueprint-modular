@@ -1,3 +1,4 @@
+import { ComponentTrial } from "@/components/site/ComponentTrial";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import registry from "@/lib/generated/bpm-components.json";
@@ -19,7 +20,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** Ligne label → contenu de la couche sémantique. */
 function SemanticRow({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div style={{ display: "flex", gap: 12, alignItems: "baseline" }}>
+    <div style={{ display: "flex", gap: 12, alignItems: "baseline", flexWrap: "wrap", overflowWrap: "anywhere" }}>
       <span
         style={{
           flex: "0 0 160px",
@@ -30,7 +31,7 @@ function SemanticRow({ label, children }: { label: string; children: React.React
       >
         {label}
       </span>
-      <span style={{ fontSize: 13, color: "var(--bpm-text-primary)", lineHeight: 1.6 }}>
+      <span style={{ flex: "1 1 270px", minWidth: 0, fontSize: 13, color: "var(--bpm-text-primary)", lineHeight: 1.6 }}>
         {children}
       </span>
     </div>
@@ -42,7 +43,7 @@ export default async function DocComponentSlugPage({ params }: Props) {
   const entry = registry.components.find((c) => c.slug === slug);
   if (!entry) notFound();
 
-  const { dict } = await getDict();
+  const { dict, locale } = await getDict();
   const { prev, next } = getPrevNext(slug);
   const propsBlock = getLlmsPropsBlock(entry.name);
   const semantics = getSemantics(slug);
@@ -66,6 +67,8 @@ export default async function DocComponentSlugPage({ params }: Props) {
         </div>
       </div>
 
+      <ComponentTrial key={entry.name} name={entry.name} en={locale === "en"}
+        suggested={semantics?.agentGuidance.pairWith ?? []} />
       {semantics && (
         <section style={{ marginTop: 24, maxWidth: 760 }}>
           <h2 className="text-lg font-semibold mb-1" style={{ color: "var(--bpm-text-primary)" }}>
@@ -106,7 +109,10 @@ export default async function DocComponentSlugPage({ params }: Props) {
             </SemanticRow>
             {semantics.agentGuidance.pairWith.length > 0 && (
               <SemanticRow label={dict.componentPage.semanticGuidancePair}>
-                {semantics.agentGuidance.pairWith.join(", ")}
+                {semantics.agentGuidance.pairWith.map((name,i) => {
+                  const peer = registry.components.find(c=>c.name===name);
+                  return <span key={name}>{i>0?", ":""}{peer?<Link href={"/composants/"+peer.slug}>{name}</Link>:name}</span>;
+                })}
               </SemanticRow>
             )}
             <SemanticRow label={dict.componentPage.semanticGuidanceAvoid}>
