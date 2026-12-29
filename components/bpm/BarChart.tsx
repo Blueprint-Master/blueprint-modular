@@ -69,7 +69,9 @@ export function BarChart(p: BarChartProps) {
     const refY = reference === undefined ? null : y(reference);
     const indices = representatives(data,w);
     const slot = w / data.length;
-    const thickness = Math.max(slot - 4, slot * .6);
+    // Sampling keeps the original horizontal positions. A retained peak
+    // must still cover at least one SVG unit on a dense chart.
+    const thickness = Math.max(slot - 4, slot * .6, Math.min(1, w));
     return { pad, refY, count:indices.length, bars:indices.map(i => ({
       x: pad + i * slot + (slot-thickness)/2, w:thickness,
       h:Math.abs(y(data[i].y)-y(0)), y:Math.min(y(data[i].y),y(0)),

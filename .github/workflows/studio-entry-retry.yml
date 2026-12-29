@@ -55,7 +55,8 @@ jobs:
         run: |
           export MODULAR_TEST_CHROMIUM="$(command -v google-chrome)"
           "$MODULAR_TEST_CHROMIUM" --version
-          python studio/scripts/check-entry-retry.py "$RUNNER_TEMP/entries/reference" "$RUNNER_TEMP/entries/proofs-reference" --reference
+          # After #524 both the base and candidate must recover writes and reject stale edits.
+          python studio/scripts/check-entry-retry.py "$RUNNER_TEMP/entries/reference" "$RUNNER_TEMP/entries/proofs-reference"
           python studio/scripts/check-entry-retry.py "$RUNNER_TEMP/entries/candidate" "$RUNNER_TEMP/entries/proofs"
           python studio/scripts/check-entry-storage.py "$RUNNER_TEMP/entries/candidate" "$RUNNER_TEMP/entries/proofs"
       - name: Replay the same entry scenarios with the installed Python renderer

@@ -39,3 +39,16 @@ test("Dense series keep extrema and report the visible sample", () => {
     expect(html.length).toBeLessThan(500000);
   }
 }, 15000);
+
+test("A single observation is visible without inventing a trajectory", () => {
+  for (const chart of [bpm.lineChart, bpm.areaChart]) {
+    const html = renderToStaticMarkup(chart({data:[{x:0,y:42}], width:400,height:200}));
+    expect(html).toContain('<circle cx="200" cy="100"');
+  }
+});
+
+test("A sampled spike remains visible at the original chart width", () => {
+  const data = Array.from({length:25000}, (_,x)=>({x,y:x===12345 ? 10 : 0}));
+  const html = renderToStaticMarkup(bpm.barChart({data,width:400,height:200}));
+  expect(html).toMatch(/<rect [^>]*width="1" height="160"/);
+});

@@ -69,7 +69,8 @@ export function LineChart(p: LineChartProps) {
     const order = reference === undefined ? undefined : xs.map((_,i)=>i).sort((a,b)=>xs[a]-xs[b]);
     const indices=representatives(data,w,order);
     const line="M"+indices.map(i=>x(xs[i])+","+y(data[i].y)).join("L");
-    return { pad, refY, count:indices.length, path:line };
+    const point = data.length === 1 ? { cx: width/2, cy: refY === null ? height/2 : y(data[0].y) } : null;
+    return { point, pad, refY, count:indices.length, path:line };
   }, [data, width, height, judgment, context, color, source, invalid]);
   if (invalid || (context && !data.length)) return <div role="status" data-judgment="abstain">{locale === "en" ? "Series unavailable" : "Série indisponible"}</div>;
   const summary = source ? (locale === "en" ?
@@ -102,7 +103,8 @@ export function LineChart(p: LineChartProps) {
             opacity={0.6}
           />
         )}
-        <path d={geom.path} fill="none" stroke={stroke} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+        {geom.point ? <circle {...geom.point} r={Math.min(3,geom.pad)} fill={stroke}/> :
+          <path d={geom.path} fill="none" stroke={stroke} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />}
       </svg>
       {geom.count < data.length && <small>{locale === "en" ?
         geom.count + " of " + data.length + " points shown" :
