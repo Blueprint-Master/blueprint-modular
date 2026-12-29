@@ -214,6 +214,8 @@ export function NotificationCenter({
           onClick: () => onItemClick(n.id),
           onKeyDown: (e: React.KeyboardEvent<HTMLLIElement>) => {
             // Entrée ET Espace : un élément qui se dit `button` doit les deux.
+            // Native buttons inside the row own their keyboard activation.
+            if (e.target !== e.currentTarget || e.repeat || e.nativeEvent.isComposing) return;
             if (e.key !== "Enter" && e.key !== " ") return;
             // Sans ça, Espace fait défiler la page SOUS la liste.
             e.preventDefault();

@@ -1,5 +1,6 @@
 "use client";
 
+import { representatives, unitPosition } from "./plot-scale";
 import { useBpmLocale } from "./i18n";
 import React, { useMemo } from "react";
 import {
@@ -72,52 +73,62 @@ export function PredictiveChart({
     );
   }, [predicted, context]);
 
-  const { sx, sy } = useMemo(() => {
-    const all = [...historical, ...predicted, ...(confidenceUpper ?? []), ...(confidenceLower ?? [])];
-    const xs = all.map((p) => p?.x);
-    const ys = all.map((p) => p?.y);
-    if (judgment && judgment.level.status !== "abstain" && context) ys.push(context.reference);
-    const minX = Math.min(...xs, 0);
-    const maxX = Math.max(...xs, 1);
-    const minY = Math.min(...ys, 0);
-    const maxY = Math.max(...ys, 1);
-    const dx = maxX - minX || 1;
-    const dy = maxY - minY || 1;
-    const sx = (x: number) => pad.l + ((x - minX) / dx) * innerW;
-    const sy = (y: number) => pad.t + innerH - ((y - minY) / dy) * innerH;
-    return { sx, sy };
-  }, [historical, predicted, confidenceUpper, confidenceLower, innerW, innerH, pad.l, pad.t, judgment, context]);
-
-  if ([historical, predicted, confidenceUpper, confidenceLower].some(
-    points => points?.some(p => !Number.isFinite(p?.x) || !Number.isFinite(p?.y))
-  )) {
-    return <span role="status" data-judgment="abstain">{en ? "Measurement unavailable" : "Mesure indisponible"}</span>;
+  const unavailable = <span role="status" data-judgment="abstain">
+    {en ? "Forecast unavailable" : "Prévision indisponible"}
+  </span>;
+  if (![innerW,innerH].every(n=>Number.isFinite(n) && n>0) ||
+      (todayX != null && !Number.isFinite(todayX)) ||
+      !historical.length && !predicted.length) return unavailable;
+  let minX = Infinity, maxX = -Infinity, minY = 0, maxY = 1;
+  for (const series of [historical,predicted,confidenceUpper ?? [],confidenceLower ?? []]) {
+    for (const point of series) {
+      if (!Number.isFinite(point?.x) || !Number.isFinite(point?.y)) return unavailable;
+      minX = Math.min(minX,point.x);
+      maxX = Math.max(maxX,point.x);
+      minY = Math.min(minY,point.y);
+      maxY = Math.max(maxY,point.y);
+    }
   }
-  const histPath = pathLine(historical, sx, sy);
-  const predPath = pathLine(predicted, sx, sy);
-
+  if (todayX != null) {
+    minX = Math.min(minX,todayX);
+    maxX = Math.max(maxX,todayX);
+  }
+  if (judgment && judgment.level.status !== "abstain" && context) {
+    minY = Math.min(minY, context.reference);
+    maxY = Math.max(maxY, context.reference);
+  }
+  const sx = (x:number) => pad.l + (minX === maxX ? 0.5 : unitPosition(x,minX,maxX))*innerW;
+  const sy = (y:number) => pad.t + innerH - unitPosition(y,minY,maxY)*innerH;
+  const hist = representatives(historical,innerW).map(i=>historical[i]);
+  const pred = representatives(predicted,innerW).map(i=>predicted[i]);
+  const histPath = pathLine(hist,sx,sy);
+  const predPath = pathLine(pred,sx,sy);
   let bandPath = "";
-  if (
-    confidenceUpper &&
-    confidenceLower &&
-    confidenceUpper.length === confidenceLower.length
-  ) {
-    const pts: string[] = [];
-    confidenceUpper.forEach((p) => pts.push(`${sx(p.x)},${sy(p.y)}`));
-    [...confidenceLower].reverse().forEach((p) => pts.push(`${sx(p.x)},${sy(p.y)}`));
-    bandPath = `M ${pts.join(" L ")} Z`;
+  let reducedBand = false;
+  if (confidenceUpper?.length || confidenceLower?.length) {
+    if (!confidenceUpper || !confidenceLower || confidenceUpper.length !== confidenceLower.length ||
+        confidenceUpper.some((p,i)=> p.x !== confidenceLower[i].x || p.y < confidenceLower[i].y ||
+          (i>0 && p.x<=confidenceUpper[i-1].x))) return unavailable;
+    // Keep both boundaries on the same x coordinates, including either side's extrema.
+    const ids = [...new Set([...representatives(confidenceUpper,innerW),
+      ...representatives(confidenceLower,innerW)])].sort((a,b)=>a-b);
+    reducedBand = ids.length < confidenceUpper.length;
+    const points = ids.map(i=>confidenceUpper[i]).concat(ids.reverse().map(i=>confidenceLower[i]));
+    bandPath = "M " + points.map(p=>sx(p.x)+","+sy(p.y)).join(" L ") + " Z";
   }
-
+  const reduced = reducedBand || hist.length < historical.length || pred.length < predicted.length;
+  const caption = en ? "Forecast" : "Prévision";
   const tx = todayX != null ? sx(todayX) : null;
 
   return (
+    <>
     <svg
       viewBox={`0 0 ${width} ${height}`} width={width}
       height={height}
       className={className}
       style={{ maxWidth: "100%", height: "auto", background: "var(--bpm-bg-secondary)", borderRadius: "var(--bpm-radius)" }}
       role="img"
-      aria-label={judgment ? `Prévision — ${judgmentLabel(judgment)}` : "Prévision"}
+      aria-label={judgment ? caption + " — " + judgmentLabel(judgment,{locale:en?"en":"fr"}) : caption}
       data-judgment={judgment ? judgment.level.status : undefined}
     >
       <rect
@@ -131,7 +142,7 @@ export function PredictiveChart({
       {bandPath ? (
         <path d={bandPath} fill="var(--bpm-accent-soft)" stroke="none" opacity={0.85} />
       ) : null}
-      {histPath ? (
+      {hist.length === 1 ? <circle cx={sx(hist[0].x)} cy={sy(hist[0].y)} r={3} fill="var(--bpm-accent)"/> : histPath ? (
         <path
           d={histPath}
           fill="none"
@@ -151,7 +162,8 @@ export function PredictiveChart({
           opacity={0.6}
         />
       ) : null}
-      {predPath ? (
+      {pred.length === 1 ? <circle cx={sx(pred[0].x)} cy={sy(pred[0].y)} r={4}
+        stroke={judgment ? judgmentColor(judgment) : "var(--bpm-accent)"} strokeWidth={2} fill="var(--bpm-surface)" /> : predPath ? (
         <path
           d={predPath}
           fill="none"
@@ -173,5 +185,7 @@ export function PredictiveChart({
         />
       ) : null}
     </svg>
+    {reduced && <small>{en ? "Sampled plot · " : "Tracé échantillonné · "}{historical.length + predicted.length}{en ? " source points" : " points sources"}</small>}
+    </>
   );
 }

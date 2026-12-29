@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useMemo } from "react";
+import React from "react";
+import { useBpmLocale } from "./i18n";
 
 export interface FunnelStage {
   label: string;
@@ -38,125 +39,42 @@ export function FunnelChart({
   horizontal = false,
   className = "",
 }: FunnelChartProps) {
-  const { total, widthsPct } = useMemo(() => {
-    const t = stages.reduce((s, x) => s + x.value, 0) || 1;
-    const maxV = Math.max(...stages.map((s) => s.value), 1);
-    const w = stages.map((s) => (s.value / maxV) * 100);
-    return { total: t, widthsPct: w };
-  }, [stages]);
-
-  if (!stages.length) {
-    return (
-      <div className={className} style={{ padding: 16, color: "var(--bpm-text-primary)", fontSize: 13 }}>
-        Aucune donnée
-      </div>
-    );
+  const en = useBpmLocale() === "en";
+  const first = stages[0]?.value;
+  let maximum = 0;
+  for (const stage of stages) {
+    if (!stage || !Number.isFinite(stage.value) || stage.value < 0) {
+      return <div className={className} role="status">{en ? "Invalid stage count" : "Effectif d’étape incorrect"}</div>;
+    }
+    maximum = Math.max(maximum, stage.value);
   }
-
-  if (horizontal) {
-    return (
-      <div
-        className={className}
-        style={{
-          display: "flex",
-          flexDirection: "row",
-          alignItems: "stretch",
-          gap: 0,
-          minHeight: 120,
-          border: "1px solid var(--bpm-border)",
-          borderRadius: "var(--bpm-radius)",
-          overflow: "hidden",
-          background: "var(--bpm-bg-secondary, var(--bpm-surface))",
-        }}
-      >
-        {stages.map((stage, i) => {
-          const wTop = widthsPct[i] ?? 0;
-          const wBot = widthsPct[i + 1] ?? wTop * 0.85;
-          const pct = Math.round((stage.value / total) * 1000) / 10;
-          const poly = `0% ${50 - wTop / 2}%, 100% ${50 - wBot / 2}%, 100% ${50 + wBot / 2}%, 0% ${50 + wTop / 2}%`;
+  if (!stages.length) return <div className={className} role="status">{en ? "No data" : "Aucune donnée"}</div>;
+  // Stages overlap: a subscriber is also a visitor. Never add their counts.
+  const rate = new Intl.NumberFormat(en ? "en-US" : "fr-FR", { style: "percent", maximumFractionDigits: 1 });
+  return (
+    <div className={className} style={{ maxWidth: "100%", color: "var(--bpm-text-primary)", fontVariantNumeric: "tabular-nums" }}>
+      {showPercentage && <div style={{ fontSize: 13, marginBottom: 8, overflowWrap: "anywhere" }}>
+        {first > 0 ? (en ? "Conversion from " : "Conversion depuis ") + stages[0].label + " · " + first :
+          en ? "No rate available · initial count is zero" : "Taux indisponible · effectif initial nul"}
+      </div>}
+      <ol style={{ display: "flex", flexDirection: horizontal ? "row" : "column", gap: 12, margin: 0,
+        listStyle: "none", padding: 0, overflowX: "auto" }}>
+        {stages.map(({label,value}, i) => {
+          const fraction = first > 0 ? value / first : NaN;
           return (
-            <div
-              key={i}
-              style={{
-                flex: stage.value,
-                position: "relative",
-                minWidth: 48,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-              }}
-            >
-              <div
-                style={{
-                  position: "absolute",
-                  inset: 4,
-                  clipPath: `polygon(${poly})`,
-                  background: `color-mix(in srgb, var(--bpm-accent) ${8 + (i * 14) / Math.max(1, stages.length)}%, var(--bpm-surface))`,
-                  border: "1px solid var(--bpm-border)",
-                }}
-              />
-              <div style={{ position: "relative", zIndex: 1, textAlign: "center", padding: 8, fontSize: 11, color: "var(--bpm-text-primary)" }}>
-                <div style={{ fontWeight: 600 }}>{stage.label}</div>
-                <div>{stage.value}</div>
-                {showPercentage ? <div style={{ color: "var(--bpm-text-primary)" }}>{pct}%</div> : null}
+            <li key={i} style={{ flex: horizontal ? "1 0 8rem" : undefined, minWidth: 0 }}>
+              <div style={{ display: "flex", flexWrap: "wrap", alignItems: "baseline", gap: "2px 10px", fontSize: 14 }}>
+                <span style={{ flex: "1 1 auto", overflowWrap: "anywhere" }}>{label}</span>
+                <strong style={{overflowWrap:"anywhere"}}>{value}</strong>
+                {showPercentage && <span style={{overflowWrap:"anywhere"}}>{Number.isFinite(fraction) ? rate.format(fraction) : "—"}</span>}
               </div>
-            </div>
+              <div aria-hidden="true" style={{ background:"var(--bpm-border)", marginTop:5, borderRadius:3, overflow:"hidden" }}>
+                <div style={{ height:9, margin:"0 auto", background:"var(--bpm-accent)", width:(maximum ? value/maximum*100 : 0)+"%" }} />
+              </div>
+            </li>
           );
         })}
-      </div>
-    );
-  }
-
-  return (
-    <div
-      className={className}
-      style={{
-        display: "flex",
-        flexDirection: "column",
-        gap: 0,
-        width: "100%",
-        maxWidth: 360,
-        border: "1px solid var(--bpm-border)",
-        borderRadius: "var(--bpm-radius)",
-        overflow: "hidden",
-        background: "var(--bpm-bg-secondary, var(--bpm-surface))",
-      }}
-    >
-      {stages.map((stage, i) => {
-        const wTop = widthsPct[i] ?? 0;
-        const wBot = widthsPct[i + 1] ?? wTop * 0.75;
-        const pct = Math.round((stage.value / total) * 1000) / 10;
-        const poly = `${50 - wTop / 2}% 0%, ${50 + wTop / 2}% 0%, ${50 + wBot / 2}% 100%, ${50 - wBot / 2}% 100%`;
-        return (
-          <div
-            key={i}
-            style={{
-              position: "relative",
-              height: 56,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
-          >
-            <div
-              style={{
-                position: "absolute",
-                inset: 2,
-                clipPath: `polygon(${poly})`,
-                background: `color-mix(in srgb, var(--bpm-accent) ${8 + (i * 14) / Math.max(1, stages.length)}%, var(--bpm-surface))`,
-                borderBottom: i < stages.length - 1 ? "1px solid var(--bpm-border)" : undefined,
-              }}
-            />
-            <div style={{ position: "relative", zIndex: 1, display: "flex", flexDirection: "column", alignItems: "center", fontSize: 12 }}>
-              <span style={{ fontWeight: 600, color: "var(--bpm-text-primary)" }}>{stage.label}</span>
-              <span style={{ color: "var(--bpm-text-primary)" }}>
-                {stage.value}
-                {showPercentage ? ` (${pct}%)` : ""}
-              </span>
-            </div>
-          </div>
-        );
-      })}
+      </ol>
     </div>
   );
 }

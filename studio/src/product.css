@@ -1530,3 +1530,78 @@ fieldset button {
 
 .blockFailure {padding:1rem;border:1px solid currentColor;border-radius:var(--bpm-radius);overflow-wrap:anywhere}
 .blockFailure button {font:inherit;min-height:44px;border:1px solid currentColor;border-radius:8px;background:transparent;color:inherit;padding:8px 12px;margin:6px 6px 0 0}
+
+/* Embedded actions must stay recognisable without the Studio chrome. */
+.essential :is(.local-stream-actions, .local-transition-actions) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.essential :is(.local-stream-actions, .local-transition-actions) > button,
+:is(.ui_popover, .ui_tooltip, .ui_commandPalette) .essential button:not([role]) {
+  min-height: 44px;
+  max-width: 100%;
+  border: 1px solid var(--bpm-border);
+  border-radius: var(--bpm-radius-md);
+  padding: 8px 14px;
+  color: var(--text);
+  background: var(--paper);
+  font-weight: 600;
+}
+.essential .local-stream-actions > button:first-child:enabled,
+.essential .local-transition-actions > button:last-child:enabled {
+  background: var(--accent);
+  color: var(--on);
+}
+.essential :is(.local-stream-actions, .local-transition-actions) > button:disabled {
+  color: color-mix(in srgb, var(--text) 68%, var(--paper));
+  border-style: dashed;
+}
+.essential :is(input,textarea)::placeholder {
+  color: color-mix(in srgb, var(--text) 72%, var(--paper));
+  opacity: 1;
+}
+.essential .bpm-ai-query-bar input {
+  width: 0;
+  min-height: 40px;
+  padding-inline: 4px;
+}
+.essential .bpm-ai-query-bar > div:first-child button {
+  flex-shrink: 0;
+}
+.essential .bpm-ai-query-bar button:disabled {
+  background: var(--soft) !important;
+  color: var(--bpm-text-secondary) !important;
+}
+.ui_spinnerDot .essential > [role=status] {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.essential :is(.local-predictive, .local-live-chart, .local-ai-query-bar) {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0,1fr);
+}
+.essential :is(.local-predictive, .local-live-chart, .local-ai-query-bar) > p {
+  margin: 0;
+  font-size: .875em;
+  color: var(--bpm-text-secondary);
+}
+.essential .readout {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  padding-block: 12px;
+  border-block: 1px solid var(--bpm-border);
+  font-size: .85em;
+}
+.essential .readout > div {
+  flex: 1 1 6rem;
+  min-width: 0;
+}
+.essential .readout strong {
+  display: block;
+  font-size: 1.36em;
+  font-variant-numeric: tabular-nums;
+}

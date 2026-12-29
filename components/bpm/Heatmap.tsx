@@ -1,5 +1,6 @@
 "use client";
 
+import { unitPosition } from "./plot-scale";
 import { useBpmLocale } from "./i18n";
 import React, { useCallback, useMemo, useState } from "react";
 import { interpret, judgmentColor, judgmentLabel, type InterpretContext } from "./interpret";
@@ -65,29 +66,36 @@ export function Heatmap({
     },
     [context]
   );
-  const { minV, maxV } = useMemo(() => {
-    const flat = data.flat();
-    const lo = vminIn ?? (flat.length ? Math.min(...flat) : 0);
-    const hi = vmaxIn ?? (flat.length ? Math.max(...flat) : 1);
-    return { minV: lo, maxV: hi === lo ? lo + 1 : hi };
+  const { minV, maxV, cols } = useMemo(() => {
+    let lo = Infinity, hi = -Infinity, cols = 0;
+    for (const row of data) {
+      if (!Array.isArray(row)) continue;
+      cols = Math.max(cols, row.length);
+      for (const v of row) if (Number.isFinite(v)) {
+        lo = Math.min(lo, v);
+        hi = Math.max(hi, v);
+      }
+    }
+    return { minV: vminIn ?? (lo === Infinity ? 0 : lo), maxV: vmaxIn ?? (hi === -Infinity ? 1 : hi), cols };
   }, [data, vminIn, vmaxIn]);
 
   const [tip, setTip] = useState<{ x: number; y: number; text: string } | null>(null);
 
   const cellColor = useCallback(
     (v: number) => {
-      const t = clamp01((v - minV) / (maxV - minV));
+      const t = clamp01(unitPosition(v,minV,maxV));
       const p = Math.round(t * 100);
       return `color-mix(in srgb, ${colorScale.max} ${p}%, ${colorScale.min})`;
     },
     [colorScale.max, colorScale.min, minV, maxV]
   );
 
-  const rows = data.length;
-  const cols = rows > 0 ? Math.max(...data.map((r) => r.length)) : 0;
+  if (!Number.isFinite(minV) || !Number.isFinite(maxV) || minV > maxV || data.some(r=>!Array.isArray(r))) {
+    return <span role="status">{en ? "Invalid scale or matrix" : "Échelle ou matrice incorrecte"}</span>;
+  }
 
   return (
-    <div className={className} style={{ position: "relative", display: "inline-block" }}>
+    <div className={className} style={{ position: "relative", display: "inline-block", maxWidth: "100%" }}>
       <div style={{ overflow: "auto", maxWidth: "100%" }}>
         <table style={{ borderCollapse: "separate", borderSpacing: 2, fontSize: 12 }}>
           <thead>
@@ -152,7 +160,7 @@ export function Heatmap({
                         }}
                         onMouseLeave={() => setTip(null)}
                         style={{
-                          width: 44,
+                          minWidth: 44,
                           height: 32,
                           border: judged
                             ? `2px solid ${judgmentColor(judgment)}`
@@ -164,12 +172,15 @@ export function Heatmap({
                             : {}),
                           color: "var(--bpm-text-primary)",
                           cursor: onCellClick && Number.isFinite(num) ? "pointer" : "default",
-                          fontSize: 10,
+                          fontSize: 12, opacity: 1,
                           padding: 0,
                           margin: 0,
                         }}
                       >
-                        {showValues && Number.isFinite(num) ? String(num) : ""}
+                        {showValues && <span style={{ background: "var(--bpm-surface, white)", color: "var(--bpm-text-primary, black)",
+                          borderRadius: 3, padding: "1px 4px", fontVariantNumeric: "tabular-nums" }}>
+                          {Number.isFinite(num) ? String(num) : "—"}
+                        </span>}
                       </button>
                     </td>
                   );

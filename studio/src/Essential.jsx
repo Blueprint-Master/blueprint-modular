@@ -377,18 +377,30 @@ function LocalCommandPalette({ title, placeholder, rows, t }) {
   </div>;
 }
 
-function LocalPredictive({ title, rows, todayX, t }) {
+function LocalPredictive({ rows, todayX, t }) {
   const historical = rows.filter(([kind]) => kind === "history")
     .map(([, x, y]) => ({ x: number(x), y: number(y) }));
   const supplied = rows.filter(([kind]) => kind === "prediction");
   const predicted = supplied.map(([, x, y]) => ({ x: number(x), y: number(y) }));
   const confidenceLower = supplied.map(([, x, , low]) => ({ x: number(x), y: number(low) }));
   const confidenceUpper = supplied.map(([, x, , , high]) => ({ x: number(x), y: number(high) }));
+  const last = historical.at(-1), end = predicted.at(-1);
+  const fmt = n => n.toLocaleString(t("fr-FR","en-US"), {maximumSignificantDigits:15});
   return <div className="local-predictive">
-    <h3>{title}</h3>
+    <div className="readout">
+      <div>{t("Dernier constat", "Last observed")}<strong>{fmt(last.y)}</strong></div>
+      <div>{t("Prévision finale","Final forecast")}<strong>{fmt(end.y)}</strong></div>
+      <div>{t("Bornes fournies", "Supplied bounds")}<strong>{fmt(confidenceLower.at(-1).y)} – {fmt(confidenceUpper.at(-1).y)}</strong></div>
+    </div>
     <p>{t("Valeurs fournies uniquement · aucun modèle, inférence, jugement ou flux en direct",
       "Supplied values only · no model, inference, judgment or live feed")}</p>
     {bpm.predictiveChart({ historical, predicted, confidenceLower, confidenceUpper, todayX })}
+    <details>
+      <summary>{t("Lire la série et les bornes", "Read series and bounds")}</summary>
+      <ol>{rows.map(([kind, x, y, low, high],i) =>
+        <li key={i}>{kind === "history" ? t("Constat","Observed") : t("Prévision","Forecast")} · {x} → {y}
+          {low !== undefined && <> [{low} – {high}]</>}</li>)}</ol>
+    </details>
     <p role="status">{t("Historique", "History")} · {historical.length}
       {" · "}{t("Prévisions fournies", "Supplied predictions")} · {predicted.length}</p>
   </div>;
@@ -675,7 +687,16 @@ function LocalLiveChart({ title, unit, bufferDuration, threshold, rows, t }) {
     <h2>{title}</h2>
     <p>{t("Mesures déjà fournies · aucune connexion, collecte, prédiction ou actualisation distante",
       "Previously supplied measurements · no connection, collection, prediction or remote updates")}</p>
+    <div className="readout">
+      <div>{t("Dernier relevé fourni","Last supplied reading")}<strong>{rows.at(-1)[1]} {unit}</strong></div>
+      <div>{t("Décalage","Offset")}<strong>{rows.at(-1)[0]} s</strong></div>
+      {threshold !== "-" && <div>{t("Seuil","Threshold")}<strong>{threshold} {unit}</strong></div>}
+    </div>
     {bpm.liveChart({ data, bufferDuration, thresholds, width: 720, height: 260 })}
+    <details>
+      <summary>{t("Consulter les relevés","View readings")}</summary>
+      <ol>{rows.map(([offset,value])=><li key={offset}>{offset} s · {value} {unit}</li>)}</ol>
+    </details>
     <p role="status">{t("Mesures fournies", "Supplied measurements")} · {data.length} · {unit}</p>
   </section>;
 }
