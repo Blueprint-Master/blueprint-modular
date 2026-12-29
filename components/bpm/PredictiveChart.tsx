@@ -140,7 +140,7 @@ export function PredictiveChart({
       className={className}
       style={{ maxWidth: "100%", height: "auto", background: "var(--bpm-bg-secondary)", borderRadius: "var(--bpm-radius)" }}
       role="img"
-      aria-label={judgment ? caption + " — " + judgmentLabel(judgment,{locale:en?"en":"fr"}) : caption}
+      aria-label={judgment ? caption + " — " + judgmentLabel(judgment,{locale: en ? "en" : "fr", language: en ? "en" : "fr"}) : caption}
       data-judgment={judgment ? judgment.level.status : undefined}
     >
       <rect

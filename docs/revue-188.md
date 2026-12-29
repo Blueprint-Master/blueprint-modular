@@ -6,6 +6,8 @@ Point de départ de la revue du 29 décembre 2026, PR #527, commit `3921139c`. C
 
 Rendu local du composant Product et de ses adaptateurs Studio dans Chromium, à partir de la sélection trial. Examen des planches à 390 px en français. Contrôles de structure et de débordement à 320 px en anglais sombre et à 1 100 px en français clair. Les contenus des exemples restent dans la langue des données. Compilation locale via esbuild avec React 19 et la feuille de style publiée du Core 0.4.3. Les captures peuvent être partielles et les fonds de carte externes sont coupés. La distribution intégrée a sa propre recette Chromium en CI.
 
+Une seconde passe locale place successivement chaque composant entre un indicateur et un champ de recherche à 320 px en sombre, avec remplacement du voisin en cas de doublon. Le contrôle écrit « Montréal » dans le champ final. Dans 171 cas, le bloc accepte aussi un titre long multilingue. Le séparateur débordait de 49 px. Après correction, les 188 compositions conservent leurs trois blocs sans débordement de page. Les défilements internes et le parcours complet du clavier restent à vérifier séparément.
+
 Une simulation de connecteur, de décision, de capteur ou de conversation ne prouve aucune opération externe. Les scénarios clavier, tactiles, de concurrence, de contexte métier et de matériel demandent des essais distincts. Aucune note globale ne résume ces dimensions.
 
 ## Corrections issues de la revue

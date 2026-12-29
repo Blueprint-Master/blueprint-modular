@@ -154,7 +154,7 @@ export function Heatmap({
                     yLabels[i] || i + 1,
                     xLabels[j] || j + 1,
                     measured ? num : en ? "No data" : "Sans donnée",
-                    ...(judgment ? [judgmentLabel(judgment, {locale: en ? "en" : "fr"})] : []),
+                    ...(judgment ? [judgmentLabel(judgment, {locale: en ? "en" : "fr", language: en ? "en" : "fr"})] : []),
                   ].join(" · ");
                   const describe = (event: React.SyntheticEvent<HTMLElement>) => {
                     const r = event.currentTarget.getBoundingClientRect();
@@ -162,7 +162,7 @@ export function Heatmap({
                     setTip({ x: r.left + r.width / 2, y: below ? r.bottom + 8 : r.top - 8, below, text });
                   };
                   // Read-only cells still expose their reading on hover and focus.
-                  const Cell = measured && onCellClick ? "button" : "span";
+                  const Cell = measured ? "button" : "span";
                   return (
                     <td key={j}>
                       <Cell
@@ -170,8 +170,8 @@ export function Heatmap({
                         data-judgment={judgment ? judgment.level.status : undefined}
                         data-abnormal={judgment?.anomaly?.status === "abnormal" ? "true" : undefined}
                         {...(Cell === "button"
-                          ? { type: "button" as const, onClick: () => onCellClick?.(i, j, num) }
-                          : { role: "img", tabIndex: measured ? 0 : undefined })}
+                          ? { type: "button" as const, onClick: (e: React.MouseEvent<HTMLButtonElement>) => onCellClick ? onCellClick(i, j, num) : describe(e) }
+                          : { role: "img" })}
                         onMouseEnter={describe}
                         onMouseLeave={() => setTip(null)}
                         onFocus={describe}
@@ -193,7 +193,7 @@ export function Heatmap({
                             ? { boxShadow: `0 0 0 2px ${judgmentColor(judgment)} inset` }
                             : {}),
                           color: "var(--bpm-text-primary)",
-                          cursor: onCellClick && Number.isFinite(num) ? "pointer" : "default",
+                          cursor: measured ? onCellClick ? "pointer" : "help" : "default",
                           fontSize: 12, opacity: 1,
                           padding: 0,
                           margin: 0,

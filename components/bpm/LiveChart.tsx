@@ -149,7 +149,7 @@ export function LiveChart({
         viewBox={`0 0 ${width} ${height}`}
         preserveAspectRatio="xMidYMid meet"
         role="img"
-        aria-label={judgment ? judgmentLabel(judgment, { locale:en?"en":"fr" }) : (en ? "Live readings" : "Mesures en direct") + " · " + filtered.length}
+        aria-label={judgment ? judgmentLabel(judgment, { locale: en ? "en" : "fr", language: en ? "en" : "fr" }) : (en ? "Live readings" : "Mesures en direct") + " · " + filtered.length}
         data-judgment={judgment ? judgment.level.status : undefined}
         style={{
           display: "block",
@@ -206,7 +206,7 @@ export function LiveChart({
         geom.count + " points affichés sur " + filtered.length}</small>}
       {judgment && (
         <div role="status" style={{ fontSize: 12, marginTop: 4, color: judgmentColor(judgment) }}>
-          {judgmentLabel(judgment,{locale:en?"en":"fr"})}
+          {judgmentLabel(judgment,{locale: en ? "en" : "fr", language: en ? "en" : "fr"})}
         </div>
       )}
     </div>

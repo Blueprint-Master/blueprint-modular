@@ -95,11 +95,14 @@ test("read-only heatmap values expose their coordinates on focus, hover and Esca
   const view = render(bpm.heatmap({
     data: [[72]], xLabels: ["Mer"], yLabels: ["Jour"], colorScale: {min: "#eee", max: "#111"},
   }));
-  const cell = view.getByRole("img", {name: "Jour · Mer · 72"});
+  const cell = view.getByRole("button", {name: "Jour · Mer · 72"});
   fireEvent.focus(cell);
   expect(view.getByRole("tooltip").textContent).toBe("Jour · Mer · 72");
   fireEvent.keyDown(cell, {key: "Escape"});
   expect(view.queryByRole("tooltip")).toBeNull();
+  fireEvent.click(cell);
+  expect(view.getByRole("tooltip").textContent).toBe("Jour · Mer · 72");
+  fireEvent.keyDown(cell, {key:"Escape"});
   fireEvent.mouseEnter(cell);
   expect(view.getByRole("tooltip").textContent).toBe("Jour · Mer · 72");
   fireEvent.mouseLeave(cell);
@@ -136,7 +139,18 @@ test("the empty inbox renders without an icon font", () => {
 
 test("an English reading carries its meaning beyond the number", () => {
   const reading=interpret(12,{reference:10,direction:"higher_is_better",normalRange:[0,11]});
-  expect(judgmentLabel(reading,{locale:"en"})).toContain("vs reference");
-  expect(judgmentLabel(reading,{locale:"en"})).toContain("anomaly");
+  expect(judgmentLabel(reading,{locale:"en",language:"en"})).toContain("vs reference");
+  expect(judgmentLabel(reading,{locale:"en",language:"en"})).toContain("anomaly");
+  expect(judgmentLabel(reading,{locale:"en-US"})).toContain("vs repère");
   expect(judgmentLabel(reading,{locale:"fr"})).toContain("vs repère");
+});
+
+test("long divider labels may shrink between adjacent blocks", () => {
+  const name = "Réception internationale · Atelier n° 14 — 東京 2026";
+  const view = render(bpm.divider({label:name,thickness:NaN}));
+  const rule = view.getByRole("separator", {name});
+  const label = view.getByText(name);
+  expect(label.classList.contains("shrink-0")).toBe(false);
+  expect(label.style.overflowWrap).toBe("anywhere");
+  expect(rule.innerHTML).not.toContain("NaN");
 });
