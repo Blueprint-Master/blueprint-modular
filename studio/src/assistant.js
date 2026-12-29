@@ -6,8 +6,9 @@ export const samplePlan = (target) => ({
   title: recipes[0].title,
   components: recipes[0].components,
 });
-export function brief(target) {
-  const controls = names
+export function brief(target, selected) {
+  const controlNames = selected ? names.filter((name) => selected.has(name)) : names;
+  const controls = controlNames
     .map(info)
     .filter((d) => d.studio.insertable)
     .map((d) => ({

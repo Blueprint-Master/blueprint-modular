@@ -1,0 +1,76 @@
+name: Studio local entry retry
+
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/studio-entry-retry.yml'
+      - 'studio/src/entryStore.js'
+      - 'studio/src/Product.jsx'
+      - 'studio/scripts/assets.mjs'
+      - 'studio/scripts/storage-fixtures.mjs'
+      - 'studio/scripts/stage-entry-wheel-fixtures.py'
+      - 'studio/scripts/check-entry-retry.py'
+      - 'studio/scripts/check-entry-storage.py'
+      - 'studio/tests/entry-store.test.mjs'
+
+permissions:
+  contents: read
+
+jobs:
+  exported-carnets:
+    name: Compare local persistence in real Chromium
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.3.0
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: Build exact Core dependencies and run focused tests
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix packages/core --ignore-scripts --no-audit --no-fund
+          npm run build --prefix packages/core
+          node studio/scripts/vendor-core.mjs
+          npm ci --prefix studio --ignore-scripts --no-audit --no-fund
+          node --test studio/tests/entry-store.test.mjs
+          python -m pip install playwright==1.56.0
+      - name: Generate the two variants with the same assets and project fields
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/entries"
+          cp studio/package-lock.json "$RUNNER_TEMP/entries/Studio-Lock-Utilise.json"
+          (cd studio && node scripts/storage-fixtures.mjs "$RUNNER_TEMP/entries/candidate")
+          git restore --source="$BASE_SHA" -- studio/src/{Product.jsx,entryStore.js}
+          (cd studio && node scripts/storage-fixtures.mjs "$RUNNER_TEMP/entries/reference")
+          git restore --source="$GITHUB_SHA" -- studio/src/{Product.jsx,entryStore.js}
+      - name: Compare retry behavior and preserve existing storage guards
+        run: |
+          export MODULAR_TEST_CHROMIUM="$(command -v google-chrome)"
+          "$MODULAR_TEST_CHROMIUM" --version
+          python studio/scripts/check-entry-retry.py "$RUNNER_TEMP/entries/reference" "$RUNNER_TEMP/entries/proofs-reference" --reference
+          python studio/scripts/check-entry-retry.py "$RUNNER_TEMP/entries/candidate" "$RUNNER_TEMP/entries/proofs"
+          python studio/scripts/check-entry-storage.py "$RUNNER_TEMP/entries/candidate" "$RUNNER_TEMP/entries/proofs"
+      - name: Replay the same entry scenarios with the installed Python renderer
+        run: |
+          npm ci --prefix bpm/frontend --ignore-scripts --no-audit --no-fund
+          npm run build --prefix bpm/frontend
+          python scripts/package-python-wheel.py "$RUNNER_TEMP/entries-wheel" --revision "$GITHUB_SHA" --check-reproducible
+          python -m pip install --no-deps "$RUNNER_TEMP"/entries-wheel/*.whl
+          (cd "$RUNNER_TEMP/entries-wheel" && sha256sum ./*.whl) > "$RUNNER_TEMP/entries/WHEEL-SHA256.txt"
+          cd "$RUNNER_TEMP"
+          python "$GITHUB_WORKSPACE/studio/scripts/stage-entry-wheel-fixtures.py" entries/candidate entries/python-renderer
+          export MODULAR_TEST_CHROMIUM="$(command -v google-chrome)"
+          python "$GITHUB_WORKSPACE/studio/scripts/check-entry-retry.py" entries/python-renderer entries/proofs-python
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: studio-entry-retry-${{ github.sha }}
+          path: ${{ runner.temp }}/entries
+          if-no-files-found: error

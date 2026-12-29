@@ -161,3 +161,54 @@ Les artefacts des lots 52 et 53 ont révélé deux défauts distincts sous le m�
 Le protocole de sept cas est figé avant correction. Les candidates CI portent désormais une version locale PEP 440 `0.1.55+g<12 caractères du commit>`. Les sources publiques conservent 0.1.55 : choisir ou publier le prochain numéro reste une décision de release séparée. Le constructeur normalise l’ordre, les dates, les modes et la compression du conteneur, construit deux fois et compare les octets. Les jobs `gate` et `modules-install` doivent ensuite livrer exactement le même nom et les mêmes octets pour le SHA du workflow. Une différence de contenu reste une différence d’empreinte ; une révision absente, symbolique, courte ou non hexadécimale provoque une abstention.
 
 Le mode `--release` reste explicite et absent de la CI. Cette correction ne publie rien, ne garantit pas la reproductibilité entre toolchains arbitraires et ne transforme pas une provenance déclarée en preuve de fiabilité. Elle apporte une identité vérifiable aux artefacts d’essai et bloque la réutilisation silencieuse d’un même nom pour deux contenus.
+
+
+## D222 · 22 décembre 2026 · Exporter un relais vérifiable avant de brancher les routes
+
+Le contrat App Builder exposait un `AppPackager` sans implémentation et quatre routes restaient volontairement en 501. Le premier lot d'export implémente le noyau déterministe sans prétendre que le parcours serveur, la persistance ou le téléchargement sont terminés. Une même application et une même date produisent les mêmes octets ZIP dans la toolchain testée. L'empreinte SHA-256, la taille et la date normalisée sont retournées avec le chemin du fichier.
+
+Le ZIP conserve le code, le schéma, les migrations, les fonctions de calcul, les composants déclarés, un squelette Next et les consignes Docker. `.blueprintrc` utilise l'identifiant de l'application et désactive la télémétrie. L'identifiant d'organisation, les secrets et les données de production sont exclus. Un identifiant traversant, une date invalide ou une source vide bloque la génération. Le fichier est créé en mode 0600.
+
+Le manifeste marque explicitement `sourceOnly: true` et le README rappelle que la génération du ZIP ne prouve ni branchement métier, ni installation des dépendances, ni build, ni déploiement. Les versions du squelette sont verrouillées, mais aucune publication npm, PyPI, image ou activation distante n'est réalisée. Les routes HTTP et `PreviewManager` restent hors de ce lot jusqu'à l'existence d'un contrat d'autorisation, de stockage et de téléchargement testé.
+
+
+## Lot 100 · 26 décembre 2026 · Requalifier le contrat consommé par un générateur
+
+Sur `a7535ba893ef`, le vérificateur exécuté depuis une installation npm isolée s'arrêtait sur `skyMap`. Il attendait une liaison absente depuis un ancien état du catalogue. Le catalogue courant expose un adaptateur local avec quatre champs. La recette exige désormais la couverture configurable de 188/188 sur le catalogue courant et conserve la lecture d'un ancien catalogue partiel par `linkPlans`. Un catalogue partiel recevable par cet adaptateur échoue à la qualification de la version actuelle. Le JSON de preuve n'est émis qu'après tous les contrôles.
+
+Le comparatif utilise le même Core 0.4.3 empaqueté localement, le catalogue Studio issu des sources et celui lu depuis la wheel installée hors dépôt. Douze variantes de catalogue sont rejetées, dont l'indisponibilité sans champs à partir du cas historique. Les 18 simulations restent identifiées. Ce lot n'ajoute ni annotation sémantique ni promesse de service pour les composants locaux. L'archive npm et la wheel servent uniquement à la recette.
+
+
+## Lot 101 · 26 décembre 2026 · Dimensionner les titres selon la surface de l’extension
+
+L’export extension fixe sa popup à 370 px maximum. Dans une fenêtre large, l’ancienne règle en `vw` portait le titre à 73,6 px et coupait les deux mots de « Coordonnées équatoriales ». Dimensionner le titre par la largeur du conteneur extension avec `cqi`, tout en gardant les bornes en `em` qui respectent la taille de texte choisie. Le manifeste v3 et la largeur du ZIP restent inchangés.
+
+La recette compare les exports produits depuis deux builds à partir du même plan, à 320, 390, 768 et 1440 px, pour les quatre formats en ZIP et HTML autonome. Elle contrôle la géométrie des titres, l’absence de mots coupés dans l’extension et la sélection clavier du point SkyMap. Les trois autres formats conservent leurs mesures sur ce plan. Le test Chromium 141 porte sur les fichiers extraits et autonomes. Le navigateur sans interface ne fournit pas de page de gestion des extensions et la popup installée reste à qualifier.
+
+
+## Lot 102 · 26 décembre 2026 · Qualifier le document de popup chargé comme extension
+
+La recette précédente ouvrait les fichiers exportés. Ajouter un scénario qui charge le ZIP généré par la wheel installée dans un profil Chromium jetable. Le test exige la présence de l’extension dans le gestionnaire, puis vérifie son identité à l’origine `chrome-extension://`, le manifeste actif, le document déclaré comme popup et son interaction clavier hors ligne. Il couvre la page déclarée comme popup ouverte par son URL. L’ouverture depuis la barre d’outils et un essai sur appareil demandent une vérification distincte.
+
+Le navigateur local complet échoue au démarrage sur la création du socket de son profil. Lancer la qualification sur l’agent CI avec le canal Chromium de Playwright. La préparation du ZIP et le scénario navigateur sont séparés dans le rapport, de sorte qu’un ZIP préparé seul ne passe jamais pour une extension chargée.
+
+Le premier passage CI a identifié le document installé, mais le test comparait encore son corps à la valeur de 34,4 px mesurée avec le fichier local. Chromium affiche 25,8 px dans son document d’extension. Vérifier la borne relative de 2,15 fois le corps hérité et l’absence de mots coupés. Le critère reste lié à la typographie du parent, y compris si Chromium applique une autre taille de base à cette origine.
+
+
+## 26 décembre 2026 · Lot 103 · Dates civiles dans la courbe Python
+
+`bpm.line_chart` refusait une série datée que le composant React savait déjà interpréter. Accepter un axe homogène de nombres finis ou de dates civiles canoniques `YYYY-MM-DD` validées par la bibliothèque standard. Transmettre uniquement `x` et `y`. Le rendu React existant garde la responsabilité du verdict et de l’abstention. Un mélange de dates et de nombres, une date impossible ou un format régional échouent avant l’émission du nœud.
+
+Le test figé avant correction reproduit le refus du 29 février 2024 sur la base de départ et contrôle les formats refusés ainsi que la voie numérique historique. Le parcours de rendu compare les mêmes relevés sous forme de dates et de millisecondes, puis exerce une unité incompatible et une date dupliquée. Les données sont synthétiques. Le résultat qualifie le transport d’un axe calendaire dans le même rendu et ne mesure aucun usage par une IA ni aucun bénéfice concurrentiel.
+
+
+## 26 décembre 2026 · Lot 112 · Axe civil Python sans comparaison
+
+Le chemin direct de Python acceptait une date répétée que l’axe civil de Studio refuse. Il pouvait aussi tracer à rebours les dates valides livrées dans le désordre. Sans contexte de comparaison, refuser les dates répétées avant émission et trier les points projetés sur le calendrier. La série de l’appelant reste intacte. L’axe numérique continue à accepter l’ordre de saisie et les positions répétées.
+
+Quand une comparaison est demandée, garder le transport prévu dans le lot 103. Core reçoit les points et peut rendre une abstention accessible pour des dates répétées. L’évolution de ce rendu est suivie dans les lots 104 et 105. Le protocole porte sur un jeu synthétique et qualifie ce contrat d’entrée, sans conclusion sur l’efficacité d’une IA.
+
+
+## 26 décembre 2026 · Lot 119 · Aperçu Mémomaki rattaché à la livraison 2.18.5
+
+Remplacer l’icône et l’aperçu 2.7.0 par les deux WebP réduits issus de 2.18.5. Le lanceur est résolu depuis la ressource adaptative déclarée. L’aperçu montre l’expérience sur les phases de la Lune dans l’HTML embarqué, à l’état « premier quartier » obtenu par le bouton de comparaison. Le catalogue du build fonctionne pour cette expérience avec les requêtes distantes bloquées. Le libellé de la galerie indique le type exact de rendu dans les deux langues. Il décrit la livraison vérifiée pour cette vignette. Les sources de l’application et la provenance détaillée restent au relais privé.

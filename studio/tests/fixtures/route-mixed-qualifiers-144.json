@@ -1,0 +1,12 @@
+{
+  "description": "Supplementary regression after the first candidate. A local qualification covers only its own phrase. A separate unqualified route request still requires integration.",
+  "targets": ["site", "app", "desktop", "extension"],
+  "cases": [
+    ["fr-denied-local-then-route", "bpm.routePlanner sans trajet à vol d’oiseau, calculer un itinéraire", "withheld"],
+    ["en-denied-local-then-route", "bpm.routePlanner without a route as the crow flies, calculate a route", "withheld"],
+    ["fr-local-or-route", "bpm.routePlanner trajet à vol d’oiseau ou calculer un itinéraire", "withheld"],
+    ["en-local-or-route", "bpm.routePlanner route as the crow flies or calculate a route", "withheld"],
+    ["fr-qualifier-separator", "bpm.routePlanner sans trajet à vol d’oiseau, navigation souhaitée", "withheld"],
+    ["en-qualifier-separator", "bpm.routePlanner without route as the crow flies, navigation required", "withheld"]
+  ]
+}

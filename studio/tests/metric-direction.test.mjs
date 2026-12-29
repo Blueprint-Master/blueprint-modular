@@ -24,9 +24,9 @@ for (const target of ["site","app","desktop","extension"]) {
     block.unit = " ";
     assert.equal(auditProduct(p).length, 1);
   });
-  test(target+" · require explicit comparison inputs", () => {
+  test(target+" · require explicit observation inputs and a direction enum", () => {
     assert.equal(check(plan(a)).valid,true);
-    for(const k of ["title","reference","unit","value"]) {
+    for(const k of ["title","unit","value"]) {
       const fields={...a};
       delete fields[k];
       assert.throws(()=>check(plan(fields)));

@@ -1,5 +1,6 @@
 import { localMedia } from "./localMedia.js";
 import { film, pdf, tone } from "./mediaSamples.js";
+import { observationValue, progressComparisonFields } from "./observations.js";
 // One entry describes editable fields, their editor labels and their data contract.
 const at = "Une option par ligne, sans doublon.";
 const pair = "Une ligne par entrée au format Titre | Texte.";
@@ -544,7 +545,7 @@ const list = {
     "Structure d’application locale",
     4,
     { title: "Atelier", body: "overview", lines: "overview | Vue d’ensemble | dashboard | Les repères essentiels de la séance.\nnotes | Notes | description | Les observations restent dans cette vue.\nreview | Relecture | fact_check | Vérifier les éléments avant de continuer." },
-    "Titre, identifiant initial, puis 2 à 8 lignes : identifiant portable unique | libellé | icône Material en snake_case | contenu local. La navigation change seulement le contenu visible ; aucune route, URL, permission ni donnée distante.",
+    "Titre, identifiant initial, puis 2 à 8 lignes : identifiant portable unique | libellé | nom d’icône en snake_case | contenu local. Les noms usuels (dashboard, description, fact_check, home, inventory_2, people, settings, assessment) donnent un pictogramme hors ligne. Les autres noms affichent un cercle. La navigation change seulement le contenu visible ; aucune route, URL, permission ni donnée distante.",
     { title: "Titre", body: "Rubrique initiale", lines: "Rubriques locales" },
   ],
   tour: [
@@ -792,7 +793,7 @@ const list = {
     "Curseur",
     3,
     { title: "Taille du texte", value: "24", reference: "64" },
-    percentage,
+    percentage + " Le pas suit la précision de la valeur et du maximum.",
   ],
   rating: [
     "Note sur cinq",
@@ -816,7 +817,8 @@ const list = {
     { title: "Fréquence", lines: "Chaque jour\nChaque semaine\nChaque mois" },
     at,
   ],
-  progress: ["Barre de progression", 2, counter, percentage],
+  progress: ["Barre de progression", 2, { ...counter, ...progressComparisonFields },
+    "Saisir une valeur ou un relevé « millisecondes Unix | nombre décimal » par ligne. Le dernier relevé doit être compris entre zéro et reference, le maximum de la barre. Pour comparer, saisir comparisonTarget, direction, unit, referenceUnit, observedPeriod et referencePeriod."],
   progressRing: ["Anneau de progression", 2, counter, percentage],
   sparkline: [
     "Tendance compacte",
@@ -828,7 +830,7 @@ const list = {
     "Jauge",
     2,
     { title: "Capacité", value: "42", reference: "80" },
-    percentage,
+    "Valeur numérique et maximum strictement positif. Une mesure hors échelle reste visible sans aiguille.",
   ],
   labelValue: [
     "Libellé et valeur",
@@ -1045,6 +1047,17 @@ export const addedKit = Object.fromEntries(
 export const addedCore = Object.fromEntries(
   Object.entries(essentials).map(([key, b]) => [key, b.name]),
 );
+// A native range rounds to its step on load. Align both the configured
+// value and the upper bound with a grid starting at zero.
+export function sliderStep(value, maximum) {
+  const decimalPlaces = (number) => {
+    const [digits, exponent = "0"] = String(number).split("e");
+    return (digits.split(".")[1]?.length ?? 0) - Number(exponent);
+  };
+  const places = Math.max(0, decimalPlaces(value), decimalPlaces(maximum));
+  return Math.max(Number.MIN_VALUE, Number(`1e-${places}`));
+}
+
 const date = (s) =>
   /^\d{4}-\d{2}-\d{2}$/.test(s) &&
   Number.isFinite(Date.parse(s)) &&
@@ -1103,6 +1116,14 @@ export function problem(x, r, num) {
     n = r.length;
   const invalid = () => d.hint || "Données invalides";
   const numeric = (a) => Number.isFinite(num(a)) && Math.abs(num(a)) <= 1e15;
+  if (k === "progress") {
+    const observations = observationValue(x.value);
+    if (observations === null || !numeric(x.reference) || m <= 0) return invalid();
+    const current = Array.isArray(observations)
+      ? observations.reduce((latest, point) => point.t > latest.t ? point : latest).v
+      : observations;
+    return current >= 0 && current <= m ? "" : invalid();
+  }
   if (k === "gps") {
     const visible = s => typeof s === "string" && !/\p{Cc}/u.test(s) &&
       s.replace(/\p{Default_Ignorable_Code_Point}/gu, "").trim();
@@ -1935,10 +1956,11 @@ export function problem(x, r, num) {
   if (["checkbox", "toggle"].includes(k) && ![0, 1].includes(v))
     return invalid();
   if (
-    ["slider", "progress", "progressRing", "liveGauge"].includes(k) &&
+    ["slider", "progressRing"].includes(k) &&
     (m <= 0 || v < 0 || v > m)
   )
     return invalid();
+  if (k === "liveGauge" && m <= 0) return invalid();
   if (k === "rating" && (!Number.isInteger(v) || v < 0 || v > 5))
     return invalid();
   if (k === "colorPicker" && !/^#[a-f\d]{6}$/i.test(x.body)) return invalid();

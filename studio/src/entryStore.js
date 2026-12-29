@@ -43,16 +43,22 @@ export function readEntries(store, key, type, initial) {
 }
 
 export function saveEntries(store, key, type, current, value) {
-  if (current.issue && current.issue !== "input") return current;
-  if (!valid(type, value)) return { ...current, issue: "input" };
+  const retry = type !== "prefs" && current.issue === "write";
+  if (current.issue && current.issue !== "input" && !retry) return current;
+  if (!valid(type, value)) return { ...current, issue: retry ? "write" : "input" };
+  let pending = current.pending;
   // Best effort, not an atomic transaction across browser tabs.
   try {
-    if ((store.get(key) ?? null) !== current.raw) return { ...current, issue: "conflict" };
     const raw = JSON.stringify(value);
+    const observed = store.get(key) ?? null;
+    // A previous write may have succeeded before its verification failed.
+    if (retry && raw === pending && observed === pending) return { raw, value };
+    if (observed !== current.raw) return { ...current, issue: "conflict" };
+    pending = raw;
     store.put(key, raw);
     if (store.get(key) !== raw) return { ...current, issue: "conflict" };
     return { raw, value };
   } catch {
-    return { ...current, issue: "write" };
+    return { ...current, pending, issue: "write" };
   }
 }

@@ -25,7 +25,8 @@ import {
   RotateCcw,
 } from "lucide-react";
 import { Dial, Landscape, parts } from "./Dial.jsx";
-import { rows, number, validUrl, zoneOk, metricProblem, numericProblem } from "./engine.js";
+import { rows, number, validUrl, zoneOk, metricProblem, metricComparisonBasis, comparisonExplanation, lineChartComparisonBasis, metricValue, numericProblem } from "./engine.js";
+import { civilChartRows } from "./observations.js";
 function useTime() {
   const [now, set] = useState(() => new Date());
   useEffect(() => {
@@ -235,7 +236,9 @@ function StorageAlert({ issue, t, preferences }) {
     read: t("Lecture locale impossible. Vérifiez le stockage puis rechargez.", "Cannot read local data. Check storage and reload."),
     input: t("Valeur ou total invalide. Corrigez la saisie.", "Invalid value or total. Correct your input."),
     conflict: t("Les données ont changé. Cette vue peut être périmée. Copiez votre saisie puis rechargez la page.", "Data changed. This view may be out of date. Copy your input and reload."),
-    write: t("Stockage local indisponible. Modification non enregistrée. Copiez votre saisie avant de changer de page.", "Local storage unavailable. Changes not saved. Copy your input before changing pages."),
+    write: preferences
+      ? t("Enregistrement de l’affichage non confirmé. L’aperçu reste visible.", "Display settings could not be verified. The preview is still visible.")
+      : t("Enregistrement local non confirmé. Réessayez sans quitter la page.", "Local save could not be verified. Try again on this page."),
   };
   return (
     <p className="storage-warning" role="alert">
@@ -265,7 +268,7 @@ function Entries({ x, t, store, p }) {
             ? t("Intitulé", "Label")
             : t("Nouvelle note", "New note"),
       ];
-  const locked = Boolean(issue && issue !== "input");
+  const locked = Boolean(issue && issue !== "input" && issue !== "write");
   if (!list) return <div className="entries"><h2>{x.title}</h2><StorageAlert issue={issue} t={t} /></div>;
   const visible = list
     .map((l, i) => ({ ...l, i }))
@@ -594,29 +597,37 @@ function Piece({ x, p, move, page, t, store, prefs, change, prefsLocked }) {
     case "metric": {
       if (metricProblem(x))
         return <aside role="status">{t("Indicateur à corriger", "Check metric inputs")}</aside>;
-      const compare = x.direction && x.direction !== "none";
+      const basis = metricComparisonBasis(x);
+      const value = metricValue(x.value);
       const locale = p.lang === "en" ? "en-US" : "fr-FR";
       const format = s => number(s).toLocaleString(locale, { maximumSignificantDigits: 17 });
-      const reference = t("Repère", "Reference") + " · " + format(x.reference) + " " + x.unit;
+      const reference = Number.isFinite(number(x.reference)) ? [
+        t("Repère", "Reference") + " · " + format(x.reference),
+        x.referenceUnit?.trim() ?? (basis.status === "abstain" ? "" : x.unit),
+      ].filter(Boolean).join(" ") : "";
       const label = x.title + " · " + x.unit;
-      if (!compare)
+      if (basis.status === "disabled" || basis.status === "abstain") {
         return (
-          <div data-judgment="abstain">
+          <div data-judgment={basis.status === "abstain" ? "abstain" : undefined}>
             {bpm.metric({
-              label, value: format(x.value), currency: "",
-              subtext: reference + " · " + t("Sans jugement", "No judgment"),
+              label, value: Array.isArray(value) ? value : format(x.value),
+              valueLocale: locale, currency: "",
+              subtext: [reference, comparisonExplanation(basis.reason, t) ?? t("Sans jugement", "No judgment")].filter(Boolean).join(" · "),
             })}
           </div>
         );
+      }
+      const direction = x.direction === "lower_is_better"
+        ? t("Plus bas est préférable", "Lower is better")
+        : t("Plus haut est préférable", "Higher is better");
       return bpm.metric({
         label,
-        value: number(x.value),
+        value,
         valueLocale: locale,
         context: { reference: number(x.reference), direction: x.direction, neutralBand: 0 },
         judgmentUnit: x.unit.trim() === "%" ? "pt" : x.unit,
-        subtext: reference + " · " + (x.direction === "lower_is_better"
-          ? t("Plus bas est préférable", "Lower is better")
-          : t("Plus haut est préférable", "Higher is better")),
+        subtext: reference + " · " + direction + (basis.status === "legacy"
+          ? " · " + t("Bases non renseignées", "Comparison basis not supplied") : ""),
       });
     }
     case "metrics":
@@ -628,23 +639,34 @@ function Piece({ x, p, move, page, t, store, prefs, change, prefsLocked }) {
         )),
       });
     case "barChart":
-    case "lineChart":
+    case "lineChart": {
+      const points = x.type === "lineChart" && x.axis === "date" ? civilChartRows(r) : r;
+      const basis = x.type === "lineChart" ? lineChartComparisonBasis(x) : { status: "disabled" };
       return (
         <figure>
           <h2>
             {x.title} · {x.unit}
           </h2>
-          <div className="graph">
+          <div className="graph" data-judgment={basis.status === "abstain" ? "abstain" : undefined}>
             {bpm[x.type]({
-              data: r.map(([x, v]) => ({ x, y: number(v) })),
+              data: points.map(([x, v]) => ({ x, y: number(v) })),
               color: "var(--accent)",
               height: 200,
               width: 560,
+              ...(basis.status === "comparable" ? {
+                context: { reference: number(x.reference), direction: x.direction, neutralBand: 0 },
+              } : {}),
             })}
           </div>
-          {r.length <= 7 && (
+          {basis.status === "abstain" && (
+            <p role="status">{t("Comparaison indisponible", "Comparison unavailable")} · {comparisonExplanation(basis.reason, t)}</p>
+          )}
+          {basis.status === "comparable" && (
+            <p>{t("Repère", "Reference")} · {x.reference} {x.referenceUnit.trim()}</p>
+          )}
+          {points.length <= 7 && (
             <div className="graph-key">
-              {r.map(([l, n], i) => (
+              {points.map(([l, n], i) => (
                 <span key={i}>
                   {l}
                   <b>{n}</b>
@@ -658,6 +680,7 @@ function Piece({ x, p, move, page, t, store, prefs, change, prefsLocked }) {
           </details>
         </figure>
       );
+    }
   }
 }
 export function Product({ p, screen, onGo, store, select, selected }) {
