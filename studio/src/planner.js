@@ -9,6 +9,7 @@ import {
   targets,
   auditProduct,
   metricHint,
+  lineChartHint,
 } from "./engine.js";
 import { portableKit, syncHint } from "./portableKit.js";
 import { essentials } from "./essentials.js";
@@ -57,6 +58,7 @@ function binding(name) {
       : {}),
     ...(type === "syncStatus" ? { guidance: syncHint } : {}),
     ...(type === "metric" ? { guidance: metricHint } : {}),
+    ...(type === "lineChart" ? { guidance: lineChartHint } : {}),
     type,
     insertable: true,
     label: kit[type][0],
@@ -67,6 +69,10 @@ function binding(name) {
 }
 function studioInfo(item) {
   const result = { ...item, studio: binding(item.name) };
+  if (item.name === "bpm.liveGauge") {
+    result.meaning = "Jauge locale d’une mesure et de son plafond. Une valeur hors échelle reste visible.";
+    result.constraints = "Mesure fournie et plafond strictement positif. Les seuils de couleur de Core et l’acquisition en direct ne sont pas configurables dans Studio.";
+  }
   if (item.name === "bpm.signaturePad") {
     result.meaning = "Ardoise de dessin temporaire. Aucun enregistrement, envoi ou acte de signature.";
     if ("use" in result) result.use = "Dessiner et effacer dans la vue.";
@@ -657,6 +663,57 @@ export function find(query, target) {
     candidates: r.candidates.map(studioInfo),
   };
 }
+const pdfCapabilities = "url|telecharg\\w*|download\\w*|fetch\\w*|serveur|server|remote|distant\\w*|ocr|extraire?\\w*|extract\\w*|index\\w*|recherch\\w*|search\\w*|analys\\w*";
+const mapCapabilities = "openstreetmap|osm|tuile\\w*|tiles?|trafic|traffic|temps reel|real[ -]?time|en direct|live|suiv\\w*|track\\w*|gps|geolocal\\w*|geocod\\w*|rout\\w*|itineraire\\w*";
+const chatCapabilities = "en direct|live|conseiller|humain|human|ollama|localhost|modele|model|api|serveur|server|sync\\w*|synchron\\w*|compte|account|historique|gener\\w*|inference";
+
+const routeServices =
+  "(?:eviter|contourner) (?:les? )?(?:bouchons?|embouteillages?)|" +
+  "(?:avoid(?:ing)?|bypass(?:ing)?) (?:the )?(?:congestion|gridlock|traffic jams?)|" +
+  "(?:itineraire|trajet|service) routier\\w*|road routing|trafic (?:en direct|en temps reel)|" +
+  "(?:live|real[ -]?time) traffic|routier\\w*|routag\\w*|road|routing|" +
+  "optimis\\w*|optimiz\\w*|trafic|traffic|navigation|temps reel|real[ -]?time|en direct|live";
+
+const straightLineRoute = /\b(?:itineraire|trajet|distance|route|path)\s+(?:a vol d['’]oiseau|as the crow flies)\b/g;
+export const ROUTE_SERVICE_UNAVAILABLE = "route-service-unavailable";
+
+function requestsCapability(words, capabilities, otherExclusions) {
+  const term = `(?:${capabilities}|${otherExclusions})\\b`;
+  // A denial covers the named item and an explicit "ni/nor" list. An
+  // affirmative request elsewhere in the sentence still needs integration.
+  const denied = new RegExp(
+    `\\b(?:sans|without|no)\\s+${term}(?:(?:\\s*,\\s*${term})*(?:\\s*,?\\s+(?:ni|nor)\\s+${term})+)?`,
+    "g",
+  );
+  return new RegExp(`\\b(?:${capabilities})\\b`).test(words.replace(denied, " "));
+}
+
+// A gauge has a supplied reading and a ceiling. Color thresholds and live
+// acquisition require separate integration. Match explicit requests only.
+function gaugeRequirement(words) {
+  const limits = /\b(?:warningabove|criticalabove|seuils?(?:\s+(?:critiques?|d[’']alerte|de couleur))?|(?:(?:colou?r(?:ed)?|alarm|warning|critical)\s+)?thresholds?|(?:flux\s+en\s+)?temps reel|real[ -]?time|en direct)\b/g;
+  let ambiguous = false;
+  for (const match of words.matchAll(limits)) {
+    const prefix = words.slice(0, match.index);
+    if (/\b(?:sans|without|no|ni|nor)(?:\s+(?:aucun|aucune|de|les?|des))?\s+$/.test(prefix))
+      continue;
+    if (/^(?:seuils?|thresholds?)$/.test(match[0])) {
+      ambiguous = true;
+      continue;
+    }
+    return {
+      action: "integrate",
+      limitation: /temps reel|real[ -]?time|en direct/.test(match[0])
+        ? "Studio attend une mesure fournie. L’acquisition en direct demande une intégration."
+        : "Studio ne configure pas les seuils d’alerte ou de couleur de la jauge. Leur rendu demande une intégration.",
+    };
+  }
+  if (ambiguous) return {
+    action: "review",
+    limitation: "Précisez le maximum de l’échelle ou un seuil d’alerte distinct.",
+  };
+}
+
 export function plan(intents, target) {
   if (!Array.isArray(intents) || !intents.length || intents.length > 12)
     throw Error("Une à douze intentions attendues.");
@@ -665,21 +722,26 @@ export function plan(intents, target) {
       top = r.candidates[0];
     const words = String(query).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
     const pdfGap = top?.name === "bpm.pdfViewer" &&
-      /\b(url|telecharg\w*|download\w*|fetch\w*|serveur|server|remote|distant\w*|ocr|extraire?\w*|extract\w*|index\w*|recherch\w*|search\w*|analys\w*)\b/.test(words) &&
-      !/\b(sans|without|no)\s+(?:telecharg\w*|download\w*|ocr|index\w*|recherch\w*|search\w*|analyse\w*|server|serveur|remote|distant\w*|reseau|network)\b/.test(words);
+      requestsCapability(words, pdfCapabilities, "reseau|network");
     const mapGap = top?.name === "bpm.map" &&
-      /\b(openstreetmap|osm|tuile\w*|tiles?|trafic|traffic|temps reel|real[ -]?time|en direct|live|suiv\w*|track\w*|gps|geolocal\w*|geocod\w*|rout\w*|itineraire\w*)\b/.test(words) &&
-      !/\b(sans|without|no)\s+(?:fond|basemap|tuile\w*|tiles?|openstreetmap|osm|trafic|traffic|gps|geolocal\w*|geocod\w*|rout\w*|itineraire\w*|reseau|network)\b/.test(words);
+      requestsCapability(words, mapCapabilities, "fond|basemap|reseau|network");
     const chatGap = top?.name === "bpm.chat" &&
-      /\b(en direct|live|conseiller|humain|human|ollama|localhost|modele|model|api|serveur|server|sync\w*|synchron\w*|compte|account|historique|gener\w*|inference)\b/.test(words) &&
-      !/\b(sans|without|no)\s+(?:modele|model|ollama|ia|ai|api|serveur|server|reseau|network|compte|account|historique)\b/.test(words);
+      requestsCapability(words, chatCapabilities, "ia|ai|reseau|network");
+    const routeGap = top?.name === "bpm.routePlanner" && requestsCapability(
+      // A qualified local phrase does not also qualify a separate route request.
+      words.replace(straightLineRoute, "."),
+      /\b(orthodromique|great[ -]?circle)\b/.test(words)
+        ? routeServices
+        : `${routeServices}|route|itineraire`,
+      "reseau|network",
+    );
+    const gauge = top?.name === "bpm.liveGauge" && r.status !== "ambiguous"
+      ? gaugeRequirement(words) : undefined;
     const capabilityGap = pdfGap || mapGap ||
-      chatGap ||
+      chatGap || routeGap ||
       (top?.name === "bpm.mapLayerControl" && /\bitineraire\b/.test(words)) ||
-      (top?.name === "bpm.locationField" && /\b(gps|geolocal\w*|arriere-plan|background|suiv\w*|track\w*)\b/.test(words)) ||
-      (top?.name === "bpm.routePlanner" && /\b(route|routier\w*|itineraire|optimis\w*|trafic|traffic|navigation|temps reel|real[ -]?time|en direct|live)\b/.test(words) &&
-        !(/\b(orthodromique|great[ -]?circle)\b/.test(words) && /\b(sans|without|no)\b/.test(words)));
-    const action = !top
+      (top?.name === "bpm.locationField" && /\b(gps|geolocal\w*|arriere-plan|background|suiv\w*|track\w*)\b/.test(words));
+    const action = gauge?.action ?? (!top
       ? "unmatched"
       : capabilityGap
         ? "integrate"
@@ -690,10 +752,12 @@ export function plan(intents, target) {
           ? "integrate"
           : top.studio.sampleOnly
             ? "sample"
-            : "ready";
+            : "ready");
     return {
       query,
       action,
+      ...(routeGap && { reason: ROUTE_SERVICE_UNAVAILABLE }),
+      ...(gauge ? { limitation: gauge.limitation } : {}),
       status: r.status,
       candidates: r.candidates.slice(0, 3),
     };
@@ -745,8 +809,14 @@ export function compose({ target, title, components }) {
         Object.keys(fields).length && Object.keys(b.fields).some(k => !Object.hasOwn(fields, k)))
       throw Error(name + " · Fournir tous les champs ou conserver l’exemple complet.");
     if (name === "bpm.metric" && fields.direction && fields.direction !== "none" &&
-        ["title", "value", "reference", "unit"].some(k => !fields[k]?.trim()))
+        ["title", "value", "unit"].some(k => !fields[k]?.trim()))
       throw Error(metricHint);
+    if (name === "bpm.lineChart" && fields.direction && fields.direction !== "none" &&
+        ["axis", "title", "lines", "unit"].some(k => !fields[k]?.trim()))
+      throw Error("Courbe · préciser l’axe, le titre, les points et l’unité avant toute comparaison.");
+    if (name === "bpm.progress" && fields.direction && fields.direction !== "none" &&
+        ["title", "value", "reference"].some(k => !fields[k]?.trim()))
+      throw Error("Progression · préciser le titre, le relevé et le maximum avant toute comparaison.");
     if (["bpm.audio", "bpm.video"].includes(name) &&
         Object.hasOwn(fields, "media") && !fields.alt?.trim())
       throw Error(name + " · décrire le nouveau média dans alt.");

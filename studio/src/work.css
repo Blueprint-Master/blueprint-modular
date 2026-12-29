@@ -1388,6 +1388,7 @@ body:has(.atelier) {
 }
 .atelier .aiBrief .select select {
   margin: 0;
+  padding-inline-end: 32px;
   max-width: none;
   width: auto;
   font-size: 0.9rem;

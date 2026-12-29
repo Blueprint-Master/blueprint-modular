@@ -1,0 +1,41 @@
+{
+  "description": "Frozen follow-up after the first candidate. Compound service names are compared with the historical rule and first candidate before adjustment.",
+  "targets": [
+    "site",
+    "app",
+    "desktop",
+    "extension"
+  ],
+  "cases": [
+    [
+      "compound-fr-road-denial",
+      "bpm.routePlanner distance orthodromique sans itinéraire routier",
+      "ready"
+    ],
+    [
+      "compound-fr-live-denial",
+      "bpm.routePlanner distance orthodromique sans trafic en direct",
+      "ready"
+    ],
+    [
+      "compound-en-road-denial",
+      "bpm.routePlanner great-circle distance without road routing",
+      "ready"
+    ],
+    [
+      "compound-en-live-denial",
+      "bpm.routePlanner great-circle distance without live traffic",
+      "ready"
+    ],
+    [
+      "compound-fr-service-reasserted",
+      "bpm.routePlanner distance orthodromique sans trafic en direct mais afficher le trafic",
+      "withheld"
+    ],
+    [
+      "compound-en-service-reasserted",
+      "bpm.routePlanner great-circle distance without road routing but show live traffic",
+      "withheld"
+    ]
+  ]
+}

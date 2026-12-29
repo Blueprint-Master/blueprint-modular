@@ -416,6 +416,10 @@ th button {
 main.extension {
   --pad: clamp(16px, 5vw, 20px);
   max-width: 520px;
+  container-type: inline-size;
+}
+main.extension h1 {
+  font-size: clamp(2.15em, 5.6cqi, 4.6em);
 }
 .desktop {
   --pad: clamp(16px, 4vw, 48px);
@@ -504,6 +508,9 @@ hr {
   }
   .intro h1 {
     font-size: clamp(2em, 9.5vw, 3em);
+  }
+  main.extension .intro h1 {
+    font-size: clamp(2em, 9.5cqi, 3em);
   }
   .cities {
     grid-template-columns: 1fr;
@@ -695,6 +702,51 @@ fieldset button {
 .essential > * {
   min-width: 0;
   max-width: 100%;
+}
+.local-page-layout aside button[aria-expanded] {
+  /* The collapsed menu must stay operable without hover. */
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+.local-page-layout aside button:focus-visible {
+  outline: 2px solid var(--bpm-accent) !important;
+  outline-offset: -2px;
+}
+
+.local-page-layout {
+  container: studio-page-layout / inline-size;
+  height: 480px;
+  overflow: hidden;
+  border: 1px solid var(--bpm-border);
+  border-radius: 12px;
+  --bpm-page-layout-bg: var(--paper);
+  --bpm-page-layout-bg-secondary: var(--soft);
+  --bpm-page-layout-border: var(--line);
+  --bpm-page-layout-text: var(--text);
+  --bpm-page-layout-text-secondary: var(--text);
+  --bpm-page-layout-accent: var(--accent);
+}
+/* Core uses viewport height and inline padding when it owns the whole page. */
+.local-page-layout > div {
+  height: 100% !important;
+}
+.local-page-layout > div > main {
+  min-height: 0;
+  color: var(--bpm-text);
+}
+.local-page-layout-content {
+  padding: 24px;
+}
+@container studio-page-layout (max-width: 460px) {
+  .local-page-layout > div > aside {
+    max-width: 42%;
+  }
+  .local-page-layout > div > main {
+    padding: 12px !important;
+  }
+  .local-page-layout-content {
+    padding: 0;
+  }
 }
 .essential h2 {
   font-size: 1.13em;
@@ -1465,4 +1517,13 @@ fieldset button {
 .essential .local-toast .bpm-toast {
   position: static;
   width: min(100%, 520px);
+}
+
+.local-pdf-open {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  color: var(--accent);
+  text-underline-offset: .18em;
 }

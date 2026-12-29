@@ -66,11 +66,21 @@ for (const target of Object.keys(targets))
         assert.deepEqual(JSON.parse(strFromU8(files["project.json"])), p);
         assert.ok(strFromU8(files["product.css"]).includes(sheet(p)));
         assert.equal(strFromU8(files["product.js"]), a.js);
+        assert.equal(Boolean(files["extension-frame.js"]), target === "extension");
         if (target === "extension") {
+          assert.match(strFromU8(files["index.html"]), /src="\.\/extension-frame\.js"/);
+          const css = strFromU8(files["product.css"]);
+          assert.ok(css.includes("body{width:370px;max-width:100%}"));
+          assert.ok(css.includes("@media(min-width:320px){html[data-bpm-native-extension]{max-width:100%}}"));
+          assert.match(strFromU8(files["extension-frame.js"]), /location\.protocol==="chrome-extension:"/);
           const m = JSON.parse(strFromU8(files["manifest.json"]));
           assert.equal(m.manifest_version, 3);
           assert.ok(files[m.action.default_popup]);
           assert.ok(!m.permissions);
+          assert.ok(!m.host_permissions);
+          const guide = strFromU8(files["LISEZ-MOI.md"]);
+          assert.match(guide, /même profil et le même dossier/);
+          assert.match(guide, /exports HTML et les autres installations ont leur propre stockage/);
           assert.doesNotMatch(a.js, /\beval\(|new Function\(/);
         }
         if (target === "app" || target === "desktop") {

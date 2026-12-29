@@ -117,3 +117,67 @@ Raccorder `bpm.plotlyChart`, `bpm.scheduler` et `bpm.skyMap` au Studio avec les 
 L’import dynamique historique de Plotly.js injectait `new Function` dans le paquet exporté et rendait l’extension Manifest V3 non conforme, défaut reproduit par les deux recettes d’extension. Le composant Core conserve son nom et son contrat de traces, mais rend désormais localement les lignes, nuages et barres bornés en SVG accessible, sans interprétation de code. Il ne faut donc pas présenter ce sous-ensemble portable comme l’intégralité de l’API Plotly. Le statut descriptif `needs-curation` du registre reste inchangé ; seul le contrat opérationnel `local-supplied-traces-v1`, contrôlé à l’exécution, autorise l’insertion Studio.
 
 Le protocole de treize cas a été figé au commit `601d25d41a6ecf01865f36484aa3c582fd7e3955` avant l’implémentation. Le candidat doit rendre prêts les trois noms canoniques et trois formulations locales, s’abstenir sur iframe ou chargement distant, prévision calculée, synchronisation ou invitations, correction automatique de dates, catalogue céleste actualisé et ciel visible en temps réel, tout en préservant le contre-exemple de l’itinéraire cartographique. Ce jeu mesure un routage déterministe et des abstentions, pas les tokens, coûts LLM, temps utilisateur, qualité générale d’une IA ou avantage concurrentiel. La couverture candidate attendue devient 167/188 ; les 21 références restantes demeurent non insérables sans contrat et recette propres.
+
+
+## 26 décembre 2026 · Lot 106 · Montrer l’interface livrée de Ticadence
+
+Associer le rendu réduit à la livraison 1.0.0 et signaler l’essai 1.0.1. Le HTML embarqué et le PNG du lanceur haute densité sont identiques dans les deux archives examinées. Les manifestes Android distinguent le paquet de livraison du paquet d’essai. La vignette existante correspond donc également à la livraison. Conserver les mentions de droits et la séparation entre le produit et l’exercice.
+
+La capture provient du HTML embarqué, affiché hors réseau en 390 × 844. Chromium n’a pas le pont sonore d’Android. La recette injecte seulement son état inactif pour vérifier le réglage de 92 à 93 BPM et le mode visuel. Le test sans pont est conservé dans le relais privé. Le WebP 222 × 480 porte le rendu de cette interface au repos.
+
+
+## 26 décembre 2026 · Lot 109 · Saisir une trajectoire dans Metric
+
+Le champ Valeur conserve son contrat textuel et accepte un scalaire ou des lignes « millisecondes Unix | nombre décimal ». Refuser les instants en double, les dates hors domaine et les lignes mal formées. Le champ conserve l’ordre et la précision de la saisie lors de la réouverture. Les points numériques passent au Metric Core déjà chargé par Studio. Core sélectionne l’observation récente et produit le jugement seulement si un repère et un sens ont été fournis.
+
+La dépendance embarquée est reconstruite et verrouillée avec le calcul et l’abstention des lots 107–108. Le dernier point conserve sa précision décimale sans comparaison, sauf si l’appelant a explicitement choisi le nombre de décimales. Le protocole synthétique figé vérifie l’acceptation, la réouverture et le refus. Il ne valide ni une source BEAM, ni un gain d’IA, ni une activation de Maker.
+
+## 26 décembre 2026 · Lot 110 · Relevés datés de progression
+
+La référence `bpm.progress` reprend le format d’observation datée de Metric. Le champ reste textuel dans le projet et les exports modifiables. Transmettre les points numériques au composant Core. L’observation la plus récente doit se trouver dans le domaine courant. Les observations antérieures peuvent provenir d’un autre maximum. Le maximum est une échelle d’affichage, sans jugement de performance ni conversion. Le bloc natif des anciens projets conserve son chemin.
+
+
+## 26 décembre 2026 · Lot 111 · Axe civil explicite pour les courbes
+
+Séparer l’ordre de saisie d’un axe à dates civiles. Lorsque le mode daté est choisi, vérifier les jours et l’absence de doublons avant de transmettre une copie triée au graphique Core. La copie suit l’écart réel entre les jours. Le projet conserve les lignes d’origine et les projets sans champ d’axe gardent leur rendu historique. Le mode civil ne déclare aucune comparabilité des observations. La comparaison et l’abstention des branches Core #441–#442 restent un lot distinct.
+
+
+
+## 26 décembre 2026 · Lot 113 · Bases de comparaison dans Metric
+
+La direction seule ne permet pas de vérifier la comparabilité. Quand le projet renseigne au moins un des trois champs de base, exiger l’unité du repère et les deux périodes pour autoriser un jugement. Vérifier l’égalité exacte des libellés, espaces extérieurs retirés. Une base partielle ou divergente conserve le relevé et le contexte d’affichage, masque le jugement et présente la raison. Le diagnostic de validation Studio expose le même état par composant.
+
+Ne déduire aucune conversion, période ou qualité des données. Garder la comparaison historique lorsque les trois champs sont absents et l’indiquer dans le rendu. Les déclarations sont des entrées au contrôle, sans attestation de provenance. Le protocole est synthétique. Il ne prouve aucun bénéfice génératif ni jugement métier sur des données BEAM.
+
+
+## 26 décembre 2026 · Lot 114 · Comparer une courbe datée sur des bases explicites
+
+Réutiliser le contrôle des libellés de Metric pour une courbe datée. Une comparaison demandée exige un axe civil, un repère décimal, un sens explicite et des unités et périodes concordantes. Conserver les observations et l’ordre de saisie du projet, et trier pour le tracé. Sans comparaison, garder le comportement existant. Un repère inutilisable ou des bases incohérentes laisse le tracé disponible, retire le repère et explique l’abstention. Les dates non valides restent des erreurs de données.
+
+Quand les libellés concordent, transmettre le repère au Core qui interprète la trajectoire. Les déclarations de période et d’unité ne prouvent ni qualité ni provenance. L’axe catégoriel ne fournit pas de chronologie métier. Le test oppose le tracé historique, un jugement numérique sans bases et le contrôle explicite, sur données synthétiques.
+
+
+## 26 décembre 2026 · Lot 115 · Dissocier l’échelle de progression de l’objectif
+
+Conserver le champ historique `reference` comme maximum de la barre. Un objectif métier demande un champ distinct `comparisonTarget`, un sens explicite et des bases concordantes. Conserver la valeur actuelle et le maximum quand la comparaison s’abstient. Un objectif fini positif ou nul peut dépasser la borne de visualisation. Les données de la barre ont leur validation propre et leurs erreurs bloquent l’export.
+
+L’essai de référence utilise la progression 36,25 sur une échelle 0–50, avec un objectif de 80. Le test vérifie que changer uniquement le maximum déplace le remplissage sans changer le verdict métier. Les variantes sont synthétiques. Les libellés de base renseignés n’attestent ni la source ni la qualité. Le calcul du verdict reste au Core.
+
+
+## 26 décembre 2026 · Lot 116 · Garder le relevé lorsque son objectif manque
+
+L’objectif d’un nouvel indicateur commence vide. Le relevé validé reste exportable en l’absence de repère décimal. Si le plan demande une comparaison, Studio présente l’abstention et son motif, et `check_screen` rend `{ status: "abstain", reason: "reference" }`. Un objectif non numérique reste dans le projet pour correction. Les projets historiques avec un repère valide conservent leurs données et leur branche de comparaison. Un relevé invalide bloque toujours le plan et l’export.
+
+Le protocole figé couvre les quatre cibles, le relevé seul, les objectifs absents, invalides et valides et les métadonnées divergentes. Les épreuves sont synthétiques et vérifient le comportement observable de Studio et du MCP.
+
+
+## 26 décembre 2026 · Lot 117 · Continuité locale d’une extension décompressée
+
+Le guide de livraison indique de garder le profil et le dossier de l’extension décompressée pour retrouver les saisies. Le HTML autonome et une autre installation disposent de leur propre stockage. Le guide évite d’assimiler export et transfert de données.
+
+La recette reprend le carnet synthétique et le paquet Studio existants. Elle charge le ZIP MV3 dans un Chromium vierge, saisit une note, ferme le document, redémarre le navigateur avec le même profil, puis installe une copie identique dans un autre dossier. Elle vérifie la séparation des saisies et l’abstention visible de Metric. Un jeu de données volontairement illisible doit rester intact et bloquer l’édition de la note. Les captures représentent le document déclaré comme popup sous son origine d’extension.
+
+
+## 26 décembre 2026 · Lot 118 · Réserver la comparaison héritée aux projets qui l’utilisaient
+
+Le constructeur d’un nouvel indicateur initialise les trois champs de comparaison à vide. Le rendu et `check_screen` signalent une base incomplète lorsque la direction et le repère ont été saisis sans déclarations suffisantes. Le relevé validé reste affiché. La présence des champs dans le projet distingue ce cas d’un fichier historique enregistré sans eux. La lecture de ces anciens fichiers préserve les champs et le jugement historique signalé. Les libellés concordants sont des préconditions de comparaison et la provenance des relevés reste à établir.

@@ -20,6 +20,12 @@ for (const target of ["site", "app", "desktop", "extension"]) {
     block("form", { title: en ? "Meeting" : "Réunion", lines: en ? "Subject\nRoom" : "Objet\nSalle", action: en ? "Save" : "Enregistrer" }, "form"),
     block("settings", en ? { title: "Display" } : {}, "settings"),
   ];
+  if (target === "extension") {
+    project.pages[0].blocks.push(block("metric", {
+      title: "Production", value: "2000 | 36,25\n1000 | 70", unit: "kg",
+      direction: "higher_is_better", reference: "30–50",
+    }, "metric"));
+  }
   const folder = join(process.argv[2], target);
   mkdirSync(folder, { recursive: true });
   const files = produce(project, target, data);

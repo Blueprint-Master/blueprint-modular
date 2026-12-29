@@ -1,0 +1,30 @@
+{
+  "description": "Frozen synthetic follow-up to D303. Development probes are excluded from the holdout. A ready result needs the real routePlanner example and successful validation. Withheld means integrate, no example and no controls. The four targets are repeated entry points, not independent prompts.",
+  "targets": ["site", "app", "desktop", "extension"],
+  "development": [
+    ["observed-congestion", "bpm.routePlanner distance orthodromique sans réseau et contourner les bouchons", "withheld"],
+    ["observed-local", "bpm.routePlanner itinéraire à vol d’oiseau", "ready"]
+  ],
+  "holdout": [
+    ["fr-straight", "bpm.routePlanner trajet à vol d'oiseau entre deux coordonnées fournies", "ready"],
+    ["en-straight", "bpm.routePlanner route as the crow flies between supplied stops", "ready"],
+    ["fr-congestion", "bpm.routePlanner distance orthodromique puis éviter les embouteillages", "withheld"],
+    ["en-congestion", "bpm.routePlanner great circle distance and bypass congestion", "withheld"],
+    ["fr-denied", "bpm.routePlanner trajet à vol d’oiseau sans éviter les bouchons", "ready"],
+    ["en-denied", "bpm.routePlanner route as the crow flies without bypassing congestion", "ready"],
+    ["fr-reasserted", "bpm.routePlanner trajet à vol d’oiseau sans éviter les bouchons mais contourner les embouteillages", "withheld"],
+    ["en-reasserted", "bpm.routePlanner route as the crow flies without avoiding congestion but bypass gridlock", "withheld"],
+    ["fr-ambiguous", "bpm.routePlanner trajet à vol d’oiseau ou éviter les bouchons", "withheld"],
+    ["en-ambiguous", "bpm.routePlanner route as the crow flies or avoid traffic jams", "withheld"],
+    ["fr-negative-local", "bpm.routePlanner itinéraire, pas à vol d’oiseau", "withheld"],
+    ["en-negative-local", "bpm.routePlanner route, not as the crow flies", "withheld"],
+    ["fr-noun-only", "bpm.routePlanner distance orthodromique, titre « Embouteillages »", "ready"],
+    ["en-noun-only", "bpm.routePlanner great circle distance, title « Congestion review »", "ready"],
+    ["fr-unrelated-action", "bpm.routePlanner distance orthodromique, titre « Bouchons » et éviter les doublons d’arrêts", "ready"],
+    ["en-unrelated-action", "bpm.routePlanner great circle distance, title « Gridlock » and avoid repeated stops", "ready"],
+    ["fr-existing-road", "bpm.routePlanner itinéraire à vol d’oiseau et navigation", "withheld"],
+    ["en-existing-road", "bpm.routePlanner route as the crow flies with road routing", "withheld"],
+    ["fr-exclusion-list", "bpm.routePlanner trajet à vol d’oiseau sans réseau ni éviter les embouteillages", "ready"],
+    ["en-exclusion-list", "bpm.routePlanner route as the crow flies without network or congestion avoidance", "ready"]
+  ]
+}

@@ -1,7 +1,7 @@
 import { test, expect } from "vitest";
 import { POST } from "../app/api/mcp/route";
 import { MCP_TOOLS } from "../lib/mcp/tools";
-import { catalogue, prepare } from "../studio/src/bridge.js";
+import { catalogue, check, prepare } from "../studio/src/bridge.js";
 import { TOTAL } from "../lib/mcp/registry";
 
 async function request(method: string, params: object) {
@@ -59,6 +59,21 @@ test("MCP · les demandes non couvertes ou ambiguës empêchent la composition",
   expect(p.steps.map((x) => x.action)).toEqual(["review", "unmatched"]);
 });
 
+test("MCP · renoncer à une capacité ne rend pas les autres disponibles", async () => {
+  const r = await call("prepare_screen", {
+    target: "desktop",
+    intents: [
+      "bpm.pdfViewer sans OCR ni téléchargement",
+      "bpm.map sans tuiles mais afficher le trafic en direct",
+      "bpm.chat sans modèle avec un conseiller humain",
+    ],
+  });
+  const plan = JSON.parse(r.content[0].text);
+  expect(plan.example).toBeNull();
+  expect(plan.steps.map((s) => s.action)).toEqual(["ready", "integrate", "integrate"]);
+  expect(plan.controls.map((c) => c.name)).toEqual(["bpm.pdfViewer"]);
+});
+
 test("MCP · aucune écriture ni exécution de champs libres", async () => {
   for (const item of [
     { name: "bpm.inconnu" },
@@ -71,3 +86,30 @@ test("MCP · aucune écriture ni exécution de champs libres", async () => {
     expect(r.isError).toBe(true);
   }
 });
+
+test("MCP · une mesure de jauge et une alerte ne composent pas le même plan", async () => {
+  for (const target of ["site", "app", "desktop", "extension"]) {
+    const blocked = await call("prepare_screen", {
+      target,
+      intents: ["bpm.liveGauge sans warningAbove mais avec criticalAbove", "bpm.progressRing"],
+    });
+    const plan = JSON.parse(blocked.content[0].text);
+    expect(plan.example).toBeNull();
+    expect(plan.steps[0]).toMatchObject({ action: "integrate", options: [{ name: "bpm.liveGauge" }] });
+    expect(plan.steps[0].limitation).toContain("seuils d’alerte");
+    expect(plan.controls.map((entry: { name: string }) => entry.name)).toEqual(["bpm.progressRing"]);
+
+    const unspecified = await call("prepare_screen", { target, intents: ["bpm.liveGauge avec seuil"] });
+    const unclear = JSON.parse(unspecified.content[0].text);
+    expect(unclear.example).toBeNull();
+    expect(unclear.steps[0]).toMatchObject({ action: "review", limitation: expect.stringContaining("Précisez") });
+
+    const ready = await call("prepare_screen", { target, intents: ["bpm.liveGauge sans seuil critique"] });
+    const proposal = JSON.parse(ready.content[0].text);
+    expect(proposal.steps[0].action).toBe("ready");
+    expect(proposal.example.components).toEqual([{ name: "bpm.liveGauge" }]);
+    const validation = await call("check_screen", { plan: proposal.example });
+    expect(validation.isError).toBeFalsy();
+    expect(JSON.parse(validation.content[0].text).valid).toBe(true);
+  }
+}, 15000);

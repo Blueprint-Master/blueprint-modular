@@ -14,6 +14,7 @@ def exercise(page, path, width, screenshots):
     page.goto(path.as_uri())
     explorer = page.locator('[data-core="bpm.dataExplorer"]')
     pivot = page.locator('[data-core="bpm.pivotTable"]')
+    pagination = page.locator('[data-core="bpm.pagination"]')
     query = explorer.get_by_role("searchbox")
     query.wait_for()
     assert explorer.locator("table").evaluate("e => e.parentElement.scrollWidth <= e.parentElement.clientWidth + 1")
@@ -27,15 +28,29 @@ def exercise(page, path, width, screenshots):
     ], totals.all_text_contents()
     assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
     page.evaluate("document.fonts.ready")
+    entries = pagination.locator("ol li")
+    assert entries.all_text_contents() == ["Cap Nord", "Quai Est"]
+    pagination.get_by_role("button", name="Page suivante").press("Enter")
+    assert pagination.get_by_text("Page 2 sur 2").is_visible()
+    assert entries.all_text_contents() == ["Cap Sud"]
+    assert pagination.get_by_role("button", name="Page suivante").is_disabled()
     page.screenshot(path=screenshots / f"{path.parent.name}-{width}.png",
                     full_page=True, animations="disabled")
+    pagination.get_by_role("button", name="Page précédente").click()
+    assert entries.all_text_contents() == ["Cap Nord", "Quai Est"]
     pivot.get_by_role("columnheader", name="Zone").press("Enter")
     assert totals.first.text_content() == "Sud"
     query.fill("  LILLE ")
     explorer.get_by_role("button", name="Code").press("Enter")
     assert cells.all_text_contents() == ["001", "=Essai", "Lille", "003", "Reliure", "Lille"]
-    explorer.get_by_role("button", name="Page suivante").click()
+    next_page = explorer.get_by_role("button", name="Page suivante")
+    previous_page = explorer.get_by_role("button", name="Page précédente")
+    assert explorer.get_by_text("Page 1 sur 2").is_visible()
+    assert previous_page.is_disabled()
+    next_page.click()
+    assert explorer.get_by_text("Page 2 sur 2").is_visible()
     assert cells.all_text_contents() == ["004", "Bois;Métal", "Lille"]
+    assert next_page.is_disabled() and previous_page.is_enabled()
     with page.expect_download() as download:
         explorer.get_by_role("button", name="Exporter CSV").click()
     csv = download.value.path().read_bytes().decode("utf-8-sig")
@@ -70,6 +85,8 @@ def verify(out, screenshots):
                            "001 | =Essai | Lille\n004 | Bois;Métal | Lille")),
                 dict(name="bpm.pivotTable", fields=dict(title="Pièces produites", body="sum",
                      lines="Zone | Mois | Pièces\nNord|Mai|0\nNord|Juin|3\nSud|Mai|10\nSud|Juin|12\nSud|Mai|5")),
+                dict(name="bpm.pagination", fields=dict(title="Escales", value="2",
+                     lines="Cap Nord\nQuai Est\nCap Sud")),
             ])
             for name, lines in [
                 ("dataExplorer", "Code|code\nA|y"), ("dataExplorer", "Code|Ville\nA|y|z"),
@@ -87,18 +104,17 @@ def verify(out, screenshots):
                 project = json.loads(archive.read("project.json"))
                 assert project["target"] == target
                 blocks = project["pages"][0]["blocks"][2:]
-                assert [b["type"] for b in blocks] == ["ui_dataExplorer", "ui_pivotTable"]
+                assert [b["type"] for b in blocks] == ["ui_dataExplorer", "ui_pivotTable", "ui_pagination"]
                 for block, spec in zip(blocks, plan["components"]):
                     assert spec["fields"].items() <= block.items()
                 archive.extractall(folder)
             for width in (390, 1440):
                 exercise(page, folder / "index.html", width, screenshots)
-            if target == "site":
-                single = out / "standalone" / "index.html"
-                single.parent.mkdir(exist_ok=True)
-                single.write_bytes(bpm.studio_export(plan))
-                for width in (390, 1440):
-                    exercise(page, single, width, screenshots)
+            single = out / f"{target}-standalone" / "index.html"
+            single.parent.mkdir(exist_ok=True)
+            single.write_bytes(bpm.studio_export(plan))
+            for width in (390, 1440):
+                exercise(page, single, width, screenshots)
         sparse = out / "average.html"
         sparse.write_bytes(bpm.studio_export(dict(target="site", title="Délais", components=[
             dict(name="bpm.pivotTable", fields=dict(title="Moyenne", body="avg",

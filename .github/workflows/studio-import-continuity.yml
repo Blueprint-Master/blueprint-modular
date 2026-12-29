@@ -1,0 +1,85 @@
+name: Studio import continuity
+on:
+  pull_request:
+    paths:
+      - '.github/workflows/studio-import-continuity.yml'
+      - 'studio/src/Workshop.jsx'
+      - 'studio/src/projectStore.js'
+      - 'scripts/verify-studio-project-import.py'
+      - 'scripts/verify-studio-backup-fonts.py'
+      - 'scripts/verify-studio-font-import.py'
+permissions:
+  contents: read
+jobs:
+  continuity:
+    name: Compare and test project imports in Chromium
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: '3.12'
+      - name: Build Studio and its reference on the same dependencies
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          npm ci --ignore-scripts --no-audit --no-fund
+          npm ci --prefix packages/core --ignore-scripts --no-audit --no-fund
+          npm run build --prefix packages/core
+          node studio/scripts/vendor-core.mjs
+          npm ci --prefix studio --ignore-scripts --no-audit --no-fund
+          python -m pip install playwright==1.56.0
+          mkdir -p "$RUNNER_TEMP/recipe/candidate" "$RUNNER_TEMP/recipe/reference"
+          npm run build --prefix studio
+          mv studio/dist "$RUNNER_TEMP/recipe/candidate/atelier"
+          cp studio/src/Workshop.jsx "$RUNNER_TEMP/Workshop.jsx"
+          trap 'cp "$RUNNER_TEMP/Workshop.jsx" studio/src/Workshop.jsx' EXIT
+          git show "$BASE_SHA:studio/src/Workshop.jsx" > studio/src/Workshop.jsx
+          npm run build --prefix studio
+          mv studio/dist "$RUNNER_TEMP/recipe/reference/atelier"
+          for variant in reference candidate; do
+            cp studio/node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2               "$RUNNER_TEMP/recipe/$variant/atelier/dm-sans.woff2"
+          done
+      - name: Exercise all profiles and preserve both outcomes
+        run: |
+          export MODULAR_TEST_CHROMIUM="$(command -v google-chrome)"
+          proofs="$RUNNER_TEMP/import-proofs"
+          mkdir -p "$proofs"
+          cp studio/package-lock.json "$proofs/Studio-Lock-Utilise.json"
+          "$MODULAR_TEST_CHROMIUM" --version | tee "$proofs/Chrome.txt"
+          git rev-parse HEAD HEAD^{tree} > "$proofs/REVISION.txt"
+          for variant in reference candidate; do
+            for name in project-import backup-fonts font-import; do
+              folder="$proofs/$variant/$name"
+              mkdir -p "$folder"
+              status=0
+              python "scripts/verify-studio-$name.py" "$RUNNER_TEMP/recipe/$variant" --evidence "$folder" > "$folder/report.json" || status=$?
+              test "$status" -le 1
+            done
+          done
+          python - "$proofs" <<'PY'
+          import json, sys
+          from pathlib import Path
+
+          root = Path(sys.argv[1])
+          for name, count in (("project-import", 8), ("backup-fonts", 14), ("font-import", 12)):
+              before, after = [json.loads((root / variant / name / "report.json").read_text())
+                               for variant in ("reference", "candidate")]
+              assert len(before) == len(after) == count
+              assert {(r["case"], r["width"]) for r in before} == {(r["case"], r["width"]) for r in after}
+              assert all(r["passed"] for r in after), after
+              print(f"{name}: {sum(r['passed'] for r in before)}/{count} reference, {count}/{count} candidate")
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
+        with:
+          name: studio-import-continuity-${{ github.sha }}
+          path: ${{ runner.temp }}/import-proofs
+          if-no-files-found: warn
