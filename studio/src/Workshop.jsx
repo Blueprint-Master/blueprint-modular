@@ -758,8 +758,8 @@ export default function Workshop() {
       choose(obj.id);
     }
   }
-  function activate(q) {
-    setAll([q, ...all.filter((a) => a.id !== q.id)]);
+  function activate(q, projects = [q, ...all.filter((a) => a.id !== q.id)]) {
+    setAll(projects);
     history([]);
     redo([]);
     last.current = {};
@@ -787,48 +787,50 @@ export default function Workshop() {
     }
   }
   // A delayed decode must never restore a stale project or another block.
-  const pictureVersion = useRef(0);
+  const assetVersion = useRef(0);
   useLayoutEffect(() => {
-    pictureVersion.current++;
+    assetVersion.current++;
   }, [all, page, x]);
+  const projectImportVersion = useRef(0);
+  useLayoutEffect(() => {
+    // A project selection belongs to this dialog and collection.
+    projectImportVersion.current++;
+  }, [modal, all]);
   async function read(f, kind) {
     if (!f) return;
-    const version = (kind === "picture" || kind === "media") ? ++pictureVersion.current : null;
+    const projectVersion = kind === "project" ? ++projectImportVersion.current : null;
+    const version = kind === "project" ? null : ++assetVersion.current;
     try {
       if (kind === "project") {
         if (f.size > 8000000) throw Error("Fichier trop lourd.");
-        const parsed = JSON.parse(await f.text());
-        if (Array.isArray(parsed)) {
-          const { copies, projects } = mergeProjectBackup(all, parsed, validate, id);
-          setAll(projects);
-          history([]);
-          redo([]);
-          last.current = {};
-          go(copies[0].pages[0].id);
-          deviceTo(device(copies[0]));
-          close();
-          info(copies.length + " projet(s) importé(s) sans remplacer les précédents.");
-          return;
-        }
-        const missing = ["font", "body", "numbers"].filter(
-          (k) =>
-            ["Mojinobi", "Cadran", "Selene", "Sillage"].includes(parsed?.[k]) &&
-            !families.includes(parsed[k]),
-        );
-        if (missing.length) {
-          const list = [...new Set(missing.map((k) => parsed[k]))].join(", ");
-          if (
-            !window.confirm(
-              "Polices absentes de cette édition · " +
-                list +
-                ". Ouvrir une copie avec DM Sans ? Le fichier original sera conservé.",
-            )
+        const contents = await f.text();
+        if (projectVersion !== projectImportVersion.current) return;
+        const parsed = JSON.parse(contents);
+        const collection = Array.isArray(parsed);
+        const missing = new Set();
+        const { copies, projects } = mergeProjectBackup(all, collection ? parsed : [parsed], (project) => {
+          const candidate = { ...project };
+          for (const field of ["font", "body", "numbers"]) {
+            const family = candidate[field];
+            if (["Mojinobi", "Cadran", "Selene", "Sillage"].includes(family) && !families.includes(family)) {
+              missing.add(family);
+              candidate[field] = "DM Sans";
+            }
+          }
+          return validate(candidate);
+        }, id);
+        if (
+          missing.size &&
+          !window.confirm(
+            "Polices absentes de cette édition · " +
+              [...missing].join(", ") +
+              ". Ouvrir " + (collection ? "les copies" : "une copie") +
+              " avec DM Sans ? Le fichier original sera conservé.",
           )
-            return;
-          for (const k of missing) parsed[k] = "DM Sans";
-        }
-        const a = validate(parsed);
-        activate({ ...a, id: all.some((q) => q.id === a.id) ? id() : a.id });
+        )
+          return;
+        activate(copies[0], projects);
+        if (collection) info(copies.length + " projet(s) importé(s) sans remplacer les précédents.");
         return;
       }
       if (kind === "media") {
@@ -838,7 +840,7 @@ export default function Workshop() {
         const media = "data:" + mime + ";base64," + (await fileData(f));
         if (!localMedia(x.type, media)) throw Error(essentials[x.type].hint);
         await probeMedia(x.type, media);
-        if (version === pictureVersion.current && media !== x.media)
+        if (version === assetVersion.current && media !== x.media)
           blocks(page.blocks.map(a => a === x ? { ...a, media, alt: "" } : a));
         return;
       }
@@ -848,7 +850,7 @@ export default function Workshop() {
           throw Error("Choisir une police de 1 Mo maximum.");
         const custom = "data:font/" + ext + ";base64," + (await fileData(f));
         await new FontFace("Verification", "url(" + custom + ")").load();
-        patch({ font: "Import", custom });
+        if (version === assetVersion.current) patch({ font: "Import", custom });
       } else {
         if (
           !["image/png", "image/jpeg", "image/webp"].includes(f.type) ||
@@ -860,7 +862,7 @@ export default function Workshop() {
         const img = new window.Image();
         img.src = image;
         await img.decode();
-        if (version !== pictureVersion.current) return;
+        if (version !== assetVersion.current) return;
         if (x.type === "ui_image" && image !== x.image) {
           blocks(page.blocks.map(a => a === x ? { ...a, image, alt: "" } : a));
         } else {
@@ -868,7 +870,8 @@ export default function Workshop() {
         }
       }
     } catch (e) {
-      if (version !== null && version !== pictureVersion.current) return;
+      if (projectVersion !== null && projectVersion !== projectImportVersion.current) return;
+      if (version !== null && version !== assetVersion.current) return;
       info("Import refusé · " + e.message);
     }
   }
@@ -1080,7 +1083,11 @@ export default function Workshop() {
           <input
             type="file"
             accept=".woff2,.ttf,.otf,.woff"
-            onChange={(e) => read(e.target.files[0], "font")}
+            onChange={(e) => {
+              const selectedFile = e.currentTarget.files[0];
+              e.currentTarget.value = "";
+              read(selectedFile, "font");
+            }}
           />
         </label>
       </div>
@@ -1779,7 +1786,11 @@ export default function Workshop() {
             type="file"
             accept=".json"
             ref={file}
-            onChange={(e) => read(e.target.files[0], "project")}
+            onChange={(e) => {
+              const selectedFile = e.currentTarget.files[0];
+              e.currentTarget.value = "";
+              read(selectedFile, "project");
+            }}
           />
         </Dialog>
       )}
