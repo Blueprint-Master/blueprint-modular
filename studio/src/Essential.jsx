@@ -1567,15 +1567,17 @@ export function Essential({ x, p, t }) {
         });
       case "progress":
         return bpm.progress({ value: v, max: m, label, showValue: true });
-      case "progressRing":
+      case "progressRing": {
+        const separator = t(",", ".");
         return wrap(
           <div className="gauge">
             {bpm.progressRing({ value: v, max: m, size: 104, label })}
             <span>
-              {v} / {m}
+              {String(v).replace(".", separator)} / {String(m).replace(".", separator)}
             </span>
           </div>,
         );
+      }
       case "sparkline":
         return wrap(bpm.sparkline({ values, width: 240, height: 56 }), true);
       case "liveGauge":

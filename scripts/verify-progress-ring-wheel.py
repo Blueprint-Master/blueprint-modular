@@ -74,9 +74,10 @@ def check_page(page, entry, width, screenshots):
     page.set_viewport_size(dict(width=width, height=800))
     page.goto(entry.as_uri())
     expect(page.locator('[data-core="bpm.progressRing"]')).to_have_count(len(FIXTURES))
-    for label, _, ceiling, value in FIXTURES:
+    for label, raw, ceiling, value in FIXTURES:
         meter = page.get_by_role("progressbar", name=label, exact=True)
         expect(meter).to_be_visible()
+        expect(meter.locator("xpath=..").locator("span")).to_have_text(f"{raw} / {ceiling}")
         assert float(meter.get_attribute("aria-valuenow")) == value
         assert float(meter.get_attribute("aria-valuemax")) == float(ceiling)
         assert meter.get_attribute("aria-valuemin") == "0"
