@@ -14,9 +14,21 @@ test("malformed numeric options do not break a dashboard", () => {
   expect(table).not.toMatch(/Infinity|NaN/);
 });
 
-test("a removed sort column cannot reorder visible rows", () => {
-  const html = renderToStaticMarkup(<Table columns={[{key:"name",label:"Nom"}]}
-    defaultSortColumn="hidden" defaultSortDirection="asc"
-    data={[{name:"Zulu",hidden:2},{name:"Alpha",hidden:1}]} />);
-  expect(html).toMatch(/Zulu[\s\S]*Alpha/);
+test("Maker can sort by an undisplayed date without exposing the field", () => {
+  const data = [
+    {name:"Zulu", date:"2026-12-28"},
+    {name:"Missing", date:null},
+    {name:"Alpha", date:"2026-12-27"},
+    {name:"Bravo", date:"2026-12-27"},
+  ];
+  const render = (key: string, direction: "asc" | "desc") => renderToStaticMarkup(
+    <Table columns={[{key:"name",label:"Nom"}]} data={data}
+      defaultSortColumn={key} defaultSortDirection={direction} />
+  );
+  const ascending = render("date","asc");
+  expect(ascending).toMatch(/Alpha[\s\S]*Bravo[\s\S]*Zulu[\s\S]*Missing/);
+  expect(ascending).not.toContain("2026-12-");
+  expect(render("date","desc")).toMatch(/Zulu[\s\S]*Alpha[\s\S]*Bravo[\s\S]*Missing/);
+  expect(render("absent","asc")).toMatch(/Zulu[\s\S]*Missing[\s\S]*Alpha[\s\S]*Bravo/);
+  expect(data.map(row => row.name)).toEqual(["Zulu","Missing","Alpha","Bravo"]);
 });
