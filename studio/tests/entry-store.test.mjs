@@ -66,3 +66,64 @@ test("reject overflow before writing and allow a corrected amount", () => {
   assert.equal(next.issue, undefined);
   assert.equal(JSON.parse(store.get("slot"))[0].n, -2.5);
 });
+
+test("retries a rejected entry write after the store comes back", () => {
+  const store = memory(null);
+  const state = readEntries(store, "slot", "notes", []);
+  const draft = [{ label: "Draft" }];
+  const failed = saveEntries({ ...store, put: () => { throw Error("quota"); } }, "slot", "notes", state, draft);
+  assert.equal(failed.issue, "write");
+  assert.equal(store.get("slot"), null);
+  const retried = saveEntries(store, "slot", "notes", failed, draft);
+  assert.deepEqual(retried, { raw: JSON.stringify(draft), value: draft });
+});
+
+test("acknowledges a verified previous write without applying it again", () => {
+  const store = memory(null);
+  const state = readEntries(store, "slot", "notes", []);
+  const draft = [{ label: "Draft" }];
+  let readBack = false;
+  let writes = 0;
+  const unreliable = {
+    get: key => {
+      if (readBack) { readBack = false; throw Error("read-back unavailable"); }
+      return store.get(key);
+    },
+    put: (key, value) => {
+      writes++;
+      store.put(key, value);
+      readBack = true;
+    },
+  };
+  const failed = saveEntries(unreliable, "slot", "notes", state, draft);
+  assert.equal(failed.issue, "write");
+  assert.deepEqual(JSON.parse(store.get("slot")), draft);
+  const retried = saveEntries(unreliable, "slot", "notes", failed, draft);
+  assert.deepEqual(retried, { raw: JSON.stringify(draft), value: draft });
+  assert.equal(writes, 1);
+});
+
+test("a retry after a competing write preserves the competitor and the original snapshot", () => {
+  const store = memory(null);
+  const state = readEntries(store, "slot", "notes", []);
+  const draft = [{ label: "Draft" }];
+  const failed = saveEntries({ ...store, put: () => { throw Error("quota"); } }, "slot", "notes", state, draft);
+  const external = '[{"label":"Another tab"}]';
+  store.put("slot", external);
+  const retried = saveEntries(store, "slot", "notes", failed, draft);
+  assert.equal(retried.issue, "conflict");
+  assert.equal(store.get("slot"), external);
+});
+
+test("a changed draft cannot acknowledge a different previous write", () => {
+  const store = memory(null);
+  const state = readEntries(store, "slot", "notes", []);
+  const draft = [{ label: "First draft" }];
+  const failed = saveEntries({
+    ...store,
+    put(key, value) { store.put(key, value); throw Error("unconfirmed"); },
+  }, "slot", "notes", state, draft);
+  const retried = saveEntries(store, "slot", "notes", failed, [{ label: "Edited draft" }]);
+  assert.equal(retried.issue, "conflict");
+  assert.equal(store.get("slot"), JSON.stringify(draft));
+});

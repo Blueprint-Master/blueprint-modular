@@ -235,7 +235,9 @@ function StorageAlert({ issue, t, preferences }) {
     read: t("Lecture locale impossible. Vérifiez le stockage puis rechargez.", "Cannot read local data. Check storage and reload."),
     input: t("Valeur ou total invalide. Corrigez la saisie.", "Invalid value or total. Correct your input."),
     conflict: t("Les données ont changé. Cette vue peut être périmée. Copiez votre saisie puis rechargez la page.", "Data changed. This view may be out of date. Copy your input and reload."),
-    write: t("Stockage local indisponible. Modification non enregistrée. Copiez votre saisie avant de changer de page.", "Local storage unavailable. Changes not saved. Copy your input before changing pages."),
+    write: preferences
+      ? t("Enregistrement de l’affichage non confirmé. L’aperçu reste visible.", "Display settings could not be verified. The preview is still visible.")
+      : t("Enregistrement local non confirmé. Réessayez sans quitter la page.", "Local save could not be verified. Try again on this page."),
   };
   return (
     <p className="storage-warning" role="alert">
@@ -265,7 +267,7 @@ function Entries({ x, t, store, p }) {
             ? t("Intitulé", "Label")
             : t("Nouvelle note", "New note"),
       ];
-  const locked = Boolean(issue && issue !== "input");
+  const locked = Boolean(issue && issue !== "input" && issue !== "write");
   if (!list) return <div className="entries"><h2>{x.title}</h2><StorageAlert issue={issue} t={t} /></div>;
   const visible = list
     .map((l, i) => ({ ...l, i }))
