@@ -2,10 +2,11 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { analyse, civil, kinds, example, parseSheet } from "../src/sheet.js";
 import { sheetProject, sheetPrompt, readSheetPlan } from "../src/sheetProject.js";
-import { auditProduct, validate } from "../src/engine.js";
+import { auditProduct, validate, metricComparisonBasis } from "../src/engine.js";
 import { draftOf, commitGrid } from "../src/dataGrid.js";
 import { compactBrief, readPlan } from "../src/assistant.js";
 import { prepare } from "../src/bridge.js";
+import { recipes } from "../src/recipes.js";
 const run=({kind,base,lines},alt=false)=>analyse(parseSheet(lines),{kind,base},false,alt);
 for(const kind of kinds) for (const en of [false,true]) test(kind+" · "+(en?"en":"fr"),()=>{
   const plan=example(kind,en);
@@ -104,4 +105,22 @@ test("alternate assumptions can be changed without replacing the source",()=>{
   assert.equal(simulate("output",Date.parse("2027-01-06")/86400000).gap,-5600);
   for(const n of [-1,0,31,NaN,1.5,"1"]) assert.throws(()=>simulate("cash",n));
   assert.throws(()=>simulate("output",5));
+});
+
+test("budget example compares the same period and reconciles sales and expenses",()=>{
+  const {title,components}=recipes.find(r=>r.id==="bridge");
+  const {project}=readPlan(JSON.stringify({title,components,target:"desktop"}));
+  const [metric,waterfall,table]=project.pages[0].blocks.slice(-components.length);
+  assert.equal(metricComparisonBasis(metric).status,"comparable");
+  assert.equal(metric.unit,"k€");
+  assert.equal(metric.observedPeriod,"T1 2026");
+  assert.equal(metricComparisonBasis({...metric,referencePeriod:"T2 2026"}).status,"abstain");
+  const rows=s=>s.split("\n").map(row=>row.split("|").map(cell=>cell.trim()));
+  const [,budget,actual]=rows(table.lines);
+  for(const row of [budget,actual])assert.equal(row[1]-row[2],Number(row[3]));
+  const steps=rows(waterfall.lines).map(([,value])=>Number(value));
+  assert.deepEqual(steps,[Number(budget[3]),actual[1]-budget[1],budget[2]-actual[2]]);
+  assert.equal(steps[0],Number(metric.reference));
+  assert.equal(steps.reduce((a,b)=>a+b),Number(metric.value));
+  assert.equal(Number(metric.value),Number(actual[3]));
 });
