@@ -770,7 +770,9 @@ function externalAction(words) {
       "(?:(?:trafic|flux|donnees?|mesures?) (?:en )?)?(?:temps reel|en direct)|real[ -]?time|live data|websocket\\w*|depuis (?:le |un |mon )?(?:serveur|cloud|erp)|from (?:a |the )?(?:server|cloud|erp)",denied))
     return "La lecture d’une source distante ou en direct demande une intégration. Studio peut représenter des données déjà fournies.";
   if (requestsCapability(clean,
-      "bouchons?|embouteillages?|trafic routier|road traffic|traffic jams?|road routing|itineraire routier",denied))
+      "(?:(?:eviter|contourner) (?:les? )?|(?:tenir|tenant) compte des? )" +
+      "(?:bouchons?|embouteillages?)|(?:avoid|bypass) (?:the )?traffic jams?|" +
+      "trafic routier|road traffic|road routing|itineraire routier",denied))
     return "Les temps de trajet et le trafic nécessitent un service de routage.";
 }
 // A gauge has a supplied reading and a ceiling. Color thresholds and live

@@ -98,3 +98,10 @@ test("denied traffic stays local but a later affirmative request does not",()=>{
   assert.equal(plan([text],"app").components?.[0].name,"bpm.flightMap");
   assert.equal(plan([text+" puis envoyer le rapport"],"app").components,null);
 });
+test("congestion as a label or an exclusion is not a request for routing",()=>{
+  for (const suffix of ["titre « Bouchons »","sans éviter les bouchons","sans réseau ni éviter les embouteillages"]) {
+    const local=plan(["bpm.routePlanner distance orthodromique "+suffix],"desktop");
+    assert.equal(local.components?.[0].name,"bpm.routePlanner",suffix);
+  }
+  assert.equal(plan(["Chemin le plus court en tenant compte des bouchons"],"desktop").components,null);
+});
