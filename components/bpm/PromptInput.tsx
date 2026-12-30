@@ -13,7 +13,7 @@ const STRINGS = {
  * @component bpm.promptInput
  * @description Zone de saisie multi-lignes pour prompts IA avec auto-resize, compteur de tokens et envoi Ctrl+Enter.
  * @example
- * bpm.promptInput({ value: prompt, onChange: setPrompt, onSubmit: handleSend, placeholder: "Posez votre question...", isLoading: false })
+ * bpm.promptInput({ value: question, onChange: setQuestion, onSubmit: handleSend, placeholder: "Posez votre question...", isLoading: false })
  *
  * @param {object} props
  * @param {string} props.value - Contenu du prompt. Obligatoire.

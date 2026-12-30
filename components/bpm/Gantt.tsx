@@ -73,7 +73,7 @@ type DisplayRow = { kind: "group"; label: string } | { kind: "task"; task: Gantt
  * @component bpm.gantt
  * @description Diagramme de Gantt avec tâches, dépendances, groupes et ligne du jour.
  * @example
- * bpm.gantt({ tasks: [...], viewMode: "week", onTaskClick: handleClick, showDependencies: true })
+ * bpm.gantt({ tasks: [{ id: "t1", label: "Cadrage", start: "2026-01-05", end: "2026-01-09", progress: 100 }, { id: "t2", label: "Réalisation", start: "2026-01-12", end: "2026-01-30", dependencies: ["t1"] }], viewMode: "week", onTaskClick: handleClick, showDependencies: true })
  *
  * @param {object} props
  * @param {GanttTask[]} props.tasks - Tâches {id, label, start, end, progress?, color?, dependencies?, group?}. Obligatoire.

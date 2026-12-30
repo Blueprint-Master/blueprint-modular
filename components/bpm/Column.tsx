@@ -19,7 +19,7 @@ export interface ColumnProps {
  * @component bpm.column
  * @description Conteneur en grille pour organiser le contenu en colonnes avec espacement configurable.
  * @example
- * bpm.column({ columns: 3, gap: "1rem", children: [<Card />, <Card />, <Card />] })
+ * bpm.column({ columns: 3, gap: "1rem", children: <>{bpm.metric({ label: "Commandes", value: 128 })}{bpm.metric({ label: "Livrées", value: 117 })}{bpm.metric({ label: "En retard", value: 4 })}</> })
  *
  * @param {object} props
  * @param {number} [props.columns=2] - Nombre de colonnes (1 à 12). Optionnel.

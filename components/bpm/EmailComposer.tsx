@@ -30,7 +30,7 @@ export interface EmailComposerProps {
  * @component bpm.emailComposer
  * @description Formulaire de composition d'email avec éditeur riche, modèles prédéfinis et envoi.
  * @example
- * bpm.emailComposer({ to: "client@exemple.fr", templates: [...], onSend: sendEmail, useRichText: true })
+ * bpm.emailComposer({ to: "client@exemple.fr", templates: [{ id: "relance", label: "Relance", subject: "Facture en attente", bodyHtml: "<p>Bonjour,</p>" }], onSend: sendEmail, useRichText: true })
  *
  * @param {object} props
  * @param {string} [props.to=""] - Destinataire initial. Optionnel.

@@ -17,7 +17,7 @@ export interface GridProps {
  * @component bpm.grid
  * @description Grille responsive pour aligner des cartes, métriques ou champs (layout dashboard).
  * @example
- * bpm.grid({ cols: 3, gap: 16, children: <> ... </> })
+ * bpm.grid({ cols: 3, gap: 16, children: <>{bpm.metric({ label: "Commandes", value: 128 })}{bpm.metric({ label: "Livrées", value: 117 })}{bpm.metric({ label: "En retard", value: 4 })}</> })
  * @props
  * - cols (number | object, optionnel) — Nombre de colonnes ou breakpoints. Default: 1.
  * - gap (number | string, optionnel) — Espacement entre cellules. Default: '1rem'.

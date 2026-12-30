@@ -44,9 +44,12 @@ function semanticHaystack(sem) {
     .join(" ");
 }
 
+/** Tags that open a field. A value may itself hold an @, as in "npm install @scope/pkg". */
+const TAGS = "component|description|example|props|param|returns|usage|context|associated|parent|forbidden|note|deprecated|see|semantic|guidance|hint|internal";
+
 /** Extrait la valeur d'un tag @x d'une ligne de métadonnées jsdoc-like, jusqu'au prochain @tag. */
 function extractTag(meta, tag) {
-  const re = new RegExp(`@${tag}\\s+([\\s\\S]*?)(?=\\s+@[a-zA-Z]|$)`);
+  const re = new RegExp(`@${tag}\\s+([\\s\\S]*?)(?=\\s+@(?:${TAGS})\\b|$)`);
   const m = meta.match(re);
   return m ? m[1].trim() : undefined;
 }

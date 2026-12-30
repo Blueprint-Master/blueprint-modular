@@ -74,7 +74,7 @@ function rowText<T extends Record<string, unknown>>(item: T, columns: MasterDeta
  * @component bpm.masterDetail
  * @description Liste à gauche et détail à droite ; sur mobile, le détail s’ouvre en plein cadre avec retour. Cycle de vie : liste et détail restent MONTÉS — l'état React est préservé.
  * @example
- * bpm.masterDetail({ items, columns: [{ key: "name", label: "Nom" }], renderDetail: (it) => <div>{it.name}</div>, onSelect: setSel })
+ * bpm.masterDetail({ items: [{ id: "1", name: "Marie Durand" }, { id: "2", name: "Paul Martin" }], columns: [{ key: "name", label: "Nom" }], renderDetail: (item) => <div>{String(item.name)}</div>, onSelect: setSelected })
  * @props
  * - items (T[], obligatoire) — Données de la liste.
  * - columns (MasterDetailColumn[], obligatoire) — Colonnes de la liste de gauche.

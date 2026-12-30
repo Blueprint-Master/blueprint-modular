@@ -224,7 +224,7 @@ function TreeSubtree({
  * @component bpm.decisionTree
  * @description Arbre de décision interactif avec questions (losanges), actions et résultats navigables.
  * @example
- * bpm.decisionTree({ rootId: "q1", nodes: [...], currentNodeId: "q1", onNodeClick: handleClick })
+ * bpm.decisionTree({ rootId: "q1", nodes: [{ id: "q1", kind: "question", label: "Montant supérieur à 1 000 € ?", branches: [{ label: "Oui", targetId: "a1" }, { label: "Non", targetId: "r1" }] }, { id: "a1", kind: "action", label: "Demander une validation" }, { id: "r1", kind: "result", label: "Accord direct" }], currentNodeId: "q1", onNodeClick: handleClick })
  *
  * @param {object} props
  * @param {string} props.rootId - ID du nœud racine. Obligatoire.

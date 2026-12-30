@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T07:42:24.485Z",
+  "generatedAt": "2026-12-30T13:13:17.772Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -696,7 +696,7 @@
       "status": "uncurated",
       "fullDescription": "Grille responsive pour aligner des cartes, métriques ou champs (layout dashboard).",
       "props": "  cols?: number | { xs?: number; sm?: number; md?: number; lg?: number }\n  gap?: number | string\n  className?: string\n  children?: React.ReactNode",
-      "example": "bpm.grid({ cols: 3, gap: 16, children: <> ... </> })",
+      "example": "bpm.grid({ cols: 3, gap: 16, children: <>{bpm.metric({ label: \"Commandes\", value: 128 })}{bpm.metric({ label: \"Livrées\", value: 117 })}{bpm.metric({ label: \"En retard\", value: 4 })}</> })",
       "semantics": {
         "semanticRole": "conteneur",
         "frame": "section",
@@ -724,7 +724,7 @@
       "status": "uncurated",
       "fullDescription": "Conteneur en grille pour organiser le contenu en colonnes avec espacement configurable.",
       "props": "  columns?: number  — Nombre de colonnes (1, 2, 3, 4, etc.).\n  gap?: number | string  — Espacement entre les colonnes (CSS, ex. \"1rem\", 16).\n  className?: string\n  children?: React.ReactNode",
-      "example": "bpm.column({ columns: 3, gap: \"1rem\", children: [<Card />, <Card />, <Card />] })",
+      "example": "bpm.column({ columns: 3, gap: \"1rem\", children: <>{bpm.metric({ label: \"Commandes\", value: 128 })}{bpm.metric({ label: \"Livrées\", value: 117 })}{bpm.metric({ label: \"En retard\", value: 4 })}</> })",
       "associated": [
         "bpm.grid",
         "bpm.container"
@@ -759,7 +759,7 @@
       "status": "uncurated",
       "fullDescription": "État vide centré avec titre, description et action (bouton) quand une liste ou recherche n'a aucun résultat.",
       "props": "  title?: string\n  description?: React.ReactNode\n  icon?: React.ReactNode\n  action?: React.ReactNode\n  className?: string",
-      "example": "bpm.emptyState({ title: \"Aucune commande\", description: \"Créez votre première commande.\", action: <Button>Nouvelle commande</Button> })",
+      "example": "bpm.emptyState({ title: \"Aucune commande\", description: \"Créez votre première commande.\", action: bpm.button({ children: \"Nouvelle commande\", onClick: createOrder }) })",
       "semantics": {
         "semanticRole": "feedback",
         "frame": "entity",
@@ -2037,7 +2037,7 @@
       "status": "uncurated",
       "fullDescription": "Affiche un bloc de code avec coloration syntaxique et bouton Copier pour documentation technique ou procédures.",
       "props": "  code*: string\n  language?: string\n  className?: string",
-      "example": "bpm.codeBlock({ code: \"npm install",
+      "example": "bpm.codeBlock({ code: \"npm install @blueprint-modular/core\", language: \"bash\" })",
       "semantics": {
         "semanticRole": "affichage",
         "frame": "section",
@@ -2210,7 +2210,7 @@
       "status": "uncurated",
       "fullDescription": "Diagramme d'états et transitions SVG avec états colorés et arcs cliquables depuis l'état courant.",
       "props": "  states*: FlowDiagramState[]\n  transitions*: FlowDiagramTransition[]\n  currentState?: string\n  onTransition?: (from: string, to: string) => void\n  direction?: \"horizontal\" | \"vertical\"\n  className?: string",
-      "example": "bpm.flowDiagram({ states: [...], transitions: [...], currentState: \"pending\", onTransition: handleTransition })",
+      "example": "bpm.flowDiagram({ states: [{ value: \"pending\", label: \"En attente\" }, { value: \"approved\", label: \"Validée\", color: \"success\", terminal: true }], transitions: [{ from: \"pending\", to: \"approved\", label: \"Valider\" }], currentState: \"pending\", onTransition: handleTransition })",
       "associated": [
         "bpm.decisionTree",
         "bpm.stepper",
@@ -2455,7 +2455,7 @@
       "status": "uncurated",
       "fullDescription": "Liste à gauche et détail à droite ; sur mobile, le détail s’ouvre en plein cadre avec retour. Cycle de vie : liste et détail restent MONTÉS — l'état React est préservé.",
       "props": "  items*: T[]\n  columns*: MasterDetailColumn<T>[]\n  renderDetail*: (item: T) => React.ReactElement\n  selectedId?: string\n  onSelect*: (item: T) => void\n  idKey?: string\n  searchable?: boolean\n  emptyDetailMessage?: string\n  splitRatio?: number\n  className?: string",
-      "example": "bpm.masterDetail({ items, columns: [{ key: \"name\", label: \"Nom\" }], renderDetail: (it) => <div>{it.name}</div>, onSelect: setSel })",
+      "example": "bpm.masterDetail({ items: [{ id: \"1\", name: \"Marie Durand\" }, { id: \"2\", name: \"Paul Martin\" }], columns: [{ key: \"name\", label: \"Nom\" }], renderDetail: (item) => <div>{String(item.name)}</div>, onSelect: setSelected })",
       "associated": [
         "bpm.table",
         "bpm.drawer",
@@ -2997,7 +2997,7 @@
       "status": "uncurated",
       "fullDescription": "Panneau de filtres dynamiques (select, multiselect, daterange, text, toggle) avec réinitialisation.",
       "props": "  filters*: FilterConfig[]  — Liste des filtres à afficher.\n  values?: Record<string, unknown>  — Valeurs courantes (clé = filter.key).\n  onChange*: (key: string, value: unknown) => void  — Callback à chaque changement d'un filtre.\n  onReset*: () => void  — Callback réinitialisation.\n  orientation?: \"horizontal\" | \"vertical\"  — Disposition : horizontal (flex row) ou vertical (colonne 240px).\n  collapsible?: boolean  — Afficher un bouton pour replier le panneau (avec badge si filtres actifs).\n  defaultCollapsed?: boolean",
-      "example": "bpm.filterPanel({ filters: [...], values: { status: \"active\" }, onChange: handleChange, onReset: reset })",
+      "example": "bpm.filterPanel({ filters: [{ key: \"status\", label: \"Statut\", type: \"select\", options: [{ label: \"Actif\", value: \"active\" }, { label: \"Archivé\", value: \"archived\" }] }, { key: \"client\", label: \"Client\", type: \"text\" }], values: { status: \"active\" }, onChange: handleChange, onReset: reset })",
       "associated": [
         "bpm.table",
         "bpm.dataExplorer",
@@ -3036,7 +3036,7 @@
       "status": "uncurated",
       "fullDescription": "Modale de confirmation pour actions critiques (suppression, validation) avec variantes danger/warning/info.",
       "props": "  isOpen*: boolean\n  onConfirm*: () => void\n  onCancel*: () => void\n  title*: string\n  message*: string\n  confirmLabel?: string\n  cancelLabel?: string\n  variant?: ConfirmModalVariant\n  isLoading?: boolean",
-      "example": "bpm.confirmModal({ isOpen: true, title: \"Supprimer ?\", message: \"Cette action est irréversible.\", onConfirm: delete, onCancel: close, variant: \"danger\" })",
+      "example": "bpm.confirmModal({ isOpen: true, title: \"Supprimer ?\", message: \"Cette action est irréversible.\", onConfirm: remove, onCancel: close, variant: \"danger\" })",
       "associated": [
         "bpm.modal",
         "bpm.button"
@@ -3334,7 +3334,7 @@
       "status": "uncurated",
       "fullDescription": "Page CRUD complète avec table paginée, recherche et modales. `mode: \"local\"` fournit un brouillon éphémère sans appel API ; `remote` conserve les appels REST historiques.",
       "props": "  title*: string\n  endpoint?: string  — URL REST requise en mode `remote`; ignorée en mode `local`.\n  columns*: CrudColumn[]\n  fields*: CrudField[]\n  domain?: string\n  semantic?: string\n  idKey?: string  — Champ utilisé comme identifiant pour GET/PUT/DELETE (défaut: \"id\").\n  mode?: \"remote\" | \"local\"  — Mode historique distant ou brouillon local sans requête réseau.\n  initialData?: Record<string, unknown>[]  — Lignes initiales du brouillon local. Elles ne sont ni sauvegardées ni synchronisées.\n  onDataChange?: (rows: Record<string, unknown>[]) => void  — Informe l'appelant après une mutation locale, sans promettre de persistance.",
-      "example": "bpm.crud({ title: \"Clients\", endpoint: \"/api/clients\", columns: [...], fields: [...] })",
+      "example": "bpm.crud({ title: \"Clients\", endpoint: \"/api/clients\", columns: [{ key: \"name\", label: \"Nom\", sortable: true }, { key: \"city\", label: \"Ville\" }], fields: [{ key: \"name\", label: \"Nom\", type: \"text\", required: true }, { key: \"city\", label: \"Ville\", type: \"text\" }] })",
       "associated": [
         "bpm.table",
         "bpm.modal"
@@ -3598,7 +3598,7 @@
       "status": "uncurated",
       "fullDescription": "Zone de saisie multi-lignes pour prompts IA avec auto-resize, compteur de tokens et envoi Ctrl+Enter.",
       "props": "  value*: string\n  onChange*: (value: string) => void\n  onSubmit*: (value: string) => void\n  placeholder?: string\n  isLoading?: boolean\n  disabled?: boolean  — Désactive la zone de saisie et l’envoi (ex. chat désactivé).\n  maxLength?: number\n  showTokenCount?: boolean\n  minRows?: number\n  maxRows?: number\n  localLabels?: boolean  — Libellés pour un aperçu local. Le parent reste responsable des effets des callbacks.\n  className?: string",
-      "example": "bpm.promptInput({ value: prompt, onChange: setPrompt, onSubmit: handleSend, placeholder: \"Posez votre question...\", isLoading: false })",
+      "example": "bpm.promptInput({ value: question, onChange: setQuestion, onSubmit: handleSend, placeholder: \"Posez votre question...\", isLoading: false })",
       "associated": [
         "bpm.modelSelector",
         "bpm.streamingText"
@@ -4157,7 +4157,7 @@
       "status": "uncurated",
       "fullDescription": "Fil de commentaires récursif avec réponses inline, dates relatives et profondeur configurable.",
       "props": "  comments*: Comment[]\n  onPost*: (content: string, parentId?: string) => void | Promise<void>\n  currentUser*: { id: string; name: string }\n  maxDepth?: number\n  localLabels?: boolean  — Libellés pour un aperçu local. Le parent reste responsable des effets des callbacks.\n  className?: string",
-      "example": "bpm.commentThread({ comments: [...], onPost: (content, parentId) => addComment(content, parentId), currentUser: { id: \"1\", name: \"Marie\" } })",
+      "example": "bpm.commentThread({ comments: [{ id: \"c1\", authorId: \"2\", authorName: \"Paul\", content: \"Devis relu, rien à signaler.\", createdAt: 1767268800000 }], onPost: (content, parentId) => addComment(content, parentId), currentUser: { id: \"1\", name: \"Marie\" } })",
       "associated": [
         "bpm.activityFeed",
         "bpm.chatInterface"
@@ -4265,7 +4265,7 @@
       "status": "uncurated",
       "fullDescription": "Menu contextuel positionné dynamiquement, déclenché par clic droit ou clic simple.",
       "props": "  items*: ContextMenuItem[]\n  trigger*: React.ReactNode\n  triggerOn?: \"contextmenu\" | \"click\"\n  className?: string",
-      "example": "bpm.contextMenu({ items: [{ id: \"copy\", label: \"Copier\", onSelect: copy }], trigger: <Button>...</Button>, triggerOn: \"contextmenu\" })",
+      "example": "bpm.contextMenu({ items: [{ id: \"copy\", label: \"Copier\", onSelect: copy }], trigger: bpm.button({ children: \"Actions\" }), triggerOn: \"click\" })",
       "associated": [
         "bpm.popover"
       ],
@@ -4354,7 +4354,7 @@
       "status": "uncurated",
       "fullDescription": "Arbre de décision interactif avec questions (losanges), actions et résultats navigables.",
       "props": "  rootId*: string\n  nodes*: DecisionNode[]\n  currentNodeId?: string\n  onNodeClick*: (nodeId: string, branch?: { label: string; targetId: string }) => void",
-      "example": "bpm.decisionTree({ rootId: \"q1\", nodes: [...], currentNodeId: \"q1\", onNodeClick: handleClick })",
+      "example": "bpm.decisionTree({ rootId: \"q1\", nodes: [{ id: \"q1\", kind: \"question\", label: \"Montant supérieur à 1 000 € ?\", branches: [{ label: \"Oui\", targetId: \"a1\" }, { label: \"Non\", targetId: \"r1\" }] }, { id: \"a1\", kind: \"action\", label: \"Demander une validation\" }, { id: \"r1\", kind: \"result\", label: \"Accord direct\" }], currentNodeId: \"q1\", onNodeClick: handleClick })",
       "associated": [
         "bpm.flowDiagram",
         "bpm.stepper"
@@ -4385,7 +4385,7 @@
       "status": "uncurated",
       "fullDescription": "Navigation multi-niveaux avec fil d'Ariane pour explorer des données hiérarchiques par clic sur les lignes.",
       "props": "  levels*: DrillDownLevel<T>[]\n  currentLevel*: number\n  onDrill*: (item: T, nextLevel: number) => void\n  onBack*: () => void\n  breadcrumbs?: boolean",
-      "example": "bpm.drillDown({ levels: [...], currentLevel: 0, onDrill: (item, lvl) => setLevel(lvl), onBack: () => setLevel(lvl-1) })",
+      "example": "bpm.drillDown({ levels: [{ key: \"region\", label: \"Régions\", columns: [{ key: \"name\", label: \"Région\" }, { key: \"sales\", label: \"Ventes\" }], items: [{ name: \"Nord\", sales: 120 }, { name: \"Sud\", sales: 95 }] }], currentLevel: 0, onDrill: (item, next) => setLevel(next), onBack: () => setLevel(0) })",
       "associated": [
         "bpm.table",
         "bpm.breadcrumbs"
@@ -4417,7 +4417,7 @@
       "status": "uncurated",
       "fullDescription": "Formulaire de composition d'email avec éditeur riche, modèles prédéfinis et envoi.",
       "props": "  to?: string\n  subject?: string\n  body?: string\n  templates?: EmailTemplate[]\n  useRichText?: boolean\n  onSend?: (payload: { to: string; subject: string; bodyHtml: string }) => void\n  onCancel?: () => void\n  className?: string",
-      "example": "bpm.emailComposer({ to: \"client@exemple.fr\", templates: [...], onSend: sendEmail, useRichText: true })",
+      "example": "bpm.emailComposer({ to: \"client@exemple.fr\", templates: [{ id: \"relance\", label: \"Relance\", subject: \"Facture en attente\", bodyHtml: \"<p>Bonjour,</p>\" }], onSend: sendEmail, useRichText: true })",
       "associated": [
         "bpm.richTextEditor"
       ],
@@ -4742,7 +4742,7 @@
       "status": "uncurated",
       "fullDescription": "Diagramme de Gantt avec tâches, dépendances, groupes et ligne du jour.",
       "props": "  tasks*: GanttTask[]\n  viewMode*: \"day\" | \"week\" | \"month\"\n  onTaskClick*: (task: GanttTask) => void\n  showDependencies?: boolean\n  todayLine?: boolean",
-      "example": "bpm.gantt({ tasks: [...], viewMode: \"week\", onTaskClick: handleClick, showDependencies: true })",
+      "example": "bpm.gantt({ tasks: [{ id: \"t1\", label: \"Cadrage\", start: \"2026-01-05\", end: \"2026-01-09\", progress: 100 }, { id: \"t2\", label: \"Réalisation\", start: \"2026-01-12\", end: \"2026-01-30\", dependencies: [\"t1\"] }], viewMode: \"week\", onTaskClick: handleClick, showDependencies: true })",
       "associated": [
         "bpm.timeline",
         "bpm.table"
@@ -4775,7 +4775,7 @@
       "status": "uncurated",
       "fullDescription": "Éditeur de zones géographiques sur carte avec polygones cliquables pour définir des périmètres.",
       "props": "  zones*: GeofenceZone[]\n  onZonesChange?: (next: GeofenceZone[]) => void\n  center*: [number, number]\n  zoom?: number\n  height?: number | string\n  baseLayer?: boolean  — Afficher le fond cartographique. Désactiver pour une vue strictement locale.\n  className?: string",
-      "example": "bpm.geofence({ zones: [...], center: [48.85, 2.35], onZonesChange: setZones })",
+      "example": "bpm.geofence({ zones: [{ id: \"depot\", name: \"Dépôt\", positions: [[48.86, 2.34], [48.86, 2.36], [48.84, 2.36], [48.84, 2.34]] }], center: [48.85, 2.35], onZonesChange: setZones })",
       "associated": [
         "bpm.mapView",
         "bpm.gps"
@@ -4811,7 +4811,7 @@
       "status": "uncurated",
       "fullDescription": "Liste générique avec regroupement automatique par clé, en-têtes de groupe personnalisables et sections repliables.",
       "props": "  items*: T[]\n  groupBy*: keyof T\n  renderItem*: (item: T, index: number) => React.ReactNode\n  renderGroupHeader?: (key: string, count: number) => React.ReactNode\n  sortGroups?: \"asc\" | \"desc\"\n  collapsible?: boolean\n  defaultCollapsed?: boolean",
-      "example": "bpm.groupedList({ items: users, groupBy: \"department\", renderItem: (u) => <span>{u.name}</span>, collapsible: true })",
+      "example": "bpm.groupedList({ items: [{ name: \"Marie\", department: \"Finance\" }, { name: \"Paul\", department: \"Ventes\" }], groupBy: \"department\", renderItem: (user) => <span>{String(user.name)}</span>, collapsible: true })",
       "associated": [
         "bpm.accordion"
       ],
@@ -5717,7 +5717,7 @@
       "status": "uncurated",
       "fullDescription": "Éditeur WYSIWYG contentEditable avec barre d'outils (gras, italique, titres, listes, liens, images) et export HTML/Markdown.",
       "props": "  defaultHtml?: string\n  value?: string\n  onChange?: (payload: { html: string; markdown: string }) => void\n  format?: RichTextExportFormat\n  minHeight?: number\n  maxHeight?: number\n  readOnly?: boolean\n  placeholder?: string\n  className?: string",
-      "example": "bpm.richTextEditor({ value: html, onChange: ({ html, markdown }) => save(html), placeholder: \"Rédigez ici...\" })",
+      "example": "bpm.richTextEditor({ value: content, onChange: ({ html }) => setContent(html), placeholder: \"Rédigez ici...\" })",
       "associated": [
         "bpm.textarea",
         "bpm.markdown",

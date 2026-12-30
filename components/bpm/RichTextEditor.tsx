@@ -10,7 +10,7 @@ export type RichTextExportFormat = "html" | "markdown";
  * @component bpm.richTextEditor
  * @description Éditeur WYSIWYG contentEditable avec barre d'outils (gras, italique, titres, listes, liens, images) et export HTML/Markdown.
  * @example
- * bpm.richTextEditor({ value: html, onChange: ({ html, markdown }) => save(html), placeholder: "Rédigez ici..." })
+ * bpm.richTextEditor({ value: content, onChange: ({ html }) => setContent(html), placeholder: "Rédigez ici..." })
  *
  * @param {object} props
  * @param {string} [props.defaultHtml=""] - HTML initial. Optionnel.
