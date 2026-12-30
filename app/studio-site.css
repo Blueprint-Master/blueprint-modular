@@ -82,7 +82,7 @@ html:has(.studioSite){scrollbar-gutter:auto;background:#fff}
 .studioSite .msMenu{display:grid;place-items:center;order:3}
 .studioSite .msMenu svg{width:22px;height:22px}
 .studioSite .msActions{margin-left:auto}
-.msIntro p:not(.msKicker){max-width:60ch}
+.msControls p{max-width:60ch}
 .msBrowser{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:20px}
 .msBrowser .msIndex{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .msScroll{display:none}
@@ -95,7 +95,7 @@ html:has(.studioSite){scrollbar-gutter:auto;background:#fff}
 .studioSite .msActions{gap:2px}
 .studioSite .msActions a.msAction{font-size:.83rem;padding:8px 10px}
 .studioSite .msContainer,.studioSite .plano-catalogue,.studioSite .plano-home,.studioSite .site-container,.studioSite .doc-page{padding-inline:16px}
-.msIntro p:not(.msKicker){line-height:1.5}
+.msControls p{line-height:1.5}
 .studioSite .plano-home{padding-block:30px}
 .msBrowser,.msBrowser .msIndex{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .studioSite .msBrowser .msStage{height:400px;padding:9px}
@@ -247,11 +247,12 @@ html:has(.studioSite){scrollbar-gutter:auto;background:#fff}
 }
 .studioSite .msBench {
   display:grid; grid-template-columns:minmax(0, .8fr) minmax(0,1.2fr);
-  column-gap:clamp(28px,4vw,70px); row-gap:30px;
+  column-gap:clamp(28px,4vw,70px); grid-template-rows:auto 1fr auto 1fr;
   max-width:1420px; padding-block:clamp(42px,5.2vw,86px);
   padding-inline:clamp(26px,5vw,76px);
 }
-.msHero .msIntro { align-self:end; min-width:0; }
+.msHero .msIntro { grid-area:1/1/3/2; align-self:end; min-width:0; }
+.msHero .msControls { grid-area:3/1; min-width:0; }
 .msHero .msKicker {
   display:flex; align-items:center; gap:12px; color:#addce6;
   font:650 .75rem/1.3 var(--studioFont); letter-spacing:.18em;
@@ -263,11 +264,11 @@ html:has(.studioSite){scrollbar-gutter:auto;background:#fff}
 }
 .msHero h1 em { font-style:normal; font-weight:400; color:#b6e4ee; }
 .msHero h1 span { color:#ff8155; }
-.msHero .msIntro p:not(.msKicker) {
+.msHero .msControls p {
   font-size:clamp(1rem,1.3vw,1.13rem); line-height:1.6;
   color:#cedde8; max-width:38ch; margin:0;
 }
-.msLaunch { align-self:start; }
+.msLaunch { grid-area:4/1; align-self:start; margin-top:30px; }
 .studioSite .msLaunch a.msAction { font-size:1rem; padding:13px 20px; gap:22px; min-height:50px; }
 .msLaunch .msChoices { gap:8px 24px; flex-wrap:wrap; margin-top:14px; }
 .msHero .msChoices a {
@@ -277,12 +278,13 @@ html:has(.studioSite){scrollbar-gutter:auto;background:#fff}
 .msChoices svg { color:#9cc8d8; }
 .studioSite .msChoices a:hover { color:white; text-decoration:underline; text-underline-offset:5px; }
 .msHero .msDemo {
-  grid-area:1/2/3/3; align-self:center;
-  border:1px solid #b6e4ee52; border-radius:18px; min-width:0;
+  grid-area:2/2/5/3; align-self:start;
+  border:1px solid #b6e4ee52; border-top:0; border-radius:0 0 18px 18px; min-width:0;
   background:#0c1c2ce6; box-shadow:0 40px 72px -30px #040e1cdd,0 6px 12px #05152833;
 }
 .studioSite .msFormats {
-  padding:6px; gap:4px; display:grid;
+  grid-area:1/2; border:1px solid #b6e4ee52; border-bottom:0; border-radius:18px 18px 0 0;
+  background:#0c1c2ce6; padding:6px; gap:4px; display:grid;
   grid-template-columns:repeat(4,minmax(0,1fr));
 }
 .studioSite .msFormats button {
@@ -326,9 +328,9 @@ html:has(.studioSite){scrollbar-gutter:auto;background:#fff}
   .msLaunch .msChoices { gap:0 12px; }
 }
 @media (max-width:930px) {
-  .studioSite .msBench { grid-template-columns:minmax(0,1fr); gap:22px; max-width:784px; padding-block:32px; }
-  .msHero .msDemo { grid-area:auto; }
-  .msHero .msIntro p:not(.msKicker) { max-width:56ch; }
+  .studioSite .msBench { grid-template:min-content / minmax(0,1fr); max-width:784px; padding-block:32px; }
+  .msHero :is(.msIntro,.msFormats,.msControls,.msDemo,.msLaunch) { grid-area:auto; }
+  .msHero .msControls p { max-width:56ch; }
   .studioSite .msHero h1 { margin:14px 0; }
   .msHero h1 br { display:none; }
   .msLaunch { display:flex; align-items:center; gap:12px 24px; justify-content:space-between; flex-wrap:wrap; }
@@ -338,10 +340,10 @@ html:has(.studioSite){scrollbar-gutter:auto;background:#fff}
   .studioSite .msBench { padding:22px 14px 14px; gap:16px; }
   .msHero .msKicker { display:none; }
   .studioSite .msHero h1 { font-size:clamp(1.95rem,8.7vw,2.7rem); margin:0 0 10px; text-wrap:balance; }
-  .msHero .msIntro p:not(.msKicker) { font-size:.94rem; line-height:1.4; }
+  .msHero .msControls p { font-size:.94rem; line-height:1.4; }
   .msHero .msDemo { border-radius:14px; }
   .studioSite .msFormats { padding:4px; gap:0; }
-  .studioSite .msFormats button { font-size:clamp(.65rem,2.98vw,.82rem); flex-direction:column; min-height:50px; gap:3px; }
+  .studioSite .msFormats button { font-size:clamp(.72rem,3.35vw,.82rem); letter-spacing:-.01em; flex-direction:column; min-height:50px; gap:3px; }
   .studioSite .msHero .msStage { height:clamp(355px,46svh,460px); }
   .studioSite .msHero .msStage[data-target=site] { height:clamp(305px,88vw,430px); }
   .msHero .msFoot { padding:4px 6px; gap:6px; }
@@ -376,3 +378,39 @@ html:has(.studioSite){scrollbar-gutter:auto;background:#fff}
 .studioSite .msSelection > summary:hover { background:#dcebf6; }
 .studioSite .msSelection > .bmTrial { margin:12px 0 0; }
 .studioSite .plano-catalogue .msSelection { margin:14px 0 26px; }
+
+/* Live model controls. Keep the four formats above the preview on touch screens. */
+.studioSite .msScenarios {
+  margin-top:20px; display:flex; flex-wrap:wrap; gap:6px;
+}
+.studioSite .msHero .msScenarios button {
+  color:#e4edf4; padding:0 16px; border:1px solid #7990a7; min-height:44px;
+  border-radius:24px; font-size:.93rem; font-weight:550; background:#0a192a80;
+}
+.studioSite .msHero .msScenarios button:hover { border-color:white; }
+.studioSite .msHero .msScenarios button[aria-pressed=true] {
+  background:#d3f0f3; color:#0a2238; border-color:#d3f0f3;
+}
+.msHero .msResult { display:flex; flex-wrap:wrap; align-items:baseline; gap:4px 14px; margin-top:14px; color:#cfe6ee; }
+.msHero .msResult strong { font-size:1.26rem; font-variant-numeric:tabular-nums; color:#ffbd89; }
+@media (max-width:930px) {
+  .msHero .msIntro .msKicker { display:none; }
+  .msHero .msDemo { display:contents; }
+  .studioSite .msBench { gap:0; }
+  .studioSite .msHero .msFormats { border:0; margin-bottom:8px; background:#091b2b; border-radius:14px; }
+  .studioSite .msHero .msStage { border-radius:14px 14px 0 0; border:1px solid #b6e4ee52; }
+  .studioSite .msHero .msFoot { background:#091b2b; border-radius:0 0 14px 14px; }
+  .studioSite .msScenarios { margin:10px 0; }
+  .msHero .msResult { margin:0 0 10px; }
+  .msLaunch { margin-top:14px; }
+}
+@media (max-width:620px) {
+  .studioSite .msBench { padding-top:14px; }
+  .studioSite .msHero h1 { font-size:clamp(1.38rem,6.65vw,2.1rem); }
+  .studioSite .msHero .msScenarios button { flex:1; padding-inline:4px; font-size:.83rem; }
+  .studioSite .msHero .msStage { height:clamp(356px,41svh,410px); }
+  .studioSite .msHero .msStage[data-target=site] { height:clamp(290px,81vw,408px); }
+  .studioSite .msHero .msFoot { flex-wrap:nowrap; gap:0; }
+  .studioSite .msSwatches { flex:1; flex-wrap:nowrap; justify-content:space-between; }
+  .studioSite .msHero .msSwatches button { width:calc(100% / 6); }
+}

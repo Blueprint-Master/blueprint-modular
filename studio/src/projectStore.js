@@ -41,7 +41,13 @@ export function persistProjects(read, write, snapshot, projects, encode, issue =
   try {
     if (read() !== snapshot) return { status: "conflict", snapshot };
     const next = encode(projects);
-    if (next !== snapshot) write(next);
+    if (next !== snapshot) {
+      write(next);
+      // A discarded or superseded write must never produce a saved badge.
+      const observed = read();
+      if (observed !== next)
+        return { status: observed === snapshot ? "unavailable" : "conflict", snapshot };
+    }
     return { status: "saved", snapshot: next };
   } catch {
     return { status: "unavailable", snapshot };

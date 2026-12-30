@@ -82,5 +82,21 @@ def check_trial(origin):
                 "model": ["site"], "lang": ["fr"], "palette": ["Minuit"]
             }
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), width
+            hero.get_by_role("button", name="Paris", exact=True).click()
+            expect(example.locator(".dialCaption")).to_contain_text("Paris")
+            assert parse_qs(urlsplit(hero.locator(".msLaunch .msAction").get_attribute("href")).query)["variant"] == ["paris"]
+            hero.locator(".msFormats").get_by_role("button", name="Logiciel").click()
+            expect(example.locator(".metrics")).to_contain_text("296")
+            hero.get_by_role("button", name="Arrêt mercredi").click()
+            expect(example.locator(".metrics")).to_contain_text("244")
+            expect(example.locator("tbody tr").nth(2).locator("td").nth(1)).to_have_text("0")
+            for value in ("0", "76", "43"):
+                example.locator("thead button").nth(1).click()
+                expect(example.locator("tbody tr").first.locator("td").nth(1)).to_have_text(value)
+            query = urlsplit(hero.locator(".msLaunch .msAction").get_attribute("href")).query
+            assert parse_qs(query)["variant"] == ["stop"]
+            page.goto(origin + "/atelier/index.html?" + query)
+            page.locator(".modelActions .primary").click()
+            expect(page.frame_locator(".desk iframe").locator(".metrics")).to_contain_text("244")
             page.close()
         browser.close()
