@@ -401,6 +401,18 @@ function rank(query, target) {
     const choices=["bpm.swatchPicker","bpm.colorPicker"].map(name=>select(name,{target,limit:1}).candidates[0]).filter(Boolean);
     return { ...r, status:"ambiguous", candidates:choices.map(studioInfo) };
   }
+  // A noun alone can point at an invoice template or an offline badge.
+  // For these complete requests, ask about the task instead.
+  const explicitTask = [
+      [/^(?:saisir|choisir|selectionner) (?:une |la )?(?:date|echeance) (?:de paiement|de reglement)(?: dans un calendrier)?$/, "bpm.dateInput"],
+      [/^(?:afficher|lister|presenter) (?:des |les )?factures (?:restant a payer |impayees |echues )?(?:sous forme de|dans un|en) tableau$/, "bpm.table"],
+      [/^(?:ouvrir|lire|visualiser|afficher) (?:un |le )?(?:fichier |document )?pdf (?:fourni |fourni localement |local )sans reseau$/, "bpm.pdfViewer"],
+  ].find(([re])=>re.test(text.trim()));
+  if (explicitTask) {
+    const option=select(explicitTask[1],{target,limit:1}).candidates[0];
+    if(option?.name===explicitTask[1])
+      return { ...r, status:"ambiguous", candidates:[studioInfo(option)] };
+  }
   const deniedRemote = /\b(server|serveur|remote|distant\w*|api|webhook|sync\w*|synchron\w*)\b/;
   const deniedTracking = /\b(analytics?|tracking|track\w*|suivi|mesur\w*|telemetr\w*|progression persist\w*)\b/;
   const negated = /\b(sans|without|no)\s+(?:analytics?|tracking|track\w*|suivi|mesur\w*|server|serveur|remote|distant\w*)\b/.test(text);
@@ -434,8 +446,19 @@ function rank(query, target) {
     return { ...r, status: "unmatched", candidates: [] };
   if (chatNamed && chatUnsafe && !chatNegated)
     return { ...r, status: "unmatched", candidates: [] };
-  if (gpsNamed && gpsUnsafe && !(gpsSupplied && gpsNegated))
-    return { ...r, status: "unmatched", candidates: [] };
+  // Check capabilities of the inferred component too. A user asking
+  // for a feed or a phone fix need not mention the renderer by name.
+  const inferred=r.candidates[0]?.name;
+  if ((gpsNamed || inferred==="bpm.gps") &&
+      ((gpsUnsafe && !(gpsSupplied && gpsNegated)) ||
+       /\b(?:en continu|continuously|temps reel|real[ -]?time|en direct|live location)\b/.test(text)))
+    return { ...r, status:"unmatched", candidates:[],
+      limitation:"Le composant affiche des coordonnées fournies. Il ne lit pas le GPS du téléphone." };
+  if (inferred==="bpm.liveChart" && (liveRequested || live.test(text) ||
+      /\b(?:actualiser|recuperer|refresh|fetch|synchronis\w*|banque|bank|erp)\b/.test(text)) &&
+      (!suppliedLocal || live.test(text) || /\b(?:depuis|brancher|websocket|mqtt|api)\b/.test(text)))
+    return { ...r, status:"unmatched", candidates:[],
+      limitation:"Le graphique utilise des relevés fournis. Une alimentation en direct nécessite une source externe." };
   if (plcNamed && plcUnsafe && !plcNegated)
     return { ...r, status: "unmatched", candidates: [] };
   if ((/\bbpm\.altairchart\b/.test(text) || /\bgraphique altair\b/.test(text)) &&
@@ -565,7 +588,7 @@ function rank(query, target) {
       !/\b(deja|already|fourn\w*|supplied|precalcul\w*|precomputed|sans (?:modele|ia|ai)|without (?:model|ai))\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
   if (/\b(facture\w*|invoice\w*)\b/.test(text) &&
-      /\b(legal\w*|juridique|conforme|compliance|comptable|accounting|emettre|emission|issue|envoy\w*|send|email|mail|paiement|payment|sign\w*|archiv\w*|e-?factur\w*)\b/.test(text))
+      /\b(legal\w*|juridique|conforme|compliance|comptable|accounting|emettre|emission|issue|envoy\w*|send|email|mail|paiement|payment|prelev\w*|debit\w*|encaisser|sign\w*|archiv\w*|e-?factur\w*)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
   if (/\b(theme|apparence|mode (?:clair|sombre))\b/.test(text) &&
       /\b(account|compte|sync\w*|synchron\w*|server|serveur|remote|distant\w*|cross[ -]?device|across devices|appareils?|mobile|cloud)\b/.test(text))

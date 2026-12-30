@@ -59,3 +59,21 @@ test("specific local wording offers a choice without silently creating an app",(
   assert.equal(plan(["Tracer la série temporelle"],"desktop").steps[0].candidates[0].name,"bpm.lineChart");
   assert.equal(plan(["Choisir une couleur dans une palette"],"desktop").steps[0].candidates[1].name,"bpm.colorPicker");
 });
+test("an inferred local renderer cannot provide a feed or read a sensor",()=>{
+  for(const target of Object.keys(targets)){
+    for(const text of [
+      "Actualiser les soldes bancaires en temps réel depuis ma banque",
+      "Mettre à jour la position du véhicule en continu avec le GPS du téléphone",
+      "GPS tracking from phone","Live chart from a remote server",
+    ]){
+      assert.equal(plan([text],target).components,null,text);
+    }
+    for(const name of ["bpm.liveChart","bpm.gps"])
+      assert.equal(plan([name],target).components?.[0].name,name);
+  }
+  for(const [text,name] of [
+    ["Afficher les factures échues en tableau","bpm.table"],
+    ["Saisir une échéance de paiement dans un calendrier","bpm.dateInput"],
+    ["Lire un fichier PDF fourni localement sans réseau","bpm.pdfViewer"],
+  ])assert.equal(plan([text],"desktop").steps[0].candidates[0]?.name,name,text);
+});
