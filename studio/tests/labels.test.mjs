@@ -26,3 +26,36 @@ test("a conflicting or ambiguous label requires confirmation and never adds anot
   assert.equal(plan(["Statut NFC déclaré avec écriture NFC"],"desktop").components,null);
   assert.equal(plan(["verser un paiement par carte bancaire"],"app").components,null);
 });
+
+test("live wording cannot turn a booking into an unrelated local chart",()=>{
+  for(const target of Object.keys(targets)){
+    for(const text of [
+      "Réserver un siège dans un avion en temps réel","Réservation de places",
+      "Book a flight in real time","Reserve two seats","Live flight schedules",
+      "Horaires des vols en direct","Disponibilité des billets en temps réel",
+    ]){
+      const result=plan(["bpm.metric",text],target);
+      assert.equal(result.components,null);
+      assert.equal(result.steps[1].action,"unmatched");
+      assert.deepEqual(result.steps[1].candidates,[]);
+      assert.ok(result.steps[1].limitation);
+    }
+    assert.equal(plan(["bpm.seatMap"],target).steps[0].action,"sample");
+  }
+});
+test("specific local wording offers a choice without silently creating an app",()=>{
+  for(const [text,name] of [
+    ["Comparer les ventes réalisées au budget","bpm.comparison"],
+    ["Suivre le taux d’avancement","bpm.progress"],
+    ["Liste de contrôle avant départ","bpm.checklist"],
+    ["Afficher les horaires des vols","bpm.airportBoard"],
+    ["Suivre une série chronologique","bpm.lineChart"],
+    ["Choisir une couleur dans une palette","bpm.swatchPicker"],
+  ]){
+    const result=plan([text],"desktop");
+    assert.equal(result.components,null,text);
+    assert.equal(result.steps[0].candidates[0]?.name,name,text);
+  }
+  assert.equal(plan(["Tracer la série temporelle"],"desktop").steps[0].candidates[0].name,"bpm.lineChart");
+  assert.equal(plan(["Choisir une couleur dans une palette"],"desktop").steps[0].candidates[1].name,"bpm.colorPicker");
+});

@@ -386,6 +386,21 @@ function rank(query, target) {
   // Document renderers cannot send, publish or control a printer. Do not
   // substitute an unrelated local control for the requested side effect.
   const text = String(query).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  // A live chart or a sample seat map cannot reserve inventory. Do not
+  // let "real time" override a request for a transaction.
+  const booking = /\b(?:reserv(?:er|ez|e|ation|ations)|book(?:ing|ings)?|reserve)\b/;
+  const seats = /\b(?:sieges?|places?|billets?|vols?|seats?|tickets?|flights?|seatmap)\b/;
+  const live = /\b(?:temps reel|en direct|live|real[ -]?time)\b/;
+  if (seats.test(text) && booking.test(text.replace(/\b(?:sans|without|no)\s+(?:reservation|booking)\b/g,"")))
+    return { ...r, status:"unmatched", candidates:[],
+      limitation:"Une réservation demande un service de disponibilité et de confirmation. Le plan de sièges local est un exemple." };
+  if (seats.test(text) && live.test(text) && /\b(?:horaires?|arrivees?|departs?|schedules?|arrivals?|departures?|disponibilites?|availability)\b/.test(text))
+    return { ...r, status:"unmatched", candidates:[],
+      limitation:"Les horaires et disponibilités en direct nécessitent une source externe." };
+  if (/^(?:choisir|selectionner) (?:une|la) couleur (?:dans|sur) (?:une|la) palette$/.test(text)) {
+    const choices=["bpm.swatchPicker","bpm.colorPicker"].map(name=>select(name,{target,limit:1}).candidates[0]).filter(Boolean);
+    return { ...r, status:"ambiguous", candidates:choices.map(studioInfo) };
+  }
   const deniedRemote = /\b(server|serveur|remote|distant\w*|api|webhook|sync\w*|synchron\w*)\b/;
   const deniedTracking = /\b(analytics?|tracking|track\w*|suivi|mesur\w*|telemetr\w*|progression persist\w*)\b/;
   const negated = /\b(sans|without|no)\s+(?:analytics?|tracking|track\w*|suivi|mesur\w*|server|serveur|remote|distant\w*)\b/.test(text);
@@ -661,6 +676,11 @@ function rank(query, target) {
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "");
     const possible = [
+      [/^(?:comparer|confronter) (?:les? |des? )?(?:ventes|charges|depenses|resultats?|realise)(?: realisee?s?)? (?:au|avec le) budget$/, "bpm.comparison"],
+      [/^(?:afficher|visualiser|suivre) (?:le |un )?taux (?:de realisation|de progression|d['’]avancement)$/, "bpm.progress"],
+      [/^(?:creer |afficher )?(?:une |la )?liste de controle(?: avant (?:le |un )?(?:depart|demarrage|montage|envoi))?$/, "bpm.checklist"],
+      [/^(?:afficher |consulter )?(?:les )?horaires (?:des |de )vols?(?: fournis)?$/, "bpm.airportBoard"],
+      [/^(?:afficher|suivre|tracer|visualiser) (?:une |la )?serie (?:chronologique|temporelle)$/, "bpm.lineChart"],
       [
         /^(?:reveler|montrer|afficher|devoiler) (?:la |une )?correction(?: apres (?:reflexion|la question|la reponse|un essai))?$/,
         "bpm.reviewCard",
@@ -782,7 +802,7 @@ export function plan(intents, target) {
       query,
       action,
       ...(routeGap && { reason: ROUTE_SERVICE_UNAVAILABLE }),
-      ...(gauge ? { limitation: gauge.limitation } : {}),
+      ...(gauge ? { limitation: gauge.limitation } : r.limitation ? { limitation:r.limitation } : {}),
       status: r.status,
       candidates: r.candidates.slice(0, 3),
     };
