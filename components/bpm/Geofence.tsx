@@ -31,7 +31,7 @@ export interface GeofenceProps {
  * @component bpm.geofence
  * @description Éditeur de zones géographiques sur carte avec polygones cliquables pour définir des périmètres.
  * @example
- * bpm.geofence({ zones: [...], center: [48.85, 2.35], onZonesChange: setZones })
+ * bpm.geofence({ zones: [{ id: "depot", name: "Dépôt", positions: [[48.86, 2.34], [48.86, 2.36], [48.84, 2.36], [48.84, 2.34]] }], center: [48.85, 2.35], onZonesChange: setZones })
  *
  * @param {object} props
  * @param {GeofenceZone[]} props.zones - Liste des zones {id, name?, positions, color?}. Obligatoire.

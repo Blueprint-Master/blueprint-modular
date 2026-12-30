@@ -91,7 +91,7 @@ function getActiveCount(filters: FilterConfig[], values: Record<string, unknown>
  * @component bpm.filterPanel
  * @description Panneau de filtres dynamiques (select, multiselect, daterange, text, toggle) avec réinitialisation.
  * @example
- * bpm.filterPanel({ filters: [...], values: { status: "active" }, onChange: handleChange, onReset: reset })
+ * bpm.filterPanel({ filters: [{ key: "status", label: "Statut", type: "select", options: [{ label: "Actif", value: "active" }, { label: "Archivé", value: "archived" }] }, { key: "client", label: "Client", type: "text" }], values: { status: "active" }, onChange: handleChange, onReset: reset })
  *
  * @param {object} props
  * @param {FilterConfig[]} props.filters - Configuration des filtres {key, label, type, options?}. Obligatoire.

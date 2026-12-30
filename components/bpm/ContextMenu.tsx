@@ -25,7 +25,7 @@ export interface ContextMenuProps {
  * @component bpm.contextMenu
  * @description Menu contextuel positionné dynamiquement, déclenché par clic droit ou clic simple.
  * @example
- * bpm.contextMenu({ items: [{ id: "copy", label: "Copier", onSelect: copy }], trigger: <Button>...</Button>, triggerOn: "contextmenu" })
+ * bpm.contextMenu({ items: [{ id: "copy", label: "Copier", onSelect: copy }], trigger: bpm.button({ children: "Actions" }), triggerOn: "click" })
  *
  * @param {object} props
  * @param {ContextMenuItem[]} props.items - Liste des éléments du menu {id, label, disabled?, onSelect?}. Obligatoire.

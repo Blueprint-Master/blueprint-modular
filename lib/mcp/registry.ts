@@ -13,6 +13,8 @@
 import { artifactComponents, artifactGuide } from "@/lib/artifact/guidance";
 import registry from "@/lib/generated/mcp-registry.json";
 import { fieldAnswers } from "@/lib/mcp/match";
+import aliases from "@/lib/mcp/aliases.json";
+import namedTypes from "@/lib/generated/mcp-types.json";
 import type { ComponentSemantics } from "@/lib/semantics/types";
 
 export interface BpmComponent {
@@ -124,6 +126,7 @@ export function componentDetail(c: BpmComponent) {
     status: c.status ?? "uncurated",
     props: c.props ?? "(props non documentées dans le registre)",
     example: c.example ?? null,
+    types: TYPES[c.slug.toLowerCase()] ?? null,
     associated: c.associated ?? [],
     parent: c.parent ?? [],
     semantics: c.semantics ?? null,
@@ -247,6 +250,30 @@ function semanticText(c: BpmComponent): string {
 /** Index sémantique pré-calculé : la signification pèse plus que le simple tag. */
 const SEM_TEXT = new Map<string, string>(COMPONENTS.map((c) => [c.slug, semanticText(c)]));
 
+/** Minuscules sans accents : une IA écrit aussi bien « etat » que « état ». */
+function plain(text: string): string {
+  return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+/** Vocabulaire d'usage par composant, en français et en anglais. */
+const ALIASES = new Map<string, Array<{ label: string; words: string }>>(
+  Object.entries(aliases as Record<string, string[]>).map(([slug, terms]) => [
+    slug,
+    terms.map((label) => ({ label, words: plain(label) })),
+  ]),
+);
+
+/** Déclarations des types nommés par les props, par composant (scripts/generate-mcp-types.mjs). */
+const TYPES = namedTypes as Record<string, string>;
+
+/** L'expression figure-t-elle dans le besoin, mot pour mot, au pluriel près ? */
+function phraseAnswers(need: string, alias: string): boolean {
+  const singular = (w: string) => (w.length > 3 ? w.replace(/[sx]$/, "") : w);
+  const words = need.split(" ").map(singular);
+  const wanted = alias.split(" ").map(singular);
+  return words.some((_, i) => wanted.every((w, j) => words[i + j] === w));
+}
+
 interface Scored {
   c: BpmComponent;
   score: number;
@@ -257,56 +284,50 @@ interface Scored {
 // component, even when the requested name is absent or not portable.
 const qualifiedReference = /^bpm\.[a-z0-9_-]+$/i;
 
-function scoreComponents(query: string): Pick<Scored, "c" | "matched">[] {
+/** Champs d'un composant et leur poids : le nom pèse plus que la catégorie. */
+function fieldScore(c: BpmComponent, token: string): number {
+  /* Casse D'ORIGINE, délibérément : `fieldMatches` découpe le camelCase
+     (`barChart` → `bar` + `chart`) et abaisse la casse lui-même. */
+  let score = 0;
+  if (fieldMatches(c.name, token)) score += 6;
+  if (fieldMatches(SEM_TEXT.get(c.slug) ?? "", token)) score += 4;
+  if (fieldMatches(c.description, token)) score += 3;
+  if (fieldMatches(c.category, token)) score += 2;
+  if (!score && fieldMatches(c._haystack, token)) score += 1;
+  return score;
+}
+
+/**
+ * Un mot présent partout ne distingue rien : « page » ou « liste » touchent des
+ * dizaines de composants et écrasaient le mot rare qui, lui, désigne la brique
+ * attendue. Poids 1 pour un mot propre à un composant, 0,2 au plancher.
+ */
+function rarity(hits: number): number {
+  return Math.max(0.2, Math.log(COMPONENTS.length / hits) / Math.log(COMPONENTS.length));
+}
+
+function scoreComponents(query: string): Scored[] {
   if (qualifiedReference.test(query)) {
     const c = getComponent(query);
-    return c ? [{ c, matched: [c.name] }] : [];
+    return c ? [{ c, score: 1, matched: [c.name] }] : [];
   }
-  const tokens = tokenize(query);
-  if (tokens.length === 0) return [];
-
-  const results: Scored[] = [];
-  for (const c of COMPONENTS) {
-    /* Casse D'ORIGINE, délibérément : `fieldMatches` découpe le camelCase
-       (`barChart` → `bar` + `chart`) et abaisse la casse lui-même. Abaisser
-       ici ferait perdre `chart` sur `bpm.barChart`. */
-    const nameL = c.name;
-    const descL = c.description;
-    const catL = c.category;
-    const semL = SEM_TEXT.get(c.slug) ?? "";
-    let score = 0;
-    const matched: string[] = [];
-
-    for (const t of tokens) {
-      let hit = false;
-      if (fieldMatches(nameL, t)) {
-        score += 6;
-        hit = true;
-      }
-      if (fieldMatches(semL, t)) {
-        score += 4;
-        hit = true;
-      }
-      if (fieldMatches(descL, t)) {
-        score += 3;
-        hit = true;
-      }
-      if (fieldMatches(catL, t)) {
-        score += 2;
-        hit = true;
-      }
-      if (!hit && fieldMatches(c._haystack, t)) {
-        score += 1;
-        hit = true;
-      }
-      if (hit) matched.push(t);
-    }
-
-    if (score > 0) results.push({ c, score, matched });
+  const tokens = [...new Set(tokenize(query))];
+  const phrase = plain(query);
+  const results = new Map<string, Scored>();
+  const add = (c: BpmComponent, score: number, label: string) => {
+    const r = results.get(c.slug) ?? { c, score: 0, matched: [] };
+    r.score += score;
+    if (!r.matched.includes(label)) r.matched.push(label);
+    results.set(c.slug, r);
+  };
+  for (const t of tokens) {
+    const hits = COMPONENTS.map((c) => [c, fieldScore(c, t)] as const).filter(([, n]) => n > 0);
+    for (const [c, n] of hits) add(c, n * rarity(hits.length), t);
   }
-
-  results.sort((a, b) => b.score - a.score);
-  return results;
+  for (const c of COMPONENTS)
+    for (const { label, words } of ALIASES.get(c.slug) ?? [])
+      if (phraseAnswers(phrase, words)) add(c, words.includes(" ") ? 12 : 8, label);
+  return [...results.values()].sort((a, b) => b.score - a.score);
 }
 
 // ---------------------------------------------------------------------------
@@ -381,6 +402,8 @@ export interface SuggestResult {
   suggestions: Array<ComponentSummary & { why: string; meaning?: SuggestionMeaning }>;
   /** Additif : présent SEULEMENT quand count === 0. Le schéma des suggestions ne change pas. */
   fallback?: SuggestEmptyState;
+  /** Parties du besoin sans brique trouvée : à préciser ou à chercher autrement. */
+  unmatched?: string[];
   artifact?: typeof artifactGuide;
 }
 
@@ -396,13 +419,13 @@ export interface SuggestResult {
  * Pour étendre : ajouter une clé (minuscule, >= 3 caractères) → termes métier FR existants.
  */
 const NEED_EXPANSIONS: Record<string, string> = {
-  crm: "gestion relation client contacts pipeline opportunités ventes table formulaire",
+  crm: "gestion clients contacts pipeline opportunités ventes table formulaire",
   erp: "gestion ressources stock commandes facturation table formulaire",
   pim: "gestion produits catalogue fiches attributs table",
   cms: "gestion contenu pages articles éditeur markdown",
   helpdesk: "support tickets demandes statut suivi historique",
-  kpi: "métrique indicateur mesure cible seuil tableau de bord",
-  dashboard: "tableau de bord métriques indicateurs graphique",
+  kpi: "métrique indicateur mesure cible seuil",
+  dashboard: "métriques indicateurs graphique",
 };
 
 /**
@@ -417,6 +440,29 @@ function expandNeed(need: string): string {
     if (exp) extra.push(exp);
   }
   return extra.length ? `${need} ${extra.join(" ")}` : need;
+}
+
+/** Le mot du besoin qui a amené un terme déplié, tel que l'appelant l'a écrit. */
+function sourceWord(term: string, need: string): string | undefined {
+  const written = plain(need);
+  const board = /\btableaux? de bord\b/.exec(written)?.[0];
+  for (const [word, expansion] of Object.entries(NEED_EXPANSIONS)) {
+    if (!plain(expansion).split(" ").includes(plain(term))) continue;
+    if (tokenize(need).includes(word)) return word;
+    if (word === "dashboard" && board) return board;
+  }
+  return undefined;
+}
+
+/**
+ * Les parties d'un écran, telles que le besoin les énumère. « Tableau de bord »
+ * nomme un écran, pas un tableau : l'expression est retirée avant le découpage.
+ */
+function splitNeed(need: string): string[] {
+  return need
+    .split(/[,;:•\n]|\s(?:et|and|avec|with|puis|then)\s/i)
+    .map((part) => part.trim())
+    .filter((part) => tokenize(part).length > 0);
 }
 
 /** Familles proches du besoin (token présent dans le nom de catégorie), sinon toutes. */
@@ -469,11 +515,37 @@ export function suggestComposition(need: string, limit?: number, target?: "html"
   }
   const cap = Math.min(SUGGEST_MAX, Math.max(1, limit ?? SUGGEST_DEFAULT));
   // Déplie acronymes/termes métier ("CRM" → concepts portés par Ω) AVANT le scoring.
-  const expanded = qualifiedReference.test(n) ? n : expandNeed(n);
+  const whole = n.replace(/\btableaux? de bord\b/gi, "dashboard");
+  const expanded = qualifiedReference.test(n) ? n : expandNeed(whole);
   const portable = target === "html";
   const guide = portable ? { artifact: artifactGuide } : {};
-  const matches = scoreComponents(expanded);
-  const scored = (portable ? matches.filter(({ c }) => artifactComponents.has(c.name)) : matches).slice(0, cap);
+  const usable = (list: Scored[]) => (portable ? list.filter(({ c }) => artifactComponents.has(c.name)) : list);
+  const parts = splitNeed(whole);
+  const picked: Array<Scored & { part?: string }> = [];
+  const unmatched: string[] = [];
+  if (parts.length < 2) {
+    const list = usable(scoreComponents(expanded));
+    picked.push(...list.filter((s) => s.score >= (list[0]?.score ?? 0) * 0.5).slice(0, cap));
+  } else {
+    // Un écran a plusieurs parties. Chacune reçoit sa meilleure brique avant
+    // qu'une autre n'en reçoive une seconde : le classement global laissait
+    // le mot le plus fréquent occuper toutes les places.
+    const ranked = parts.map((part) => {
+      const list = usable(scoreComponents(expandNeed(part)));
+      const best = list[0]?.score ?? 0;
+      if (!best) unmatched.push(part);
+      return { part, list: list.filter((s) => s.score >= best * 0.75).slice(0, 3) };
+    });
+    for (let round = 0; round < 3 && picked.length < cap; round++) {
+      const turn = ranked
+        .map(({ part, list }) => ({ part, s: list.filter((s) => !picked.some((p) => p.c === s.c))[0] }))
+        .filter((x): x is { part: string; s: Scored } => !!x.s);
+      // Round 0 : une brique par partie, la plus sûre d'abord.
+      for (const { part, s } of turn.sort((a, b) => b.s.score - a.s.score))
+        if (picked.length < cap && !picked.some((p) => p.c === s.c)) picked.push({ ...s, part });
+    }
+  }
+  const scored = picked;
 
   // État vide UTILE : pas de tableau nu ni de faux positif, mais une orientation honnête.
   if (scored.length === 0) {
@@ -487,12 +559,17 @@ export function suggestComposition(need: string, limit?: number, target?: "html"
     ...guide,
     need: n,
     count: scored.length,
-    suggestions: scored.map((s) => ({
-      ...summarize(s.c),
-      why: s.matched.length
-        ? `Correspond à : ${s.matched.join(", ")}`
-        : "Pertinent pour le besoin décrit",
-      meaning: meaningOf(s.c, portable),
-    })),
+    suggestions: scored.map((s) => {
+      // Only the words the caller wrote: a term we added is shown as the word that brought it.
+      const said = [...new Set(s.matched.map((term) => (plain(n).includes(plain(term)) ? term : sourceWord(term, n))))]
+        .filter((term): term is string => !!term);
+      const part = s.part && plain(n).includes(plain(s.part)) ? `Pour « ${s.part} ». ` : "";
+      return {
+        ...summarize(s.c),
+        why: said.length ? `${part}Correspond à : ${said.join(", ")}` : "Pertinent pour le besoin décrit",
+        meaning: meaningOf(s.c, portable),
+      };
+    }),
+    ...(unmatched.length ? { unmatched } : {}),
   };
 }

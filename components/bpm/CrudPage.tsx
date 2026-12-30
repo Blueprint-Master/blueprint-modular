@@ -111,7 +111,7 @@ function formatCellValue(
  * @component bpm.crudPage
  * @description Page CRUD complète avec table paginée, recherche et modales. `mode: "local"` fournit un brouillon éphémère sans appel API ; `remote` conserve les appels REST historiques.
  * @example
- * bpm.crudPage({ title: "Clients", endpoint: "/api/clients", columns: [...], fields: [...] })
+ * bpm.crud({ title: "Clients", endpoint: "/api/clients", columns: [{ key: "name", label: "Nom", sortable: true }, { key: "city", label: "Ville" }], fields: [{ key: "name", label: "Nom", type: "text", required: true }, { key: "city", label: "Ville", type: "text" }] })
  *
  * @param {object} props
  * @param {string} props.title - Titre de la page. Obligatoire.

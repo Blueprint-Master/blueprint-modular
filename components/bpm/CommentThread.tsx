@@ -217,7 +217,7 @@ function CommentBlock({
  * @component bpm.commentThread
  * @description Fil de commentaires récursif avec réponses inline, dates relatives et profondeur configurable.
  * @example
- * bpm.commentThread({ comments: [...], onPost: (content, parentId) => addComment(content, parentId), currentUser: { id: "1", name: "Marie" } })
+ * bpm.commentThread({ comments: [{ id: "c1", authorId: "2", authorName: "Paul", content: "Devis relu, rien à signaler.", createdAt: 1767268800000 }], onPost: (content, parentId) => addComment(content, parentId), currentUser: { id: "1", name: "Marie" } })
  *
  * @param {object} props
  * @param {Comment[]} props.comments - Liste des commentaires avec replies optionnelles. Obligatoire.

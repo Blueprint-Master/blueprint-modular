@@ -155,7 +155,8 @@ const mcpHandler = createMcpHandler(
       {
         title: "Détail d'un composant",
         description:
-          "Retourne le détail complet d'un composant : description, props/types, exemple d'usage, " +
+          "Retourne le détail complet d'un composant : description, props, déclarations des types nommés par les props (types), " +
+          "exemple d'usage compilé contre ces types, " +
           "références disponibles dans le catalogue et couche sémantique (rôle, frame Ω, type d'indicateur, " +
           "directionnalité, guidance agent). Les statuts séparent la documentation de sa revue : " +
           "uncurated indique des annotations proposées ou en attente de revue, curated indique une validation humaine. " +
@@ -188,6 +189,8 @@ const mcpHandler = createMcpHandler(
           "Suggère une liste de composants Blueprint Modular répondant à un besoin décrit en langage " +
           "naturel, par classement textuel du registre et de ses annotations sémantiques : chaque " +
           "suggestion explicite son sens (meaning) et ses associations sémantiques (pairWith). " +
+          "Un besoin qui énumère plusieurs parties (virgules, « et ») reçoit une brique par partie ; " +
+          "unmatched liste les parties restées sans brique, à préciser ou à chercher avec search_components. " +
           "À UTILISER pour partir d'une intention d'écran (ex. 'un dashboard avec des métriques " +
           "et un graphique') et obtenir les briques pertinentes. Pour créer un artefact ou un HTML autonome dans Claude ou ChatGPT, utiliser target=html dès la conception. Décrire le besoin sans transmettre les données métier.",
         inputSchema: {

@@ -1,0 +1,14 @@
+[
+ {"need":"page de suivi de livraison avec carte des livreurs, étapes de la commande et notifications","groups":[["mapView","cartographicMap","gps","routePlanner"],["statusTracker","stepper","timeline"],["notificationCenter","toast","alarmPanel"]]},
+ {"need":"écran de connexion avec identifiant, mot de passe et bouton de validation","groups":[["input"],["passwordField"],["button"]]},
+ {"need":"planning d'équipe hebdomadaire avec les congés et un diagramme de Gantt du projet","groups":[["scheduler"],["gantt"]]},
+ {"need":"rapport mensuel imprimable avec indicateurs clés, tableau des écarts et graphique en cascade","groups":[["reportPage","printLayout"],["metric","metricRow"],["table","comparison","pivotTable"],["waterfall"]]},
+ {"need":"support client : liste des tickets, fil de commentaires et changement de statut","groups":[["table","crud","groupedList","masterDetail"],["commentThread","activityFeed"],["statusTracker","selectbox","flowDiagram","stateMachine","badge"]]},
+ {"need":"sales dashboard with revenue KPIs, a monthly trend line and a table of top customers","groups":[["metric","metricRow"],["lineChart","areaChart","sparkline"],["table"]]},
+ {"need":"upload a document, preview the PDF and ask for a signature","groups":[["fileUploader"],["pdfViewer"],["signaturePad"]]},
+ {"need":"paramètres du compte avec onglets, interrupteurs et sélecteur de couleur","groups":[["tabs"],["toggle","checkbox"],["colorPicker"]]},
+ {"need":"supervision d'atelier : état des machines, jauges de température et alarmes","groups":[["machineStatus"],["liveGauge","sensorGrid"],["alarmPanel","anomalyAlert"]]},
+ {"need":"comparatif de trois offres avec notes en étoiles et bouton pour exporter en CSV","groups":[["comparison"],["rating"],["exportButton"]]},
+ {"need":"assistant qui répond aux questions sur mes données avec des suggestions","groups":[["aiQueryBar","assistantPanel","chat","promptInput"],["suggestionCard","aiQueryBar","assistantPanel"]]},
+ {"need":"fiche produit avec photos, code-barres et QR code","groups":[["barcode"],["qrCode"],["image"]]}
+]

@@ -26,7 +26,7 @@ function groupKeyString(v: unknown): string {
  * @component bpm.groupedList
  * @description Liste générique avec regroupement automatique par clé, en-têtes de groupe personnalisables et sections repliables.
  * @example
- * bpm.groupedList({ items: users, groupBy: "department", renderItem: (u) => <span>{u.name}</span>, collapsible: true })
+ * bpm.groupedList({ items: [{ name: "Marie", department: "Finance" }, { name: "Paul", department: "Ventes" }], groupBy: "department", renderItem: (user) => <span>{String(user.name)}</span>, collapsible: true })
  *
  * @param {object} props
  * @param {T[]} props.items - Tableau d'éléments à grouper. Obligatoire.

@@ -120,7 +120,7 @@ function arrowHead(tipX: number, tipY: number, ang: number, size = 8): string {
  * @component bpm.flowDiagram
  * @description Diagramme d'états et transitions SVG avec états colorés et arcs cliquables depuis l'état courant.
  * @example
- * bpm.flowDiagram({ states: [...], transitions: [...], currentState: "pending", onTransition: handleTransition })
+ * bpm.flowDiagram({ states: [{ value: "pending", label: "En attente" }, { value: "approved", label: "Validée", color: "success", terminal: true }], transitions: [{ from: "pending", to: "approved", label: "Valider" }], currentState: "pending", onTransition: handleTransition })
  *
  * @param {object} props
  * @param {FlowDiagramState[]} props.states - Liste des états {value, label, color?, terminal?}. Obligatoire.

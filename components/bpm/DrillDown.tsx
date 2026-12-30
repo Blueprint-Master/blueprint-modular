@@ -27,7 +27,7 @@ export type DrillDownProps<T extends Record<string, unknown>> = {
  * @component bpm.drillDown
  * @description Navigation multi-niveaux avec fil d'Ariane pour explorer des données hiérarchiques par clic sur les lignes.
  * @example
- * bpm.drillDown({ levels: [...], currentLevel: 0, onDrill: (item, lvl) => setLevel(lvl), onBack: () => setLevel(lvl-1) })
+ * bpm.drillDown({ levels: [{ key: "region", label: "Régions", columns: [{ key: "name", label: "Région" }, { key: "sales", label: "Ventes" }], items: [{ name: "Nord", sales: 120 }, { name: "Sud", sales: 95 }] }], currentLevel: 0, onDrill: (item, next) => setLevel(next), onBack: () => setLevel(0) })
  *
  * @param {object} props
  * @param {DrillDownLevel[]} props.levels - Niveaux de navigation {key, label, columns, items}. Obligatoire.

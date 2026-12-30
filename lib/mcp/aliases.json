@@ -1,0 +1,763 @@
+{
+ "metric": [
+  "kpi",
+  "indicateur",
+  "chiffre clé",
+  "solde",
+  "montant",
+  "total",
+  "taux",
+  "compteur",
+  "key figure",
+  "balance",
+  "revenue",
+  "chiffre d'affaires"
+ ],
+ "metricrow": [
+  "indicateurs clés",
+  "bandeau de chiffres",
+  "rangée de kpi",
+  "key figures",
+  "kpis"
+ ],
+ "table": [
+  "tableau",
+  "liste",
+  "lignes",
+  "colonnes",
+  "classement",
+  "ranking",
+  "data table",
+  "datatable",
+  "rows",
+  "factures",
+  "line items"
+ ],
+ "linechart": [
+  "courbe",
+  "évolution",
+  "tendance",
+  "série temporelle",
+  "line chart",
+  "trend",
+  "time series",
+  "monthly",
+  "graphique",
+  "chart"
+ ],
+ "barchart": [
+  "histogramme",
+  "barres",
+  "bâtons",
+  "bar chart",
+  "par catégorie",
+  "par région",
+  "graphique",
+  "chart"
+ ],
+ "areachart": [
+  "aires",
+  "aires empilées",
+  "stacked area",
+  "area chart",
+  "volume cumulé"
+ ],
+ "scatterchart": [
+  "nuage de points",
+  "scatter",
+  "corrélation",
+  "dispersion"
+ ],
+ "heatmap": [
+  "carte de chaleur",
+  "carte thermique",
+  "heat map",
+  "heatmap",
+  "matrice d'intensité"
+ ],
+ "funnelchart": [
+  "entonnoir",
+  "funnel",
+  "tunnel de conversion"
+ ],
+ "radarchart": [
+  "radar",
+  "toile d'araignée",
+  "spider chart",
+  "profil multicritère"
+ ],
+ "treemap": [
+  "treemap",
+  "répartition hiérarchique",
+  "poids relatifs"
+ ],
+ "waterfall": [
+  "cascade",
+  "pont",
+  "bridge",
+  "waterfall",
+  "pont de variation"
+ ],
+ "sparkline": [
+  "sparkline",
+  "mini graphique",
+  "tendance compacte"
+ ],
+ "predictivechart": [
+  "prévision",
+  "forecast",
+  "projection",
+  "intervalle de confiance",
+  "prédiction"
+ ],
+ "pivottable": [
+  "tableau croisé",
+  "pivot",
+  "croisé dynamique",
+  "cross tab"
+ ],
+ "comparison": [
+  "comparer",
+  "comparaison",
+  "versus",
+  "budget et réalisé",
+  "scénarios",
+  "benchmark",
+  "comparatif"
+ ],
+ "progress": [
+  "barre de progression",
+  "avancement",
+  "pourcentage",
+  "progress bar",
+  "taux d'avancement"
+ ],
+ "progressring": [
+  "anneau de progression",
+  "cercle de progression",
+  "objectif atteint"
+ ],
+ "livegauge": [
+  "jauge",
+  "gauge",
+  "cadran",
+  "seuils"
+ ],
+ "input": [
+  "champ texte",
+  "saisie",
+  "text field",
+  "email",
+  "identifiant",
+  "login",
+  "nom"
+ ],
+ "passwordfield": [
+  "mot de passe",
+  "password"
+ ],
+ "textarea": [
+  "commentaire libre",
+  "texte long",
+  "multiligne",
+  "zone de texte",
+  "remarques"
+ ],
+ "checkbox": [
+  "case à cocher",
+  "acceptation",
+  "consentement",
+  "conditions",
+  "opt-in",
+  "accepter"
+ ],
+ "toggle": [
+  "interrupteur",
+  "bascule",
+  "switch",
+  "activer",
+  "on off"
+ ],
+ "selectbox": [
+  "liste déroulante",
+  "menu déroulant",
+  "dropdown",
+  "select",
+  "choix dans une liste"
+ ],
+ "radiogroup": [
+  "boutons radio",
+  "choix unique",
+  "radio"
+ ],
+ "slider": [
+  "curseur",
+  "slider",
+  "réglage continu"
+ ],
+ "dateinput": [
+  "date",
+  "date picker",
+  "échéance"
+ ],
+ "daterangepicker": [
+  "période",
+  "plage de dates",
+  "deux dates",
+  "date range"
+ ],
+ "timeinput": [
+  "heure",
+  "horaire",
+  "time picker"
+ ],
+ "rating": [
+  "note",
+  "étoiles",
+  "stars",
+  "avis",
+  "satisfaction",
+  "rating"
+ ],
+ "fileuploader": [
+  "upload",
+  "téléverser",
+  "déposer un fichier",
+  "pièce jointe",
+  "import de fichier",
+  "drag and drop"
+ ],
+ "button": [
+  "bouton",
+  "valider",
+  "enregistrer",
+  "submit",
+  "cta",
+  "call to action",
+  "envoyer",
+  "save"
+ ],
+ "modal": [
+  "fenêtre modale",
+  "dialogue",
+  "popup",
+  "dialog"
+ ],
+ "confirmmodal": [
+  "confirmation",
+  "confirmer",
+  "suppression",
+  "supprimer",
+  "irréversible",
+  "delete"
+ ],
+ "toast": [
+  "notification",
+  "toast",
+  "snackbar",
+  "message de succès"
+ ],
+ "message": [
+  "alerte",
+  "bandeau d'information",
+  "avertissement",
+  "banner"
+ ],
+ "errorsummary": [
+  "résumé des erreurs",
+  "erreurs de validation",
+  "validation errors",
+  "erreurs"
+ ],
+ "emptystate": [
+  "état vide",
+  "aucune donnée",
+  "empty state",
+  "no data"
+ ],
+ "spinner": [
+  "chargement",
+  "loading",
+  "indicateur de chargement"
+ ],
+ "skeleton": [
+  "squelette",
+  "placeholder de chargement"
+ ],
+ "loadingbar": [
+  "barre de chargement"
+ ],
+ "tabs": [
+  "onglets",
+  "tabs"
+ ],
+ "breadcrumb": [
+  "fil d'ariane",
+  "breadcrumb",
+  "chemin de navigation"
+ ],
+ "topnav": [
+  "barre de navigation",
+  "menu principal",
+  "navigation principale",
+  "navbar",
+  "header"
+ ],
+ "pagelayout": [
+  "mise en page",
+  "layout",
+  "menu latéral",
+  "sidebar"
+ ],
+ "stepper": [
+  "étapes",
+  "étape par étape",
+  "steps"
+ ],
+ "wizardform": [
+  "assistant en plusieurs étapes",
+  "wizard",
+  "formulaire multi-étapes",
+  "parcours guidé"
+ ],
+ "tour": [
+  "visite guidée",
+  "prise en main",
+  "onboarding",
+  "tutoriel",
+  "pas à pas"
+ ],
+ "timeline": [
+  "chronologie",
+  "historique",
+  "frise",
+  "timeline",
+  "history",
+  "journal"
+ ],
+ "activityfeed": [
+  "fil d'activité",
+  "activité récente",
+  "historique des actions",
+  "feed"
+ ],
+ "commentthread": [
+  "commentaires",
+  "discussion",
+  "fil de discussion",
+  "comments"
+ ],
+ "statustracker": [
+  "suivi de statut",
+  "suivi de commande",
+  "étapes de livraison",
+  "order status",
+  "tracking"
+ ],
+ "approvalflow": [
+  "validation",
+  "approbation",
+  "circuit de validation",
+  "approval",
+  "visa",
+  "note de frais"
+ ],
+ "orgchart": [
+  "organigramme",
+  "org chart",
+  "hiérarchie de l'équipe"
+ ],
+ "treeview": [
+  "arborescence",
+  "arbre",
+  "dossiers",
+  "tree"
+ ],
+ "masterdetail": [
+  "liste et détail",
+  "master detail"
+ ],
+ "crud": [
+  "créer modifier supprimer",
+  "back office",
+  "administration",
+  "crud"
+ ],
+ "dataexplorer": [
+  "exploration de données",
+  "data grid",
+  "tableau avancé",
+  "sortable"
+ ],
+ "filterpanel": [
+  "filtres",
+  "filtrer",
+  "facettes",
+  "critères"
+ ],
+ "searchfield": [
+  "recherche",
+  "rechercher",
+  "search",
+  "barre de recherche"
+ ],
+ "pagination": [
+  "pagination",
+  "paginer"
+ ],
+ "exportbutton": [
+  "export",
+  "exporter",
+  "csv",
+  "excel",
+  "télécharger les données"
+ ],
+ "labelvalue": [
+  "coordonnées",
+  "caractéristiques",
+  "informations",
+  "fiche",
+  "key value",
+  "prix",
+  "détail"
+ ],
+ "badge": [
+  "badge",
+  "étiquette",
+  "pastille",
+  "statut"
+ ],
+ "chip": [
+  "chip",
+  "puce",
+  "filtre rapide"
+ ],
+ "tageditor": [
+  "tags",
+  "mots-clés"
+ ],
+ "avatar": [
+  "avatar",
+  "photo de profil",
+  "initiales"
+ ],
+ "image": [
+  "image",
+  "photo",
+  "illustration",
+  "galerie",
+  "gallery",
+  "picture"
+ ],
+ "pdfviewer": [
+  "pdf",
+  "lecteur pdf",
+  "visionneuse pdf"
+ ],
+ "filepreview": [
+  "aperçu",
+  "prévisualisation",
+  "preview"
+ ],
+ "codeblock": [
+  "code",
+  "snippet",
+  "coloration",
+  "bloc de code"
+ ],
+ "copyfield": [
+  "copier",
+  "copy",
+  "presse-papiers",
+  "clipboard"
+ ],
+ "jsonviewer": [
+  "json",
+  "dépliable"
+ ],
+ "diffviewer": [
+  "diff",
+  "différences",
+  "deux versions",
+  "comparaison de versions"
+ ],
+ "richtexteditor": [
+  "texte riche",
+  "wysiwyg",
+  "mise en forme"
+ ],
+ "map": [
+  "carte géographique",
+  "localisation",
+  "points de vente",
+  "map",
+  "plan"
+ ],
+ "mapview": [
+  "carte interactive",
+  "vue carte"
+ ],
+ "maplegend": [
+  "légende",
+  "legend"
+ ],
+ "routeplanner": [
+  "itinéraire",
+  "trajet",
+  "tournée",
+  "route"
+ ],
+ "gps": [
+  "position gps",
+  "coordonnées gps",
+  "gps"
+ ],
+ "geofence": [
+  "zone géographique",
+  "périmètre",
+  "geofencing"
+ ],
+ "addressinput": [
+  "adresse",
+  "adresse postale",
+  "address"
+ ],
+ "locationfield": [
+  "lieu",
+  "emplacement",
+  "location"
+ ],
+ "autocomplete": [
+  "autocomplétion",
+  "autocomplete",
+  "typeahead",
+  "saisie assistée"
+ ],
+ "qrcode": [
+  "qr code",
+  "qr"
+ ],
+ "barcode": [
+  "code-barres",
+  "code barres",
+  "barcode",
+  "ean"
+ ],
+ "signaturepad": [
+  "signature",
+  "signer"
+ ],
+ "gantt": [
+  "gantt",
+  "planning de projet",
+  "dépendances",
+  "jalons",
+  "diagramme de gantt"
+ ],
+ "scheduler": [
+  "agenda",
+  "calendrier",
+  "rendez-vous",
+  "créneaux",
+  "emploi du temps",
+  "schedule",
+  "planning"
+ ],
+ "checklist": [
+  "liste de contrôle",
+  "check-list",
+  "checklist",
+  "tâches à cocher",
+  "todo",
+  "to-do"
+ ],
+ "invoicetemplate": [
+  "facture",
+  "invoice",
+  "devis"
+ ],
+ "printlayout": [
+  "impression",
+  "imprimer",
+  "print"
+ ],
+ "reportpage": [
+  "rapport",
+  "report",
+  "compte rendu"
+ ],
+ "notificationcenter": [
+  "notifications",
+  "centre de notifications",
+  "non lues"
+ ],
+ "chatinterface": [
+  "chat",
+  "conversation",
+  "messagerie",
+  "assistant"
+ ],
+ "assistantpanel": [
+  "assistant ia",
+  "ai assistant",
+  "copilote"
+ ],
+ "promptinput": [
+  "prompt",
+  "question à l'ia"
+ ],
+ "streamingtext": [
+  "streaming",
+  "réponse progressive"
+ ],
+ "modelselector": [
+  "modèle",
+  "choix du modèle",
+  "model choice",
+  "llm"
+ ],
+ "machinestatus": [
+  "machine",
+  "machines",
+  "équipement",
+  "état des machines"
+ ],
+ "alarmpanel": [
+  "alarmes",
+  "alarme",
+  "alertes critiques"
+ ],
+ "sensorgrid": [
+  "capteurs",
+  "sensors"
+ ],
+ "livechart": [
+  "temps réel",
+  "live",
+  "flux en direct",
+  "real time"
+ ],
+ "anomalyalert": [
+  "anomalie",
+  "alerte de rupture",
+  "dépassement de seuil",
+  "outlier"
+ ],
+ "statusbox": [
+  "état du service",
+  "services up or down",
+  "disponibilité",
+  "status page"
+ ],
+ "syncstatus": [
+  "synchronisation",
+  "sync"
+ ],
+ "offlineindicator": [
+  "hors ligne",
+  "hors connexion",
+  "offline"
+ ],
+ "worldclock": [
+  "horloge",
+  "fuseaux horaires",
+  "heure mondiale",
+  "time zones"
+ ],
+ "seatmap": [
+  "siège",
+  "sièges",
+  "plan de salle",
+  "seat"
+ ],
+ "colorpicker": [
+  "couleur",
+  "sélecteur de couleur",
+  "color picker"
+ ],
+ "swatchpicker": [
+  "palette",
+  "nuancier"
+ ],
+ "inlineedit": [
+  "édition en ligne",
+  "modifier une cellule",
+  "inline edit",
+  "modifier sur place"
+ ],
+ "contextmenu": [
+  "menu contextuel",
+  "clic droit",
+  "right click"
+ ],
+ "commandpalette": [
+  "palette de commandes",
+  "raccourcis",
+  "command palette"
+ ],
+ "drawer": [
+  "tiroir",
+  "panneau latéral",
+  "volet"
+ ],
+ "tooltip": [
+  "infobulle",
+  "aide au survol",
+  "tooltip"
+ ],
+ "accordion": [
+  "accordéon",
+  "faq",
+  "replier"
+ ],
+ "quantitystepper": [
+  "quantité",
+  "panier",
+  "add to cart"
+ ],
+ "segmentedcontrol": [
+  "contrôle segmenté",
+  "bascule de vue"
+ ],
+ "groupedlist": [
+  "liste groupée",
+  "groupés par",
+  "regroupé par",
+  "grouped"
+ ],
+ "changelog": [
+  "journal des modifications",
+  "nouveautés",
+  "release notes",
+  "incident history"
+ ],
+ "theme": [
+  "thème",
+  "mode sombre",
+  "dark mode"
+ ],
+ "undonotice": [
+  "annuler",
+  "undo"
+ ],
+ "emailcomposer": [
+  "rédiger un email",
+  "composer un mail"
+ ],
+ "decisiontree": [
+  "arbre de décision",
+  "decision tree"
+ ],
+ "statemachine": [
+  "diagramme d'états",
+  "machine à états"
+ ],
+ "relationgraph": [
+  "graphe de relations",
+  "réseau de liens"
+ ],
+ "drilldown": [
+  "drill down",
+  "zoom hiérarchique"
+ ]
+}

@@ -24,7 +24,7 @@ export interface EmptyStateProps {
  * @component bpm.emptyState
  * @description État vide centré avec titre, description et action (bouton) quand une liste ou recherche n'a aucun résultat.
  * @example
- * bpm.emptyState({ title: "Aucune commande", description: "Créez votre première commande.", action: <Button>Nouvelle commande</Button> })
+ * bpm.emptyState({ title: "Aucune commande", description: "Créez votre première commande.", action: bpm.button({ children: "Nouvelle commande", onClick: createOrder }) })
  * @props
  * - title (string, optionnel) — Titre. Default: 'Aucune donnée'.
  * - description (ReactNode, optionnel) — Texte explicatif.

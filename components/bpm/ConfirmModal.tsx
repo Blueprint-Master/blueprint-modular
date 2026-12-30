@@ -35,7 +35,7 @@ const VARIANT_STYLES: Record<
  * @component bpm.confirmModal
  * @description Modale de confirmation pour actions critiques (suppression, validation) avec variantes danger/warning/info.
  * @example
- * bpm.confirmModal({ isOpen: true, title: "Supprimer ?", message: "Cette action est irréversible.", onConfirm: delete, onCancel: close, variant: "danger" })
+ * bpm.confirmModal({ isOpen: true, title: "Supprimer ?", message: "Cette action est irréversible.", onConfirm: remove, onCancel: close, variant: "danger" })
  *
  * @param {object} props
  * @param {boolean} props.isOpen - État d'ouverture de la modale. Obligatoire.
