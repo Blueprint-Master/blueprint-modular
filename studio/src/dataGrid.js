@@ -1,3 +1,4 @@
+import { analyse, parseSheet } from "./sheet.js";
 import { block, kit, number, rows } from "./engine.js";
 import { problem } from "./essentials.js";
 
@@ -21,18 +22,27 @@ export const sources = (p) =>
   );
 export function draftOf(page, b) {
   const base = b || block("lineChart");
+  let lines = base.lines;
+  if (base.analysis) {
+    // The block editor also accepts raw CSV and TSV. Keep broken drafts editable.
+    try { lines = parseSheet(lines).lines; } catch { /* show the original input */ }
+  }
   return {
+    ...(base.analysis ? { analysis: { ...base.analysis } } : {}),
     pageId: page.id,
     origin: b?.id || "",
     type: base.type,
     title: base.title,
     unit: base.unit || "",
-    cells: rows(base.lines),
+    cells: rows(lines),
   };
 }
 export function readCells(text) {
   if (text.length > 30000)
     throw Error("Limitez la sélection à 30 000 caractères.");
+  // Accept the same quoted, reordered source as the initial sheet import.
+  // Non-analysis grids still use their original, unrestricted headers.
+  try { return rows(parseSheet(text).lines); } catch { /* ordinary grid */ }
   const lines = text.trimEnd().split(/\r\n?|\n/);
   const delimiter = text.includes("\t") ? "\t" : text.includes("|") ? "|" : ";";
   const cells = lines.map((r) => r.split(delimiter).map((s) => s.trim()));
@@ -53,6 +63,8 @@ export function materialize(d) {
   const { type, title, unit, cells } = d;
   if (!supported.includes(type)) throw Error("Type de bloc inconnu.");
   if (!title?.trim()) throw Error("Donnez un titre au bloc.");
+  if (d.analysis && type !== "table")
+    throw Error("Créez un nouveau bloc pour conserver le tableau et son analyse.");
   const table = tables.includes(type),
     width = cells[0]?.length;
   if (!width || cells.length < 2)
@@ -79,11 +91,13 @@ export function materialize(d) {
   }
   const lines = cells.map((r) => r.map((s) => s.trim()).join(" | ")).join("\n");
   if (lines.length > 30000) throw Error("La série dépasse 30 000 caractères.");
+  if (d.analysis) analyse(parseSheet(lines), d.analysis);
   const b = block(
     type,
     {
       title: title.trim(),
       lines,
+      ...(d.analysis ? { analysis: { ...d.analysis } } : {}),
       ...("unit" in kit[type][2] ? { unit: unit.trim() } : {}),
     },
     d.origin || "draft",
@@ -93,17 +107,20 @@ export function materialize(d) {
   return b;
 }
 export function commitGrid(project, d, newId) {
-  const next = materialize(d),
-    page = project.pages.find((a) => a.id === d.pageId);
+  const page = project.pages.find((a) => a.id === d.pageId);
   if (!page) throw Error("Écran introuvable.");
   const blocks = [...page.blocks];
+  let next;
   if (d.origin) {
     const i = blocks.findIndex(
       (b) => b.id === d.origin && supported.includes(b.type),
     );
     if (i < 0) throw Error("Bloc introuvable.");
+    // A grid changes values only. Use the project's current analysis settings.
+    next = materialize({ ...d, analysis: blocks[i].analysis });
     blocks[i] = next;
   } else {
+    next = materialize(d);
     next.id = newId;
     blocks.splice(
       blocks.at(-1)?.type === "nav" ? blocks.length - 1 : blocks.length,

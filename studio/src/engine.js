@@ -1,3 +1,4 @@
+import { validAnalysis, analyse, parseSheet } from "./sheet.js";
 import { palettes, modelPalettes } from "./palettes.js";
 export { palettes };
 import {
@@ -575,8 +576,10 @@ export function validate(p) {
           ),
         );
       }
-      for (const k of Object.keys(x))
-        need(["type", "id"].includes(k) || Object.hasOwn(kit[x.type][2], k));
+      for (const k of Object.keys(x)) {
+        if (x.type === "table" && k === "analysis") need(validAnalysis(x.analysis));
+        else need(["type", "id"].includes(k) || Object.hasOwn(kit[x.type][2], k));
+      }
       if (x.image)
         need(
           /^data:image\/(png|jpeg|webp);base64,[a-zA-Z0-9+/]+=*$/.test(x.image),
@@ -666,6 +669,10 @@ export function auditProduct(p) {
         r = rows(x.lines || "");
       const fault = x.type === "metric" ? metricProblem(x) : numericProblem(x, r) || problem(x, r, number);
       if (fault) err(fault);
+      if (x.type === "table" && x.analysis) {
+        try { analyse(parseSheet(x.lines), x.analysis); }
+        catch (e) { err(e.message); }
+      }
       for (const k of Object.keys(kit[x.type][2]))
         if (
           !(x.type === "syncStatus" && k === "state") &&

@@ -23,6 +23,7 @@ export function assets() {
       read("src/core-utilities.css", "utf8") +
       "\n" +
       read("src/product.css", "utf8") +
+      read("src/analysis.css", "utf8") +
       "\n" +
       read("node_modules/@blueprint-modular/core/dist/portable.css", "utf8"),
     icons: JSON.parse(read("src/icons.json")),

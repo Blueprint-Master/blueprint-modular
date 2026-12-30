@@ -1,0 +1,65 @@
+.dsReport {
+  container-type:inline-size;
+  --ds-rule:color-mix(in srgb,currentColor 22%, transparent);
+  font: 500 1rem/1.45 var(--body, "DM Sans", sans-serif);
+  font-variant-numeric:tabular-nums;
+  overflow-wrap:anywhere;
+  padding:clamp(16px,3vw,34px);
+  border:1px solid var(--ds-rule);
+  border-radius:var(--radius,14px);
+  margin:12px 0 20px;
+}
+.dsReport[data-kind="cash"] {color:#ebf9f6; background:#0c333a; --ds-ink:#8ae8cc; --ds-press:#062f35}
+.dsReport[data-kind="invoices"] {color:#392c23; background:#fff8e9; --ds-ink:#9e391e; --ds-press:white; border-radius:3px}
+.dsReport[data-kind="output"] {color:#17284b; background:#f0f5ff; --ds-ink:#1647b5; --ds-press:white; border-radius:7px}
+.dsReport .dsCaption {text-transform:uppercase; font-weight:700; font-size:.78em; letter-spacing:.11em}
+.dsReport .dsNumber {display:block; font-size:clamp(1.7em,8cqw,3.8em); font-weight:550; letter-spacing:-.05em; line-height:1.15; margin:.18em 0; color:var(--ds-ink)}
+.dsReport[data-kind=invoices] .dsNumber {font-family:Georgia,serif; font-weight:400}
+.dsReport[data-kind=output] .dsNumber {font-weight:770}
+.dsReport .dsNote {font-weight:600; line-height:1.45}
+.dsReport small {font:inherit; font-size:.85em; line-height:1.5; display:block}
+.dsReport .dsScenario {display:flex; gap:5px; margin:18px 0 10px; align-items:stretch}
+.dsReport .dsScenario button {background:none; color:inherit; border:1px solid currentColor; cursor:pointer; padding:7px 10px; min-height:44px; border-radius:6px; font:inherit; font-size:.88em; line-height:1.35; font-weight:650; text-align:center; width:auto; flex:0 1 auto; margin:0}
+.dsReport .dsScenario button[aria-pressed=true] {background:var(--ds-ink);color:var(--ds-press);border-color:transparent}
+.dsReport :focus-visible {outline:3px solid var(--ds-ink);outline-offset:2px}
+.dsReport .dsFlow,.dsReport .dsOutput,.dsReport .dsAges {margin-top:22px; border-top:1px solid var(--ds-rule);padding-top:16px;min-width:0}
+.dsReport .dsFlow svg {display:block; width:100%;max-height:200px; color:var(--ds-ink)}
+.dsReport .dsFlow input[type=range] {display:block; width:100%; margin:0; accent-color:var(--ds-ink); min-height:44px; padding:0; background:none; border:0}
+.dsRead,.dsAges>div {display:flex; align-items:center; justify-content:space-between; gap:6px; flex-wrap:wrap}
+.dsRead {margin-top:6px}
+.dsAges>div+div {margin-top:12px}
+.dsAges>div>div,.dsOutput>div>div {width:100%; background:var(--ds-rule);height:8px; position:relative}
+.dsAges i,.dsOutput i {display:block; height:100%; background:var(--ds-ink)}
+.dsAges>div:first-child i {background:#786b58}
+.dsOutput {max-height:300px; overflow:auto; padding-right:6px}
+.dsOutput>div {display:grid; grid-template-columns:1fr 1fr; gap:5px; align-items:center; font-size:.93em; margin-bottom:13px}
+.dsOutput>div>div {grid-column:1/-1; grid-row:2; height:13px}
+.dsOutput em {position:absolute; top:-3px; bottom:-3px; width:2px; background:currentColor; transform:translateX(-1px)}
+.dsOutput b {text-align:right}
+.dsOutput small {grid-column:1/-1; text-align:right}
+@container (min-width:580px) {
+  .dsReport .dsLayout {display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:5%; align-items:center}
+  .dsReport .dsFlow,.dsReport .dsOutput,.dsReport .dsAges {margin-top:0; border-top:none; padding-top:0}
+  .dsReport .dsNumber {font-size:clamp(2em,5.3cqw,3.6em)}
+}
+.dsReport .dsFlow svg {height:auto}
+.dsReport .dsScenario button:hover:not(:disabled) {background:var(--ds-rule);color:inherit}
+.dsReport .dsScenario button[aria-pressed=true]:hover:not(:disabled) {background:var(--ds-ink);color:var(--ds-press)}
+.dsReport .dsScenario button:first-child {flex-shrink:0;white-space:nowrap}
+.dsReport small,.atelier .dsReport small {color:inherit}
+.dsReport .dsScenario button:not([aria-pressed=true]):hover:not(:disabled) {background:color-mix(in srgb,currentColor 10%,transparent)}
+.dsReport .dsFlow input[type=range] {height:44px}
+.dsReport .dsOutput {max-height:440px}
+.dsReport .dsAges b {font-weight:550}
+.dsReport[data-kind=invoices] .dsAges>div {border-top:1px solid var(--ds-rule);padding-top:7px;gap:4px}
+.dsReport[data-kind=invoices] .dsAges>div:first-child {border-top:none;padding-top:0}
+.dsReport[data-kind=invoices] .dsAges>div>div {height:4px}
+.dsReport[data-kind=output] .dsOutput>div {font-variant-numeric:tabular-nums}
+.dsReport[data-kind=output] .dsOutput>div>div {background:repeating-linear-gradient(110deg,#c1d0ea 0 1px, transparent 1px 5px)}
+@container (max-width:245px) {
+  .dsReport .dsScenario {flex-direction:column}
+  .dsReport .dsScenario button {width:100%}
+}
+.dsReport label.dsParameter,.atelier .dsStart .dsReport label.dsParameter {display:flex;flex-wrap:wrap;align-items:center;gap:8px;font-size:.95em;font-weight:600;margin:0 0 12px;color:inherit}
+.dsReport label.dsParameter select {background:transparent;color:inherit;border:1px solid currentColor;border-radius:6px;min-height:44px;padding:4px 10px;width:auto;max-width:100%;font:inherit;appearance:auto}
+.dsReport .dsParameter option {background:#fff;color:#0c2433}

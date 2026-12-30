@@ -356,11 +356,64 @@ export function info(name) {
   if (!d || name !== d.name) throw Error("Nom bpm.* canonique requis.");
   return studioInfo(d);
 }
+// Exact Studio labels are first-class search terms. Never expand a substring
+// of a longer request: the extra words may specify an unsupported service.
+const labelKey = text => text.normalize("NFC").trim().toLowerCase().replace(/\s+/g," ");
+const labelIndex = new Map();
+for (const [name,type] of links) {
+  const key=labelKey(kit[type][0]);
+  labelIndex.set(key,labelIndex.has(key)?null:name);
+}
 export function find(query, target) {
+  const result = rank(query,target);
+  const name = typeof query==="string" && labelIndex.get(labelKey(query));
+  if (!name || result.candidates[0]?.name===name) return result;
+  const exact = rank(name,target).candidates[0];
+  if (!exact || exact.name!==name) return result;
+  // A conflicting suggestion or a previously unsupported phrase requires
+  // confirmation. It is unsafe to silently turn a label into a capability.
+  return {
+    ...result,
+    status:"ambiguous",
+    candidates:[
+      {...exact,reason:"Libellé exact du Studio. Confirmez le composant et ses limites."},
+      ...result.candidates.filter(c=>c.name!==name),
+    ].slice(0,5),
+  };
+}
+function rank(query, target) {
   const r = select(query, { target, limit: 5 });
   // Document renderers cannot send, publish or control a printer. Do not
   // substitute an unrelated local control for the requested side effect.
   const text = String(query).normalize("NFD").replace(/\p{M}/gu, "").toLowerCase();
+  // A live chart or a sample seat map cannot reserve inventory. Do not
+  // let "real time" override a request for a transaction.
+  const booking = /\b(?:reserv(?:er|ez|e|ation|ations)|book(?:ing|ings)?|reserve)\b/;
+  const seats = /\b(?:sieges?|places?|billets?|vols?|seats?|tickets?|flights?|seatmap)\b/;
+  const live = /\b(?:temps reel|en direct|live|real[ -]?time)\b/;
+  if (seats.test(text) && booking.test(text.replace(/\b(?:sans|without|no)\s+(?:reservation|booking)\b/g,"")))
+    return { ...r, status:"unmatched", candidates:[],
+      limitation:"Une réservation demande un service de disponibilité et de confirmation. Le plan de sièges local est un exemple." };
+  if (seats.test(text) && live.test(text) && /\b(?:horaires?|arrivees?|departs?|schedules?|arrivals?|departures?|disponibilites?|availability)\b/.test(text))
+    return { ...r, status:"unmatched", candidates:[],
+      limitation:"Les horaires et disponibilités en direct nécessitent une source externe." };
+  if (/^(?:choisir|selectionner) (?:une|la) couleur (?:dans|sur) (?:une|la) palette$/.test(text)) {
+    const choices=["bpm.swatchPicker","bpm.colorPicker"].map(name=>select(name,{target,limit:1}).candidates[0]).filter(Boolean);
+    return { ...r, status:"ambiguous", candidates:choices.map(studioInfo) };
+  }
+  // A noun alone can point at an invoice template or an offline badge.
+  // For these complete requests, ask about the task instead.
+  const explicitTask = [
+      [/^(?:(?:donne[- ]moi|afficher|ajouter|je veux) )?(?:un |le )?(?:selecteur|champ|choix) d['’]heure(?: pour (?:mon|un|le) rendez[- ]vous)?$/, "bpm.timeInput"],
+      [/^(?:saisir|choisir|selectionner) (?:une |la )?(?:date|echeance) (?:de paiement|de reglement)(?: dans un calendrier)?$/, "bpm.dateInput"],
+      [/^(?:afficher|lister|presenter) (?:des |les )?factures (?:restant a payer |impayees |echues )?(?:sous forme de|dans un|en) tableau$/, "bpm.table"],
+      [/^(?:ouvrir|lire|visualiser|afficher) (?:un |le )?(?:fichier |document )?pdf (?:fourni |fourni localement |local )sans reseau$/, "bpm.pdfViewer"],
+  ].find(([re])=>re.test(text.trim()));
+  if (explicitTask) {
+    const option=select(explicitTask[1],{target,limit:1}).candidates[0];
+    if(option?.name===explicitTask[1])
+      return { ...r, status:"ambiguous", candidates:[studioInfo(option)] };
+  }
   const deniedRemote = /\b(server|serveur|remote|distant\w*|api|webhook|sync\w*|synchron\w*)\b/;
   const deniedTracking = /\b(analytics?|tracking|track\w*|suivi|mesur\w*|telemetr\w*|progression persist\w*)\b/;
   const negated = /\b(sans|without|no)\s+(?:analytics?|tracking|track\w*|suivi|mesur\w*|server|serveur|remote|distant\w*)\b/.test(text);
@@ -394,8 +447,19 @@ export function find(query, target) {
     return { ...r, status: "unmatched", candidates: [] };
   if (chatNamed && chatUnsafe && !chatNegated)
     return { ...r, status: "unmatched", candidates: [] };
-  if (gpsNamed && gpsUnsafe && !(gpsSupplied && gpsNegated))
-    return { ...r, status: "unmatched", candidates: [] };
+  // Check capabilities of the inferred component too. A user asking
+  // for a feed or a phone fix need not mention the renderer by name.
+  const inferred=r.candidates[0]?.name;
+  if ((gpsNamed || inferred==="bpm.gps") &&
+      ((gpsUnsafe && !(gpsSupplied && gpsNegated)) ||
+       /\b(?:en continu|continuously|temps reel|real[ -]?time|en direct|live location)\b/.test(text)))
+    return { ...r, status:"unmatched", candidates:[],
+      limitation:"Le composant affiche des coordonnées fournies. Il ne lit pas le GPS du téléphone." };
+  if (inferred==="bpm.liveChart" && (liveRequested || live.test(text) ||
+      /\b(?:actualiser|recuperer|refresh|fetch|synchronis\w*|banque|bank|erp)\b/.test(text)) &&
+      (!suppliedLocal || live.test(text) || /\b(?:depuis|brancher|websocket|mqtt|api)\b/.test(text)))
+    return { ...r, status:"unmatched", candidates:[],
+      limitation:"Le graphique utilise des relevés fournis. Une alimentation en direct nécessite une source externe." };
   if (plcNamed && plcUnsafe && !plcNegated)
     return { ...r, status: "unmatched", candidates: [] };
   if ((/\bbpm\.altairchart\b/.test(text) || /\bgraphique altair\b/.test(text)) &&
@@ -525,7 +589,7 @@ export function find(query, target) {
       !/\b(deja|already|fourn\w*|supplied|precalcul\w*|precomputed|sans (?:modele|ia|ai)|without (?:model|ai))\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
   if (/\b(facture\w*|invoice\w*)\b/.test(text) &&
-      /\b(legal\w*|juridique|conforme|compliance|comptable|accounting|emettre|emission|issue|envoy\w*|send|email|mail|paiement|payment|sign\w*|archiv\w*|e-?factur\w*)\b/.test(text))
+      /\b(legal\w*|juridique|conforme|compliance|comptable|accounting|emettre|emission|issue|envoy\w*|send|email|mail|paiement|payment|prelev\w*|debit\w*|encaisser|sign\w*|archiv\w*|e-?factur\w*)\b/.test(text))
     return { ...r, status: "unmatched", candidates: [] };
   if (/\b(theme|apparence|mode (?:clair|sombre))\b/.test(text) &&
       /\b(account|compte|sync\w*|synchron\w*|server|serveur|remote|distant\w*|cross[ -]?device|across devices|appareils?|mobile|cloud)\b/.test(text))
@@ -636,6 +700,11 @@ export function find(query, target) {
       .normalize("NFD")
       .replace(/[\u0300-\u036f]/g, "");
     const possible = [
+      [/^(?:comparer|confronter) (?:les? |des? )?(?:ventes|charges|depenses|resultats?|realise)(?: realisee?s?)? (?:au|avec le) budget$/, "bpm.comparison"],
+      [/^(?:afficher|visualiser|suivre) (?:le |un )?taux (?:de realisation|de progression|d['’]avancement)$/, "bpm.progress"],
+      [/^(?:creer |afficher )?(?:une |la )?liste de controle(?: avant (?:le |un )?(?:depart|demarrage|montage|envoi))?$/, "bpm.checklist"],
+      [/^(?:afficher |consulter )?(?:les )?horaires (?:des |de )vols?(?: fournis)?$/, "bpm.airportBoard"],
+      [/^(?:afficher|suivre|tracer|visualiser) (?:une |la )?serie (?:chronologique|temporelle)$/, "bpm.lineChart"],
       [
         /^(?:reveler|montrer|afficher|devoiler) (?:la |une )?correction(?: apres (?:reflexion|la question|la reponse|un essai))?$/,
         "bpm.reviewCard",
@@ -688,6 +757,24 @@ function requestsCapability(words, capabilities, otherExclusions) {
   return new RegExp(`\\b(?:${capabilities})\\b`).test(words.replace(denied, " "));
 }
 
+// No local component can perform an external action. Check the requested
+// operation independently of the component the search engine happens to rank.
+// Keep named controls, negated requirements and component-specific diagnostics.
+function externalAction(words) {
+  const clean=words.replace(/\bbpm\.\w+\b/g," ");
+  const denied="connexion|reseau|network|serveur|server|api|collecte|lecture|capteur|sensor|permission|tracking|suivi";
+  if (requestsCapability(clean,
+      "envoi(?:s)?|envoy\\w*|send(?:ing)?|expedi\\w*|transmett\\w*|smtp|webhook|publier|publish(?:ing)?",denied))
+    return "L’envoi ou la publication demande un service externe. Le rendu local ne transmet rien.";
+  if (requestsCapability(clean,
+      "(?:(?:trafic|flux|donnees?|mesures?) (?:en )?)?(?:temps reel|en direct)|real[ -]?time|live data|websocket\\w*|depuis (?:le |un |mon )?(?:serveur|cloud|erp)|from (?:a |the )?(?:server|cloud|erp)",denied))
+    return "La lecture d’une source distante ou en direct demande une intégration. Studio peut représenter des données déjà fournies.";
+  if (requestsCapability(clean,
+      "(?:(?:eviter|contourner) (?:les? )?|(?:tenir|tenant) compte des? )" +
+      "(?:bouchons?|embouteillages?)|(?:avoid|bypass) (?:the )?traffic jams?|" +
+      "trafic routier|road traffic|road routing|itineraire routier",denied))
+    return "Les temps de trajet et le trafic nécessitent un service de routage.";
+}
 // A gauge has a supplied reading and a ceiling. Color thresholds and live
 // acquisition require separate integration. Match explicit requests only.
 function gaugeRequirement(words) {
@@ -753,11 +840,13 @@ export function plan(intents, target) {
           : top.studio.sampleOnly
             ? "sample"
             : "ready");
+    const external = action==="ready" ? externalAction(words) : undefined;
+    if (external) return { query, action:"integrate", status:"unmatched", candidates:[], limitation:external };
     return {
       query,
       action,
       ...(routeGap && { reason: ROUTE_SERVICE_UNAVAILABLE }),
-      ...(gauge ? { limitation: gauge.limitation } : {}),
+      ...(gauge ? { limitation: gauge.limitation } : r.limitation ? { limitation:r.limitation } : {}),
       status: r.status,
       candidates: r.candidates.slice(0, 3),
     };

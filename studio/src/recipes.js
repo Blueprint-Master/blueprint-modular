@@ -56,23 +56,26 @@ export const recipes = [
     "Lire les écarts et vérifier les chiffres de l’exemple en milliers d’euros.",
     [
       piece("metric", {
-        title: "EBITDA réalisé",
+        title: "EBITDA réalisé · T1 2026",
         unit: "k€",
         value: "110",
         reference: "100",
+        referenceUnit: "k€",
+        observedPeriod: "T1 2026",
+        referencePeriod: "T1 2026",
         direction: "higher_is_better",
       }),
       piece("waterfall", {
         title: "Du budget au réalisé · k€",
-        lines: "Budget | 100\nVolumes | 25\nCoûts | -15",
+        lines: "Budget | 100\nVentes | 25\nCharges | -15",
       }),
       piece("comparison", {
-        title: "Hypothèses · k€",
+        title: "Budget et réalisé · T1 2026 · k€",
         lines:
           "Version | Ventes | Charges | EBITDA\nBudget | 600 | 500 | 100\nRéalisé | 625 | 515 | 110",
       }),
       piece("caption", {
-        body: "Chiffres fictifs. Chaque bloc se modifie séparément.",
+        body: "T1 2026 · Données fictives. Une hausse des charges réduit l’EBITDA. Chaque bloc se modifie séparément.",
       }),
     ],
   ),

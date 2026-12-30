@@ -2172,3 +2172,18 @@ body:has(.atelier) {
   .atelier .bar .screenPicker { font-size:.84rem; }
   .atelier .modelActions button { padding-inline:8px; }
 }
+
+.atelier .dsStart {display:grid;gap:14px;min-width:0}
+.atelier .dsStart p {margin:0;line-height:1.5}
+.atelier .dsStart label {display:grid;gap:6px;min-width:0}
+.atelier .dsStart textarea {font: .92rem/1.6 ui-monospace,monospace;white-space:pre;overflow:auto;min-width:0;max-width:100%}
+.atelier .dsStart .dsFile {border:1px dashed #7b8fa3;padding:12px;border-radius:10px}
+.atelier .dsStart input[type=file] {min-width:0;max-width:100%;width:100%;height:auto}
+.atelier .dsStart details {min-width:0}
+.atelier .dsStart summary {padding:10px 0;cursor:pointer;font-weight:600}
+.atelier .dsStart [role=alert] {color:#962b19;padding:10px;background:#fff0eb}
+.atelier .dsStart .dsModes {display:flex;flex-wrap:wrap;gap:6px}
+.atelier .dsStart .dsModes button {border:1px solid #788894;border-radius:26px;padding:6px 10px;min-height:44px;flex:auto}
+.atelier .dsStart .dsModes button[aria-pressed=true] {background:#0b2437;color:white}
+.atelier .dsStart .dsReport {margin:0;min-width:0}
+.atelier .dsStart .primary {min-height:46px;justify-content:center}

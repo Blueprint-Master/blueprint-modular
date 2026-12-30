@@ -44,6 +44,7 @@ function Select({ label, children, ...rest }) {
   );
 }
 export function DataView({
+  startSheet,
   p,
   page,
   d,
@@ -192,6 +193,9 @@ export function DataView({
           </div>
           {open && (
             <div className="dataImport">
+              {startSheet && <button className="border" onClick={()=>startSheet(raw)}>
+                Créer une application à partir du tableau
+              </button>}
               <label>
                 Coller depuis un tableur
                 <textarea

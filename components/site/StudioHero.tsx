@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import { SheetDemo } from "./SheetDemo";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight, Globe2, Smartphone, Monitor, Puzzle, RotateCcw } from "lucide-react";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
@@ -113,6 +114,7 @@ export function StudioHero() {
     (variant === options[0].key ? "" : "&variant=" + variant);
 
   return (
+    <>
     <section className="msHero" aria-labelledby="msTitle">
       <svg className="msEtching" aria-hidden viewBox="0 0 1600 440" preserveAspectRatio="none">
         {Array.from({ length: 38 }, (_, i) => (
@@ -219,6 +221,7 @@ export function StudioHero() {
             {en ? "Edit in Studio" : "Modifier dans Studio"} <ArrowRight size={19} aria-hidden />
           </a>
           <div className="msChoices">
+            <a href="#tableur">{en ? "Spreadsheet" : "Tableur"}</a>
             <Link href="/composants">
               {registry.components.length} {en ? "components" : "composants"}{" "}
               <ArrowUpRight aria-hidden size={16} />
@@ -230,5 +233,7 @@ export function StudioHero() {
         </div>
       </div>
     </section>
+    <SheetDemo en={en}/>
+    </>
   );
 }

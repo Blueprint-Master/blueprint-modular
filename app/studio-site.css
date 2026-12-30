@@ -427,3 +427,24 @@ html:has(.studioSite){scrollbar-gutter:auto;background:#fff}
 .studioSite .changelog-badge-perf { background:#d7edf6; color:#045d80; }
 .studioSite .site-cta-band h2 { color:#fff; }
 .studioSite .site-footer-meta :is(span,a,p) { color:#c0ccda; }
+
+.studioSite .msSheet {display:grid;grid-template-columns:minmax(0, .8fr) minmax(0,1.42fr);gap:4vw;align-items:center;padding-block:clamp(36px,6vw,86px);color:#10283b;scroll-margin-top:94px}
+.msSheet .dsIntro>p:first-child {text-transform:uppercase;letter-spacing:.13em;font-weight:700;font-size:.78rem;color:#36616b}
+.studioSite .msSheet h2 {font-size:clamp(1.7rem,2.7vw,2.8rem);letter-spacing:-.045em;line-height:1.08;margin:14px 0 20px;text-wrap:balance;color:inherit}
+.msSheet .dsIntro p {font-size:1rem;line-height:1.5;margin:16px 0;color:#435c71}
+.msSheet .dsModes {display:flex;flex-wrap:wrap;gap:6px}
+.studioSite .msSheet .dsModes button {min-height:44px;font-size:.92rem;padding:6px 12px;border:1px solid #788894;border-radius:26px;color:#153247}
+.studioSite .msSheet .dsModes button[aria-pressed=true] {background:#0b2437;color:white;border-color:#0b2437}
+.msSheet summary {cursor:pointer;padding:10px 0;font-weight:600}
+.msSheet pre {overflow:auto;padding:16px;font-size:.9rem;line-height:1.7;background:#f1f5f7}
+.msHero .msChoices a[href="#tableur"] {text-decoration:underline;text-underline-offset:4px}
+@media(max-width:980px) {
+  .studioSite .msSheet {grid-template-columns:minmax(0,1fr);gap:10px}
+  .studioSite .msSheet .dsModes button {font-size:clamp(.78rem,3.55vw,.92rem);padding:6px 8px;flex:auto}
+}
+@media(max-width:560px) {
+  .msLaunch .msChoices {flex-wrap:wrap;justify-content:center;column-gap:14px}
+}
+.studioSite .msSheet .dsModes button {font-family:inherit;cursor:pointer;background:transparent}
+.studioSite .msSheet .dsModes button[aria-pressed=true] {background:#0b2437;color:white}
+.studioSite .msSheet .dsModes button:hover {box-shadow:inset 0 0 0 1px currentColor}
