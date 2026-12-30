@@ -1,0 +1,22 @@
+[
+ {"need":"écran de connexion avec identifiant, mot de passe et lien mot de passe oublié","groups":[["input"],["passwordField"],["button"]]},
+ {"need":"suivi des stocks : quantité par article, alerte de rupture et historique des mouvements","groups":[["table","dataExplorer"],["anomalyAlert","alarmPanel","badge","message","panel"],["timeline","activityFeed"]]},
+ {"need":"sales report with bar chart by region and export to PDF","groups":[["barChart"],["exportButton","printLayout","reportPage"]]},
+ {"need":"fiche produit avec photo, prix, description et bouton d'achat","groups":[["image"],["button"],["labelValue","card","text","metric"]]},
+ {"need":"agenda des rendez-vous de la semaine","groups":[["scheduler","timeline","gantt"]]},
+ {"need":"carte des points de vente avec légende","groups":[["map","mapView","cartographicMap"],["mapLegend"]]},
+ {"need":"notifications non lues avec marquage comme lu","groups":[["notificationCenter"]]},
+ {"need":"comparaison de deux versions d'un texte","groups":[["diffViewer","comparison"]]},
+ {"need":"arborescence de dossiers","groups":[["treeview"]]},
+ {"need":"user profile header with avatar, name and role badge","groups":[["avatar"],["badge"]]},
+ {"need":"taux d'avancement du projet en pourcentage","groups":[["progress","progressRing"]]},
+ {"need":"sélecteur de couleur pour la charte","groups":[["colorPicker","swatchPicker"]]},
+ {"need":"questionnaire de satisfaction avec note sur 5 étoiles et commentaire libre","groups":[["rating"],["textarea"]]},
+ {"need":"graphique en aires empilées du trafic par canal","groups":[["areaChart"]]},
+ {"need":"menu contextuel au clic droit sur une ligne","groups":[["contextMenu"]]},
+ {"need":"data table with sortable columns, row selection and bulk delete with confirmation","groups":[["table","dataExplorer","crud"],["confirmModal","modal"]]},
+ {"need":"afficher un document JSON dépliable","groups":[["jsonViewer","jsonEditor"]]},
+ {"need":"bandeau hors connexion et état de synchronisation","groups":[["offlineIndicator"],["syncStatus"]]},
+ {"need":"nuage de points prix contre surface","groups":[["scatterChart"]]},
+ {"need":"guide de prise en main pas à pas pour un nouvel utilisateur","groups":[["tour","stepper","wizardForm"]]}
+]
