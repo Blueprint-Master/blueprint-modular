@@ -1987,7 +1987,7 @@ body:has(.atelier) {
 
 /* The work surface is separate from project styles, including in dark projects. */
 .atelier .bar {
-  background:#0a192a;
+  background:#0a1626;
   box-shadow:inset 0 -1px #bde8ff21;
 }
 .atelier .bar .logo img { background:transparent; }
@@ -2080,7 +2080,7 @@ body:has(.atelier) {
 @media (max-width:960px) {
   .atelier .mobile {
     display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:0;
-    padding:4px 4px calc(4px + env(safe-area-inset-bottom)); background:#0b1c2f;
+    padding:4px 4px calc(4px + env(safe-area-inset-bottom)); background:#0a1626;
     color:#e4f0fa; border:0; flex:none;
   }
   .atelier .mobile button {

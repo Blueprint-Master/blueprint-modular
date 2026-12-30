@@ -229,7 +229,7 @@ html:has(.studioSite){scrollbar-gutter:auto;background:#fff}
 
 /* Live model. Frame and editor have the same colour source and render at 1:1. */
 .studioSite .msNav {
-  background:#0a192a;
+  background:#0a1626;
   box-shadow:inset 0 -1px #bde8ff21;
 }
 .studioSite .msHero {
