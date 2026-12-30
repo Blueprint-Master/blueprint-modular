@@ -2117,6 +2117,7 @@ body:has(.atelier) {
 }
 @media (max-height:480px) {
   .atelier .bar { height:46px; }
+  .atelier .screenList { top:48px; max-height:calc(100% - 56px); }
   .atelier .toolbar { height:44px; }
   .atelier .mobile { min-height:0; }
   .atelier .mobile button { min-height:38px; flex-direction:row; }
@@ -2134,26 +2135,39 @@ body:has(.atelier) {
   .atelier .bar:has(.screenPicker) { gap:4px; }
   .atelier .bar:has(.screenPicker) .logo { min-width:40px; min-height:44px; }
   .atelier .bar:has(.screenPicker) .logo span { display:none; }
-  .atelier .bar .screenPicker {
-    flex:1; min-width:0; margin:0; display:grid; grid-template-columns:minmax(0,1fr);
-    color:white; position:relative; font-size:.94rem;
+  /* Chrome can report 100dvh taller than an installed app's window. Pinning
+     to the viewport keeps the bottom tools on screen in both cases. */
+  .atelier { position:fixed; inset:0; height:auto; }
+  .atelier .bar .screenPicker { display:block; flex:0 1 auto; min-width:0; margin:0 auto 0 0; }
+  .atelier .screenPicker > button {
+    display:flex; align-items:center; gap:7px; width:100%; min-height:44px;
+    padding:0 9px 0 12px; border-radius:10px; background:#ffffff12; color:white; font-size:.92rem;
   }
-  .atelier .screenPicker span {
-    position:absolute; color:#bde6ee; pointer-events:none; top:0; left:4px;
-    font-size:.7rem; font-variant-numeric:tabular-nums; letter-spacing:.08em;
+  .atelier .screenPicker > button > strong {
+    min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:650;
   }
-  .atelier .screenPicker select {
-    height:44px; width:100%; text-overflow:ellipsis; background:transparent;
-    border:none; padding:13px 15px 0 4px; appearance:none; color:inherit;
-    font-size:inherit; font-weight:650; cursor:pointer;
+  .atelier .screenPicker small { flex:none; color:#bde6ee; font-size:.76rem; font-variant-numeric:tabular-nums; }
+  .atelier .screenPicker > button svg { flex:none; width:16px; height:16px; color:#bde6ee; }
+  .atelier .screenPicker > button[aria-expanded=true] { background:#ffffff26; }
+  .atelier .screenPicker > button[aria-expanded=true] svg { rotate:180deg; }
+  .atelier .screenList {
+    position:fixed; inset:62px auto auto 8px; margin:0; padding:0;
+    width:min(320px,calc(100vw - 16px)); max-height:calc(100% - 78px); overflow:auto; overscroll-behavior:contain;
+    border:1px solid #abc8df36; border-radius:14px; background:#132b42; color:#f1f7fc;
+    box-shadow:0 18px 44px #02081299;
   }
-  .atelier .screenPicker option { background:#102639; color:white; }
-  .atelier .screenPicker::after {
-    content:""; position:absolute; right:6px; top:22px; pointer-events:none;
-    width:6px; height:6px; border:solid #bde6ee; border-width:0 2px 2px 0;
-    transform:rotate(45deg);
+  .atelier .screenList > div { padding:6px; }
+  .atelier .screenList::backdrop { background:#0a162673; backdrop-filter:none; }
+  .atelier .screenList button {
+    display:flex; align-items:center; gap:12px; width:100%; min-height:48px;
+    padding:6px 12px; border-radius:9px; color:inherit; text-align:left; font-size:.96rem;
   }
-  .atelier .screenPicker select:focus-visible { outline:2px solid #ffbd89; }
+  .atelier .screenList button small { min-width:1.4em; }
+  .atelier .screenList button span { flex:1; min-width:0; overflow-wrap:anywhere; }
+  .atelier .screenList button svg { flex:none; color:#ff9a73; }
+  .atelier .screenList button:is(:hover,:active) { background:#ffffff14; }
+  .atelier .screenList button[aria-current] { background:#bde6ee1f; font-weight:650; }
+  .atelier .screenList button:focus-visible { outline:2px solid #ffbd89; outline-offset:-3px; }
   .atelier .bar .actions { flex-shrink:0; }
   .atelier .bar .actions button { min-height:44px; }
   .atelier .storageNotice { font-size:.8rem; padding-inline:8px; }
@@ -2169,7 +2183,7 @@ body:has(.atelier) {
   .atelier .modelFrame { padding:0; }
 }
 @media (max-width:360px) {
-  .atelier .bar .screenPicker { font-size:.84rem; }
+  .atelier .screenPicker > button { padding:0 6px 0 9px; gap:5px; font-size:.84rem; }
   .atelier .modelActions button { padding-inline:8px; }
 }
 

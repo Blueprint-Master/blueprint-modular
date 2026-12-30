@@ -1,4 +1,5 @@
-import React, { useEffect, useLayoutEffect, useReducer, useRef } from "react";
+import React, { useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
+import { Check, ChevronDown } from "lucide-react";
 import { rememberPage, screenLabels } from "./continuity.js";
 
 // Native dialogs already handle Android Back. Use the same platform request
@@ -61,17 +62,72 @@ export function useContinuity({
   }, [project, page, saved, storageKey, snapshot, save, blocked]);
 }
 
+// A modal dialog, not a popover: most of the workspace is an iframe, which
+// swallows the outside tap a popover needs. Android Back and Escape stay native.
 export function ScreenPicker({ pages, page, go }) {
+  const list = useRef(null);
+  const [open, toggle] = useState(false);
+  useLayoutEffect(() => {
+    if (!open) return;
+    list.current.showModal();
+    list.current.querySelector("[aria-current]")?.focus();
+  }, [open]);
+  if (pages.length < 2) return null;
   const labels = screenLabels(pages);
+  const current = pages.indexOf(page);
+  function move(event) {
+    const all = [...list.current.querySelectorAll("button")];
+    const at = all.indexOf(document.activeElement);
+    const next = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    all[(next + all.length) % all.length].focus();
+  }
   return (
-    <label className="screenPicker">
-      <span>{pages.indexOf(page) + 1} / {pages.length}</span>
-      <select aria-label="Écran du projet" value={page.id} onChange={event => go(event.target.value)}>
-        {pages.map((item, index) => (
-          <option value={item.id} key={item.id}>{labels[index]}</option>
-        ))}
-      </select>
-    </label>
+    <div className="screenPicker">
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        aria-label={`${labels[current]}, écran ${current + 1} sur ${pages.length}. Changer d’écran`}
+        onClick={() => toggle(true)}
+      >
+        <strong>{labels[current]}</strong>
+        <small>{current + 1}/{pages.length}</small>
+        <ChevronDown aria-hidden />
+      </button>
+      {open && (
+        <dialog
+          className="screenList"
+          ref={list}
+          aria-label="Écrans du projet"
+          onKeyDown={move}
+          onClose={() => toggle(false)}
+          onClick={event => {
+            // The list fills the dialog: only the backdrop targets it directly.
+            if (event.target === event.currentTarget) list.current.close();
+          }}
+        >
+          <div>
+            {pages.map((item, index) => (
+              <button
+                type="button"
+                key={item.id}
+                aria-current={item === page ? "true" : undefined}
+                onClick={() => {
+                  list.current.close();
+                  if (item !== page) go(item.id);
+                }}
+              >
+                <small>{index + 1}</small>
+                <span>{labels[index]}</span>
+                {item === page && <Check aria-hidden />}
+              </button>
+            ))}
+          </div>
+        </dialog>
+      )}
+    </div>
   );
 }
 

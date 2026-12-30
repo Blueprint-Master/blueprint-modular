@@ -117,12 +117,31 @@ def verify_model_handoff(browser, host):
         projects = page.evaluate("JSON.parse(localStorage.getItem('modular-ateliers-v2'))")
         assert len(projects) == 2 and projects[0]["id"] != projects[1]["id"]
         assert projects[0]["colors"][1] == "#0e2036" and projects[1]["colors"][1] == "#faf8f3"
-        picker = page.locator(".screenPicker select")
-        picker.select_option(index=1)
+        picker = page.locator(".screenPicker > button")
+        screens = page.locator("dialog.screenList")
+        # The preview is an iframe: a tap on it must close the list too.
+        picker.click()
+        screens.locator("[aria-current]:focus").wait_for()
+        size = page.viewport_size
+        page.mouse.click(size["width"] - 20, size["height"] // 2)
+        screens.wait_for(state="detached")
+        assert picker.locator("small").inner_text().startswith("1/")
+        # The counter used to sit under the focus ring.
+        assert picker.evaluate("""el => {
+            const box = el.getBoundingClientRect();
+            return [...el.children].every(child => {
+                const r = child.getBoundingClientRect();
+                return r.top >= box.top + 3 && r.bottom <= box.bottom - 3 && r.right <= box.right;
+            });
+        }""")
+        picker.click()
+        screens.locator("button").nth(1).click()
         page.frame_locator(".desk iframe").locator(".focus .watch").wait_for()
         page.reload()
         page.frame_locator(".desk iframe").locator(".focus .watch").wait_for()
-        assert picker.input_value() == projects[0]["pages"][1]["id"]
+        assert picker.locator("small").inner_text().startswith("2/")
+        bottom = page.locator(".mobile").bounding_box()
+        assert round(bottom["y"] + bottom["height"]) == page.viewport_size["height"]
         # Another tab writes a different valid snapshot while this editor is idle.
         other = page.context.new_page()
         other.goto(host + "/atelier/index.html?showcase=site")
