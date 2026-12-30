@@ -93,6 +93,10 @@ import { Recipes } from "./Recipes.jsx";
 import rootCss from "@blueprint-modular/core/style.css?raw";
 import portableCss from "@blueprint-modular/core/portable.css?raw";
 import css from "./product.css?raw";
+import analysisCss from "./analysis.css?raw";
+import "./analysis.css";
+import { SheetStart, baseLabel } from "./SheetStart.jsx";
+import { kinds } from "./sheet.js";
 import { contrast } from "./model.js";
 import { download } from "./export.js";
 import { archive, produce, json, designFiles } from "./pack.js";
@@ -213,6 +217,7 @@ function Frame({ p, pageId, select, selected, go, mode, full, trialPreview, scal
       sheet(p) +
       utilities +
       css +
+      analysisCss +
       portableCss,
     [p],
   );
@@ -532,15 +537,21 @@ export default function Workshop() {
     const name = params.get("model");
     return modelFrom(name, params.get("lang") === "en", params.get("palette"), params.get("variant"));
   });
+  const params = new URLSearchParams(location.search);
+  const initialSheet = params.get("sheet");
   const [restored] = useState(restore);
   const [all, setAll] = useState(restored.projects),
     p = all[0];
+  const sheetEnglish = (params.get("lang") || p.lang) === "en";
+  const sheetDirty = useRef(false);
+  const [sheetInput, startFrom] = useState("");
   const snapshot = useRef(restored.snapshot);
   const persisted = useRef(restored.projects);
   const [pageId, to] = useState(() => resumePage(p)),
     [selected, pick] = useState(""),
     [tab, show] = useState("Style"),
     [modal, open] = useState(() =>
+      location.hash !== "#donnees" && kinds.includes(initialSheet) ? "sheet" :
       location.hash !== "#donnees" &&
       new URLSearchParams(location.search).get("assistant") === "1"
         ? "assistant"
@@ -719,12 +730,13 @@ export default function Workshop() {
   }
   useEffect(() => {
     const warn = (e) => {
+      if (!dirty && !unsaved && !sheetDirty.current) return;
       e.preventDefault();
       e.returnValue = true;
     };
-    if (dirty || unsaved) window.addEventListener("beforeunload", warn);
+    if (dirty || unsaved || modal === "sheet") window.addEventListener("beforeunload", warn);
     return () => window.removeEventListener("beforeunload", warn);
-  }, [dirty, unsaved]);
+  }, [dirty, unsaved, modal]);
   const info = (msg) => {
     say(msg);
     clearTimeout(timer.current);
@@ -792,10 +804,18 @@ export default function Workshop() {
     window.addEventListener("keydown", fn);
     return () => window.removeEventListener("keydown", fn);
   });
+  function dismissSheet() {
+    if (!sheetDirty.current || confirm(sheetEnglish
+      ? "Discard your input without creating an app?"
+      : "Abandonner la saisie sans créer d’application ?")) close();
+  }
   function close() {
-    if (modal === "model" || modal === "assistant") {
+    sheetDirty.current = false;
+    startFrom("");
+    if (modal === "model" || modal === "assistant" || modal === "sheet") {
       const url = new URL(location.href);
-      if (url.searchParams.has("model") || url.searchParams.has("assistant")) {
+      if (url.searchParams.has("model") || url.searchParams.has("assistant") || url.searchParams.has("sheet")) {
+        url.searchParams.delete("sheet");
         url.searchParams.delete("model");
         url.searchParams.delete("palette");
         url.searchParams.delete("variant");
@@ -1332,6 +1352,9 @@ export default function Workshop() {
       </div>
       {core[x.type] && <code>bpm.{core[x.type]}</code>}
       {forms[x.type] && <p>{forms[x.type]}</p>}
+      {x.type==="table" && x.analysis && x.analysis.kind!=="output" &&
+        field(baseLabel(x.analysis.kind,false),x.analysis.base,
+          base=>modify("analysis",{...x.analysis,base}),40)}
       {Object.keys(kit[x.type][2]).map((k) =>
         ["metric", "lineChart", "ui_progress"].includes(x.type) && k === "direction" ? (
           select("Sens de comparaison", metricDirections, x.direction ?? "none", v => modify(k, v))
@@ -1498,6 +1521,7 @@ export default function Workshop() {
       {!full && !grid && <StorageNotice status={saveStatus} backup={exportSession} panel={panel} />}
       {grid && (
         <DataView
+          startSheet={text=>{startFrom(text);open("sheet");}}
           p={p}
           page={page}
           d={grid}
@@ -1782,6 +1806,13 @@ export default function Workshop() {
           </div>
         </Panel>
       </main>
+      {modal === "sheet" && (
+        <Dialog title={sheetEnglish?"Start from a spreadsheet":"Partir d’un tableau"} close={dismissSheet} wide>
+          <SheetStart initial={kinds.includes(initialSheet)?initialSheet:"cash"} en={sheetEnglish}
+            inputText={sheetInput} onDirty={dirty=>{sheetDirty.current=dirty;}}
+            activate={project=>grid?leave(()=>activate(project)):activate(project)}/>
+        </Dialog>
+      )}
       {modal === "model" && model && (
         <Dialog
           title={model.name + " · " + targets[model.target]}
@@ -1918,6 +1949,7 @@ export default function Workshop() {
             </div>
           ))}
           <h3>Nouveau projet</h3>
+          <button className="primary" onClick={()=>open("sheet")}>Partir d’un tableau</button>
           <p>
             Choisissez un modèle ou partez d’une page vide avec la charte de{" "}
             {p.name}.

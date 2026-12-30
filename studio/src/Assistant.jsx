@@ -7,7 +7,7 @@ import {
   X,
 } from "lucide-react";
 import React, { useState, useRef } from "react";
-import { brief, readPlan, samplePlan } from "./assistant.js";
+import { brief, compactBrief, readPlan, samplePlan } from "./assistant.js";
 import { prepare, check } from "./bridge.js";
 import { download } from "./export.js";
 import { targets } from "./engine.js";
@@ -43,19 +43,22 @@ export function Assistant({ target, activate, Frame }) {
     } catch (e) {
       issue = e.message;
     }
+  const packet = compactBrief(job);
   const blocked = !!issue || !job.example;
   const guidance = job.steps?.find((s) => s.guidance)?.guidance;
-  const change = (s) => {
+  const generated = useRef(null);
+  const change = (s, isExample = false) => {
+    generated.current = isExample ? s : null;
     setRaw(s);
     setReady(null);
     warn("");
     tell("");
   };
-  const inspect = () => {
+  const inspect = (input = raw) => {
     try {
-      const r = readPlan(raw);
+      const r = readPlan(input);
       const plan = JSON.parse(
-        raw.trim().replace(/^```(?:json)?\s*\n([\s\S]*?)\n```$/i, "$1"),
+        input.trim().replace(/^```(?:json)?\s*\n([\s\S]*?)\n```$/i, "$1"),
       );
       if (r.project.target !== format)
         throw Error(
@@ -90,14 +93,14 @@ export function Assistant({ target, activate, Frame }) {
   };
   const copy = async () => {
     try {
-      await navigator.clipboard.writeText(JSON.stringify(job));
+      await navigator.clipboard.writeText(JSON.stringify(packet));
       tell("Fiches copiées. Joignez-les à votre demande.");
     } catch {
       tell("Copie indisponible. Téléchargez le fichier.");
     }
   };
   const example = () =>
-    change(serialize(requests.length ? job.example : samplePlan(format)));
+    change(serialize(requests.length ? job.example : samplePlan(format)), true);
   return (
     <div className="aiBrief">
       <section>
@@ -111,7 +114,7 @@ export function Assistant({ target, activate, Frame }) {
               value={format}
               onChange={(e) => {
                 setFormat(e.target.value);
-                change(raw);
+                change(generated.current === raw ? "" : raw);
               }}
             >
               {Object.entries(targets).map(([v, n]) => (
@@ -135,7 +138,7 @@ export function Assistant({ target, activate, Frame }) {
           maxLength={3000}
           onChange={(e) => {
             setNeed(e.target.value);
-            change(raw);
+            change(generated.current === raw ? "" : raw);
           }}
         />
         <div className="picks presets">
@@ -152,7 +155,7 @@ export function Assistant({ target, activate, Frame }) {
               aria-pressed={need === v.split("; ").join("\n")}
               onClick={() => {
                 setNeed(v.split("; ").join("\n"));
-                change(raw);
+                change(generated.current === raw ? "" : raw);
               }}
             >
               {label}
@@ -162,7 +165,7 @@ export function Assistant({ target, activate, Frame }) {
             <button
               onClick={() => {
                 setNeed("");
-                change(raw);
+                change(generated.current === raw ? "" : raw);
               }}
             >
               <X />
@@ -171,6 +174,13 @@ export function Assistant({ target, activate, Frame }) {
           )}
         </div>
         {issue && <p role="alert">{issue}</p>}
+        {job.steps && !blocked && !raw.trim() && (
+          <button type="button" className="primary" onClick={()=>{
+            const demo = serialize({...job.example,title:"Exemple · données fictives"});
+            change(demo, true);
+            inspect(demo);
+          }}>Voir un exemple local sans IA</button>
+        )}
         {job.steps && !blocked && (
           <details className="resolved">
             <summary>
@@ -203,7 +213,7 @@ export function Assistant({ target, activate, Frame }) {
                           .map((v, j) => (i === j ? c.name : v))
                           .join("\n"),
                       );
-                      change(raw);
+                      change(generated.current === raw ? "" : raw);
                     }}
                   >
                     {c.name} · {c.meaning}
@@ -214,6 +224,7 @@ export function Assistant({ target, activate, Frame }) {
                   </span>
                 ),
               )}
+              {s.limitation && <span>{s.limitation}</span>}
               {s.guidance && <span>{s.guidance.recovery}</span>}
             </div>
           ))}
@@ -228,12 +239,12 @@ export function Assistant({ target, activate, Frame }) {
             <p className="weight">
               {job.controls.length}{" "}
               {job.controls.length === 1 ? "fiche" : "fiches"} sur{" "}
-              {full.controls.length} · {bytes(job).toLocaleString("fr-FR")}{" "}
+              {full.controls.length} · {bytes(packet).toLocaleString("fr-FR")}{" "}
               octets{" "}
-              {bytes(job) < bytes(full) &&
+              {bytes(packet) < bytes(full) &&
                 " · " +
-                  Math.round((1 - bytes(job) / bytes(full)) * 100) +
-                  " % de données en moins"}
+                  Math.round((1 - bytes(packet) / bytes(full)) * 100) +
+                  " % de données en moins que le catalogue complet"}
             </p>
             <div className="picks aiActions">
               <button className="border" onClick={copy}>
@@ -246,7 +257,7 @@ export function Assistant({ target, activate, Frame }) {
                 onClick={() =>
                   download(
                     "Modular-IA-" + format + ".json",
-                    JSON.stringify(job),
+                    JSON.stringify(packet),
                     "application/json",
                   )
                 }
@@ -301,7 +312,7 @@ export function Assistant({ target, activate, Frame }) {
           <button className="border" onClick={example} disabled={blocked}>
             Essayer un exemple
           </button>
-          <button className="primary" disabled={!raw.trim()} onClick={inspect}>
+          <button className="primary" disabled={!raw.trim()} onClick={() => inspect()}>
             <Check />
             Vérifier le plan
           </button>

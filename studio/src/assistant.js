@@ -69,3 +69,30 @@ export function readPlan(raw) {
   const entries = data.components.map(({ name }) => info(name));
   return { project, entries };
 }
+
+// A resolved plan already carries the ordered names in example and all the
+// definitions in controls. Keep the full diagnostic for anything uncertain.
+export function compactBrief(job) {
+  if (
+    !job.example || !job.steps?.length ||
+    job.steps.length !== job.example.components.length ||
+    job.steps.some((step, i) => {
+      // If the resolver gains diagnostic fields, keep them by default.
+      const option = step.options?.[0];
+      const control = job.controls.find(c => c.name === option?.name);
+      return (
+        Object.keys(step).some(k => !["position", "action", "options"].includes(k)) ||
+        step.position !== i + 1 || step.action !== "ready" ||
+        step.options?.length !== 1 || !option || !control ||
+        Object.keys(option).some(k => !["name", "meaning", "available", "review"].includes(k)) ||
+        option.available !== true || option.meaning !== control.usage ||
+        option.review !== control.review || option.name !== job.example.components[i]?.name
+      );
+    })
+  ) return job;
+  const { steps, ...rest } = job;
+  return {
+    ...rest,
+    rules: [...job.rules, "Garde exactement les composants de example, dans cet ordre."],
+  };
+}

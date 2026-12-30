@@ -1,3 +1,5 @@
+import { Analysis } from "./Analysis.jsx";
+import { analyse, parseSheet } from "./sheet.js";
 import { readEntries, saveEntries } from "./entryStore.js";
 import { Essential } from "./Essential.jsx";
 import { essentials } from "./essentials.js";
@@ -167,22 +169,55 @@ function Stopwatch({ x, t }) {
     </div>
   );
 }
+function Insights({x,t,source}) {
+  const [alternate,change] = useState(false);
+  const en=t(false,true);
+  try {
+    analyse(source,x.analysis,en,alternate);
+    return <>
+      <Analysis source={source} settings={x.analysis} en={en} alternate={alternate} change={change}/>
+      <small>{t("La simulation porte sur tout le tableau. La recherche filtre uniquement les lignes ci-dessous.",
+        "The simulation uses the whole table. Search only filters the rows below.")}</small>
+    </>;
+  } catch (e) {
+    return <aside role="alert">{e.message}</aside>;
+  }
+}
 function Grid({ x, t }) {
   const [sort, set] = useState([-1, 1]),
-    [q, search] = useState(""),
-    [header = [], ...data] = rows(x.lines);
+    [q, search] = useState("");
+  const en=t(false,true);
+  // One normalized source for the chart, rows and sorting, even when CSV was
+  // pasted directly into a block. Keep malformed drafts visible for repair.
+  const {source,error}=React.useMemo(()=>{
+    if (!x.analysis) return {};
+    try { return {source:parseSheet(x.lines,en)}; }
+    catch (e) { return {error:e.message}; }
+  },[x.analysis,x.lines,en]);
+  const [header = [], ...data] = rows(source?.lines ?? x.lines);
   // The source may already be chronological. Sorting is an explicit choice.
   const list = data.filter(l => l.join(" ").toLowerCase().includes(q.toLowerCase()));
-  if (sort[0] >= 0 && sort[0] < header.length)
-    list.sort(
-      (a, b) =>
-        sort[1] *
-        String(a[sort[0]]).localeCompare(b[sort[0]], undefined, {
-          numeric: true,
-        }),
-    );
+  if (sort[0] >= 0 && sort[0] < header.length) {
+    const index=sort[0];
+    const collator=new Intl.Collator(undefined,{numeric:true});
+    const byText=(a,b)=>collator.compare(String(a[index]),String(b[index]));
+    let compare=byText;
+    if (source) {
+      const {kind,order}=source;
+      const field=order.indexOf(index);
+      if (field!==(kind==="invoices"?0:-1)) {
+        const key=field===(kind==="invoices"?1:0)
+          ? row=>Date.parse(row[index].replace(/^(\d\d)\/(\d\d)\/(\d{4})$/, "$3-$2-$1"))
+          : row=>Number(row[index].replace(/\s/g,"").replace(",","."));
+        compare=(a,b)=>key(a)-key(b);
+      }
+    }
+    list.sort((a,b)=>sort[1]*compare(a,b));
+  }
   return (
     <>
+      {error && <aside role="alert">{error}</aside>}
+      {source && <Insights key={x.analysis.base+"|"+source.lines} x={x} t={t} source={source}/>}
       <h2>{x.title}</h2>
       <input
         placeholder={t("Rechercher…", "Search…")}
