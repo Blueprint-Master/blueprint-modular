@@ -925,7 +925,7 @@ h2, .bpm-h2 {
   left: 0;
   padding: 8px 12px;
   background: var(--bpm-accent);
-  color: #fff;
+  color: var(--bpm-accent-contrast, #fff);
   z-index: 9999;
   transition: top 0.2s;
   font-size: 14px;
