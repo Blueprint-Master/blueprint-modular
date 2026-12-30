@@ -1,120 +1,91 @@
 # @blueprint-modular/core
 
-Composants React prêts à l'emploi pour des interfaces de données — la surface
-**React/npm** de [Blueprint Modular](https://blueprint-modular.com).
+Typed React components for data apps: dashboards, tables, charts, forms and maps.
+188 components behind one `bpm` object, with a matching Python package and a
+public MCP server for AI agents.
 
-Tous les composants sont exposés via un objet unique `bpm`. La même surface d'API
-est documentée, testée et lue par les agents : le site, le catalogue, `llms.txt`
-et le connecteur MCP sont **générés depuis ce code** — une seule vérité, zéro
-divergence entre la doc et le composant.
+Not affiliated with Palantir Blueprint (`@blueprintjs`).
 
-- 🌐 Vitrine & catalogue : <https://blueprint-modular.com>
-- 📖 Documentation : <https://blueprint-modular.com/docs>
-- 🤖 Connecteur MCP (agents) : <https://blueprint-modular.com/mcp> — endpoint `https://mcp.blueprint-modular.com/api/mcp`
-- 🐍 Surface Python (PyPI) : [`blueprint-modular`](https://pypi.org/project/blueprint-modular/)
-- 📦 Ce paquet (npm) : [`@blueprint-modular/core`](https://www.npmjs.com/package/@blueprint-modular/core)
+[Components](https://blueprint-modular.com/composants) · [Documentation](https://blueprint-modular.com/docs) · [MCP server](https://blueprint-modular.com/mcp) · [Python package](https://pypi.org/project/blueprint-modular/)
 
-## Quick start
+## Install
 
 ```bash
 npm install @blueprint-modular/core
 ```
 
 ```tsx
-import { bpm } from '@blueprint-modular/core';
+import { bpm } from "@blueprint-modular/core";
+import "@blueprint-modular/core/dist/style.css";
 
-export default function Dashboard() {
+const invoices = [
+  { client: "Acme", amount: 1250 },
+  { client: "Globex", amount: 980 },
+];
+
+export default function Sales() {
   return (
-    <bpm.metric
-      label="Chiffre d'affaires"
-      value={125000}
-      delta="+12%"
-      currency="EUR"
-    />
+    <>
+      {bpm.metricRow({
+        children: (
+          <>
+            {bpm.metric({ label: "Revenue", value: 128000, delta: "+12%" })}
+            {bpm.metric({ label: "Orders", value: 342, delta: "-3%" })}
+          </>
+        ),
+      })}
+      {bpm.table({
+        columns: [
+          { key: "client", label: "Client" },
+          { key: "amount", label: "Amount", align: "right" },
+        ],
+        data: invoices,
+      })}
+    </>
   );
 }
 ```
 
-## Installation
-
-```bash
-npm install @blueprint-modular/core
-```
-
-Importer la feuille de style une fois (dans votre `globals.css` ou layout) :
-
-```css
-@import '@blueprint-modular/core/dist/style.css';
-```
-
-Pour Tailwind, ajouter le paquet au `content` de `tailwind.config.js` :
+Always call components through the `bpm` namespace. With Tailwind, add the package
+to `content` in `tailwind.config.js`:
 
 ```js
-content: ['./node_modules/@blueprint-modular/core/dist/**/*.{js,mjs}']
+content: ["./node_modules/@blueprint-modular/core/dist/**/*.{js,mjs}"]
 ```
 
-## Usage React
+[`USAGE.md`](./USAGE.md) covers CSS, Next.js server rendering and the `--bpm-*`
+theme variables.
 
-```tsx
-import { bpm } from '@blueprint-modular/core';
-import '@blueprint-modular/core/dist/style.css';
+## For AI agents
 
-export default function Dashboard() {
-  return bpm.page({
-    children: [
-      bpm.pageHeader({ title: 'Ventes', subtitle: 'Mise à jour quotidienne' }),
-      bpm.metricRow({
-        metrics: [
-          bpm.metric({ label: 'CA', value: '128 k€', delta: 12 }),
-          bpm.metric({ label: 'Commandes', value: 342, delta: -3 }),
-        ],
-      }),
-      bpm.table({
-        columns: [
-          { key: 'client', label: 'Client', sortable: true },
-          { key: 'montant', label: 'Montant', type: 'number' },
-        ],
-        data: rows,
-        searchable: true,
-        pagination: true,
-      }),
-    ],
-  });
-}
-```
-
-Voir [`USAGE.md`](./USAGE.md) pour le guide d'intégration complet (CSS, SSR
-Next.js, variables de thème `--bpm-*`).
-
-## Surface Python
-
-Le même catalogue de composants existe en Python via le paquet PyPI
-[`blueprint-modular`](https://pypi.org/project/blueprint-modular/) : on décrit
-l'interface en Python, le rendu utilise les mêmes briques React.
+The catalogue is published as a read-only MCP server, without authentication:
 
 ```bash
-pip install blueprint-modular
+claude mcp add --transport http blueprint-modular https://mcp.blueprint-modular.com/api/mcp
 ```
 
-```python
-import bpm
+For any other MCP client:
 
-bpm.page(
-    bpm.page_header(title="Ventes", subtitle="Mise à jour quotidienne"),
-    bpm.metric(label="CA", value="128 k€", delta=12),
-    bpm.table(columns=[...], data=rows, searchable=True),
-)
+```json
+{ "mcpServers": { "blueprint-modular": { "url": "https://mcp.blueprint-modular.com/api/mcp" } } }
 ```
 
-## Pour les agents
+| Tool | Use |
+|---|---|
+| `suggest_composition` | Describe a screen, get one component per part of the need |
+| `get_component` | Exact props, type declarations and an example compiled in CI |
+| `search_components`, `list_components` | Browse the catalogue |
+| `prepare_screen`, `check_screen` | Prepare and validate a Studio plan |
 
-Donnez à votre agent le fichier `llms.txt` (surface d'API complète) ou
-`llms-core.txt` (variante condensée pour modèles à petit contexte) :
+Without MCP: [index of components](https://blueprint-modular.com/llms.txt), then one
+page per component, for example [`table.md`](https://blueprint-modular.com/composants/table.md).
 
-- <https://blueprint-modular.com/llms.txt>
-- <https://blueprint-modular.com/llms-core.txt>
+## In use
 
-Ou branchez directement le [connecteur MCP](https://blueprint-modular.com/mcp).
+Measured on 30 December 2026: 525 applications generated by
+[Blueprint Maker](https://blueprint-maker.com) import this package, and 473 of
+them passed an automated browser check of their sections. 51 components have been
+through at least ten of these passing applications.
 
 ## Licence
 

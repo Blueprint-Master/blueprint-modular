@@ -1,8 +1,9 @@
 import type { Metadata } from "next";
+import { SITE_ORIGIN } from "@/lib/site";
 import registry from "@/lib/generated/bpm-components.json";
 
 /** Base canonique des fiches composants (origine apex, cf. SEO du site). */
-const CANON_BASE = "https://blueprint-modular.com/composants";
+const CANON_BASE = `${SITE_ORIGIN}/composants`;
 
 export function componentCanonical(slug: string): string {
   return `${CANON_BASE}/${slug}`;
@@ -24,9 +25,16 @@ export function ficheMetadata(slug: string): Metadata {
     // Slug hors registre (alias) : pas de titre dédié, mais canonical self propre.
     return { alternates: { canonical } };
   }
+  // Le titre porte la fonction : « bpm.gantt » seul ne répond à aucune recherche.
+  const what = entry.description.split(/[.:(]/)[0].trim();
+  const short = what.length > 48 ? `${what.slice(0, 48).replace(/\s+\S*$/, "")}…` : what;
+  const title = `${entry.name} · ${short} · Blueprint Modular`;
+  const description = `${entry.description.replace(/\.?$/, ".")} Composant React et Python : props, types et exemple.`;
   return {
-    title: { absolute: `${entry.name} — Composants — Blueprint Modular` },
-    description: entry.description,
-    alternates: { canonical },
+    title: { absolute: title },
+    description,
+    alternates: { canonical, types: { "text/markdown": `${canonical}.md` } },
+    openGraph: { type: "article", siteName: "Blueprint Modular", locale: "fr_FR", title, description, url: canonical, images: ["/img/og-cover.png"] },
+    twitter: { card: "summary_large_image", title, description, images: ["/img/og-cover.png"] },
   };
 }

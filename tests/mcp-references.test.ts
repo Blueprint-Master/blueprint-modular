@@ -42,12 +42,12 @@ test("get_component keeps valid associations but drops legacy labels without a c
   for (const name of [...detail.associated, ...detail.parent]) {
     expect((await get(name)).name).toBe(name);
   }
-  expect(detail.status).toBe("uncurated");
+  expect(detail.status).toBe("available");
 });
 
-test("tool discovery states how to interpret the review status", async () => {
+test("tool discovery states how to interpret the status", async () => {
   const catalog = await request("tools/list", {});
   const tool = catalog.tools.find(item => item.name === "get_component");
-  expect(tool.description).toMatch(/uncurated.*proposées/);
-  expect(tool.description).toMatch(/curated.*validation humaine/);
+  expect(tool.description).toMatch(/proven.*parcours automatisé/);
+  expect(tool.description).toMatch(/available.*moins de recul/);
 });

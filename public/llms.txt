@@ -1,4 +1,200 @@
-# Blueprint Modular — Agent Context File
+# Blueprint Modular
+
+> Typed UI components for data apps (dashboards, tables, charts, forms, maps), in React (`@blueprint-modular/core`) and Python (`blueprint-modular`), with a public read-only MCP server. Apache-2.0. Not affiliated with Palantir Blueprint (`@blueprintjs`).
+
+This file is long. Fetch one page of the index below instead of reading it all, or call the MCP server: https://mcp.blueprint-modular.com/api/mcp (suggest_composition for a need, get_component for exact props, types and a compiled example).
+
+## Components
+
+- [bpm.accordion](https://blueprint-modular.com/composants/accordion.md): Accordion with collapsible sections.
+- [bpm.activityFeed](https://blueprint-modular.com/composants/activityfeed.md): Activity feed with avatars and relative dates.
+- [bpm.addressInput](https://blueprint-modular.com/composants/addressinput.md): Postal address input, as one field or as separate address lines.
+- [bpm.aiQueryBar](https://blueprint-modular.com/composants/aiquerybar.md): AI query bar: ask questions about your data, with suggestions.
+- [bpm.aircraftMarker](https://blueprint-modular.com/composants/aircraftmarker.md): Rotatable aircraft symbol: jet, propeller plane, helicopter or drone.
+- [bpm.airportBoard](https://blueprint-modular.com/composants/airportboard.md): Airport departures and arrivals board with search, gates and delays.
+- [bpm.alarmPanel](https://blueprint-modular.com/composants/alarmpanel.md): Alarm list sorted by severity, with acknowledge and dismiss.
+- [bpm.altairChart](https://blueprint-modular.com/composants/altairchart.md): Altair / Vega-Lite chart.
+- [bpm.anomalyAlert](https://blueprint-modular.com/composants/anomalyalert.md): Anomaly alert comparing an expected value with the actual one.
+- [bpm.approvalFlow](https://blueprint-modular.com/composants/approvalflow.md): Multi-step approval workflow: approved, pending, rejected.
+- [bpm.areaChart](https://blueprint-modular.com/composants/areachart.md): Area chart.
+- [bpm.assistantPanel](https://blueprint-modular.com/composants/assistantpanel.md): AI assistant side panel with preset questions and streamed answers.
+- [bpm.audio](https://blueprint-modular.com/composants/audio.md): Audio player.
+- [bpm.autocomplete](https://blueprint-modular.com/composants/autocomplete.md): Text input with suggestions.
+- [bpm.avatar](https://blueprint-modular.com/composants/avatar.md): User avatar.
+- [bpm.badge](https://blueprint-modular.com/composants/badge.md): Status badge or label.
+- [bpm.barChart](https://blueprint-modular.com/composants/barchart.md): Bar chart comparing categories.
+- [bpm.barcode](https://blueprint-modular.com/composants/barcode.md): Barcode (EAN-13, Code 128).
+- [bpm.breadcrumb](https://blueprint-modular.com/composants/breadcrumb.md): Breadcrumb trail.
+- [bpm.breadcrumbs](https://blueprint-modular.com/composants/breadcrumbs.md): Breadcrumb trail with custom separator and automatic collapsing.
+- [bpm.button](https://blueprint-modular.com/composants/button.md): Action button (primary, secondary, outline).
+- [bpm.caption](https://blueprint-modular.com/composants/caption.md): Caption or secondary text.
+- [bpm.card](https://blueprint-modular.com/composants/card.md): Card with a title and content.
+- [bpm.cartographicMap](https://blueprint-modular.com/composants/cartographicmap.md): Layered map: GeoJSON, XYZ/TMS, WMS, images and scalar grids.
+- [bpm.celestialBody](https://blueprint-modular.com/composants/celestialbody.md): Vector celestial body: star, planet, moon, asteroid or black hole.
+- [bpm.celestialScene](https://blueprint-modular.com/composants/celestialscene.md): Composable 3D orthographic celestial scene with objects and trajectories.
+- [bpm.changelog](https://blueprint-modular.com/composants/changelog.md): Change log showing before and after values, actor and date.
+- [bpm.chat](https://blueprint-modular.com/composants/chat.md): Chat connected to a local Ollama model, or a closed demo with given answers.
+- [bpm.chatInterface](https://blueprint-modular.com/composants/chatinterface.md): Chat interface with messages, input and streaming.
+- [bpm.checkbox](https://blueprint-modular.com/composants/checkbox.md): Checkbox.
+- [bpm.checklist](https://blueprint-modular.com/composants/checklist.md): Checklist of independent tasks with a completion count.
+- [bpm.chip](https://blueprint-modular.com/composants/chip.md): Chip or pill.
+- [bpm.codeBlock](https://blueprint-modular.com/composants/codeblock.md): Code block with a copy button.
+- [bpm.codeEditor](https://blueprint-modular.com/composants/codeeditor.md): Simple code editor.
+- [bpm.colorPicker](https://blueprint-modular.com/composants/colorpicker.md): Color picker.
+- [bpm.column](https://blueprint-modular.com/composants/column.md): Page columns layout.
+- [bpm.commandPalette](https://blueprint-modular.com/composants/commandpalette.md): Command palette with fuzzy search and keyboard shortcuts (Cmd+K).
+- [bpm.commentThread](https://blueprint-modular.com/composants/commentthread.md): Nested comment thread with inline replies.
+- [bpm.comparison](https://blueprint-modular.com/composants/comparison.md): Multi-criteria comparison table that can highlight the best values.
+- [bpm.confirmModal](https://blueprint-modular.com/composants/confirmmodal.md): Confirmation dialog for destructive actions.
+- [bpm.conflictResolver](https://blueprint-modular.com/composants/conflictresolver.md): Resolve two conflicting versions with an explicit choice.
+- [bpm.container](https://blueprint-modular.com/composants/container.md): Container with an optional title.
+- [bpm.contextMenu](https://blueprint-modular.com/composants/contextmenu.md): Context menu opened by right click or click.
+- [bpm.copyField](https://blueprint-modular.com/composants/copyfield.md): Copy a value to the clipboard with confirmed success.
+- [bpm.creationMenu](https://blueprint-modular.com/composants/creationmenu.md): Create menu opened from a plus button.
+- [bpm.crud](https://blueprint-modular.com/composants/crud.md): CRUD page: list, form, columns, fields and API endpoint.
+- [bpm.dataExplorer](https://blueprint-modular.com/composants/dataexplorer.md): Data explorer with search, sorting, pagination and CSV export.
+- [bpm.dateInput](https://blueprint-modular.com/composants/dateinput.md): Date picker.
+- [bpm.dateRangePicker](https://blueprint-modular.com/composants/daterangepicker.md): Date range picker.
+- [bpm.decisionTree](https://blueprint-modular.com/composants/decisiontree.md): Interactive decision tree with questions, actions and results.
+- [bpm.diffViewer](https://blueprint-modular.com/composants/diffviewer.md): Text and code diff viewer, split or unified.
+- [bpm.divider](https://blueprint-modular.com/composants/divider.md): Horizontal divider.
+- [bpm.drawer](https://blueprint-modular.com/composants/drawer.md): Side drawer for details, forms or filters.
+- [bpm.drillDown](https://blueprint-modular.com/composants/drilldown.md): Drill-down navigation through hierarchical data.
+- [bpm.emailComposer](https://blueprint-modular.com/composants/emailcomposer.md): Email composer with rich text and templates.
+- [bpm.empty](https://blueprint-modular.com/composants/empty.md): Minimal empty state with icon and message.
+- [bpm.emptyState](https://blueprint-modular.com/composants/emptystate.md): Empty state with title, description and action.
+- [bpm.errorSummary](https://blueprint-modular.com/composants/errorsummary.md): Form error summary linking to each invalid field.
+- [bpm.expander](https://blueprint-modular.com/composants/expander.md): Expandable block.
+- [bpm.exportButton](https://blueprint-modular.com/composants/exportbutton.md): Export data as CSV or JSON.
+- [bpm.fab](https://blueprint-modular.com/composants/fab.md): Floating action button.
+- [bpm.filePreview](https://blueprint-modular.com/composants/filepreview.md): File preview for images, PDF, text and code.
+- [bpm.fileUploader](https://blueprint-modular.com/composants/fileuploader.md): File upload.
+- [bpm.filterPanel](https://blueprint-modular.com/composants/filterpanel.md): Filter panel: select, multiselect, date range, text and toggle.
+- [bpm.flightInstruments](https://blueprint-modular.com/composants/flightinstruments.md): Flight instruments: artificial horizon, heading, altitude and speed.
+- [bpm.flightMap](https://blueprint-modular.com/composants/flightmap.md): Offline flight map with aircraft, airports and great-circle routes.
+- [bpm.flightProfile](https://blueprint-modular.com/composants/flightprofile.md): Flight altitude profile over time or distance.
+- [bpm.flowDiagram](https://blueprint-modular.com/composants/flowdiagram.md): Interactive state and transition diagram.
+- [bpm.fontSpecimen](https://blueprint-modular.com/composants/fontspecimen.md): Font specimen for title, text and figures.
+- [bpm.free](https://blueprint-modular.com/composants/free.md): Error boundary zone that isolates its children and limits their width.
+- [bpm.funnelChart](https://blueprint-modular.com/composants/funnelchart.md): Conversion funnel chart with percentages.
+- [bpm.galaxyView](https://blueprint-modular.com/composants/galaxyview.md): Deterministic procedural galaxy view.
+- [bpm.gantt](https://blueprint-modular.com/composants/gantt.md): Gantt chart with tasks, dependencies, groups and a today line.
+- [bpm.geofence](https://blueprint-modular.com/composants/geofence.md): Geofence editor for map zones.
+- [bpm.gps](https://blueprint-modular.com/composants/gps.md): Show or pick a GPS position.
+- [bpm.grid](https://blueprint-modular.com/composants/grid.md): Responsive grid layout.
+- [bpm.groupedList](https://blueprint-modular.com/composants/groupedlist.md): List grouped automatically by a key.
+- [bpm.heatmap](https://blueprint-modular.com/composants/heatmap.md): Heatmap grid of numeric values.
+- [bpm.highlightBox](https://blueprint-modular.com/composants/highlightbox.md): Highlighted card with a side bar and structured content.
+- [bpm.html](https://blueprint-modular.com/composants/html.md): Raw HTML content in an iframe.
+- [bpm.image](https://blueprint-modular.com/composants/image.md): Image with alt text, dimensions and object-fit.
+- [bpm.inlineEdit](https://blueprint-modular.com/composants/inlineedit.md): Click-to-edit field for text, number or select.
+- [bpm.input](https://blueprint-modular.com/composants/input.md): Single-line text input.
+- [bpm.invoiceTemplate](https://blueprint-modular.com/composants/invoicetemplate.md): Printable A4 invoice with line items, VAT and computed totals.
+- [bpm.jsonEditor](https://blueprint-modular.com/composants/jsoneditor.md): JSON editor with validation and formatting.
+- [bpm.jsonViewer](https://blueprint-modular.com/composants/jsonviewer.md): Collapsible JSON viewer.
+- [bpm.labelValue](https://blueprint-modular.com/composants/labelvalue.md): Label and value pair.
+- [bpm.lineChart](https://blueprint-modular.com/composants/linechart.md): Line chart showing a trend over time.
+- [bpm.liveChart](https://blueprint-modular.com/composants/livechart.md): Real-time chart with a sliding window and thresholds.
+- [bpm.liveGauge](https://blueprint-modular.com/composants/livegauge.md): Half-circle gauge with warning and critical thresholds.
+- [bpm.loadingBar](https://blueprint-modular.com/composants/loadingbar.md): Animated loading bar.
+- [bpm.locationField](https://blueprint-modular.com/composants/locationfield.md): Location field with address search and map outline.
+- [bpm.machineStatus](https://blueprint-modular.com/composants/machinestatus.md): Machine status card with an animated indicator light.
+- [bpm.map](https://blueprint-modular.com/composants/map.md): OpenStreetMap embed.
+- [bpm.mapLayerControl](https://blueprint-modular.com/composants/maplayercontrol.md): Map layer control: groups, base maps, visibility and opacity.
+- [bpm.mapLegend](https://blueprint-modular.com/composants/maplegend.md): Map legend generated from the visible layers.
+- [bpm.mapView](https://blueprint-modular.com/composants/mapview.md): Interactive Leaflet map with markers, lines and polygons.
+- [bpm.markdown](https://blueprint-modular.com/composants/markdown.md): Safe Markdown rendering.
+- [bpm.masterDetail](https://blueprint-modular.com/composants/masterdetail.md): Responsive master-detail view: a list and the selected record.
+- [bpm.message](https://blueprint-modular.com/composants/message.md): Info, success, warning or error message.
+- [bpm.metric](https://blueprint-modular.com/composants/metric.md): KPI metric with value, label and delta.
+- [bpm.metricRow](https://blueprint-modular.com/composants/metricrow.md): Row of KPI metrics for dashboards.
+- [bpm.modal](https://blueprint-modular.com/composants/modal.md): Modal dialog.
+- [bpm.modelSelector](https://blueprint-modular.com/composants/modelselector.md): AI model selector by provider and capability.
+- [bpm.moonPhase](https://blueprint-modular.com/composants/moonphase.md): Moon phase from a given cycle fraction.
+- [bpm.nfcBadge](https://blueprint-modular.com/composants/nfcbadge.md): NFC tag badge.
+- [bpm.notificationCenter](https://blueprint-modular.com/composants/notificationcenter.md): Notification list with read and unread states.
+- [bpm.numberInput](https://blueprint-modular.com/composants/numberinput.md): Number input with min, max and step.
+- [bpm.offlineIndicator](https://blueprint-modular.com/composants/offlineindicator.md): Offline indicator with pending request count and sync button.
+- [bpm.orbitalSystem](https://blueprint-modular.com/composants/orbitalsystem.md): Orbital system with Kepler elliptical orbits.
+- [bpm.orgChart](https://blueprint-modular.com/composants/orgchart.md): Collapsible organization chart.
+- [bpm.page](https://blueprint-modular.com/composants/page.md): Page container.
+- [bpm.pageLayout](https://blueprint-modular.com/composants/pagelayout.md): Page layout with a collapsible sidebar and content area.
+- [bpm.pagination](https://blueprint-modular.com/composants/pagination.md): Pagination for lists and tables.
+- [bpm.panel](https://blueprint-modular.com/composants/panel.md): Information panel (info, success, warning, error).
+- [bpm.passwordField](https://blueprint-modular.com/composants/passwordfield.md): Password input with temporary reveal.
+- [bpm.pdfViewer](https://blueprint-modular.com/composants/pdfviewer.md): PDF viewer.
+- [bpm.pivotTable](https://blueprint-modular.com/composants/pivottable.md): Pivot table with aggregation, totals, sorting and heatmap.
+- [bpm.plcConnector](https://blueprint-modular.com/composants/plcconnector.md): Industrial PLC connection form (Modbus, OPC UA, MQTT, EtherNet/IP).
+- [bpm.plotlyChart](https://blueprint-modular.com/composants/plotlychart.md): Plotly chart.
+- [bpm.popover](https://blueprint-modular.com/composants/popover.md): Popover opened by click or hover.
+- [bpm.predictiveChart](https://blueprint-modular.com/composants/predictivechart.md): Forecast chart with history, predictions and confidence interval.
+- [bpm.printLayout](https://blueprint-modular.com/composants/printlayout.md): A4 print layout with header, footer and margins.
+- [bpm.progress](https://blueprint-modular.com/composants/progress.md): Progress bar.
+- [bpm.progressRing](https://blueprint-modular.com/composants/progressring.md): Circular progress ring.
+- [bpm.promptInput](https://blueprint-modular.com/composants/promptinput.md): AI prompt input with auto-resize and token count.
+- [bpm.qrCode](https://blueprint-modular.com/composants/qrcode.md): QR code for a URL, vCard or text.
+- [bpm.quantityStepper](https://blueprint-modular.com/composants/quantitystepper.md): Quantity stepper with bounds.
+- [bpm.radarChart](https://blueprint-modular.com/composants/radarchart.md): Radar chart comparing values on several axes.
+- [bpm.radioGroup](https://blueprint-modular.com/composants/radiogroup.md): Radio button group.
+- [bpm.rating](https://blueprint-modular.com/composants/rating.md): Star rating.
+- [bpm.relationGraph](https://blueprint-modular.com/composants/relationgraph.md): Interactive relationship graph with force, grid or circular layout.
+- [bpm.reportPage](https://blueprint-modular.com/composants/reportpage.md): Structured report page with text, tables, charts and KPIs.
+- [bpm.reviewCard](https://blueprint-modular.com/composants/reviewcard.md): Active recall flashcard: question first, then the answer.
+- [bpm.richTextEditor](https://blueprint-modular.com/composants/richtexteditor.md): Rich text (WYSIWYG) editor.
+- [bpm.routePlanner](https://blueprint-modular.com/composants/routeplanner.md): Route planner with reorderable stops, map and distance.
+- [bpm.scatterChart](https://blueprint-modular.com/composants/scatterchart.md): Scatter plot.
+- [bpm.scheduler](https://blueprint-modular.com/composants/scheduler.md): Calendar with day, week and month views, events and resources.
+- [bpm.scrollContainer](https://blueprint-modular.com/composants/scrollcontainer.md): Scrollable container with a maximum height.
+- [bpm.searchField](https://blueprint-modular.com/composants/searchfield.md): Search field that filters a list.
+- [bpm.seatMap](https://blueprint-modular.com/composants/seatmap.md): Configurable aircraft seat map.
+- [bpm.segmentedControl](https://blueprint-modular.com/composants/segmentedcontrol.md): Segmented control for one exclusive choice.
+- [bpm.selectbox](https://blueprint-modular.com/composants/selectbox.md): Select dropdown.
+- [bpm.sensorGrid](https://blueprint-modular.com/composants/sensorgrid.md): Grid of sensor cards with value, unit and status.
+- [bpm.signaturePad](https://blueprint-modular.com/composants/signaturepad.md): Signature pad with PNG export.
+- [bpm.skeleton](https://blueprint-modular.com/composants/skeleton.md): Loading skeleton.
+- [bpm.skyMap](https://blueprint-modular.com/composants/skymap.md): Equatorial sky map (Hammer projection).
+- [bpm.slider](https://blueprint-modular.com/composants/slider.md): Slider with min, max and step.
+- [bpm.solarSystem](https://blueprint-modular.com/composants/solarsystem.md): Ready-to-use solar system with the Sun and eight planets.
+- [bpm.sparkline](https://blueprint-modular.com/composants/sparkline.md): Compact trend sparkline.
+- [bpm.spinner](https://blueprint-modular.com/composants/spinner.md): Loading spinner.
+- [bpm.spinnerDot](https://blueprint-modular.com/composants/spinnerdot.md): Dot loading spinner.
+- [bpm.splitView](https://blueprint-modular.com/composants/splitview.md): Resizable split view.
+- [bpm.stateMachine](https://blueprint-modular.com/composants/statemachine.md): State machine visualization with clickable transitions and history.
+- [bpm.statusBox](https://blueprint-modular.com/composants/statusbox.md): Status box (success, warning, error, info).
+- [bpm.statusTracker](https://blueprint-modular.com/composants/statustracker.md): Status tracker with completed, current, pending and error steps.
+- [bpm.stepper](https://blueprint-modular.com/composants/stepper.md): Multi-step progress, horizontal or vertical.
+- [bpm.streamingText](https://blueprint-modular.com/composants/streamingtext.md): Streaming text display with optional Markdown.
+- [bpm.suggestionCard](https://blueprint-modular.com/composants/suggestioncard.md): AI suggestion card with confidence level and actions.
+- [bpm.swatchPicker](https://blueprint-modular.com/composants/swatchpicker.md): Named color swatch picker.
+- [bpm.syncStatus](https://blueprint-modular.com/composants/syncstatus.md): Synchronization status: local, pending, syncing, synced or error.
+- [bpm.table](https://blueprint-modular.com/composants/table.md): Sortable data table.
+- [bpm.tabs](https://blueprint-modular.com/composants/tabs.md): Tabs.
+- [bpm.tagEditor](https://blueprint-modular.com/composants/tageditor.md): Tag editor that prevents duplicates.
+- [bpm.text](https://blueprint-modular.com/composants/text.md): Body text.
+- [bpm.textarea](https://blueprint-modular.com/composants/textarea.md): Multi-line text input.
+- [bpm.theme](https://blueprint-modular.com/composants/theme.md): Light and dark theme switch.
+- [bpm.timeInput](https://blueprint-modular.com/composants/timeinput.md): Time input.
+- [bpm.timeline](https://blueprint-modular.com/composants/timeline.md): Timeline of dated events, grouped by date.
+- [bpm.title](https://blueprint-modular.com/composants/title.md): Main level 1 heading.
+- [bpm.title1](https://blueprint-modular.com/composants/title1.md): Level 1 heading.
+- [bpm.title2](https://blueprint-modular.com/composants/title2.md): Level 2 heading.
+- [bpm.title3](https://blueprint-modular.com/composants/title3.md): Level 3 heading.
+- [bpm.title4](https://blueprint-modular.com/composants/title4.md): Level 4 heading.
+- [bpm.titleBpm](https://blueprint-modular.com/composants/titlebpm.md): Heading with a configurable level from 1 to 4.
+- [bpm.toast](https://blueprint-modular.com/composants/toast.md): Toast notification.
+- [bpm.toggle](https://blueprint-modular.com/composants/toggle.md): On/off toggle switch.
+- [bpm.tooltip](https://blueprint-modular.com/composants/tooltip.md): Tooltip shown on hover.
+- [bpm.topNav](https://blueprint-modular.com/composants/topnav.md): Top navigation bar.
+- [bpm.tour](https://blueprint-modular.com/composants/tour.md): Guided product tour that highlights each target.
+- [bpm.transition](https://blueprint-modular.com/composants/transition.md): Animated transition between views.
+- [bpm.treemap](https://blueprint-modular.com/composants/treemap.md): Squarified treemap chart.
+- [bpm.treeview](https://blueprint-modular.com/composants/treeview.md): Tree view with collapsible, selectable nodes.
+- [bpm.undoNotice](https://blueprint-modular.com/composants/undonotice.md): Undo notice for a reversible change.
+- [bpm.video](https://blueprint-modular.com/composants/video.md): Video player.
+- [bpm.waterfall](https://blueprint-modular.com/composants/waterfall.md): Waterfall chart of cumulative positive and negative changes.
+- [bpm.wizardForm](https://blueprint-modular.com/composants/wizardform.md): Multi-step wizard form with validation.
+- [bpm.worldClock](https://blueprint-modular.com/composants/worldclock.md): World clock across several time zones.
+
 # Version React (@blueprint-modular/core, npm) : 0.4.3
 # Version Python (blueprint-modular, PyPI)      : 0.1.57
 # Date    : 2026-12-30

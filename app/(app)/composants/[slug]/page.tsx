@@ -7,6 +7,8 @@ import { getLlmsPropsBlock } from "@/lib/llmsDoc";
 import { getSemantics } from "@/lib/semantics";
 import { getDict } from "@/lib/i18n/server";
 import type { Metadata } from "next";
+import { JsonLd } from "@/components/site/JsonLd";
+import { componentJsonLd } from "@/lib/structuredData";
 import { ficheMetadata } from "@/lib/ficheMetadata";
 import { DomainSceneExamples } from "@/components/showcase/domain-scenes";
 
@@ -50,6 +52,7 @@ export default async function DocComponentSlugPage({ params }: Props) {
 
   return (
     <div className="doc-page">
+      <JsonLd data={componentJsonLd(slug)!} />
       <div className="doc-page-header">
         <div className="doc-breadcrumb">
           <Link href="/composants">{dict.catalog.breadcrumb}</Link> → {entry.name}

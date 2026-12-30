@@ -1,14 +1,8 @@
+# Search and AI crawlers are welcome, for indexing and for training.
+# One group on purpose: a crawler with its own group ignores the rules of "*".
 User-agent: *
 Allow: /
 Disallow: /settings/
 Disallow: /api/
+
 Sitemap: https://blueprint-modular.com/sitemap.xml
-
-User-agent: GPTBot
-Allow: /
-
-User-agent: ClaudeBot
-Allow: /
-
-User-agent: anthropic-ai
-Allow: /

@@ -1,0 +1,74 @@
+import { execFileSync } from "node:child_process";
+import { readFileSync } from "node:fs";
+import path from "node:path";
+import { describe, expect, it } from "vitest";
+import sitemap from "@/app/sitemap";
+import registry from "@/lib/generated/bpm-components.json";
+import { ficheMetadata } from "@/lib/ficheMetadata";
+import { CONNECTOR_VERSION } from "@/lib/mcp/meta";
+import english from "@/lib/mcp/descriptions-en.json";
+import evidence from "@/lib/mcp/usage-evidence.json";
+import { MCP_ENDPOINT, SITE_ORIGIN } from "@/lib/site";
+import { componentJsonLd } from "@/lib/structuredData";
+
+const root = path.resolve(__dirname, "..");
+const read = (file: string) => readFileSync(path.join(root, file), "utf8");
+const slugs = registry.components.map((c) => c.slug).sort();
+
+/** What a search engine or an agent learns about Modular before it opens a component. */
+describe("découverte", () => {
+  it("l'identité du site ne dépend pas de l'environnement", () => {
+    // On the production host this variable names Blueprint Maker.
+    for (const file of ["app/layout.tsx", "app/sitemap.ts", "lib/site.ts"]) expect(read(file)).not.toContain("process.env.NEXT_PUBLIC_APP_URL");
+  });
+
+  it("chaque fiche s'annonce à sa propre adresse, avec un titre distinct", () => {
+    const titles = new Set<string>();
+    for (const slug of slugs) {
+      const url = `${SITE_ORIGIN}/composants/${slug}`;
+      const meta = ficheMetadata(slug);
+      expect(meta.openGraph).toMatchObject({ url });
+      expect(meta.alternates).toMatchObject({ canonical: url, types: { "text/markdown": `${url}.md` } });
+      titles.add((meta.title as { absolute: string }).absolute);
+      expect(JSON.stringify(componentJsonLd(slug))).toContain(url);
+    }
+    expect(titles.size).toBe(slugs.length);
+  });
+
+  it("chaque composant a une description anglaise", () => {
+    expect(Object.keys(english).sort()).toEqual(slugs);
+  });
+
+  it("l'usage mesuré ne cite que des composants du catalogue", () => {
+    for (const [slug, seen] of Object.entries(evidence.components)) {
+      expect(slugs).toContain(slug);
+      expect(seen.passed).toBeLessThanOrEqual(seen.apps);
+      expect(seen.apps).toBeLessThanOrEqual(evidence.apps);
+    }
+  });
+
+  it("les pages Markdown et l'index sont à jour", () => {
+    expect(() => execFileSync("node", ["scripts/generate-component-markdown.mjs", "--check"], { cwd: root, stdio: "pipe" })).not.toThrow();
+    const index = read("public/llms.txt");
+    for (const slug of slugs) expect(index).toContain(`(${SITE_ORIGIN}/composants/${slug}.md)`);
+  });
+
+  it("le plan du site ne propose ni connexion ni page canonisée ailleurs", () => {
+    const urls = sitemap().map((entry) => entry.url);
+    for (const page of ["login", "register", "dashboard"]) expect(urls).not.toContain(`${SITE_ORIGIN}/${page}`);
+  });
+
+  it("robots.txt n'a qu'un groupe, sinon les exclusions tombent pour les robots nommés", () => {
+    expect(read("public/robots.txt").match(/^User-agent:/gim)).toHaveLength(1);
+  });
+
+  it("les manifestes d'annuaire décrivent le connecteur servi", () => {
+    const server = JSON.parse(read("server.json"));
+    expect(server.version).toBe(CONNECTOR_VERSION);
+    expect(server.remotes).toEqual([{ type: "streamable-http", url: MCP_ENDPOINT }]);
+    expect(server.description.length).toBeLessThanOrEqual(100);
+    const context7 = JSON.parse(read("context7.json"));
+    expect(context7.projectTitle.length).toBeLessThanOrEqual(100);
+    expect(context7.description.length).toBeLessThanOrEqual(500);
+  });
+});

@@ -14,6 +14,8 @@ import { artifactComponents, artifactGuide } from "@/lib/artifact/guidance";
 import registry from "@/lib/generated/mcp-registry.json";
 import { fieldAnswers } from "@/lib/mcp/match";
 import aliases from "@/lib/mcp/aliases.json";
+import descriptionsEn from "@/lib/mcp/descriptions-en.json";
+import usageEvidence from "@/lib/mcp/usage-evidence.json";
 import namedTypes from "@/lib/generated/mcp-types.json";
 import type { ComponentSemantics } from "@/lib/semantics/types";
 
@@ -117,13 +119,26 @@ export function getComponent(name: string): BpmComponent | undefined {
   );
 }
 
+/** Applications dont le parcours a réussi à partir desquelles un composant est dit éprouvé. */
+export const PROVEN_FROM = 10;
+
+type Usage = { apps: number; passed: number };
+
+/** Usage réel d'un composant dans les applications générées par Blueprint Maker. */
+export function usageOf(slug: string): Usage & { measuredOn: string } {
+  const seen = (usageEvidence.components as Record<string, Usage>)[slug] ?? { apps: 0, passed: 0 };
+  return { ...seen, measuredOn: usageEvidence.measuredOn };
+}
+
 /** Détail public d'un composant — donnée catalogue + couche sémantique. */
 export function componentDetail(c: BpmComponent) {
   return {
     name: c.name,
     category: c.category,
     description: c.fullDescription || c.description,
-    status: c.status ?? "uncurated",
+    descriptionEn: (descriptionsEn as Record<string, string>)[c.slug] ?? null,
+    status: usageOf(c.slug).passed >= PROVEN_FROM ? "proven" : "available",
+    usage: usageOf(c.slug),
     props: c.props ?? "(props non documentées dans le registre)",
     example: c.example ?? null,
     types: TYPES[c.slug.toLowerCase()] ?? null,
@@ -382,7 +397,6 @@ export interface SuggestionMeaning {
   directionality?: string;
   use: string;
   pairWith: string[];
-  status: string;
 }
 
 /**
@@ -494,7 +508,6 @@ function meaningOf(c: BpmComponent, portable = false): SuggestionMeaning | undef
       : {}),
     use: s.agentGuidance.use,
     pairWith: portable ? s.agentGuidance.pairWith.filter(name => artifactComponents.has(name)) : s.agentGuidance.pairWith,
-    status: s.status,
   };
 }
 

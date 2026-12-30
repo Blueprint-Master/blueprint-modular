@@ -1,19 +1,19 @@
 import type { MetadataRoute } from "next";
 
+import { SITE_ORIGIN } from "@/lib/site";
 import registry from "@/lib/generated/bpm-components.json";
 import { componentCanonical } from "@/lib/ficheMetadata";
 
 // Origine canonique unique = apex (cohérent avec les canonical des pages).
-const BASE = process.env.NEXT_PUBLIC_APP_URL ?? "https://blueprint-modular.com";
+const BASE = SITE_ORIGIN;
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     { url: BASE, changeFrequency: "weekly", priority: 1 },
     { url: `${BASE}/presentation`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${BASE}/manifeste`, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${BASE}/login`, changeFrequency: "monthly", priority: 0.5 },
-    { url: `${BASE}/register`, changeFrequency: "monthly", priority: 0.5 },
-    { url: `${BASE}/dashboard`, changeFrequency: "weekly", priority: 0.9 },
+    { url: `${BASE}/built-for-ai`, changeFrequency: "monthly", priority: 0.9 },
+    { url: `${BASE}/galerie`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE}/composants`, changeFrequency: "weekly", priority: 0.9 },
     { url: `${BASE}/resources`, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE}/mcp`, changeFrequency: "monthly", priority: 0.7 },

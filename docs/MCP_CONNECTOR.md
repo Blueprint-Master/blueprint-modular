@@ -48,8 +48,11 @@ d'entrée typé, et une description « ce que fait l'outil ET quand l'utiliser �
 Les champs `associated` et `parent` renvoient uniquement des noms canoniques
 que `get_component` peut ouvrir. Ils documentent des relations du catalogue.
 La faisabilité d’un écran Studio se vérifie avec `prepare_screen` et `check_screen`.
-Le statut `uncurated` indique l’absence de validation humaine enregistrée.
-Seul `curated` indique une validation humaine.
+Le statut est mesuré, pas déclaré : `proven` quand le composant figure dans au moins
+dix applications générées par Blueprint Maker dont le parcours automatisé a réussi,
+`available` sinon. Le champ `usage` donne les chiffres et leur date
+(`lib/mcp/usage-evidence.json`). La relecture des annotations sémantiques reste
+indiquée à part, dans `semantics.status`.
 
 ### Conformité directory
 

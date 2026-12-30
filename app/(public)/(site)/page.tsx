@@ -30,17 +30,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const { dict } = await getDict();
 
-  const softwareApplication = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: dict.common.brand,
-    applicationCategory: "DeveloperApplication",
-    operatingSystem: "Web, Python 3.10+",
-    description: dict.home.metaDescription,
-    url: "https://blueprint-modular.com/",
-    offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
-  };
-
   const faqPage = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -53,7 +42,6 @@ export default async function HomePage() {
 
   return (
     <>
-      <JsonLd data={softwareApplication} />
       <JsonLd data={faqPage} />
       <StudioHero />
       <PlanoHome embedded />
