@@ -77,3 +77,24 @@ test("an inferred local renderer cannot provide a feed or read a sensor",()=>{
     ["Lire un fichier PDF fourni localement sans réseau","bpm.pdfViewer"],
   ])assert.equal(plan([text],"desktop").steps[0].candidates[0]?.name,name,text);
 });
+test("an unrelated local proposal cannot satisfy a remote operation",()=>{
+  for (const target of Object.keys(targets)){
+    for(const text of [
+      "Envoyer mon devis en PDF par courriel",
+      "Lire le chiffre d’affaires en temps réel depuis le serveur de production",
+      "Trouver le chemin le plus rapide en tenant compte des bouchons",
+      "bpm.metric en direct","bpm.slider with real-time updates",
+      "bpm.metric sans réseau puis envoyer le résultat par mail",
+    ]){
+      assert.equal(plan([text],target).components,null,text);
+    }
+    const picker=plan(["Un sélecteur d’heure pour mon rendez-vous"],target);
+    assert.equal(picker.steps[0].candidates[0]?.name,"bpm.timeInput");
+    assert.equal(picker.components,null);
+  }
+});
+test("denied traffic stays local but a later affirmative request does not",()=>{
+  const text="carte de vols hors ligne à partir de positions fournies sans trafic en direct";
+  assert.equal(plan([text],"app").components?.[0].name,"bpm.flightMap");
+  assert.equal(plan([text+" puis envoyer le rapport"],"app").components,null);
+});

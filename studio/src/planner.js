@@ -404,6 +404,7 @@ function rank(query, target) {
   // A noun alone can point at an invoice template or an offline badge.
   // For these complete requests, ask about the task instead.
   const explicitTask = [
+      [/^(?:(?:donne[- ]moi|afficher|ajouter|je veux) )?(?:un |le )?(?:selecteur|champ|choix) d['’]heure(?: pour (?:mon|un|le) rendez[- ]vous)?$/, "bpm.timeInput"],
       [/^(?:saisir|choisir|selectionner) (?:une |la )?(?:date|echeance) (?:de paiement|de reglement)(?: dans un calendrier)?$/, "bpm.dateInput"],
       [/^(?:afficher|lister|presenter) (?:des |les )?factures (?:restant a payer |impayees |echues )?(?:sous forme de|dans un|en) tableau$/, "bpm.table"],
       [/^(?:ouvrir|lire|visualiser|afficher) (?:un |le )?(?:fichier |document )?pdf (?:fourni |fourni localement |local )sans reseau$/, "bpm.pdfViewer"],
@@ -756,6 +757,22 @@ function requestsCapability(words, capabilities, otherExclusions) {
   return new RegExp(`\\b(?:${capabilities})\\b`).test(words.replace(denied, " "));
 }
 
+// No local component can perform an external action. Check the requested
+// operation independently of the component the search engine happens to rank.
+// Keep named controls, negated requirements and component-specific diagnostics.
+function externalAction(words) {
+  const clean=words.replace(/\bbpm\.\w+\b/g," ");
+  const denied="connexion|reseau|network|serveur|server|api|collecte|lecture|capteur|sensor|permission|tracking|suivi";
+  if (requestsCapability(clean,
+      "envoi(?:s)?|envoy\\w*|send(?:ing)?|expedi\\w*|transmett\\w*|smtp|webhook|publier|publish(?:ing)?",denied))
+    return "L’envoi ou la publication demande un service externe. Le rendu local ne transmet rien.";
+  if (requestsCapability(clean,
+      "(?:(?:trafic|flux|donnees?|mesures?) (?:en )?)?(?:temps reel|en direct)|real[ -]?time|live data|websocket\\w*|depuis (?:le |un |mon )?(?:serveur|cloud|erp)|from (?:a |the )?(?:server|cloud|erp)",denied))
+    return "La lecture d’une source distante ou en direct demande une intégration. Studio peut représenter des données déjà fournies.";
+  if (requestsCapability(clean,
+      "bouchons?|embouteillages?|trafic routier|road traffic|traffic jams?|road routing|itineraire routier",denied))
+    return "Les temps de trajet et le trafic nécessitent un service de routage.";
+}
 // A gauge has a supplied reading and a ceiling. Color thresholds and live
 // acquisition require separate integration. Match explicit requests only.
 function gaugeRequirement(words) {
@@ -821,6 +838,8 @@ export function plan(intents, target) {
           : top.studio.sampleOnly
             ? "sample"
             : "ready");
+    const external = action==="ready" ? externalAction(words) : undefined;
+    if (external) return { query, action:"integrate", status:"unmatched", candidates:[], limitation:external };
     return {
       query,
       action,
