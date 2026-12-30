@@ -5,6 +5,12 @@ html:has(.studioSite){scrollbar-gutter:auto;background:#fff}
  --plano-bg:#fff;--plano-panel:#fff;--plano-raised:var(--light);--plano-line-ui:var(--line);--plano-control-border:#8192a3;--plano-text:var(--ink);--plano-muted:var(--sub);--plano-link:var(--blue);--plano-accent:#ac3c15;--plano-accent-hover:#8f2f0e;--plano-on-accent:#fff;
  --bpm-bg-primary:#fff;--bpm-bg-secondary:var(--light);--bpm-bg-tertiary:var(--light);--bpm-surface:#fff;--bpm-surface-raised:var(--light);--bpm-text:var(--ink);--bpm-text-primary:var(--ink);--bpm-text-secondary:var(--sub);--bpm-text-muted:var(--sub);--bpm-border:var(--line);--bpm-accent:var(--plano-accent);--bpm-accent-contrast:white;
  --site-bg:#fff;--site-ink:var(--ink);--site-text:var(--ink);--site-muted:var(--sub);--site-border:var(--line);--site-mist:#f6f8fb;--site-accent:var(--plano-accent);--site-max-width:1248px;
+ /* The public site stays light when the visitor chose the dark app theme.
+    Every inherited colour token must therefore be restated here. */
+ --bpm-bg-app:#fff;--bpm-code-bg:#eef2f8;--bpm-code-border:var(--line);--bpm-table-stripe:#f7f9fc;--bpm-text-inverse:#fff;
+ --bpm-color-link:var(--blue);--bpm-color-link-hover:var(--ink);--bpm-accent-hover:var(--plano-accent-hover);--bpm-accent-active:var(--plano-accent-hover);--bpm-accent-cyan:var(--blue);--bpm-accent-light:var(--light);--bpm-accent-soft:rgb(184 58 24 / .1);--bpm-border-strong:#8192a3;
+ --bpm-success:#16a34a;--bpm-success-soft:rgb(22 163 74 / .15);--bpm-success-text:#0d6b2c;--bpm-warning:#d97706;--bpm-warning-soft:rgb(217 119 6 / .15);--bpm-warning-text:#7a4f00;--bpm-error:#dc2626;--bpm-error-hover:#b91c1c;--bpm-error-soft:rgb(220 38 38 / .15);--bpm-error-text:#b30d0d;
+ --bpm-skeleton-bg:#eef0f3;--bpm-skeleton-shimmer-mid:#f8f9fb;--bpm-shadow:0 4px 20px rgb(0 0 0 / .15);--bpm-overlay-bg:rgb(0 0 0 / .5);
  display:flex;flex-direction:column;min-height:100dvh;background:#fff;color:var(--ink);font:400 1rem/1.5 var(--studioFont);color-scheme:light
 }
 .studioSite #main-content{flex:1;min-width:0}
@@ -414,6 +420,13 @@ html:has(.studioSite){scrollbar-gutter:auto;background:#fff}
   .studioSite .msSwatches { flex:1; flex-wrap:nowrap; justify-content:space-between; }
   .studioSite .msHero .msSwatches button { width:calc(100% / 6); }
 }
+
+/* Same reason: these rules follow data-theme, not the tokens above. */
+.studioSite .changelog-badge-feat { background:#d6f5ea; color:#0b6242; }
+.studioSite .changelog-badge-fix { background:#fbeed7; color:#7a4f00; }
+.studioSite .changelog-badge-perf { background:#d7edf6; color:#045d80; }
+.studioSite .site-cta-band h2 { color:#fff; }
+.studioSite .site-footer-meta :is(span,a,p) { color:#c0ccda; }
 
 .studioSite .msSheet {display:grid;grid-template-columns:minmax(0, .8fr) minmax(0,1.42fr);gap:4vw;align-items:center;padding-block:clamp(36px,6vw,86px);color:#10283b;scroll-margin-top:94px}
 .msSheet .dsIntro>p:first-child {text-transform:uppercase;letter-spacing:.13em;font-weight:700;font-size:.78rem;color:#36616b}
