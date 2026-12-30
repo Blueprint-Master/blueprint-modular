@@ -204,6 +204,13 @@ const pines = Array.from({ length: 120 }, (_, i) => {
   return d + "Z";
 }).join("");
 
+const stars = Array.from({ length: 155 }, (_, i) => {
+  const x = Math.round(1200 * noise(i + 47));
+  const y = Math.round(210 * noise(i + 215));
+  const r = i % 11 ? 1 : 2;
+  return "M" + x + " " + y + "h" + r;
+}).join("");
+
 export const Landscape = memo(function Landscape() {
   const key = useId().replaceAll(":", "");
   return (
@@ -214,7 +221,9 @@ export const Landscape = memo(function Landscape() {
           <stop offset="1" stopColor="var(--mountain)" stopOpacity=".88" />
         </linearGradient>
       </defs>
-      <circle cx="630" cy="232" r="50" fill="var(--gold)" opacity=".56" />
+      <path className="stars" d={stars} stroke="#fff9dc" strokeWidth="2" strokeLinecap="round" />
+      <circle className="sun" cx="627" cy="204" r="45" fill="#ffe2a1" opacity=".85" />
+      <path className="moon" d="M651 96a46 46 0 1 0 22 71 43 43 0 0 1-22-71Z" fill="#fff3cd" />
       {ranges.map((d, i) => (
         <path key={i} d={d} fill="var(--mountain)" opacity={[0.22, 0.36, 0.53, 0.74][i]} />
       ))}

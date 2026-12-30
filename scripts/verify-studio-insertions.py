@@ -71,7 +71,8 @@ def verify_palette(options, names, width):
 
 def verify_model_handoff(browser, host):
     """Use actual nested documents, not the editor's size or colour labels."""
-    page = browser.new_page(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    context = browser.new_context(viewport={"width": 390, "height": 844}, reduced_motion="reduce")
+    page = context.new_page()
     page.set_default_timeout(10000)
     try:
         # Stand in for the site, served separately from this static build.
@@ -116,8 +117,28 @@ def verify_model_handoff(browser, host):
         projects = page.evaluate("JSON.parse(localStorage.getItem('modular-ateliers-v2'))")
         assert len(projects) == 2 and projects[0]["id"] != projects[1]["id"]
         assert projects[0]["colors"][1] == "#0e2036" and projects[1]["colors"][1] == "#faf8f3"
+        picker = page.locator(".screenPicker select")
+        picker.select_option(index=1)
+        page.frame_locator(".desk iframe").locator(".focus .watch").wait_for()
+        page.reload()
+        page.frame_locator(".desk iframe").locator(".focus .watch").wait_for()
+        assert picker.input_value() == projects[0]["pages"][1]["id"]
+        # Another tab writes a different valid snapshot while this editor is idle.
+        other = page.context.new_page()
+        other.goto(host + "/atelier/index.html?showcase=site")
+        other.evaluate("""() => {
+            const key = 'modular-ateliers-v2';
+            const copy = JSON.parse(localStorage.getItem(key));
+            copy[0].name = 'Autre onglet';
+            localStorage.setItem(key, JSON.stringify(copy));
+        }""")
+        page.locator(".storageNotice").wait_for()
+        with page.expect_download() as exported:
+            page.locator(".storageNotice button").click()
+        assert json.loads(exported.value.path().read_text(encoding="utf-8")) == projects
+        other.close()
     finally:
-        page.close()
+        context.close()
 
 
 def verify(browser, host, names):

@@ -43,7 +43,8 @@ function ClockFace({ x, hero, move, t }) {
   const watch = <Dial zone={x.zone} time={time} />;
   if (hero)
     return (
-      <div className="hero">
+      <div className="hero" data-light={time.hour < 6 || time.hour >= 20
+        ? "night" : time.hour < 8 || time.hour >= 17 ? "amber" : "day"}>
         <Landscape />
         <div className="intro">
           <small>{x.over}</small>
@@ -167,12 +168,13 @@ function Stopwatch({ x, t }) {
   );
 }
 function Grid({ x, t }) {
-  const [sort, set] = useState([0, 1]),
+  const [sort, set] = useState([-1, 1]),
     [q, search] = useState(""),
     [header = [], ...data] = rows(x.lines);
-  const list = data
-    .filter((l) => l.join(" ").toLowerCase().includes(q.toLowerCase()))
-    .sort(
+  // The source may already be chronological. Sorting is an explicit choice.
+  const list = data.filter(l => l.join(" ").toLowerCase().includes(q.toLowerCase()));
+  if (sort[0] >= 0 && sort[0] < header.length)
+    list.sort(
       (a, b) =>
         sort[1] *
         String(a[sort[0]]).localeCompare(b[sort[0]], undefined, {
@@ -204,10 +206,10 @@ function Grid({ x, t }) {
                   }
                 >
                   <button
-                    onClick={() => set([i, sort[0] === i ? -sort[1] : 1])}
+                    onClick={() => set(sort[0] !== i ? [i, 1] : sort[1] === 1 ? [i, -1] : [-1, 1])}
                   >
                     {l}
-                    {sort[0] === i ? (sort[1] === 1 ? " +" : " −") : ""}
+                    {sort[0] === i ? (sort[1] === 1 ? " ↑" : " ↓") : ""}
                   </button>
                 </th>
               ))}

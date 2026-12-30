@@ -8,6 +8,9 @@ import registry from "@/lib/generated/bpm-components.json";
 import { showcases } from "@/studio/src/showcases.js";
 import { modelPalettes, palettes } from "@/studio/src/palettes.js";
 
+import { choices } from "@/studio/src/scenes.js";
+import { weekSample } from "@/studio/src/week.js";
+
 const modes = [
   { key: "site", icon: Globe2, fr: "Site web", en: "Website" },
   { key: "app", icon: Smartphone, fr: "Application", en: "App" },
@@ -26,11 +29,13 @@ const english: Record<string, string> = {
 function Example({
   src,
   finish,
+  variant,
   en,
   retry,
 }: {
   src: string;
   finish: string;
+  variant: string;
   en: boolean;
   retry: () => void;
 }) {
@@ -58,10 +63,10 @@ function Example({
   useEffect(() => {
     if (state === "ready")
       frame.current?.contentWindow?.postMessage(
-        { type: "modular:palette", name: finish },
+        { type: "modular:palette", name: finish, variant },
         location.origin,
       );
-  }, [finish, state]);
+  }, [finish, variant, state]);
   return (
     <>
       <iframe
@@ -91,10 +96,21 @@ export function StudioHero() {
   const [mode, pick] = useState<(typeof modes)[number]>(modes[0]);
   const [choice, paint] = useState<string | null>(null);
   const finish = choice ?? modelPalettes[mode.key];
+  const [variants, setVariants] = useState<Record<string, string>>({});
+  const options = choices(mode.key, en);
+  const variant = variants[mode.key] ?? options[0].key;
+  const week = weekSample(en, variant === "stop");
+  const description = {
+    site: en ? "Choose a city and a palette. Studio keeps both settings." : "Choisissez une ville et une palette. Studio conserve vos deux réglages.",
+    app: en ? "Choose a city, then open Timer to try the stopwatch." : "Choisissez une ville, puis ouvrez Chrono pour lancer le chronomètre.",
+    desktop: en ? "How would a one-day shutdown affect weekly output?" : "Quel effet aurait un jour d’arrêt sur la production de la semaine ?",
+    extension: en ? "Choose the first screen. Test entries stay in the preview." : "Choisissez l’écran d’ouverture. Les saisies d’essai restent dans l’aperçu.",
+  }[mode.key];
   const title = (name: string) => (en ? english[name] : name);
   const src = "/atelier/index.html?showcase=" + mode.key + "&lang=" + locale;
   const url =
-    STUDIO + "?model=" + mode.key + "&lang=" + locale + "&palette=" + encodeURIComponent(finish);
+    STUDIO + "?model=" + mode.key + "&lang=" + locale + "&palette=" + encodeURIComponent(finish) +
+    (variant === options[0].key ? "" : "&variant=" + variant);
 
   return (
     <section className="msHero" aria-labelledby="msTitle">
@@ -114,30 +130,46 @@ export function StudioHero() {
             <em>{en ? "interface" : "votre interface"}</em>
             <span>.</span>
           </h1>
-          <p>
-            {en
-              ? "Try a palette here. Edit the blocks in Studio and export your interface as HTML."
-              : "Essayez une palette ici. Dans Studio, ajustez les blocs et exportez le résultat en HTML."}
-          </p>
         </div>
-        <div className="msDemo">
-          <div
-            role="group"
-            aria-label={en ? "Preview format" : "Format de l’aperçu"}
-            className="msFormats"
-          >
-            {modes.map((m) => (
-              <button key={m.key} aria-pressed={mode === m} onClick={() => pick(m)}>
-                <m.icon aria-hidden />
-                {en ? m.en : m.fr}
+        <div
+          role="group"
+          aria-label={en ? "Preview format" : "Format de l’aperçu"}
+          className="msFormats"
+        >
+          {modes.map((m) => (
+            <button type="button" key={m.key} aria-pressed={mode === m} onClick={() => pick(m)}>
+              <m.icon aria-hidden />
+              {en ? m.en : m.fr}
+            </button>
+          ))}
+        </div>
+        <div className="msControls">
+          <p>{description}</p>
+          <div className="msScenarios" role="group"
+            aria-label={mode.key === "desktop" ? "Production"
+              : mode.key === "extension" ? (en ? "First screen" : "Écran d’ouverture")
+              : (en ? "Time zone" : "Fuseau horaire")}>
+            {options.map(({key, label}) => (
+              <button type="button" key={key} aria-pressed={variant === key}
+                onClick={() => setVariants(prev => ({...prev,[mode.key]:key}))}>
+                {label}
               </button>
             ))}
           </div>
+          {mode.key === "desktop" && (
+            <output className="msResult">
+              <strong>{week.total} / {week.target} kg</strong>
+              <span>{en ? "Short by " : "Il manque "}{week.target - week.total} kg</span>
+            </output>
+          )}
+        </div>
+        <div className="msDemo">
           <div className="msStage" data-target={mode.key}>
             <Example
               key={src + cycle}
               src={src}
               finish={finish}
+              variant={variant}
               en={en}
               retry={() => restart((v) => v + 1)}
             />
@@ -174,6 +206,7 @@ export function StudioHero() {
               aria-label={en ? "Restart example" : "Réinitialiser l’exemple"}
               onClick={() => {
                 paint(null);
+                setVariants(prev => ({...prev,[mode.key]:options[0].key}));
                 restart((v) => v + 1);
               }}
             >

@@ -2122,3 +2122,52 @@ body:has(.atelier) {
   .atelier .desk { padding-block:4px; }
   .atelier .deviceSize { min-height:32px; }
 }
+
+.atelier .screenPicker { display:none; }
+.atelier .storageNotice {
+  display:flex; background:#fff1d7; color:#693610; gap:8px; padding:3px 12px;
+  font-size:.86rem; align-items:center; justify-content:center;
+}
+.atelier .storageNotice button { color:inherit; font-weight:700; text-decoration:underline; min-height:44px; }
+@media (max-width:960px) {
+  .atelier .bar:has(.screenPicker) { gap:4px; }
+  .atelier .bar:has(.screenPicker) .logo { min-width:40px; min-height:44px; }
+  .atelier .bar:has(.screenPicker) .logo span { display:none; }
+  .atelier .bar .screenPicker {
+    flex:1; min-width:0; margin:0; display:grid; grid-template-columns:minmax(0,1fr);
+    color:white; position:relative; font-size:.94rem;
+  }
+  .atelier .screenPicker span {
+    position:absolute; color:#bde6ee; pointer-events:none; top:0; left:4px;
+    font-size:.7rem; font-variant-numeric:tabular-nums; letter-spacing:.08em;
+  }
+  .atelier .screenPicker select {
+    height:44px; width:100%; text-overflow:ellipsis; background:transparent;
+    border:none; padding:13px 15px 0 4px; appearance:none; color:inherit;
+    font-size:inherit; font-weight:650; cursor:pointer;
+  }
+  .atelier .screenPicker option { background:#102639; color:white; }
+  .atelier .screenPicker::after {
+    content:""; position:absolute; right:6px; top:22px; pointer-events:none;
+    width:6px; height:6px; border:solid #bde6ee; border-width:0 2px 2px 0;
+    transform:rotate(45deg);
+  }
+  .atelier .screenPicker select:focus-visible { outline:2px solid #ffbd89; }
+  .atelier .bar .actions { flex-shrink:0; }
+  .atelier .bar .actions button { min-height:44px; }
+  .atelier .storageNotice { font-size:.8rem; padding-inline:8px; }
+  .atelier .storageNotice button { flex-shrink:0; max-width:9em; font-size:.8rem; }
+  .atelier dialog:has(.modelFrame) { max-height:96dvh; }
+  .atelier .modelActions {
+    position:sticky; bottom:0; background:white; padding:10px 0;
+    margin-top:0; gap:6px; justify-content:center;
+  }
+  .atelier .modelActions small { width:100%; text-align:center; }
+  .atelier .modelActions button { min-height:44px; }
+  .atelier .dialogbody:has(.modelFrame) { padding:0 8px; }
+  .atelier .modelFrame { padding:0; }
+}
+@media (max-width:360px) {
+  .atelier .bar .screenPicker { font-size:.84rem; }
+  .atelier .modelActions button { padding-inline:8px; }
+}

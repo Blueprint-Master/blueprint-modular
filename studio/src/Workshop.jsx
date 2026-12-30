@@ -1,3 +1,6 @@
+import { configureSample } from "./scenes.js";
+import { resumePage } from "./continuity.js";
+import { useContinuity, ScreenPicker, StorageNotice } from "./Continuity.jsx";
 import { isPalette } from "./palettes.js";
 import { trial } from "./trial.js";
 import { Gallery, specimen } from "./Gallery.jsx";
@@ -481,35 +484,43 @@ const forms = {
   metric: metricHint,
   dial: "Fuseau IANA, par exemple Europe/Paris.",
 };
-function modelFrom(name, en, finish) {
+function modelFrom(name, en, finish, variant) {
   if (name?.startsWith("trial:")) return trial(name, en);
   const p = specimen(name, en);
-  return p && Object.hasOwn(targets, name) && isPalette(finish)
-    ? { ...p, ...preset(p, palettes[finish]) }
-    : p;
+  if (!p || !Object.hasOwn(targets, name)) return p;
+  const sample = configureSample(p, variant);
+  return isPalette(finish) ? { ...sample, ...preset(sample, palettes[finish]) } : sample;
 }
 export function Showcase({ name, en }) {
   const [project] = useState(() => modelFrom(name, en));
   const [finish, paint] = useState(null);
+  const [variant, setVariant] = useState(null);
+  const [screen, navigate] = useState(null);
   const sampleModel = Object.hasOwn(targets, name);
   useEffect(() => {
     if (!sampleModel || window === window.parent) return;
     function receive(event) {
       if (event.origin !== location.origin || event.source !== window.parent) return;
       const data = event.data;
-      if (data?.type === "modular:palette" && isPalette(data.name)) paint(data.name);
+      if (data?.type !== "modular:palette" || !isPalette(data.name)) return;
+      paint(data.name);
+      if (typeof data.variant === "string" && data.variant !== variant) {
+        setVariant(data.variant);
+        if (name === "extension") navigate(null);
+      }
     }
     window.addEventListener("message", receive);
     return () => window.removeEventListener("message", receive);
-  }, [sampleModel]);
+  }, [sampleModel, variant, name]);
   // Derive both initial and alternate colours from the same pristine model.
   // Never remount the product while a visitor is using its controls.
-  const rendered = React.useMemo(() => finish
-    ? { ...project, ...preset(project, palettes[finish]) }
-    : project, [finish, project]);
+  const rendered = React.useMemo(() => {
+    const base = project && sampleModel ? configureSample(project, variant) : project;
+    return base && finish ? { ...base, ...preset(base, palettes[finish]) } : base;
+  }, [finish, project, sampleModel, variant]);
   return project ? (
     <div className="atelier showcase">
-      <Frame p={rendered} mode="auto" full trialPreview={sampleModel || name?.startsWith("trial:")} />
+      <Frame p={rendered} go={navigate} pageId={screen || rendered.pages[0].id} mode="auto" full trialPreview={sampleModel || name?.startsWith("trial:")} />
     </div>
   ) : (
     <p role="status">{en ? "Unknown example" : "Modèle inconnu"}</p>
@@ -519,13 +530,14 @@ export default function Workshop() {
   const [model] = useState(() => {
     const params = new URLSearchParams(location.search);
     const name = params.get("model");
-    return modelFrom(name, params.get("lang") === "en", params.get("palette"));
+    return modelFrom(name, params.get("lang") === "en", params.get("palette"), params.get("variant"));
   });
   const [restored] = useState(restore);
   const [all, setAll] = useState(restored.projects),
     p = all[0];
   const snapshot = useRef(restored.snapshot);
-  const [pageId, to] = useState(p.pages[0].id),
+  const persisted = useRef(restored.projects);
+  const [pageId, to] = useState(() => resumePage(p)),
     [selected, pick] = useState(""),
     [tab, show] = useState("Style"),
     [modal, open] = useState(() =>
@@ -730,8 +742,14 @@ export default function Workshop() {
       blocked,
     );
     snapshot.current = result.snapshot;
+    if (result.status === "saved") persisted.current = all;
     save(result.status);
   }, [all, blocked]);
+  useContinuity({
+    project: p.id, page: page.id, panel, full, storageKey: key, snapshot, saved, save, blocked,
+    grid: !!grid, canRemember: () => persisted.current === all,
+    dismiss: () => grid ? leave() : full ? closePreview() : drawer(""),
+  });
   useEffect(() => {
     const o = new ResizeObserver(([entry]) =>
       measure(Math.round(entry.contentRect.width)),
@@ -742,8 +760,10 @@ export default function Workshop() {
   useEffect(() => {
     const fn = (e) => {
       if (grid) {
-        if (e.key === "Escape" && !e.target.matches("input,textarea,select"))
-          leave();
+        if (e.key === "Escape") {
+          e.preventDefault();
+          if (!e.target.matches("input,textarea,select")) leave();
+        }
         return;
       }
       if (e.key === "Escape" && !modal) {
@@ -778,6 +798,7 @@ export default function Workshop() {
       if (url.searchParams.has("model") || url.searchParams.has("assistant")) {
         url.searchParams.delete("model");
         url.searchParams.delete("palette");
+        url.searchParams.delete("variant");
         url.searchParams.delete("assistant");
         if (location.protocol !== "file:")
           window.history.replaceState(null, "", url);
@@ -1412,10 +1433,11 @@ export default function Workshop() {
   return (
     <div className={"atelier " + (full ? "playing" : "")}>
       <header className="bar" inert={panel ? "" : undefined}>
-        <button className="logo" onClick={() => leave(() => open("projects"))}>
+        <button className="logo" aria-label=".modular · Projets" onClick={() => leave(() => open("projects"))}>
           <img src={logo} alt="" />
-          .modular
+          <span>.modular</span>
         </button>
+        {!grid && <ScreenPicker pages={p.pages} page={page} go={go} />}
         <nav>
           <button
             className={grid ? "" : "current"}
@@ -1473,6 +1495,7 @@ export default function Workshop() {
           </div>
         )}
       </header>
+      {!full && !grid && <StorageNotice status={saveStatus} backup={exportSession} panel={panel} />}
       {grid && (
         <DataView
           p={p}

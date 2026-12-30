@@ -526,7 +526,7 @@ hr {
   }
   section.hero > div {
     /* Reserve the masthead and the time caption in short, narrow views. */
-    --dial-size: clamp(160px, min(68vw, 100vh - 116px), 330px);
+    --dial-size: clamp(146px, min(64vw, 100vh - 122px), 330px);
     flex-direction: column;
     text-align: center;
     padding: 0;
@@ -534,7 +534,7 @@ hr {
   }
   .intro,
   .intro p { width: 100%; margin-inline: auto; }
-  section.hero .intro { padding: 1.45em var(--pad) 1.65em; }
+  section.hero .intro { padding: 1.05em var(--pad) 1.25em; }
   .hero .chronometer {
     order: -1;
     width: 100%;
@@ -1641,4 +1641,43 @@ fieldset button {
   display: block;
   font-size: 1.36em;
   font-variant-numeric: tabular-nums;
+}
+
+/* Decorative light follows the clock's local hour, not a solar ephemeris. */
+.hero .moon, .hero .stars, .hero[data-light=night] .sun { display:none; }
+.hero[data-light=night] :is(.stars,.moon) { display:block; }
+.hero[data-light=night] .hills {
+  --mountain:#1d4666; --shore:#081c33; --gold:#a6d9fd;
+  background:radial-gradient(ellipse at 53% 37%,#53789e,transparent 36%),
+    linear-gradient(#071932,#284970 48%,#ac9c98 82%,#1a3856);
+}
+.hero[data-light=amber] .hills {
+  background:radial-gradient(ellipse at 52% 46%,#ffdfa1 0%,transparent 42%),
+    linear-gradient(#627998,#efac83 65%,#8d746b);
+}
+.dialCaption time,.dial .focus time { font-variant-numeric:tabular-nums; }
+@media (min-width:601px) {
+  .hero:is([data-light=amber],[data-light=night]) .hills {
+    mask-image:linear-gradient(to right,transparent 20%,#000 55%),
+      linear-gradient(transparent,#000 24%);
+    mask-composite:intersect;
+  }
+}
+@media (max-width:600px) {
+  .hero[data-light] .chronometer { background:none; }
+  .hero .hills :is(.sun,.moon) { display:none; }
+  .hero[data-light=night] .moon { display:none; }
+  .hero .intro p { margin-block:.8em 1em; }
+}
+
+/* A narrow dashboard reads as a single aligned list of measures. */
+@media (max-width:520px) {
+  .metrics .bpm-metric-row { grid-template-columns:minmax(0,1fr) !important; gap:6px !important; }
+  .metrics .bpm-metric {
+    display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between;
+    width:100%; min-width:0; gap:4px 12px; padding:9px 12px;
+  }
+  .metrics .bpm-metric > div:first-child { flex:1 1 8em; margin:0; min-width:0; }
+  .metrics .bpm-metric .truncate { white-space:normal; overflow-wrap:anywhere; }
+  .metrics .bpm-metric .font-bold { font-size:1.2em !important; font-variant-numeric:tabular-nums; overflow-wrap:anywhere; }
 }
