@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { CommandPalette, CodeBlock } from "@/components/bpm";
 import type { Command } from "@/components/bpm";
 import { getPrevNext } from "@/lib/docPages";

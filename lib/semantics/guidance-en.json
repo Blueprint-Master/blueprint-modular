@@ -1,0 +1,754 @@
+{
+ "accordion": {
+  "use": "A series of similar collapsible sections, such as an FAQ or groups of settings, where one matters at a time.",
+  "avoid": "Alternative views of equal rank (bpm.tabs) or a single collapsible block (bpm.expander)."
+ },
+ "activityfeed": {
+  "use": "A recent activity stream with actors and relative dates: who did what, and when.",
+  "avoid": "The audit history of one record (bpm.timeline) or notifications to act on (bpm.notificationCenter)."
+ },
+ "addressinput": {
+  "use": "Enter a postal address as free text or as separate lines, postcode and city.",
+  "avoid": "A geographic point or land outline needs bpm.locationField."
+ },
+ "aiquerybar": {
+  "use": "Collect a natural-language question about the data, with starter suggestions.",
+  "avoid": "For a conversation over several turns, use bpm.chatInterface."
+ },
+ "aircraftmarker": {
+  "use": "Show and orient a jet, propeller plane, helicopter or drone on a map or radar.",
+  "avoid": "This symbol provides neither position nor telemetry."
+ },
+ "airportboard": {
+  "use": "Browse and filter an airport's departures and arrivals: times, destinations, airlines, gates and statuses.",
+  "avoid": "The application supplies the times and their time zone. There is no implicit live data."
+ },
+ "alarmpanel": {
+  "use": "Sort alarms by severity and tell acknowledgement apart from removal.",
+  "avoid": "Ordinary notifications belong in bpm.notificationCenter. Removing an alarm does not prove it is resolved."
+ },
+ "altairchart": {
+  "use": "Declarative Vega-Lite visualization for complex specifications such as facets and multiple encodings.",
+  "avoid": "Standard charts in generated apps (bpm.plotlyChart)."
+ },
+ "anomalyalert": {
+  "use": "Flag a gap between an expected and an observed measure, with a given or computed severity.",
+  "avoid": "Plain information with no reference value belongs in bpm.message."
+ },
+ "approvalflow": {
+  "use": "Show successive approvers and record each decision with an optional comment.",
+  "avoid": "A data entry journey belongs in bpm.wizardForm. A visual approval grants no permission."
+ },
+ "areachart": {
+  "use": "A trend where the volume under the curve matters: cumulative totals or stacked contributions.",
+  "avoid": "Comparing levels closely between series (bpm.lineChart), since areas hide one another. Generated apps use bpm.plotlyChart."
+ },
+ "assistantpanel": {
+  "use": "Open a contextual side assistant with preset questions and progressive answers.",
+  "avoid": "When the application drives every exchange, prefer bpm.chatInterface."
+ },
+ "audio": {
+  "use": "Play audio attached to a record, such as a recording or voice message.",
+  "avoid": "Other files (bpm.filePreview) or video (bpm.video)."
+ },
+ "autocomplete": {
+  "use": "Find a value by typing in a large reference list: a relation field or a long enumeration.",
+  "avoid": "Short closed lists (bpm.selectbox, bpm.radioGroup) or free text (bpm.input)."
+ },
+ "avatar": {
+  "use": "Represent a user or contact compactly with initials or a photo.",
+  "avoid": "A generic picture (bpm.image) or a person's status (bpm.badge)."
+ },
+ "badge": {
+  "use": "The current status of one record: an enumeration value whose color carries the meaning.",
+  "avoid": "Clickable items or filters (bpm.chip), system messages (bpm.message) or a detailed status block (bpm.statusBox)."
+ },
+ "barchart": {
+  "use": "Compare a measure across discrete categories: breakdown, ranking, volume by segment.",
+  "avoid": "Continuous change over time (bpm.lineChart). Generated apps use bpm.plotlyChart."
+ },
+ "barcode": {
+  "use": "Encode a logistics identifier locally as EAN-13 or Code 128 B for a scannable label.",
+  "avoid": "A link or rich content (bpm.qrCode) or an identifier read by a person (bpm.labelValue)."
+ },
+ "breadcrumb": {
+  "use": "Locate the screen in a hierarchy (list, detail, sub-detail) and go back up.",
+  "avoid": "Navigation between sections of equal rank (bpm.topNav, bpm.tabs)."
+ },
+ "breadcrumbs": {
+  "use": "Show the path to the current view and collapse middle levels when space is short.",
+  "avoid": "To move between views of equal rank, use bpm.tabs."
+ },
+ "button": {
+  "use": "Trigger an event or transition: create, approve, start. The variant reflects the priority of the action.",
+  "avoid": "Navigation between pages (a link or bpm.topNav) or a persistent state (bpm.checkbox, bpm.toggle)."
+ },
+ "caption": {
+  "use": "Secondary text: a note under an indicator, media or field, giving a source or unit.",
+  "avoid": "Main content (bpm.text) or critical information that must stay readable."
+ },
+ "card": {
+  "use": "A self-contained unit: group what is read together, such as an indicator and its note, or a record and its actions.",
+  "avoid": "Simple spacing (bpm.container) or structured editorial emphasis (bpm.highlightBox)."
+ },
+ "cartographicmap": {
+  "use": "Build an atlas from layers: land parcels, farming, terrain, bathymetry, rivers, cities, nautical, aeronautical or historical maps. Choose the data, layer order, groups, rules and adapters instead of one component per domain.",
+  "avoid": "Never invent real data, attribution, licence or precision. Themes only change the look. 3D and vector tiles need an adapter. For the equatorial sky, use bpm.skyMap."
+ },
+ "celestialbody": {
+  "use": "Draw a single star, planet, moon or black hole with its own appearance.",
+  "avoid": "For positions and paths of several objects, use bpm.celestialScene or bpm.orbitalSystem."
+ },
+ "celestialscene": {
+  "use": "Compose a free celestial scene: cluster, nebula, constellation, binary system or fictional universe, with objects and custom SVG layers.",
+  "avoid": "For a catalogue in right ascension and declination, use bpm.skyMap."
+ },
+ "changelog": {
+  "use": "Trace the changes to a record: old value, new value, author and date.",
+  "avoid": "To compare two texts line by line, use bpm.diffViewer."
+ },
+ "chat": {
+  "use": "Try a conversation with an Ollama model installed on the machine running the browser.",
+  "avoid": "For a deployed chat or a remote service, use bpm.chatInterface."
+ },
+ "chatinterface": {
+  "use": "A dialogue with an AI assistant: messages, input and streaming.",
+  "avoid": "A single question without a conversation (bpm.promptInput and bpm.streamingText) or comments between people."
+ },
+ "checkbox": {
+  "use": "Enter a boolean: consent, an option, or inclusion in a multiple selection.",
+  "avoid": "An exclusive choice between values (bpm.radioGroup) or an immediate action (bpm.button)."
+ },
+ "checklist": {
+  "use": "Tick several independent tasks and follow how many are done.",
+  "avoid": "For a single choice, use bpm.radioGroup."
+ },
+ "chip": {
+  "use": "An interactive pill: a tag, a removable active filter, or a visible multiple selection.",
+  "avoid": "A non-interactive workflow status (bpm.badge)."
+ },
+ "codeblock": {
+  "use": "Show code or a command to copy: a fixed snippet or integration example.",
+  "avoid": "Code to edit (bpm.codeEditor) or JSON data to inspect (bpm.jsonViewer)."
+ },
+ "codeeditor": {
+  "use": "Enter or edit code or technical text: script, template, expression.",
+  "avoid": "Read-only code (bpm.codeBlock), validated JSON (bpm.jsonEditor) or prose (bpm.textarea)."
+ },
+ "colorpicker": {
+  "use": "Choose a color for branding, or to categorize a record such as a label or calendar.",
+  "avoid": "A choice from an imposed closed palette (bpm.selectbox)."
+ },
+ "column": {
+  "use": "Split the screen into columns of different content, such as a form and its help.",
+  "avoid": "A grid of similar items (bpm.grid) or a linked list and detail (bpm.masterDetail)."
+ },
+ "commandpalette": {
+  "use": "Universal keyboard access (Cmd+K) to commands and destinations, with fuzzy search over all the app can do.",
+  "avoid": "Visible primary navigation (bpm.topNav). The palette complements it and does not replace it."
+ },
+ "commentthread": {
+  "use": "Organize the comments and replies attached to one record or decision.",
+  "avoid": "A read-only sequence of events belongs in bpm.timeline."
+ },
+ "comparison": {
+  "use": "Compare several options on the same numeric criteria, with a reference for each criterion.",
+  "avoid": "A list of facts without ranking belongs in bpm.table. Leave highlighting out when no preference order is defined."
+ },
+ "confirmmodal": {
+  "use": "A guard before an irreversible or costly action: require explicit confirmation.",
+  "avoid": "Ordinary reversible actions, where it only adds friction, or extra data entry (bpm.modal)."
+ },
+ "conflictresolver": {
+  "use": "Show two competing versions and confirm an explicit choice, with nothing preselected.",
+  "avoid": "For a simple read-only comparison, use bpm.diffViewer."
+ },
+ "container": {
+  "use": "Group a block of content, with an optional title, without the visual weight of a card.",
+  "avoid": "A self-contained unit set apart from the background (bpm.card) or a scrolling area (bpm.scrollContainer)."
+ },
+ "contextmenu": {
+  "use": "Offer secondary actions related to the targeted row or object.",
+  "avoid": "An essential action needs a visible control, for example bpm.button."
+ },
+ "copyfield": {
+  "use": "Copy a value and confirm only once the clipboard adapter has succeeded.",
+  "avoid": "To share a document, choose bpm.exportButton."
+ },
+ "creationmenu": {
+  "use": "Open a choice of things to create from a plus button, and return focus on closing.",
+  "avoid": "For one direct action, use bpm.fab."
+ },
+ "crud": {
+  "use": "Manage a whole entity in one component: list, form, columns, fields and endpoint.",
+  "avoid": "Custom screens that need fine composition (bpm.table, bpm.modal and fields) or analytical exploration (bpm.dataExplorer)."
+ },
+ "dataexplorer": {
+  "use": "Self-service exploration of a collection: table, search, sorting, pagination and CSV export in one component.",
+  "avoid": "A plain display (bpm.table) or management with writes (bpm.crud)."
+ },
+ "dateinput": {
+  "use": "Enter one date: a due date or event date.",
+  "avoid": "A period (bpm.dateRangePicker) or a time alone (bpm.timeInput)."
+ },
+ "daterangepicker": {
+  "use": "Enter a period with a start and end: a time filter or validity range.",
+  "avoid": "A single date (bpm.dateInput)."
+ },
+ "decisiontree": {
+  "use": "Walk through conditional questions to an action or conclusion.",
+  "avoid": "Persistent states and allowed transitions belong in bpm.stateMachine."
+ },
+ "diffviewer": {
+  "use": "Compare two versions of a text or code, split or unified: review an AI proposal or audit a change.",
+  "avoid": "Showing one version (bpm.codeBlock) or comparing tabular data (bpm.table)."
+ },
+ "divider": {
+  "use": "Mark a change of subject between two blocks of equal rank.",
+  "avoid": "Making up for a missing hierarchy (prefer bpm.title2 or bpm.title3) or adding space."
+ },
+ "drawer": {
+  "use": "A side work panel: detail, form or filters used alongside the main content.",
+  "avoid": "A blocking decision (bpm.modal, bpm.confirmModal) or brief anchored content (bpm.popover)."
+ },
+ "drilldown": {
+  "use": "Go from summary to detail through successive levels, and back to the parent level.",
+  "avoid": "To open a record while keeping the list visible, use bpm.masterDetail."
+ },
+ "emailcomposer": {
+  "use": "Prepare an email with recipient, subject, body and optional template, then hand the draft to the sending service.",
+  "avoid": "To store text only, use bpm.textarea. Opening the form sends nothing."
+ },
+ "empty": {
+  "use": "A minimal no-data state (icon and message) in a small space: cell, panel, widget.",
+  "avoid": "A full-page empty state with a create action (bpm.emptyState)."
+ },
+ "emptystate": {
+  "use": "An empty collection: explain why there is no data and offer the action that fills it.",
+  "avoid": "Content being loaded (bpm.skeleton) or a small local absence (bpm.empty)."
+ },
+ "errorsummary": {
+  "use": "Group input errors and jump to the field to correct.",
+  "avoid": "For a network failure, prefer bpm.message."
+ },
+ "expander": {
+  "use": "Secondary detail that can be hidden: the user chooses to go deeper.",
+  "avoid": "Content essential to a decision, which should stay visible, or a series of sections (bpm.accordion)."
+ },
+ "exportbutton": {
+  "use": "Download a bounded data set as CSV or JSON.",
+  "avoid": "For paginated output meant for printing, prefer bpm.reportPage."
+ },
+ "fab": {
+  "use": "The single recurring primary action of a screen, always within reach.",
+  "avoid": "Secondary or multiple actions (bpm.button), or screens without a dominant action."
+ },
+ "filepreview": {
+  "use": "Preview a file according to its type (image, PDF, text or code), before or after upload.",
+  "avoid": "A single known type (bpm.image, bpm.pdfViewer or bpm.codeBlock directly)."
+ },
+ "fileuploader": {
+  "use": "Attach one or more files to a record: attachment, supporting document, import.",
+  "avoid": "Structured text entry (bpm.jsonEditor) or previewing (bpm.filePreview)."
+ },
+ "filterpanel": {
+  "use": "Narrow a collection with several typed criteria (select, multiselect, date range, text, toggle).",
+  "avoid": "One criterion (a bpm.selectbox is enough) or full-text search alone (bpm.input)."
+ },
+ "flightinstruments": {
+  "use": "Show pitch, roll and heading with altitude, airspeed and vertical speed from flight telemetry.",
+  "avoid": "It displays the values and units provided. It offers no telemetry acquisition or avionics certification."
+ },
+ "flightmap": {
+  "use": "Explore supplied aircraft, airports, routes and tracks, with selection and custom layers.",
+  "avoid": "Computed routes are indicative. Real tracks and positions must come from supplied data."
+ },
+ "flightprofile": {
+  "use": "Explore an aircraft's altitude over time or distance, with an optional reference.",
+  "avoid": "Samples must be ordered along x. Gaps are not interpolated."
+ },
+ "flowdiagram": {
+  "use": "Visualize a process: states and transitions, with an optional current state.",
+  "avoid": "Personal progress through a journey (bpm.stepper) or a hierarchy (bpm.orgChart, bpm.treeview)."
+ },
+ "fontspecimen": {
+  "use": "Compare one sentence in the title, text and figure roles of the active theme.",
+  "avoid": "To edit a font, use a dedicated editor. For a title alone, use bpm.title."
+ },
+ "free": {
+  "use": "Isolate a custom React fragment and give it a stable name to diagnose its rendering.",
+  "avoid": "Prefer a catalogue component when its contract fits. Do not use this error boundary to run untrusted content."
+ },
+ "funnelchart": {
+  "use": "Step-by-step conversion through a funnel: remaining volume and pass rate between phases.",
+  "avoid": "Steps without measured loss (bpm.stepper) or a simple category comparison (bpm.barChart)."
+ },
+ "galaxyview": {
+  "use": "Compose a stylized Milky Way or a spiral, barred, elliptical or irregular galaxy from a reproducible seed.",
+  "avoid": "The particles are illustrative. For measured stars, supply a catalogue to bpm.skyMap or bpm.celestialScene."
+ },
+ "gantt": {
+  "use": "Plan and follow dated tasks with dependencies and milestones on a time axis: who does what, when and in what order.",
+  "avoid": "A read-only history of past events (bpm.timeline) or a calendar of single events (bpm.scheduler)."
+ },
+ "geofence": {
+  "use": "Draw and edit polygon perimeters on a map.",
+  "avoid": "To show a position without editing, use bpm.mapView. The drawing alone does not detect zone entries."
+ },
+ "gps": {
+  "use": "Enter or show a GPS position with a map and picker: locate a record or a field check-in.",
+  "avoid": "Viewing several points on a map (bpm.map)."
+ },
+ "grid": {
+  "use": "Arrange similar items in a responsive grid: cards, metrics, thumbnails.",
+  "avoid": "Columns of different content (bpm.column) or tabular data (bpm.table)."
+ },
+ "groupedlist": {
+  "use": "Sort items under group headers, with collapsible sections if needed.",
+  "avoid": "To aggregate values along two dimensions, use bpm.pivotTable."
+ },
+ "heatmap": {
+  "use": "The intensity of a measure across two categorical dimensions: spot concentrations, gaps and hot spots.",
+  "avoid": "Comparison on one dimension (bpm.barChart) or continuous change over time (bpm.lineChart)."
+ },
+ "highlightbox": {
+  "use": "Structured, numbered editorial emphasis for an argument or a story.",
+  "avoid": "Ordinary application content (bpm.card) or an alert (bpm.panel)."
+ },
+ "html": {
+  "use": "Embed isolated external HTML in an iframe: a third-party widget or embedded page.",
+  "avoid": "Written content (bpm.markdown) or code to show (bpm.codeBlock). Never use untrusted HTML without a sandbox."
+ },
+ "image": {
+  "use": "Show an image with alt text and controlled framing: a record photo or illustration.",
+  "avoid": "A person's identity (bpm.avatar) or a preview of any file (bpm.filePreview)."
+ },
+ "inlineedit": {
+  "use": "Correct a text, number or list value directly where it is read.",
+  "avoid": "For interdependent fields, prefer a form with overall validation."
+ },
+ "input": {
+  "use": "Enter a short text field: name, reference, email.",
+  "avoid": "Long multi-line text (bpm.textarea), numbers (bpm.numberInput) or finding a linked record (bpm.autocomplete)."
+ },
+ "invoicetemplate": {
+  "use": "Compose an invoice with issuer, recipient, quantities, unit prices and a single tax rate.",
+  "avoid": "For several rates or complex legal calculations, compute upstream and use a dedicated layout."
+ },
+ "jsoneditor": {
+  "use": "Edit a JSON structure with validation and formatting: configuration, payload, JSON field.",
+  "avoid": "Reading only (bpm.jsonViewer) or non-JSON code (bpm.codeEditor)."
+ },
+ "jsonviewer": {
+  "use": "Read a raw data structure: payload, configuration or API response.",
+  "avoid": "Editing JSON (bpm.jsonEditor) or a formatted business view (bpm.table, bpm.labelValue)."
+ },
+ "labelvalue": {
+  "use": "State a fact: a record's field and its value, such as a reference, date or amount, without judgement.",
+  "avoid": "A measure that calls for judgement, with a delta, target or trend (bpm.metric)."
+ },
+ "linechart": {
+  "use": "Continuous change of a measure over time: trend, seasonality, break.",
+  "avoid": "Comparing unordered categories (bpm.barChart) or correlating two measures (bpm.scatterChart). Generated apps use bpm.plotlyChart."
+ },
+ "livechart": {
+  "use": "Follow a timestamped measure in a sliding window and spot threshold crossings.",
+  "avoid": "For a fixed historical series, prefer bpm.lineChart."
+ },
+ "livegauge": {
+  "use": "Place the latest measure on a dial with upper thresholds.",
+  "avoid": "A trend needs bpm.liveChart. Do not present a critical low threshold as an upper overrun."
+ },
+ "loadingbar": {
+  "use": "Loading of a whole page or area, with visual variants.",
+  "avoid": "Measurable progress towards a limit (bpm.progress) or a local wait (bpm.spinner)."
+ },
+ "locationfield": {
+  "use": "Search for a place by address, refine its outline and read the computed area in hectares.",
+  "avoid": "For a postal address without geocoding, use bpm.addressInput."
+ },
+ "machinestatus": {
+  "use": "Read the current state of a piece of equipment and one operating detail.",
+  "avoid": "For a number without a machine state, prefer bpm.metric."
+ },
+ "map": {
+  "use": "Place records geographically (addresses, positions) on a base map.",
+  "avoid": "Picking a position (bpm.gps) or data that is not geographic."
+ },
+ "maplayercontrol": {
+  "use": "Control a stack of layers: parcels, buildings, networks, zones, imagery, terrain, annotations. Share one MapLayerState between maps.",
+  "avoid": "This control supplies neither data nor a map engine. Groups control visibility. The overall order controls stacking."
+ },
+ "maplegend": {
+  "use": "Explain the colors, thresholds, units and classes of the visible layers from the map's own rules. Add free symbols with items.",
+  "avoid": "Do not give meaning or a unit to colors without data. The legend follows time filters, groups and zoom when those values are shared."
+ },
+ "mapview": {
+  "use": "Overlay markers, routes and polygons on a Leaflet base map.",
+  "avoid": "For a map with several controlled layers, prefer bpm.cartographicMap."
+ },
+ "markdown": {
+  "use": "Render rich written content from a trusted source: documentation, notes, formatted AI answers.",
+  "avoid": "Short plain text (bpm.text) or arbitrary HTML (bpm.html)."
+ },
+ "masterdetail": {
+  "use": "Browse a collection and read the selected record without changing page.",
+  "avoid": "Independent columns (bpm.column) or full CRUD management (bpm.crud)."
+ },
+ "message": {
+  "use": "An inline response to an action or state: an info, success, warning or error banner in the page.",
+  "avoid": "A brief notification outside the page flow (bpm.toast) or a lasting note (bpm.panel)."
+ },
+ "metric": {
+  "use": "A single KPI at the top of a dashboard: a value that carries a judgement through a delta, reference or trend.",
+  "avoid": "A descriptive value without judgement (bpm.labelValue) or a list of facts (bpm.table)."
+ },
+ "metricrow": {
+  "use": "Line up several KPIs of equal rank at the top of a dashboard, read together.",
+  "avoid": "A single measure (bpm.metric alone) or items of unequal visual weight (bpm.grid, bpm.column)."
+ },
+ "modal": {
+  "use": "A focused task that interrupts the flow: short creation or editing, or a decision required before going on.",
+  "avoid": "A destructive confirmation (bpm.confirmModal), parallel reading (bpm.drawer) or anchored content (bpm.popover)."
+ },
+ "modelselector": {
+  "use": "Choose the AI model that will run the request, by provider and capability.",
+  "avoid": "Any other business enumeration (bpm.selectbox)."
+ },
+ "moonphase": {
+  "use": "Show a lunar phase given as a fraction of the cycle, with north or south orientation.",
+  "avoid": "It does not compute today's phase. That value comes from the application's astronomical source."
+ },
+ "nfcbadge": {
+  "use": "Show the status reported by an NFC reader during an inventory or check-in.",
+  "avoid": "Visual identification scanned by a camera (bpm.qrCode, bpm.barcode)."
+ },
+ "notificationcenter": {
+  "use": "A persistent notification center: read and unread, marking and removal.",
+  "avoid": "Immediate confirmation of an action (bpm.toast) or a team activity stream (bpm.activityFeed)."
+ },
+ "numberinput": {
+  "use": "Enter a precise number, with min, max and step reflecting the field's constraints.",
+  "avoid": "An approximate value in a bounded range (bpm.slider) or free text (bpm.input)."
+ },
+ "offlineindicator": {
+  "use": "Signal a loss of connection or local operations waiting to sync.",
+  "avoid": "For a server incident while the network is up, use bpm.message. The browser state does not prove the service is available."
+ },
+ "orbitalsystem": {
+  "use": "Show bodies and satellites linked by elliptical orbits and explore how they evolve in model time.",
+  "avoid": "Orbital elements must be supplied. The preset gives no dated position or ephemeris."
+ },
+ "orgchart": {
+  "use": "A collapsible hierarchy of people or units.",
+  "avoid": "A tree of generic data (bpm.treeview) or a process (bpm.flowDiagram)."
+ },
+ "page": {
+  "use": "Center a short reading page in a column of limited width.",
+  "avoid": "For an application with navigation and persistent panels, prefer bpm.pageLayout."
+ },
+ "pagelayout": {
+  "use": "An application screen frame: collapsible navigation sidebar, title and content area.",
+  "avoid": "Pages without side navigation (bpm.topNav alone) or sub-areas (bpm.container)."
+ },
+ "pagination": {
+  "use": "Browse a paginated collection, showing the current page and total volume.",
+  "avoid": "Small collections shown in full or continuous scrolling (bpm.scrollContainer)."
+ },
+ "panel": {
+  "use": "A lasting information box with a severity that qualifies page content.",
+  "avoid": "A brief notification (bpm.toast), a response to an action (bpm.message) or a record's status (bpm.statusBox)."
+ },
+ "passwordfield": {
+  "use": "Enter a password with temporary reveal and masking when leaving the group.",
+  "avoid": "This field does not check credentials. For visible text, use bpm.input."
+ },
+ "pdfviewer": {
+  "use": "Read an attached PDF (contract, invoice, report) without leaving the application.",
+  "avoid": "Previewing several formats (bpm.filePreview) or editable content."
+ },
+ "pivottable": {
+  "use": "Cross an aggregated measure along two dimensions (sum, average or count by row and column) with totals.",
+  "avoid": "A list of non-aggregated records (bpm.table) or free exploration (bpm.dataExplorer)."
+ },
+ "plcconnector": {
+  "use": "Mock up the protocol and endpoint settings of an industrial controller.",
+  "avoid": "Do not read the simulated status as a real network session or as validation of the settings."
+ },
+ "plotlychart": {
+  "use": "Show charts in generated Next.js apps with a Plotly trace suited to the measure, such as a line for a trend or bars for categories.",
+  "avoid": "For a single summary value, use bpm.metric."
+ },
+ "popover": {
+  "use": "Contextual content anchored to a trigger (detail, small form, menu) without leaving the page.",
+  "avoid": "A one-word hint (bpm.tooltip), a blocking task (bpm.modal) or a work panel (bpm.drawer)."
+ },
+ "predictivechart": {
+  "use": "Tell observed history apart from forecasts, with uncertainty bounds when available.",
+  "avoid": "For observations alone, use bpm.lineChart. Do not extend a series without a documented forecast."
+ },
+ "printlayout": {
+  "use": "Lay out a printable A4 document with orientation, margins and headers.",
+  "avoid": "For an interactive navigation view, use bpm.pageLayout."
+ },
+ "progress": {
+  "use": "Progress towards a known limit: completing a task, using a quota, reaching a goal.",
+  "avoid": "A value without a limit or target (bpm.metric) or an indefinite wait (bpm.spinner, bpm.loadingBar)."
+ },
+ "progressring": {
+  "use": "Sum up in a ring the completed share of a bounded goal.",
+  "avoid": "Use bpm.spinner when the remaining effort is unknown."
+ },
+ "promptinput": {
+  "use": "Enter an instruction for an AI, with auto-resize, Cmd+Enter and a token count.",
+  "avoid": "A business form field (bpm.input, bpm.textarea) or a search in a reference list (bpm.autocomplete)."
+ },
+ "qrcode": {
+  "use": "Encode a link or content (URL, vCard, text) for a phone to scan.",
+  "avoid": "A standard logistics identifier (bpm.barcode) or information to read by eye."
+ },
+ "quantitystepper": {
+  "use": "Adjust a bounded whole quantity step by step with two buttons.",
+  "avoid": "For a free decimal amount, use bpm.numberInput."
+ },
+ "radarchart": {
+  "use": "Compare one subject across several normalized axes: strengths and weaknesses at a glance.",
+  "avoid": "Comparison on one axis (bpm.barChart) or change over time (bpm.lineChart)."
+ },
+ "radiogroup": {
+  "use": "An exclusive choice among up to 5 visible options, compared before choosing.",
+  "avoid": "More than 5 options (bpm.selectbox) or multiple choices (bpm.checkbox)."
+ },
+ "rating": {
+  "use": "Enter a bounded rating from 1 to 5 stars: satisfaction or perceived quality.",
+  "avoid": "An objective measure (bpm.numberInput). For reading, the average becomes an indicator (bpm.metric)."
+ },
+ "relationgraph": {
+  "use": "Explore links between entities in a network where several paths are possible.",
+  "avoid": "A hierarchy with a single parent is browsed with bpm.treeview."
+ },
+ "reportpage": {
+  "use": "Assemble a dated, printable report from text, tables, indicators and charts.",
+  "avoid": "For interactive analysis of raw rows, prefer bpm.dataExplorer."
+ },
+ "reviewcard": {
+  "use": "Show the question before the answer to prompt active recall.",
+  "avoid": "For a list of answers to consult, choose bpm.accordion."
+ },
+ "richtexteditor": {
+  "use": "Edit text with headings, lists and links, and get the result as HTML or Markdown.",
+  "avoid": "For a value without formatting, prefer bpm.textarea."
+ },
+ "routeplanner": {
+  "use": "Reorder located stops and examine the direct distance between successive points.",
+  "avoid": "For driving times or a road route, use an external routing engine."
+ },
+ "scatterchart": {
+  "use": "The relationship between two measures: correlation, spread, outliers.",
+  "avoid": "Change of a single measure (bpm.lineChart). Generated apps use bpm.plotlyChart."
+ },
+ "scheduler": {
+  "use": "A calendar of events by day, week or month: show them, create one by clicking a slot, split by resource.",
+  "avoid": "Planning tasks with dependencies (bpm.gantt) or a read-only chronological history (bpm.timeline)."
+ },
+ "scrollcontainer": {
+  "use": "Keep long content within a bounded height with internal scrolling, such as logs or dense lists.",
+  "avoid": "Paginating a collection (bpm.pagination) or letting the whole page scroll."
+ },
+ "searchfield": {
+  "use": "Filter a list with a clearable query, without losing focus.",
+  "avoid": "To complete a remote entity, use bpm.autocomplete."
+ },
+ "seatmap": {
+  "use": "Select seats in an aircraft cabin with configurable rows, aisles, classes and exits.",
+  "avoid": "A selection expresses an intent. Booking and authoritative availability belong to the application."
+ },
+ "segmentedcontrol": {
+  "use": "Choose one exclusive value among a few visible options.",
+  "avoid": "To switch panels, use bpm.tabs."
+ },
+ "selectbox": {
+  "use": "Choose one value from a closed list of medium size (5 to 15 options).",
+  "avoid": "Up to 5 options visible at once (bpm.radioGroup) or a search in a long list (bpm.autocomplete)."
+ },
+ "sensorgrid": {
+  "use": "Watch the latest values and states of several sensors at once.",
+  "avoid": "To study one sensor over time, use bpm.liveChart."
+ },
+ "signaturepad": {
+  "use": "Collect a handwritten signature and return it as a PNG image.",
+  "avoid": "To prove an identity or a document's integrity, use a suitable signature service."
+ },
+ "skeleton": {
+  "use": "Waiting for content whose shape is known: preview the layout while loading.",
+  "avoid": "A wait without a predictable shape (bpm.spinner) or a real absence of data (bpm.emptyState)."
+ },
+ "skymap": {
+  "use": "Place celestial observations by right ascension and declination on a Hammer projection.",
+  "avoid": "A position on Earth belongs in bpm.mapView. An animated orbital scene belongs in bpm.orbitalSystem."
+ },
+ "slider": {
+  "use": "An approximate value in a bounded range where relative position matters more than the exact figure.",
+  "avoid": "A precise value (bpm.numberInput) or an unbounded range."
+ },
+ "solarsystem": {
+  "use": "Start from the Sun and eight planets for teaching, or replace the preset entirely.",
+  "avoid": "The preset is illustrative. For observed positions, supply suitable astronomical data."
+ },
+ "sparkline": {
+  "use": "Compare the trend of short series across several rows without multiplying axes.",
+  "avoid": "To read a value at a precise date, prefer bpm.lineChart with a table of values."
+ },
+ "spinner": {
+  "use": "A short, indefinite wait for a local operation.",
+  "avoid": "Content with a predictable shape (bpm.skeleton) or measurable progress (bpm.progress)."
+ },
+ "spinnerdot": {
+  "use": "A discreet dotted wait, inline in a button, cell or AI reply.",
+  "avoid": "Waiting for a whole area (bpm.spinner, bpm.skeleton)."
+ },
+ "splitview": {
+  "use": "Compare two resizable views, or keep an editor and its result side by side.",
+  "avoid": "To alternate views on a narrow screen, use bpm.tabs."
+ },
+ "statemachine": {
+  "use": "Visualize the current state, possible transitions and history of a process.",
+  "avoid": "For a questionnaire where each answer opens a branch, prefer bpm.decisionTree."
+ },
+ "statusbox": {
+  "use": "The detailed status of an object or system, with its explanation.",
+  "avoid": "A compact status in a list (bpm.badge) or a response to an action (bpm.message)."
+ },
+ "statustracker": {
+  "use": "Where a record really stands in a process with standard steps, such as an order or a case.",
+  "avoid": "A data entry journey driven by the user (bpm.stepper) or a continuous percentage (bpm.progress)."
+ },
+ "stepper": {
+  "use": "Place the user in a linear journey of steps, such as a wizard or onboarding.",
+  "avoid": "Following a record's real business status (bpm.statusTracker) or unordered views (bpm.tabs)."
+ },
+ "streamingtext": {
+  "use": "Show AI output as it is generated, with a cursor and optional Markdown.",
+  "avoid": "Static content known in advance (bpm.text, bpm.markdown)."
+ },
+ "suggestioncard": {
+  "use": "Present a proposal with its reasons and let the user act on it or reject it.",
+  "avoid": "For an established fact with no decision to take, use bpm.message."
+ },
+ "swatchpicker": {
+  "use": "Pick a named shade from a closed palette, by keyboard or touch.",
+  "avoid": "To create any color, choose bpm.colorPicker."
+ },
+ "syncstatus": {
+  "use": "State whether data is local, pending, syncing, synced or in error.",
+  "avoid": "Do not infer success from the connection alone. For the network state, use bpm.offlineIndicator."
+ },
+ "table": {
+  "use": "A uniform collection of records compared row by row: each row is a record, each column a field.",
+  "avoid": "Aggregated measures (bpm.metric) or free exploration with built-in sorting, search and export (bpm.dataExplorer)."
+ },
+ "tabs": {
+  "use": "Alternative views of equal rank on one subject, one visible at a time.",
+  "avoid": "Ordered steps of a process (bpm.stepper, bpm.wizardForm) or sections read in sequence (bpm.accordion)."
+ },
+ "tageditor": {
+  "use": "Add and remove free tags while avoiding duplicates.",
+  "avoid": "For a closed list, use bpm.selectbox."
+ },
+ "text": {
+  "use": "Running text: explanation, description, written content.",
+  "avoid": "Muted secondary text (bpm.caption) or structured rich content (bpm.markdown)."
+ },
+ "textarea": {
+  "use": "Enter long multi-line text: description, comment, note.",
+  "avoid": "A short field (bpm.input), code (bpm.codeEditor) or an AI prompt (bpm.promptInput)."
+ },
+ "theme": {
+  "use": "Switch the application between light and dark display.",
+  "avoid": "Any business setting. This switch only affects presentation."
+ },
+ "timeinput": {
+  "use": "Enter a time alone: a slot or recurring hour.",
+  "avoid": "A full date (bpm.dateInput) or a free duration (bpm.numberInput with a unit)."
+ },
+ "timeline": {
+  "use": "An ordered history of dated events: the audit of a record or the milestones of a case.",
+  "avoid": "A social feed with actors (bpm.activityFeed) or tracking of standard steps (bpm.statusTracker)."
+ },
+ "title": {
+  "use": "Announce the main title of the page, with children only.",
+  "avoid": "Highlighting a data value (bpm.metric or bpm.labelValue)."
+ },
+ "title1": {
+  "use": "The page title (level 1): names the screen, once per page.",
+  "avoid": "Subsection titles (bpm.title2, bpm.title3) or data values."
+ },
+ "title2": {
+  "use": "A section title (level 2) under a level 1 title.",
+  "avoid": "A page title (bpm.title1) or emphasis within a paragraph (styled bpm.text)."
+ },
+ "title3": {
+  "use": "A subsection title (level 3) under a level 2 title.",
+  "avoid": "Skipping levels, for example from level 1 to level 3."
+ },
+ "title4": {
+  "use": "Name a fourth-level subsection in a structured report.",
+  "avoid": "For a simple visual label, use bpm.caption. Do not skip a level to make text smaller."
+ },
+ "titlebpm": {
+  "use": "Set a title whose level from 1 to 4 depends on the content structure.",
+  "avoid": "Default use. Prefer bpm.title or bpm.title1 to bpm.title4."
+ },
+ "toast": {
+  "use": "Briefly confirm the outcome of an action without interrupting the flow.",
+  "avoid": "Lasting information (bpm.panel), a blocking error (inline bpm.message) or a feed to consult (bpm.notificationCenter)."
+ },
+ "toggle": {
+  "use": "Switch a binary state immediately, such as a mode or setting, with no confirmation step.",
+  "avoid": "A boolean confirmed in a submitted form (bpm.checkbox) or an exclusive choice between several values (bpm.radioGroup)."
+ },
+ "tooltip": {
+  "use": "Contextual help for a word or icon on hover: definition, unit, shortcut.",
+  "avoid": "Essential content, which should be visible, or rich content (bpm.popover)."
+ },
+ "topnav": {
+  "use": "Main horizontal navigation between the application's top-level sections.",
+  "avoid": "A deep hierarchy (bpm.breadcrumb) or heavy multi-level navigation (the bpm.pageLayout sidebar)."
+ },
+ "tour": {
+  "use": "Guide a first use through steps that point at the controls on screen.",
+  "avoid": "For permanent help on a field, prefer a visible hint next to it."
+ },
+ "transition": {
+  "use": "Animate the change between successive views driven by an active index.",
+  "avoid": "To arrange sections visible at the same time, use bpm.grid."
+ },
+ "treemap": {
+  "use": "Spot the main contributions to a whole through proportional areas.",
+  "avoid": "For negative contributions or reconciling two balances, use bpm.waterfall."
+ },
+ "treeview": {
+  "use": "A hierarchy of nodes to explore: folder tree, taxonomy, parent-child relations.",
+  "avoid": "A hierarchy of people (bpm.orgChart) or a flat list (bpm.table)."
+ },
+ "undonotice": {
+  "use": "Confirm a reversible change and offer to undo it explicitly.",
+  "avoid": "For a permanent deletion, ask for confirmation with bpm.confirmModal."
+ },
+ "video": {
+  "use": "Play video content: a demonstration or footage attached to a record.",
+  "avoid": "A still picture (bpm.image) or audio alone (bpm.audio)."
+ },
+ "waterfall": {
+  "use": "Reconcile two balances through their positive and negative contributions.",
+  "avoid": "For successive levels without explanatory flows, use bpm.lineChart."
+ },
+ "wizardform": {
+  "use": "Guided creation or editing in several validated steps: a long form split into a logical sequence.",
+  "avoid": "A short single form (bpm.modal and fields) or tracking a business process (bpm.statusTracker)."
+ },
+ "worldclock": {
+  "use": "Show one instant in several time zones with the local day.",
+  "avoid": "To choose an appointment time, use bpm.timeInput."
+ }
+}

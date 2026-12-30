@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { OrgChart, CodeBlock } from "@/components/bpm";
 import type { OrgChartNode } from "@/components/bpm";
 import { getPrevNext } from "@/lib/docPages";

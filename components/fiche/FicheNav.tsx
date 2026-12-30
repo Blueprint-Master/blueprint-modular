@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { Button } from "@/components/bpm";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 

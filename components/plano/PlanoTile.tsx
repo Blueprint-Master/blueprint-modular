@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import type { ReactNode } from "react";
 import { PlanBlueprint, seedOf } from "@/components/plano/PlanBlueprint";
 import { callOf, familyOf, humanName } from "@/lib/plano/families";

@@ -1,11 +1,14 @@
 import { ComponentTrial } from "@/components/site/ComponentTrial";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { notFound } from "next/navigation";
+import { categoryLabel } from "@/lib/categories";
+import descriptionsEn from "@/lib/mcp/descriptions-en.json";
+import { guidanceOf, linkComponents } from "@/components/site/ComponentUsage";
 import registry from "@/lib/generated/bpm-components.json";
 import { getPrevNext } from "@/lib/docPages";
 import { getLlmsPropsBlock } from "@/lib/llmsDoc";
 import { getSemantics } from "@/lib/semantics";
-import { getDict } from "@/lib/i18n/server";
+import { getDict, getLocale } from "@/lib/i18n/server";
 import type { Metadata } from "next";
 import { JsonLd } from "@/components/site/JsonLd";
 import { componentJsonLd } from "@/lib/structuredData";
@@ -16,8 +19,13 @@ type Props = { params: Promise<{ slug: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  return ficheMetadata(slug);
+  return ficheMetadata(slug, await getLocale());
 }
+
+const ROLES: Record<string, string> = {
+  saisie: "input", action: "action", feedback: "feedback", composite: "composite",
+  affichage: "display", indicateur: "indicator", conteneur: "container", navigation: "navigation",
+};
 
 /** Ligne label → contenu de la couche sémantique. */
 function SemanticRow({ label, children }: { label: string; children: React.ReactNode }) {
@@ -49,21 +57,23 @@ export default async function DocComponentSlugPage({ params }: Props) {
   const { prev, next } = getPrevNext(slug);
   const propsBlock = getLlmsPropsBlock(entry.name);
   const semantics = getSemantics(slug);
+  const en = locale === "en";
+  const guidance = guidanceOf(slug, locale);
 
   return (
     <div className="doc-page">
-      <JsonLd data={componentJsonLd(slug)!} />
+      <JsonLd data={componentJsonLd(slug, locale)!} />
       <div className="doc-page-header">
         <div className="doc-breadcrumb">
           <Link href="/composants">{dict.catalog.breadcrumb}</Link> → {entry.name}
         </div>
         <h1>{entry.name}</h1>
-        <p className="doc-description">{entry.description}</p>
+        <p className="doc-description">{en ? (descriptionsEn as Record<string, string>)[slug] ?? entry.description : entry.description}</p>
         <div className="doc-meta">
-          <span className="doc-badge doc-badge-category">{entry.category}</span>
+          <span className="doc-badge doc-badge-category">{categoryLabel(entry.category, locale)}</span>
           {semantics && (
             <>
-              <span className="doc-badge doc-badge-category">{semantics.semanticRole}</span>
+              <span className="doc-badge doc-badge-category">{en ? ROLES[semantics.semanticRole] ?? semantics.semanticRole : semantics.semanticRole}</span>
               <span className="doc-badge doc-badge-category">Ω {semantics.frame}</span>
             </>
           )}
@@ -91,10 +101,10 @@ export default async function DocComponentSlugPage({ params }: Props) {
             }}
           >
             <SemanticRow label={dict.componentPage.semanticRole}>
-              {semantics.semanticRole}
+              {en ? ROLES[semantics.semanticRole] ?? semantics.semanticRole : semantics.semanticRole}
             </SemanticRow>
             <SemanticRow label={dict.componentPage.semanticFrame}>{semantics.frame}</SemanticRow>
-            {semantics.indicator && (
+            {!en && semantics.indicator && (
               <>
                 <SemanticRow label={dict.componentPage.semanticIndicatorType}>
                   {semantics.indicator.indicatorType.join(", ")}
@@ -108,7 +118,7 @@ export default async function DocComponentSlugPage({ params }: Props) {
               </>
             )}
             <SemanticRow label={dict.componentPage.semanticGuidanceUse}>
-              {semantics.agentGuidance.use}
+              {linkComponents(guidance?.use ?? "")}
             </SemanticRow>
             {semantics.agentGuidance.pairWith.length > 0 && (
               <SemanticRow label={dict.componentPage.semanticGuidancePair}>
@@ -119,26 +129,19 @@ export default async function DocComponentSlugPage({ params }: Props) {
               </SemanticRow>
             )}
             <SemanticRow label={dict.componentPage.semanticGuidanceAvoid}>
-              {semantics.agentGuidance.avoid}
+              {linkComponents(guidance?.avoid ?? "")}
             </SemanticRow>
-            {semantics.indicatorRelations && semantics.indicatorRelations.length > 0 && (
+            {!en && semantics.indicatorRelations && semantics.indicatorRelations.length > 0 && (
               <SemanticRow label={dict.componentPage.semanticRelations}>
                 {semantics.indicatorRelations
                   .map((r) => `${r.type} → ${r.target}${r.note ? ` (${r.note})` : ""}`)
                   .join(" · ")}
               </SemanticRow>
             )}
-            <SemanticRow label={dict.componentPage.semanticContext}>
+            {/* Written in French only: left out rather than shown in the wrong language. */}
+            {!en && <SemanticRow label={dict.componentPage.semanticContext}>
               {semantics.contextHints.join(" ")}
-            </SemanticRow>
-            <SemanticRow label={dict.componentPage.semanticStatus}>
-              {semantics.status}
-            </SemanticRow>
-            {semantics.curationQuestion && (
-              <SemanticRow label={dict.componentPage.semanticCurationQuestion}>
-                {semantics.curationQuestion}
-              </SemanticRow>
-            )}
+            </SemanticRow>}
           </div>
         </section>
       )}

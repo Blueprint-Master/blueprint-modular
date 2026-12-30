@@ -1,0 +1,322 @@
+{
+ "auth": {
+  "fr": [
+   "Auth",
+   "Authentification Google & e-mail, gestion de sessions et whitelist utilisateurs."
+  ],
+  "en": [
+   "Auth",
+   "Google and email sign-in, session management and a user allowlist."
+  ]
+ },
+ "calendrier": {
+  "fr": [
+   "Calendrier",
+   "Agenda jour / semaine / mois, événements et rappels."
+  ],
+  "en": [
+   "Calendar",
+   "Day, week and month views, events and reminders."
+  ]
+ },
+ "commentaires": {
+  "fr": [
+   "Commentaires",
+   "Commentaires et annotations sur une entité (document, ligne, projet)."
+  ],
+  "en": [
+   "Comments",
+   "Comments and annotations on a record, document, row or project."
+  ]
+ },
+ "skeleton": {
+  "fr": [
+   "Skeleton",
+   "Assemblages de bpm.skeleton pour un chargement de page complet (header, métriques, tableau)."
+  ],
+  "en": [
+   "Skeleton",
+   "Assemblies of bpm.skeleton for loading a full page: header, metrics, table."
+  ]
+ },
+ "tableau-blanc": {
+  "fr": [
+   "Tableau blanc",
+   "Post-it et zones de texte pour rétros ou ateliers."
+  ],
+  "en": [
+   "Whiteboard",
+   "Sticky notes and text areas for retrospectives and workshops."
+  ]
+ },
+ "templates": {
+  "fr": [
+   "Templates",
+   "Bibliothèque de modèles (rapports, fiches, emails) avec champs à remplir."
+  ],
+  "en": [
+   "Templates",
+   "A library of templates (reports, records, emails) with fields to fill in."
+  ]
+ },
+ "newsletter": {
+  "fr": [
+   "Newsletter",
+   "Photo de header, création d'articles et archivage des numéros."
+  ],
+  "en": [
+   "Newsletter",
+   "Header photo, article creation and an archive of past issues."
+  ]
+ },
+ "wiki": {
+  "fr": [
+   "Wiki",
+   "Créez et gérez des articles internes en Markdown avec arborescence et publication."
+  ],
+  "en": [
+   "Wiki",
+   "Create and manage internal Markdown articles with a page tree and publishing."
+  ]
+ },
+ "monitor": {
+  "fr": [
+   "Monitor",
+   "Téléprompte IA pour présentations — import PPTX, suggestions Q&R, traduction et résumé de séance."
+  ],
+  "en": [
+   "Monitor",
+   "An AI teleprompter for presentations: PPTX import, Q&A suggestions, translation and session summary."
+  ]
+ },
+ "keep-screen-on": {
+  "fr": [
+   "Keep screen on",
+   "Gardez l'écran allumé pendant une présentation ou une réunion — durée réglable ou indéfinie."
+  ],
+  "en": [
+   "Keep screen on",
+   "Keep the screen on during a presentation or meeting, for a set time or indefinitely."
+  ]
+ },
+ "asset-manager": {
+  "fr": [
+   "Gestion de parc",
+   "Gestion de parc : actifs, tickets et mise à disposition configurables par domaine (IT, maintenance)."
+  ],
+  "en": [
+   "Asset management",
+   "Assets, tickets and loans, configurable by domain (IT, maintenance)."
+  ]
+ },
+ "contracts": {
+  "fr": [
+   "Base contractuelle",
+   "Centralisez contrats fournisseurs et CGV, analysez-les avec l'IA."
+  ],
+  "en": [
+   "Contract base",
+   "Centralize supplier contracts and terms of sale, and analyze them with AI."
+  ]
+ },
+ "documents": {
+  "fr": [
+   "Analyse de documents",
+   "Uploadez, analysez et interrogez vos documents PDF, Word et plus avec l'IA."
+  ],
+  "en": [
+   "Document analysis",
+   "Upload, analyze and query PDF, Word and other documents with AI."
+  ]
+ },
+ "export-planifie": {
+  "fr": [
+   "Export planifié",
+   "Envoi périodique par email de rapports ou exports (PDF/CSV)."
+  ],
+  "en": [
+   "Scheduled export",
+   "Send reports or exports (PDF, CSV) by email on a schedule."
+  ]
+ },
+ "rapports": {
+  "fr": [
+   "Rapports",
+   "Création de rapports à partir de données (champs, filtres, graphiques prédéfinis)."
+  ],
+  "en": [
+   "Reports",
+   "Build reports from data with fields, filters and predefined charts."
+  ]
+ },
+ "referentiels": {
+  "fr": [
+   "Référentiels",
+   "CRUD simple pour listes métier (devises, pays, types) utilisables dans les formulaires."
+  ],
+  "en": [
+   "Reference data",
+   "Simple CRUD for business lists (currencies, countries, types) used in forms."
+  ]
+ },
+ "tableaux-de-bord": {
+  "fr": [
+   "Tableaux de bord",
+   "Disposition de widgets (métriques, graphiques, tableaux) par l'utilisateur."
+  ],
+  "en": [
+   "Dashboards",
+   "Widgets (metrics, charts, tables) arranged by the user."
+  ]
+ },
+ "veille": {
+  "fr": [
+   "Veille",
+   "Sources (RSS, API, pages, alertes), suivi de collecte et remontée des écarts."
+  ],
+  "en": [
+   "Monitoring watch",
+   "Sources (RSS, API, pages, alerts), collection tracking and reporting of gaps."
+  ]
+ },
+ "audit-log": {
+  "fr": [
+   "Audit / Log",
+   "Consultation des changements sur une entité (qui, quand, quoi)."
+  ],
+  "en": [
+   "Audit log",
+   "See the changes made to a record: who, when and what."
+  ]
+ },
+ "notification": {
+  "fr": [
+   "Notification",
+   "Gérez les alertes applicatives avec 3 niveaux de priorité et un historique complet."
+  ],
+  "en": [
+   "Notification",
+   "Manage application alerts with 3 priority levels and a full history."
+  ]
+ },
+ "notifications-ciblees": {
+  "fr": [
+   "Notifications ciblées",
+   "Règles événement → destinataires et message."
+  ],
+  "en": [
+   "Targeted notifications",
+   "Rules that map an event to recipients and a message."
+  ]
+ },
+ "taches": {
+  "fr": [
+   "Tâches",
+   "Liste de tâches avec assignation, échéance et statut."
+  ],
+  "en": [
+   "Tasks",
+   "A task list with assignee, due date and status."
+  ]
+ },
+ "workflow": {
+  "fr": [
+   "Workflow",
+   "États et transitions (brouillon → validé → archivé) avec historique."
+  ],
+  "en": [
+   "Workflow",
+   "States and transitions (draft, approved, archived) with history."
+  ]
+ },
+ "connecteurs": {
+  "fr": [
+   "Connecteurs",
+   "Configuration de sources (API, SFTP, base) pour alimenter les données."
+  ],
+  "en": [
+   "Connectors",
+   "Configure sources (API, SFTP, database) that feed the data."
+  ]
+ },
+ "ia": {
+  "fr": [
+   "IA",
+   "Assistant conversationnel avec accès à votre Wiki, documents et données métier."
+  ],
+  "en": [
+   "AI",
+   "A conversational assistant with access to your wiki, documents and business data."
+  ]
+ },
+ "multi-langue": {
+  "fr": [
+   "Multi-langue",
+   "Sélection de langue et textes traduisibles pour l'UI et les contenus."
+  ],
+  "en": [
+   "Multi-language",
+   "Language selection and translatable text for the interface and content."
+  ]
+ },
+ "themes": {
+  "fr": [
+   "Thèmes / White-label",
+   "Choix de thème, logo et couleurs par instance ou client."
+  ],
+  "en": [
+   "Themes and white label",
+   "Theme, logo and colors for each instance or client."
+  ]
+ },
+ "webhooks": {
+  "fr": [
+   "Webhooks",
+   "Émission d'événements vers des URLs externes (validation, création, etc.)."
+  ],
+  "en": [
+   "Webhooks",
+   "Send events to external URLs (approval, creation and more)."
+  ]
+ },
+ "catalogue-produits": {
+  "fr": [
+   "Catalogue produits",
+   "Fiche produit, variantes, prix, stock (codes-barres / QR)."
+  ],
+  "en": [
+   "Product catalog",
+   "Product record, variants, prices and stock, with barcodes and QR codes."
+  ]
+ },
+ "devis-facturation": {
+  "fr": [
+   "Devis / Facturation",
+   "Lignes, totaux, PDF, statuts (brouillon, envoyé, payé)."
+  ],
+  "en": [
+   "Quotes and invoices",
+   "Lines, totals, PDF and statuses (draft, sent, paid)."
+  ]
+ },
+ "formulaire-dynamique": {
+  "fr": [
+   "Formulaire dynamique",
+   "Formulaires dont les champs dépendent d'un type ou référentiel."
+  ],
+  "en": [
+   "Dynamic form",
+   "Forms whose fields depend on a type or reference list."
+  ]
+ },
+ "reservation-creneaux": {
+  "fr": [
+   "Réservation / Créneaux",
+   "Choix de créneaux ou de ressources avec disponibilités."
+  ],
+  "en": [
+   "Booking and slots",
+   "Choose slots or resources according to availability."
+  ]
+ }
+}

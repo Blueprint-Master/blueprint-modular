@@ -24,13 +24,14 @@ html:has(.studioSite){scrollbar-gutter:auto;background:#fff}
 .msBar nav,.msBar nav a,.msActions,.msChoices,.msFormats,.msFormats button,.msFoot,.msIndex label{display:flex;align-items:center;gap:8px}
 .studioSite .msBar nav{height:100%;gap:7px}
 .studioSite .msBar nav a{position:relative;height:100%;color:#c5cfdf;padding:0 10px;font-size:.9rem;font-weight:550}
-.studioSite .msBar nav a:hover,.studioSite .msActions button:hover{background:#ffffff14;color:white}
+.studioSite .msBar nav a:hover,.studioSite .msActions button:hover,.studioSite .msActions .msLang:hover{background:#ffffff14;color:white}
 .studioSite .msBar nav a[aria-current]{color:white}
 .msBar nav [aria-current]::after{content:"";position:absolute;bottom:0;inset-inline:8px;height:3px;border-radius:4px;background:var(--orange)}
 .studioSite .msMenu{display:none}
 .studioSite :is(.msNav,.msFormats,.msCases) svg{width:18px;height:18px;flex-shrink:0;stroke-width:1.75}
 .msActions{justify-self:end}
-.studioSite .msActions button,.studioSite .msMenu{min-height:42px;width:42px;color:white;border-radius:8px;font-size:.9rem}
+.studioSite .msActions .msLang{display:grid;place-items:center}
+.studioSite .msActions button,.studioSite .msActions .msLang,.studioSite .msMenu{min-height:42px;width:42px;color:white;border-radius:8px;font-size:.9rem}
 .studioSite a:is(.msAction,.msOutline){display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;background:var(--action);color:var(--actionText);border:1px solid transparent;border-radius:8px;font-weight:680;font-size:.92rem;padding:9px 16px;text-decoration:none}
 .studioSite a.msOutline{border-color:#cdd7e3;background:white;color:var(--ink);font-weight:600}
 .studioSite .msActions a.msAction{min-height:40px;padding-block:6px}

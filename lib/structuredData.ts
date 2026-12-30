@@ -1,5 +1,9 @@
 import en from "@/lib/mcp/descriptions-en.json";
 import registry from "@/lib/generated/bpm-components.json";
+import { categoryLabel } from "@/lib/categories";
+import { componentCanonical } from "@/lib/ficheMetadata";
+import type { Locale } from "@/lib/i18n";
+import { localizedUrl } from "@/lib/i18n/paths";
 import { CORE_VERSION } from "@/lib/version";
 import { NPM_URL, PYPI_URL, REPOSITORY_URL, SITE_ORIGIN } from "@/lib/site";
 
@@ -28,10 +32,11 @@ export function softwareJsonLd() {
 }
 
 /** A component page: what it documents, where it sits, and its text version. */
-export function componentJsonLd(slug: string) {
+export function componentJsonLd(slug: string, locale: Locale = "fr") {
   const entry = registry.components.find((c) => c.slug === slug);
   if (!entry) return null;
-  const url = `${SITE_ORIGIN}/composants/${slug}`;
+  const url = localizedUrl(`/composants/${slug}`, locale);
+  const english = (en as Record<string, string>)[slug];
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -40,18 +45,17 @@ export function componentJsonLd(slug: string) {
         "@id": url,
         url,
         headline: entry.name,
-        description: entry.description,
-        abstract: (en as Record<string, string>)[slug],
-        articleSection: entry.category,
-        inLanguage: "fr",
+        description: locale === "en" ? english : entry.description,
+        articleSection: categoryLabel(entry.category, locale),
+        inLanguage: locale,
         about: { "@id": SOFTWARE_ID },
-        encoding: { "@type": "MediaObject", contentUrl: `${url}.md`, encodingFormat: "text/markdown" },
+        encoding: { "@type": "MediaObject", contentUrl: `${componentCanonical(slug)}.md`, encodingFormat: "text/markdown" },
       },
       {
         "@type": "BreadcrumbList",
         itemListElement: [
-          { "@type": "ListItem", position: 1, name: "Blueprint Modular", item: `${SITE_ORIGIN}/` },
-          { "@type": "ListItem", position: 2, name: "Composants", item: `${SITE_ORIGIN}/composants` },
+          { "@type": "ListItem", position: 1, name: "Blueprint Modular", item: localizedUrl("/", locale) },
+          { "@type": "ListItem", position: 2, name: locale === "en" ? "Components" : "Composants", item: localizedUrl("/composants", locale) },
           { "@type": "ListItem", position: 3, name: entry.name, item: url },
         ],
       },

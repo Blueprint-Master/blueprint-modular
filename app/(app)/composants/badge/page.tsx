@@ -1,19 +1,22 @@
-import type { Metadata } from "next";
+import { ComponentUsage } from "@/components/site/ComponentUsage";
 import { JsonLd } from "@/components/site/JsonLd";
 import { ficheMetadata } from "@/lib/ficheMetadata";
+import { getLocale } from "@/lib/i18n/server";
 import { componentJsonLd } from "@/lib/structuredData";
 import Fiche from "./Fiche";
 
 // Page serveur générée (scripts/generate-fiche-pages.mjs) : porte la métadonnée
 // SEO ; la démo interactive vit dans l'îlot client ./Fiche.tsx.
-export const metadata: Metadata = ficheMetadata("badge");
+export const generateMetadata = async () => ficheMetadata("badge", await getLocale());
 
-export default function BadgeFichePage() {
-  const data = componentJsonLd("badge");
+export default async function BadgeFichePage() {
+  const locale = await getLocale();
+  const data = componentJsonLd("badge", locale);
   return (
     <>
       {data && <JsonLd data={data} />}
       <Fiche />
+      <ComponentUsage slug="badge" locale={locale} />
     </>
   );
 }

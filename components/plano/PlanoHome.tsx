@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import registry from "@/lib/generated/bpm-components.json";
 import { useI18n } from "@/lib/i18n/LocaleProvider";

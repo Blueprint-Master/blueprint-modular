@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizedAlternates, localizedUrl } from "@/lib/i18n/paths";
 import { getDict } from "@/lib/i18n/server";
 import { JsonLd } from "@/components/site/JsonLd";
 import { PlanoHome } from "@/components/plano/PlanoHome";
@@ -10,11 +11,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { absolute: dict.home.metaTitle },
     description: dict.home.metaDescription,
-    alternates: { canonical: "https://blueprint-modular.com/" },
+    alternates: localizedAlternates("/", locale),
     openGraph: {
       type: "website",
       siteName: dict.common.brand,
-      url: "https://blueprint-modular.com/",
+      url: localizedUrl("/", locale),
       title: dict.home.metaTitle,
       description: dict.home.metaDescription,
       locale: locale === "en" ? "en_US" : "fr_FR",

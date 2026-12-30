@@ -4972,3 +4972,12 @@ body.contract-detail-panel-open .pwa-title-bar {
   color: var(--bpm-text-muted);
   font-size: var(--bpm-font-size-sm);
 }
+
+/* Conseil d'emploi sous la démonstration d'une fiche composant. */
+.doc-page.component-usage { padding-top: 8px; }
+.component-usage h2 { font-size: 1.25rem; font-weight: 600; margin: 0 0 12px; }
+.component-usage dl { display: grid; gap: 14px; margin: 0; max-width: 76ch; }
+.component-usage dt { font-weight: 600; margin-bottom: 2px; }
+.component-usage dd { margin: 0; line-height: 1.6; color: var(--bpm-text-secondary); overflow-wrap: anywhere; }
+.component-usage a { color: var(--bpm-color-link); text-decoration: underline; text-underline-offset: 2px; }
+.component-usage p { margin: 16px 0 0; }

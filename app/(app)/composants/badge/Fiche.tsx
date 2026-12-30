@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { Badge, CodeBlock, type BadgeVariant } from "@/components/bpm";
 import { getPrevNext } from "@/lib/docPages";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
@@ -61,7 +61,7 @@ const L = { fr, en } as const;
 export default function DocBadgePage() {
   const { locale } = useI18n();
   const t = L[locale];
-  const [label, setLabel] = useState("Affichage de données");
+  const [label, setLabel] = useState(locale === "en" ? "Data display" : "Affichage de données");
   const [variant, setVariant] = useState<BadgeVariant>("default");
 
   const escapedLabel = label.replace(/"/g, '\\"');

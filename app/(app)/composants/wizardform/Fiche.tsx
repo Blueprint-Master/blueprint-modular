@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, type CSSProperties } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { WizardForm, CodeBlock } from "@/components/bpm";
 import type { WizardStep } from "@/components/bpm";
 import { getPrevNext } from "@/lib/docPages";

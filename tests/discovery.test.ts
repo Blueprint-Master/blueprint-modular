@@ -8,6 +8,8 @@ import { ficheMetadata } from "@/lib/ficheMetadata";
 import { CONNECTOR_VERSION } from "@/lib/mcp/meta";
 import english from "@/lib/mcp/descriptions-en.json";
 import evidence from "@/lib/mcp/usage-evidence.json";
+import guidance from "@/lib/semantics/guidance-en.json";
+import { englishPath, localizedHref, routePath, TRANSLATED_PATHS } from "@/lib/i18n/paths";
 import { MCP_ENDPOINT, SITE_ORIGIN } from "@/lib/site";
 import { componentJsonLd } from "@/lib/structuredData";
 
@@ -70,5 +72,40 @@ describe("découverte", () => {
     const context7 = JSON.parse(read("context7.json"));
     expect(context7.projectTitle.length).toBeLessThanOrEqual(100);
     expect(context7.description.length).toBeLessThanOrEqual(500);
+  });
+
+  it("chaque page traduite a son adresse anglaise, et l'aller-retour est exact", () => {
+    const paths = [...TRANSLATED_PATHS, ...slugs.map((slug) => `/composants/${slug}`), "/galerie/abc"];
+    const addresses = paths.map((p) => englishPath(p)!);
+    expect(new Set(addresses).size).toBe(paths.length);
+    paths.forEach((p, i) => {
+      expect(addresses[i]).toMatch(/^\/en(\/|$)/);
+      expect(routePath(addresses[i])).toBe(p);
+    });
+    expect(routePath("/en/components/")).toBe("/composants");
+    expect(localizedHref("/composants/table?x=1#api", "en")).toBe("/en/components/table?x=1#api");
+    // No English address: files, legal pages, module records.
+    for (const p of ["/composants/table.md", "/legal", "/modules/wiki"]) expect(localizedHref(p, "en")).toBe(p);
+  });
+
+  it("les deux langues se désignent l'une l'autre, dans les pages et dans le plan du site", () => {
+    const fr = ficheMetadata("table", "fr").alternates!, en = ficheMetadata("table", "en").alternates!;
+    expect(fr.languages).toEqual(en.languages);
+    expect([fr.canonical, en.canonical]).toEqual([`${SITE_ORIGIN}/composants/table`, `${SITE_ORIGIN}/en/components/table`]);
+    const entries = sitemap(), urls = entries.map((e) => e.url);
+    expect(new Set(urls).size).toBe(urls.length);
+    for (const { alternates } of entries) for (const url of Object.values(alternates?.languages ?? {})) expect(urls).toContain(url);
+    expect(urls).toContain(`${SITE_ORIGIN}/en/components/table`);
+  });
+
+  it("les titres anglais sont distincts et les conseils ne citent que des composants réels", () => {
+    const titles = slugs.map((slug) => (ficheMetadata(slug, "en").title as { absolute: string }).absolute);
+    expect(new Set(titles).size).toBe(slugs.length);
+    expect(Object.keys(guidance).sort()).toEqual(slugs);
+    const names = new Set(registry.components.map((c) => c.name));
+    for (const { use, avoid } of Object.values(guidance)) {
+      expect(use).toBeTruthy();
+      for (const [name] of `${use} ${avoid}`.matchAll(/bpm\.\w+/g)) expect(names).toContain(name);
+    }
   });
 });

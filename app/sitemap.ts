@@ -2,14 +2,23 @@ import type { MetadataRoute } from "next";
 
 import { SITE_ORIGIN } from "@/lib/site";
 import registry from "@/lib/generated/bpm-components.json";
-import { componentCanonical } from "@/lib/ficheMetadata";
+import { localizedAlternates } from "@/lib/i18n/paths";
 
 // Origine canonique unique = apex (cohérent avec les canonical des pages).
 const BASE = SITE_ORIGIN;
 
+/** Each translated page is listed at both addresses, and each names the other. */
+function bilingual(pages: MetadataRoute.Sitemap): MetadataRoute.Sitemap {
+  return pages.flatMap((page) => {
+    const { languages } = localizedAlternates(page.url.slice(BASE.length), "en");
+    if (languages.fr === languages.en) return [page];
+    return [page.url, languages.en].map((url) => ({ ...page, url, alternates: { languages } }));
+  });
+}
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  return [
-    { url: BASE, changeFrequency: "weekly", priority: 1 },
+  return bilingual([
+    { url: `${BASE}/`, changeFrequency: "weekly", priority: 1 },
     { url: `${BASE}/presentation`, changeFrequency: "monthly", priority: 0.9 },
     { url: `${BASE}/manifeste`, changeFrequency: "monthly", priority: 0.8 },
     { url: `${BASE}/built-for-ai`, changeFrequency: "monthly", priority: 0.9 },
@@ -32,6 +41,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${BASE}/legal`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE}/privacy`, changeFrequency: "yearly", priority: 0.3 },
     { url: `${BASE}/terms`, changeFrequency: "yearly", priority: 0.3 },
-    ...registry.components.map(({ slug }) => ({ url: componentCanonical(slug) })),
-  ];
+    ...registry.components.map(({ slug }) => ({ url: `${BASE}/composants/${slug}` })),
+  ]);
 }

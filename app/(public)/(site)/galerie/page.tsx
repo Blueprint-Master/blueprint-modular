@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizedAlternates, localizedUrl } from "@/lib/i18n/paths";
 import { getDict } from "@/lib/i18n/server";
 import { JsonLd } from "@/components/site/JsonLd";
 import { fetchCuratedApps } from "@/lib/gallery/curated";
@@ -10,19 +11,17 @@ import { AppsCarousel } from "./AppsCarousel";
 // être absent en CI), et la galerie reste fraîche derrière le cache du fetch.
 export const dynamic = "force-dynamic";
 
-const PAGE_URL = "https://blueprint-modular.com/galerie";
-
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, dict } = await getDict();
   const g = dict.galleryPage;
   return {
     title: { absolute: g.metaTitle },
     description: g.metaDescription,
-    alternates: { canonical: PAGE_URL },
+    alternates: localizedAlternates("/galerie", locale),
     openGraph: {
       type: "website",
       siteName: dict.common.brand,
-      url: PAGE_URL,
+      url: localizedUrl("/galerie", locale),
       title: g.metaTitle,
       description: g.metaDescription,
       locale: locale === "en" ? "en_US" : "fr_FR",
@@ -45,7 +44,7 @@ export default async function GaleriePage() {
     "@type": "CollectionPage",
     name: g.title,
     description: g.metaDescription,
-    url: PAGE_URL,
+    url: localizedUrl("/galerie", locale),
     isPartOf: {
       "@type": "WebSite",
       name: dict.common.brand,

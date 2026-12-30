@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import type { Dictionary } from "@/lib/i18n";
 import { CONTACT_EMAIL } from "@/lib/mcp/meta";
 

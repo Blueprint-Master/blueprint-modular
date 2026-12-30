@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { Skeleton, CodeBlock } from "@/components/bpm";
 import { getPrevNext } from "@/lib/docPages";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
