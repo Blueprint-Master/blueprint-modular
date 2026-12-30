@@ -26,6 +26,7 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
-  // Pass-through : pas de cache, la requête part au réseau
-  event.respondWith(fetch(event.request));
+  // Tout le reste part directement au réseau, sans respondWith. Le relayer par
+  // fetch() n'apportait rien et changeait la moindre coupure en « ERR_FAILED »,
+  // page que le navigateur ne recharge pas au retour du réseau.
 });
