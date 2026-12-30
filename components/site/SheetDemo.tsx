@@ -11,9 +11,9 @@ export function SheetDemo({en}:{en:boolean}) {
   const t=(fr:string,uk:string)=>en?uk:fr;
   const {base,lines}=example(kind,en);
   const question={
-    cash:t("Et si vos clients payaient une semaine plus tard ?","What if customers paid a week later?"),
-    invoices:t("Quelle part de l’encours est déjà en retard ?","How much is already overdue?"),
-    output:t("Et si le meilleur jour de la semaine était à l’arrêt ?","What if your busiest day were lost?"),
+    cash:t("Quand serez-vous à découvert si vos clients paient en retard ?","When would late payments push you into overdraft?"),
+    invoices:t("Combien reste-t-il à encaisser après échéance ?","How much is past due?"),
+    output:t("Combien de kilos manqueraient après un jour d’arrêt ?","How far short would you fall after a day of downtime?"),
   }[kind];
   return <section className="msSheet msContainer" id="tableur" aria-labelledby="dsTitle">
     <div className="dsIntro">

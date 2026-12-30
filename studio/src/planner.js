@@ -356,7 +356,32 @@ export function info(name) {
   if (!d || name !== d.name) throw Error("Nom bpm.* canonique requis.");
   return studioInfo(d);
 }
+// Exact Studio labels are first-class search terms. Never expand a substring
+// of a longer request: the extra words may specify an unsupported service.
+const labelKey = text => text.normalize("NFC").trim().toLowerCase().replace(/\s+/g," ");
+const labelIndex = new Map();
+for (const [name,type] of links) {
+  const key=labelKey(kit[type][0]);
+  labelIndex.set(key,labelIndex.has(key)?null:name);
+}
 export function find(query, target) {
+  const result = rank(query,target);
+  const name = typeof query==="string" && labelIndex.get(labelKey(query));
+  if (!name || result.candidates[0]?.name===name) return result;
+  const exact = rank(name,target).candidates[0];
+  if (!exact || exact.name!==name) return result;
+  // A conflicting suggestion or a previously unsupported phrase requires
+  // confirmation. It is unsafe to silently turn a label into a capability.
+  return {
+    ...result,
+    status:"ambiguous",
+    candidates:[
+      {...exact,reason:"Libellé exact du Studio. Confirmez le composant et ses limites."},
+      ...result.candidates.filter(c=>c.name!==name),
+    ].slice(0,5),
+  };
+}
+function rank(query, target) {
   const r = select(query, { target, limit: 5 });
   // Document renderers cannot send, publish or control a printer. Do not
   // substitute an unrelated local control for the requested side effect.
