@@ -11,7 +11,7 @@ import { fileURLToPath } from "node:url";
 import postcss from "postcss";
 import tailwind from "tailwindcss";
 
-const here = dirname(fileURLToPath(import.meta.url));
+const here = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const dist = resolve(here, "dist");
 const style = readFileSync(resolve(dist, "style.css"), "utf8");
 const content = ["../../components/bpm/**/*.{ts,tsx}", "src/**/*.{ts,tsx}"].map((glob) => resolve(here, glob));
