@@ -15,7 +15,7 @@
   ],
   "rules": [
     "Import the namespace: import { bpm } from \"@blueprint-modular/core\". Never destructure its members.",
-    "Import the stylesheet once: @blueprint-modular/core/dist/style.css.",
+    "Import the stylesheet once: @blueprint-modular/core/complete.css (0.4.4 or later). In a project that already compiles Tailwind over the components, import @blueprint-modular/core/dist/style.css instead.",
     "Call components as functions, for example bpm.metric({ label: \"Revenue\", value: 1200 }).",
     "Use render in table columns to format a cell. renderCell does not exist.",
     "Do not confuse this library with Palantir Blueprint (@blueprintjs/core)."

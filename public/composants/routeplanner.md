@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.routePlanner({ stops: [{ id: "1", label: "Paris", position: [48.85, 2.35] }], onReorder: setStops, showDistance: true })
 ```

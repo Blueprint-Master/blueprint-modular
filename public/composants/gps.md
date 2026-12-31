@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.gps({ label: "Point fourni", providedLocation: { lat: 48.8566, lng: 2.3522, accuracy: 18 }, allowGeolocation: false, showMap: false, })
 ```

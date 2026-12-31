@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.relationGraph({ nodes: [{ id: "1", label: "A" }, { id: "2", label: "B" }], edges: [{ from: "1", to: "2" }], layout: "force" })
 ```

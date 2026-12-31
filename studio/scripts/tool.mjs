@@ -93,7 +93,7 @@ const tools = [
   ["list_blocks", "Lister les blocs composables et leurs attributs", {}],
   [
     "lookup_bpm",
-    "Chercher dans la référence de @blueprint-modular/core 0.4.3",
+    "Chercher dans la référence de @blueprint-modular/core 0.4.4",
     { query: { type: "string" } },
   ],
   [

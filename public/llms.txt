@@ -195,9 +195,9 @@ This file is long. Fetch one page of the index below instead of reading it all, 
 - [bpm.wizardForm](https://blueprint-modular.com/composants/wizardform.md): Multi-step wizard form with validation.
 - [bpm.worldClock](https://blueprint-modular.com/composants/worldclock.md): World clock across several time zones.
 
-# Version React (@blueprint-modular/core, npm) : 0.4.3
-# Version Python (blueprint-modular, PyPI)      : 0.1.57
-# Date    : 2026-12-30
+# Version React (@blueprint-modular/core, npm) : 0.4.4
+# Version Python (blueprint-modular, PyPI)      : 0.1.58
+# Date    : 2026-12-31
 # URL canonique : https://blueprint-modular.com/llms.txt
 #
 # Ce fichier est la référence machine de @blueprint-modular/core.
@@ -215,7 +215,7 @@ Fournir un repère et son sens seulement si le brief les établit.
 
 ## IMPORT OBLIGATOIRE
 import { bpm } from '@blueprint-modular/core'
-import '@blueprint-modular/core/dist/style.css'
+import '@blueprint-modular/core/complete.css'
 INTERDIT : import { bpm.modal } ou tout autre destructuring
 
 ## RÈGLES CRITIQUES

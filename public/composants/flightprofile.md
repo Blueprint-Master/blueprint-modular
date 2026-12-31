@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.flightProfile({ xUnit: "min", points: [{ id: "takeoff", label: "Décollage", x: 0, altitude: 0 }, { id: "cruise", label: "Croisière", x: 25, altitude: 32000 }, { id: "landing", label: "Atterrissage", x: 90, altitude: 0 }] })
 ```

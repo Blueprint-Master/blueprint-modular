@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.cartographicMap({ title: "Cadastre et hydrographie", center: [48.85, 2.35], zoom: 13, layers: [{ id: "parcels", label: "Parcelles", kind: "geojson", data: { type: "FeatureCollection", features: [{ type: "Feature", id: "A01", properties: { name: "Parcelle A01" }, geometry: { type: "Polygon", coordinates: [[[2.34,48.85],[2.35,48.85],[2.35,48.86],[2.34,48.86],[2.34,48.85]]] } }] }, labelField: "name" }] })
 ```

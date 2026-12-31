@@ -2,7 +2,7 @@
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -36,6 +36,15 @@ for (const path of ["shell.css", "style.css", "complete.css", "portable.css"]) {
   assert.ok(
     readFileSync(require.resolve("@blueprint-modular/core/" + path)).length,
   );
+}
+// An optional peer imported at the top of a chunk is required in practice: webpack
+// refuses to build a project without it. It belongs in an import() inside a try.
+const optional = Object.keys(require("../package.json").peerDependenciesMeta);
+const dist = fileURLToPath(new URL("../dist/", import.meta.url));
+for (const file of readdirSync(dist).filter((name) => name.endsWith(".mjs"))) {
+  const code = readFileSync(join(dist, file), "utf8");
+  for (const peer of optional)
+    assert.ok(!new RegExp(`(from|import)\\s*["']${peer}["'/]`).test(code), `${file} imports ${peer} statically`);
 }
 // Without Tailwind in the project, complete.css alone must dress what the table and metric render.
 const complete = readFileSync(require.resolve("@blueprint-modular/core/complete.css"), "utf8");

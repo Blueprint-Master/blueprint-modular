@@ -15,7 +15,7 @@ export default function GettingStartedPage() {
   // Surface React/JSX — live, publiée npm, exposée par le MCP (chemin mis en avant).
   const reactInstall = "npm i @blueprint-modular/core";
   const reactUsage = `import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 export default function Dashboard() {
   return bpm.metric({ label: "${dict.homeDemo.revenue}", value: "142 500 €", delta: 12 });

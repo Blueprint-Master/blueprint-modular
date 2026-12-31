@@ -34,6 +34,9 @@
 .essential .relative {
     position: relative
 }
+.essential .sticky {
+    position: sticky
+}
 .essential .inset-0 {
     inset: 0px
 }
@@ -660,6 +663,10 @@
 }
 .essential .italic {
     font-style: italic
+}
+.essential .ordinal {
+    --tw-ordinal: ordinal;
+    font-variant-numeric: var(--tw-ordinal) var(--tw-slashed-zero) var(--tw-numeric-figure) var(--tw-numeric-spacing) var(--tw-numeric-fraction)
 }
 .essential .tabular-nums {
     --tw-numeric-spacing: tabular-nums;

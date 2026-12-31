@@ -1,8 +1,9 @@
 "use client";
 
-import React, { useEffect, useRef, useCallback } from "react";
-import L from "leaflet";
+import React, { useEffect, useRef, useCallback, useState } from "react";
 import "leaflet/dist/leaflet.css";
+
+type Leaflet = typeof import("leaflet");
 
 export interface GpsMapProps {
   mode: "display" | "picker";
@@ -29,16 +30,58 @@ export interface GpsMapProps {
  *
  * @associated bpm.gps, bpm.mapView, bpm.geofence
  */
-export function GpsMap({
+export function GpsMap(props: GpsMapProps) {
+  const [leaflet, setLeaflet] = useState<Leaflet | null>(null);
+  const [error, setError] = useState("");
+
+  // Leaflet is optional: imported at the top of the file, it stopped webpack from
+  // building any project without it. Inside a try, its absence is only a warning.
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const loaded = await import("leaflet");
+        if (active) setLeaflet(loaded.default);
+      } catch (e) {
+        if (active) setError(e instanceof Error ? e.message : "Map load failed");
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  if (leaflet) return <GpsLeafletMap L={leaflet} {...props} />;
+  return (
+    <div
+      className="bpm-gps-map"
+      role={error ? "alert" : undefined}
+      style={{
+        height: props.height,
+        minHeight: 200,
+        display: "grid",
+        placeItems: "center",
+        background: "var(--bpm-bg-secondary)",
+        color: "var(--bpm-text-secondary)",
+        borderRadius: "var(--bpm-radius)",
+      }}
+    >
+      {error || "…"}
+    </div>
+  );
+}
+
+function GpsLeafletMap({
+  L,
   mode,
   center,
   markerPosition,
   onMarkerChange,
   onMapClick,
   height,
-}: GpsMapProps) {
-  const mapRef = useRef<L.Map | null>(null);
-  const markerRef = useRef<L.Marker | null>(null);
+}: GpsMapProps & { L: Leaflet }) {
+  const mapRef = useRef<import("leaflet").Map | null>(null);
+  const markerRef = useRef<import("leaflet").Marker | null>(null);
   const containerRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -90,7 +133,7 @@ export function GpsMap({
   }, [markerPosition?.lat, markerPosition?.lng, mode, onMarkerChange]);
 
   const handleClick = useCallback(
-    (e: L.LeafletMouseEvent) => {
+    (e: import("leaflet").LeafletMouseEvent) => {
       if (mode !== "picker" || !onMapClick) return;
       onMapClick(e.latlng.lat, e.latlng.lng);
     },

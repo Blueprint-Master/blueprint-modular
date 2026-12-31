@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.emptyState({ title: "Aucune commande", description: "Créez votre première commande.", action: bpm.button({ children: "Nouvelle commande", onClick: createOrder }) })
 ```

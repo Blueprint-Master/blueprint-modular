@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.gantt({ tasks: [{ id: "t1", label: "Cadrage", start: "2026-01-05", end: "2026-01-09", progress: 100 }, { id: "t2", label: "Réalisation", start: "2026-01-12", end: "2026-01-30", dependencies: ["t1"] }], viewMode: "week", onTaskClick: handleClick, showDependencies: true })
 ```

@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.galaxyView({ title: "Voie lactée · vue artistique", morphology: "barred", arms: 4, seed: 42, landmarks: [{ id: "sun", label: "Repère solaire illustratif", x: 55, y: -20, radius: 4, color: "#ffd58b" }] })
 ```

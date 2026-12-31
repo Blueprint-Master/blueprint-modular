@@ -17,7 +17,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 const invoices = [
   { client: "Acme", amount: 1250 },
@@ -46,6 +46,11 @@ export default function Sales() {
   );
 }
 ```
+
+`complete.css` needs nothing else. If your project already compiles Tailwind over
+the components, import `@blueprint-modular/core/dist/style.css` instead.
+
+[One screen in React, Python and offline HTML](examples/sales), ready to run.
 
 ## For AI agents
 
@@ -125,7 +130,7 @@ npm install @blueprint-modular/core
 ```tsx
 // Toujours en namespace — ne jamais destructurer.
 import { bpm } from '@blueprint-modular/core'
-import '@blueprint-modular/core/dist/style.css'
+import '@blueprint-modular/core/complete.css'
 ```
 
 **Python** (PyPI)

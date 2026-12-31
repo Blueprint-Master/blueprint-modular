@@ -13,7 +13,7 @@ Python app and a single HTML file. Pick the folder that matches your project.
 # React
 cd react && npm install && npm run dev
 
-# Python, from a release later than 0.1.57
+# Python, 0.1.58 or later
 pip install blueprint-modular && bpm run python/app.py
 
 # HTML report

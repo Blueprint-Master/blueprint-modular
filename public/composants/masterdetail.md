@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.masterDetail({ items: [{ id: "1", name: "Marie Durand" }, { id: "2", name: "Paul Martin" }], columns: [{ key: "name", label: "Nom" }], renderDetail: (item) => <div>{String(item.name)}</div>, onSelect: setSelected })
 ```
