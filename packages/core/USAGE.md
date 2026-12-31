@@ -58,7 +58,10 @@ Dans `globals.css` :
 @import '@blueprint-modular/core/dist/style.css';
 ```
 
-## Tailwind obligatoire
+## Sans Tailwind
+À partir de 0.4.4, importer `@blueprint-modular/core/complete.css` à la place de `dist/style.css` : ce fichier contient aussi les utilitaires employés par les composants et une remise à zéro. Ne pas l’ajouter à un projet qui compile déjà Tailwind.
+
+## Avec Tailwind
 Dans `tailwind.config.js` — ajouter dans `content` :
 ```js
 './node_modules/@blueprint-modular/core/dist/**/*.{js,mjs}'

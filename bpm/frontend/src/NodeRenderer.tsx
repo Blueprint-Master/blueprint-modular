@@ -24,6 +24,39 @@ interface Props {
   onAction: (action: string, payload: unknown) => void
 }
 
+/** Python keeps these names in lower case; the component is the same. */
+const FIELDS: Record<string, string> = {
+  textarea: 'textarea', checkbox: 'checkbox', radiogroup: 'radioGroup',
+  slider: 'slider', dateinput: 'dateInput', colorpicker: 'colorPicker',
+}
+
+/** Calendar day as the user sees it. toISOString would shift it by the time zone. */
+function civilDate(date: Date): string {
+  const two = (n: number) => String(n).padStart(2, '0')
+  return `${date.getFullYear()}-${two(date.getMonth() + 1)}-${two(date.getDate())}`
+}
+
+/** Shows the choice at once, then hands it to the Python script. */
+function Field({ type, props, onAction }: { type: string; props: Record<string, unknown>; onAction: Props['onAction'] }) {
+  const [value, setValue] = React.useState(props.value)
+  const Component = componentFor(FIELDS[type])
+  if (!Component) return null
+  const { key, value: _initial, ...rest } = props
+  const options = Array.isArray(rest.options)
+    ? { options: rest.options.map(o => (o !== null && typeof o === 'object' ? o : { value: String(o), label: String(o) })) }
+    : {}
+  return <>{Component({
+    ...rest,
+    ...options,
+    [type === 'checkbox' ? 'checked' : 'value']: value,
+    onChange: (next: unknown) => {
+      const sent = next instanceof Date ? civilDate(next) : next
+      setValue(sent)
+      onAction('field_change', { type, key, value: sent })
+    },
+  })}</>
+}
+
 export function NodeRenderer({ node, onAction }: Props) {
   const { type, props } = node
 
@@ -188,6 +221,33 @@ export function NodeRenderer({ node, onAction }: Props) {
         </div>
       )
 
+    case 'textarea':
+    case 'checkbox':
+    case 'radiogroup':
+    case 'slider':
+    case 'dateinput':
+    case 'colorpicker':
+      return <Field key={String(props.key)} type={type} props={props} onAction={onAction} />
+
+    case 'code':
+      return bpm.codeBlock({ code: String(props.code), language: String(props.language ?? 'python') })
+
+    case 'emptystate':
+      return bpm.emptyState({
+        title: String(props.title ?? ''),
+        description: props.description ? String(props.description) : undefined,
+        action: props.action_label ? String(props.action_label) : undefined,
+      })
+
+    case 'stepper':
+      return <>{componentFor('stepper')?.({
+        steps: (props.steps as unknown[]).map(s => (s !== null && typeof s === 'object' ? s : { label: String(s) })),
+        currentStep: props.current_step,
+      })}</>
+
+    case 'page_config':
+      return null
+
     default: {
       // Délégation au catalogue @blueprint-modular/core : monte le vrai composant
       // (liveGauge, statusTracker, progress, badge, approvalFlow, activityFeed,
@@ -195,7 +255,8 @@ export function NodeRenderer({ node, onAction }: Props) {
       // « le code Python que vous lisez est le code qui tourne » vraie jusque dans bpm run.
       const Component = componentFor(type)
       if (Component) {
-        return <>{Component(props)}</>
+        // A block around it: a badge or a chip keeps its own width in the column.
+        return <div>{Component(props)}</div>
       }
       return <div style={{ color: 'var(--bpm-text-secondary)', fontSize: '0.8rem' }}>[{type}]</div>
     }

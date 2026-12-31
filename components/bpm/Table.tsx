@@ -343,7 +343,7 @@ export function Table({
                   }}
                   onClick={() => col.key && handleSort(col.key)}
                 >
-                  <span className="flex items-center gap-2">
+                  <span className="inline-flex items-center gap-2">
                     {col.label}
                     {sortColumn === col.key && (
                       <span className="bpm-table-sort-indicator" aria-hidden>

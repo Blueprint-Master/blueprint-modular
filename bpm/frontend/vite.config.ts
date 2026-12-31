@@ -7,7 +7,7 @@ export default defineConfig({
     name: 'local-core-fonts',
     enforce: 'pre',
     transform(css, id) {
-      if (id.endsWith('/dist/style.css'))
+      if (/\/dist\/(style|complete)[.]css$/.test(id))
         return css.replace(/^@import"[^"]*fonts[.]googleapis[.]com[^"]*";/, '')
     },
   }],

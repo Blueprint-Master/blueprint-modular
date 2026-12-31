@@ -49,6 +49,10 @@ def _run_script(script_path: str) -> list[dict]:
                 sys.path.remove(script_dir)
 
 
+# Fields whose value the browser sends back under the name bpm/__init__.py reads.
+_FIELDS = {"textarea", "checkbox", "radiogroup", "slider", "dateinput", "colorpicker"}
+
+
 def _apply_action(action: str, payload: dict) -> None:
     """Applique une action utilisateur dans le session_state."""
     with _runtime_lock:
@@ -64,6 +68,8 @@ def _apply_action(action: str, payload: dict) -> None:
         elif action == "select_change":
             key = payload.get("key", "")
             bpm.session_state[f"_select_{key}"] = payload.get("value", "")
+        elif action == "field_change" and payload.get("type") in _FIELDS:
+            bpm.session_state[f"_{payload['type']}_{payload.get('key', '')}"] = payload.get("value")
 
 
 def _serve_static(path: str) -> tuple[int, str, bytes]:

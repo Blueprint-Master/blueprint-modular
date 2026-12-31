@@ -15,13 +15,14 @@ export default function App() {
   const fetchNodes = useCallback(async () => {
     try {
       const res = await fetch('/api/nodes')
-      if (!res.ok) throw new Error(`Erreur ${res.status}`)
-      const data = await res.json()
+      const data = await res.json().catch(() => ({}))
+      // The server says what the script did wrong: show that, not a status code.
+      if (!res.ok) throw new Error(data.error || `Erreur ${res.status}`)
       setNodes(data.nodes || [])
       if (data.title) setAppTitle(data.title)
       setError(null)
     } catch (e) {
-      setError(String(e))
+      setError(e instanceof Error ? e.message : String(e))
     } finally {
       setLoading(false)
     }

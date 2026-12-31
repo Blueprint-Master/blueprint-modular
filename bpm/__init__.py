@@ -81,7 +81,7 @@ def _instrument_number(value):
     if ((type(value) is int and abs(value) <= 2**53 - 1) or
             (type(value) is float and math.isfinite(value))):
         return value
-    raise ValueError("Expected a finite number representable in JavaScript")
+    raise ValueError(f"Expected a finite number, got {value!r}")
 
 
 def _instrument_value(value):
@@ -136,7 +136,7 @@ def _civil_date_axis(value: Any) -> str:
                 return value
         except ValueError:
             pass
-    raise ValueError("Expected a civil date in YYYY-MM-DD format")
+    raise ValueError(f"line_chart: x must be a number or a YYYY-MM-DD date, got {value!r}")
 
 
 def line_chart(data: list[dict], *, context: Optional[dict] = None) -> None:
@@ -519,8 +519,9 @@ def textarea(
     disabled: bool = False,
 ) -> str:
     k = key or f"textarea_{len(_current_nodes)}"
-    _node("textarea", label=label, value=value, placeholder=placeholder, rows=rows, key=k, disabled=disabled)
-    return str(session_state.get(f"_textarea_{k}", value))
+    current = str(session_state.get(f"_textarea_{k}", value))
+    _node("textarea", label=label, value=current, placeholder=placeholder, rows=rows, key=k, disabled=disabled)
+    return current
 
 
 def checkbox(
@@ -530,8 +531,9 @@ def checkbox(
     disabled: bool = False,
 ) -> bool:
     k = key or f"checkbox_{len(_current_nodes)}"
-    _node("checkbox", label=label, value=value, key=k, disabled=disabled)
-    return bool(session_state.get(f"_checkbox_{k}", value))
+    current = bool(session_state.get(f"_checkbox_{k}", value))
+    _node("checkbox", label=label, value=current, key=k, disabled=disabled)
+    return current
 
 
 def radiogroup(
@@ -544,8 +546,9 @@ def radiogroup(
 ) -> Optional[str]:
     k = key or f"radiogroup_{len(_current_nodes)}"
     opts = options or []
-    _node("radiogroup", label=label, options=opts, value=value, key=k, layout=layout, disabled=disabled)
-    return session_state.get(f"_radiogroup_{k}", value)
+    current = session_state.get(f"_radiogroup_{k}", value)
+    _node("radiogroup", label=label, options=opts, value=current, key=k, layout=layout, disabled=disabled)
+    return current
 
 
 def slider(
@@ -559,8 +562,9 @@ def slider(
 ) -> float:
     k = key or f"slider_{len(_current_nodes)}"
     v = value if value is not None else min
-    _node("slider", label=label, value=v, min=min, max=max, step=step, key=k, disabled=disabled)
-    return float(session_state.get(f"_slider_{k}", v))
+    current = float(session_state.get(f"_slider_{k}", v))
+    _node("slider", label=label, value=current, min=min, max=max, step=step, key=k, disabled=disabled)
+    return current
 
 
 def dateinput(
@@ -572,8 +576,9 @@ def dateinput(
     disabled: bool = False,
 ) -> Optional[str]:
     k = key or f"dateinput_{len(_current_nodes)}"
-    _node("dateinput", label=label, value=value, min=min, max=max, key=k, disabled=disabled)
-    return session_state.get(f"_dateinput_{k}", value)
+    current = session_state.get(f"_dateinput_{k}", value)
+    _node("dateinput", label=label, value=current, min=min, max=max, key=k, disabled=disabled)
+    return current
 
 
 def colorpicker(
@@ -583,8 +588,9 @@ def colorpicker(
     disabled: bool = False,
 ) -> str:
     k = key or f"colorpicker_{len(_current_nodes)}"
-    _node("colorpicker", label=label, value=value, key=k, disabled=disabled)
-    return str(session_state.get(f"_colorpicker_{k}", value))
+    current = str(session_state.get(f"_colorpicker_{k}", value))
+    _node("colorpicker", label=label, value=current, key=k, disabled=disabled)
+    return current
 
 
 def chip(

@@ -1,0 +1,43 @@
+{
+  "title": "Sales review",
+  "locale": "en-US",
+  "period": "September",
+  "source": "Sample data",
+  "blocks": [
+    {
+      "kind": "indicator",
+      "label": "Revenue",
+      "unit": "EUR",
+      "value": 125000,
+      "context": {
+        "reference": 120000,
+        "referenceLabel": "September budget",
+        "direction": "higher_is_better"
+      }
+    },
+    {
+      "kind": "indicator",
+      "label": "Orders",
+      "value": 4
+    },
+    {
+      "kind": "trend",
+      "title": "Monthly revenue",
+      "unit": "EUR",
+      "data": [
+        {
+          "x": "Jul",
+          "y": 106000
+        },
+        {
+          "x": "Aug",
+          "y": 115300
+        },
+        {
+          "x": "Sep",
+          "y": 125000
+        }
+      ]
+    }
+  ]
+}
