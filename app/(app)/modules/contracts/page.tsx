@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useMemo, useRef } from "react";
 import { hasIdentity, ListFailure, useAnalysisList } from "@/lib/documents/analysis-list";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useRouter } from "next/navigation";
 import { Table, Spinner, Selectbox, EmptyState, Button, ConfirmModal } from "@/components/bpm";
 import { importTypes, repositoryTypes } from "@/lib/contracts/types";

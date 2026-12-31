@@ -4,7 +4,7 @@ import { documentAccept, documentMime } from "@/lib/documents/formats";
 
 import { hasIdentity, ListFailure, useAnalysisList } from "@/lib/documents/analysis-list";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { Table, Message, Spinner } from "@/components/bpm";
 import { DocumentAnalysisImport } from "@/components/DocumentAnalysisImport";
 import { useI18n } from "@/lib/i18n/LocaleProvider";

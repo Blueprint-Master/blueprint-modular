@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizedAlternates, localizedUrl } from "@/lib/i18n/paths";
 import { getDict } from "@/lib/i18n/server";
 import { JsonLd } from "@/components/site/JsonLd";
 import { PlanoHome } from "@/components/plano/PlanoHome";
@@ -10,11 +11,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { absolute: dict.home.metaTitle },
     description: dict.home.metaDescription,
-    alternates: { canonical: "https://blueprint-modular.com/" },
+    alternates: localizedAlternates("/", locale),
     openGraph: {
       type: "website",
       siteName: dict.common.brand,
-      url: "https://blueprint-modular.com/",
+      url: localizedUrl("/", locale),
       title: dict.home.metaTitle,
       description: dict.home.metaDescription,
       locale: locale === "en" ? "en_US" : "fr_FR",
@@ -30,17 +31,6 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function HomePage() {
   const { dict } = await getDict();
 
-  const softwareApplication = {
-    "@context": "https://schema.org",
-    "@type": "SoftwareApplication",
-    name: dict.common.brand,
-    applicationCategory: "DeveloperApplication",
-    operatingSystem: "Web, Python 3.10+",
-    description: dict.home.metaDescription,
-    url: "https://blueprint-modular.com/",
-    offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
-  };
-
   const faqPage = {
     "@context": "https://schema.org",
     "@type": "FAQPage",
@@ -53,7 +43,6 @@ export default async function HomePage() {
 
   return (
     <>
-      <JsonLd data={softwareApplication} />
       <JsonLd data={faqPage} />
       <StudioHero />
       <PlanoHome embedded />

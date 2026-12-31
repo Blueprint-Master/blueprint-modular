@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback } from "react";
 import { relationTypes, symmetricRelation } from "@/lib/asset-manager/relation-types";
 import { readResponse } from "../../../lib/read-response";
 import { MovementHistory } from "./MovementHistory";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useParams, useRouter } from "next/navigation";
 import { Panel, Button, Spinner, Selectbox, Badge, Card, Divider, EmptyState, Metric } from "@/components/bpm";
 import { FicheHeader, FicheSectionCard, FicheFieldGrid, FicheNav, FicheSkeleton } from "@/components/fiche";

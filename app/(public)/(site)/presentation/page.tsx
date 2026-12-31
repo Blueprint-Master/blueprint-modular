@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
+import { localizedAlternates, localizedUrl } from "@/lib/i18n/paths";
 import { getDict } from "@/lib/i18n/server";
 import { fmt } from "@/lib/i18n";
 import { JsonLd } from "@/components/site/JsonLd";
@@ -13,11 +14,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { absolute: dict.presentationPage.metaTitle },
     description: dict.presentationPage.metaDescription,
-    alternates: { canonical: "https://blueprint-modular.com/presentation" },
+    alternates: localizedAlternates("/presentation", locale),
     openGraph: {
       type: "website",
       siteName: dict.common.brand,
-      url: "https://blueprint-modular.com/presentation",
+      url: localizedUrl("/presentation", locale),
       title: dict.presentationPage.metaTitle,
       description: dict.presentationPage.metaDescription,
       locale: locale === "en" ? "en_US" : "fr_FR",
@@ -40,7 +41,7 @@ const ECOSYSTEM = [
 ] as const;
 
 export default async function PresentationPage() {
-  const { dict } = await getDict();
+  const { locale, dict } = await getDict();
   const p = dict.presentationPage;
   const counts = { components: COMPONENT_COUNT, modules: MODULE_COUNT };
 
@@ -49,7 +50,7 @@ export default async function PresentationPage() {
     "@type": "WebPage",
     name: p.title,
     description: fmt(p.metaDescription, counts),
-    url: "https://blueprint-modular.com/presentation",
+    url: localizedUrl("/presentation", locale),
     isPartOf: { "@type": "WebSite", name: dict.common.brand, url: "https://blueprint-modular.com/" },
   };
 

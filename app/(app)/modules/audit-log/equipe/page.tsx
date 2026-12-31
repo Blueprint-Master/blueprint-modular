@@ -1,5 +1,5 @@
 import { readTeamAudit } from "@/lib/team-tasks/audit";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { prisma } from "@/lib/prisma";
 import { getPersonalModuleSession } from "@/lib/auth";
 import { getLocale } from "@/lib/i18n/server";

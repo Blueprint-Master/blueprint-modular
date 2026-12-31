@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { JsonViewer, CodeBlock } from "@/components/bpm";
 import { getPrevNext } from "@/lib/docPages";
 import { useI18n } from "@/lib/i18n/LocaleProvider";

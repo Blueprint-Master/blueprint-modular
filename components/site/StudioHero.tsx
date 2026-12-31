@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
 import { SheetDemo } from "./SheetDemo";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { ArrowRight, ArrowUpRight, Globe2, Smartphone, Monitor, Puzzle, RotateCcw } from "lucide-react";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { STUDIO } from "./SiteNav";

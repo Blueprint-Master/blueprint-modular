@@ -1,11 +1,22 @@
-import type { Metadata } from "next";
+import { ComponentUsage } from "@/components/site/ComponentUsage";
+import { JsonLd } from "@/components/site/JsonLd";
 import { ficheMetadata } from "@/lib/ficheMetadata";
+import { getLocale } from "@/lib/i18n/server";
+import { componentJsonLd } from "@/lib/structuredData";
 import Fiche from "./Fiche";
 
 // Page serveur générée (scripts/generate-fiche-pages.mjs) : porte la métadonnée
 // SEO ; la démo interactive vit dans l'îlot client ./Fiche.tsx.
-export const metadata: Metadata = ficheMetadata("accordion");
+export const generateMetadata = async () => ficheMetadata("accordion", await getLocale());
 
-export default function AccordionFichePage() {
-  return <Fiche />;
+export default async function AccordionFichePage() {
+  const locale = await getLocale();
+  const data = componentJsonLd("accordion", locale);
+  return (
+    <>
+      {data && <JsonLd data={data} />}
+      <Fiche />
+      <ComponentUsage slug="accordion" locale={locale} />
+    </>
+  );
 }

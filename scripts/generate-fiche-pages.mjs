@@ -28,16 +28,27 @@ function compName(slug) {
 }
 
 function wrapper(slug) {
-  return `import type { Metadata } from "next";
+  return `import { ComponentUsage } from "@/components/site/ComponentUsage";
+import { JsonLd } from "@/components/site/JsonLd";
 import { ficheMetadata } from "@/lib/ficheMetadata";
+import { getLocale } from "@/lib/i18n/server";
+import { componentJsonLd } from "@/lib/structuredData";
 import Fiche from "./Fiche";
 
 // Page serveur générée (scripts/generate-fiche-pages.mjs) : porte la métadonnée
 // SEO ; la démo interactive vit dans l'îlot client ./Fiche.tsx.
-export const metadata: Metadata = ficheMetadata(${JSON.stringify(slug)});
+export const generateMetadata = async () => ficheMetadata(${JSON.stringify(slug)}, await getLocale());
 
-export default function ${compName(slug)}FichePage() {
-  return <Fiche />;
+export default async function ${compName(slug)}FichePage() {
+  const locale = await getLocale();
+  const data = componentJsonLd(${JSON.stringify(slug)}, locale);
+  return (
+    <>
+      {data && <JsonLd data={data} />}
+      <Fiche />
+      <ComponentUsage slug=${JSON.stringify(slug)} locale={locale} />
+    </>
+  );
 }
 `;
 }

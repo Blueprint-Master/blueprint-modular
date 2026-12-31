@@ -158,8 +158,9 @@ const mcpHandler = createMcpHandler(
           "Retourne le détail complet d'un composant : description, props, déclarations des types nommés par les props (types), " +
           "exemple d'usage compilé contre ces types, " +
           "références disponibles dans le catalogue et couche sémantique (rôle, frame Ω, type d'indicateur, " +
-          "directionnalité, guidance agent). Les statuts séparent la documentation de sa revue : " +
-          "uncurated indique des annotations proposées ou en attente de revue, curated indique une validation humaine. " +
+          "directionnalité, guidance agent). " +
+          "status : proven = présent dans au moins 10 applications générées dont le parcours automatisé a réussi, " +
+          "available = documenté, typé et testé, avec moins de recul ; usage donne les chiffres. " +
           "À UTILISER après list/search pour obtenir la signature exacte ET le sens du composant " +
           "avant de générer du code. Le nom accepte 'bpm.metric' ou 'metric'.",
         inputSchema: {

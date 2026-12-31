@@ -1,11 +1,22 @@
-import type { Metadata } from "next";
+import { ComponentUsage } from "@/components/site/ComponentUsage";
+import { JsonLd } from "@/components/site/JsonLd";
 import { ficheMetadata } from "@/lib/ficheMetadata";
+import { getLocale } from "@/lib/i18n/server";
+import { componentJsonLd } from "@/lib/structuredData";
 import Fiche from "./Fiche";
 
 // Page serveur générée (scripts/generate-fiche-pages.mjs) : porte la métadonnée
 // SEO ; la démo interactive vit dans l'îlot client ./Fiche.tsx.
-export const metadata: Metadata = ficheMetadata("commandpalette");
+export const generateMetadata = async () => ficheMetadata("commandpalette", await getLocale());
 
-export default function CommandpaletteFichePage() {
-  return <Fiche />;
+export default async function CommandpaletteFichePage() {
+  const locale = await getLocale();
+  const data = componentJsonLd("commandpalette", locale);
+  return (
+    <>
+      {data && <JsonLd data={data} />}
+      <Fiche />
+      <ComponentUsage slug="commandpalette" locale={locale} />
+    </>
+  );
 }

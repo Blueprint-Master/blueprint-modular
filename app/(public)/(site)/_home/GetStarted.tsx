@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { CodeBlock, Metric } from "@/components/bpm";
 import type { Dictionary } from "@/lib/i18n";
 

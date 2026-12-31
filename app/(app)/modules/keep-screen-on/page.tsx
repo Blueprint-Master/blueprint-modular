@@ -1,7 +1,7 @@
 "use client";
 
 import { useScreenWakeLock } from "@/components/bpm/useScreenWakeLock";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { Button, Spinner } from "@/components/bpm";
 import { ModulePageHeader } from "@/components/site/ModulePageHeader";
 import { useI18n } from "@/lib/i18n/LocaleProvider";

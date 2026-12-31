@@ -1,11 +1,22 @@
-import type { Metadata } from "next";
+import { ComponentUsage } from "@/components/site/ComponentUsage";
+import { JsonLd } from "@/components/site/JsonLd";
 import { ficheMetadata } from "@/lib/ficheMetadata";
+import { getLocale } from "@/lib/i18n/server";
+import { componentJsonLd } from "@/lib/structuredData";
 import Fiche from "./Fiche";
 
 // Page serveur générée (scripts/generate-fiche-pages.mjs) : porte la métadonnée
 // SEO ; la démo interactive vit dans l'îlot client ./Fiche.tsx.
-export const metadata: Metadata = ficheMetadata("filepreview");
+export const generateMetadata = async () => ficheMetadata("filepreview", await getLocale());
 
-export default function FilepreviewFichePage() {
-  return <Fiche />;
+export default async function FilepreviewFichePage() {
+  const locale = await getLocale();
+  const data = componentJsonLd("filepreview", locale);
+  return (
+    <>
+      {data && <JsonLd data={data} />}
+      <Fiche />
+      <ComponentUsage slug="filepreview" locale={locale} />
+    </>
+  );
 }

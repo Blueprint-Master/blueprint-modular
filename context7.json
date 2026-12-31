@@ -1,0 +1,23 @@
+{
+  "$schema": "https://context7.com/schema/context7.json",
+  "projectTitle": "Blueprint Modular",
+  "description": "Typed UI components for data apps (dashboards, tables, charts, forms, maps) in React (@blueprint-modular/core) and Python (blueprint-modular), with a public MCP server. Not affiliated with Palantir Blueprint (@blueprintjs).",
+  "folders": [
+    "public/composants",
+    "packages/core"
+  ],
+  "excludeFolders": [
+    "packages/core/src"
+  ],
+  "excludeFiles": [
+    "CHANGELOG.md",
+    "VERIFICATION-REPORT.md"
+  ],
+  "rules": [
+    "Import the namespace: import { bpm } from \"@blueprint-modular/core\". Never destructure its members.",
+    "Import the stylesheet once: @blueprint-modular/core/dist/style.css.",
+    "Call components as functions, for example bpm.metric({ label: \"Revenue\", value: 1200 }).",
+    "Use render in table columns to format a cell. renderCell does not exist.",
+    "Do not confuse this library with Palantir Blueprint (@blueprintjs/core)."
+  ]
+}

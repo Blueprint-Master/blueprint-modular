@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { AnomalyAlert, CodeBlock } from "@/components/bpm";
 import type { AnomalySeverity } from "@/components/bpm";
 import { getPrevNext } from "@/lib/docPages";

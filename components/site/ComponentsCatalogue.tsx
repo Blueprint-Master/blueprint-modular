@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import {
   Metric,
   Button,
@@ -87,6 +87,8 @@ import {
   ModelSelector,
 } from "@/components/bpm";
 import registry from "@/lib/generated/bpm-components.json";
+import english from "@/lib/mcp/descriptions-en.json";
+import { categoryLabel } from "@/lib/categories";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { fmt } from "@/lib/i18n";
 import { SelectionTrial } from "./ComponentTrial";
@@ -246,7 +248,7 @@ const normalizeSearch = (s:string) => s.normalize("NFD").replace(/[\u0300-\u036f
   .toLowerCase().replace(/[-_]+/g," ");
 const categories = groupByCategory(registry.components);
 const searchable = new Map(registry.components.map(item=>[item.slug,normalizeSearch(
-  item.name + " " + item.name.replace(/([a-z])([A-Z])/g,"$1 $2") + " " + item.description + " " + item.category
+  item.name + " " + item.name.replace(/([a-z])([A-Z])/g,"$1 $2") + " " + item.description + " " + item.category + " " + categoryLabel(item.category,"en") + " " + (english as Record<string,string>)[item.slug]
 )]));
 export function ComponentsCatalogue() {
   const { dict, locale } = useI18n();
@@ -283,7 +285,7 @@ export function ComponentsCatalogue() {
         <div className="btFilters">
           <select aria-label={locale==="en"?"Category":"Famille"} value={family} onChange={e=>chooseFamily(e.target.value)}>
             <option value="">{locale==="en"?"All categories":"Toutes les familles"}</option>
-            {categories.map(cat=><option key={cat.name} value={cat.name}>{cat.name} · {cat.items.length}</option>)}
+            {categories.map(cat=><option key={cat.name} value={cat.name}>{categoryLabel(cat.name,locale)} · {cat.items.length}</option>)}
           </select>
           {(family||searchQuery) && <button type="button" onClick={()=>{chooseFamily("");setSearchQuery("")}}>
             {locale==="en"?"Clear filters":"Effacer les filtres"}</button>}
@@ -299,7 +301,7 @@ export function ComponentsCatalogue() {
       {filteredCategories.map((cat) => (
         <section key={cat.name} className="plano-family" aria-labelledby={`fam-${slugify(cat.name)}`}>
           <h2 id={`fam-${slugify(cat.name)}`} className="plano-family-title">
-            {cat.name}
+            {categoryLabel(cat.name, locale)}
             <span className="plano-family-count">{cat.items.length}</span>
           </h2>
           <ul className="plano-grid">

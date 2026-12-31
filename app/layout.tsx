@@ -1,3 +1,6 @@
+import { JsonLd } from "@/components/site/JsonLd";
+import { softwareJsonLd } from "@/lib/structuredData";
+import { SITE_ORIGIN } from "@/lib/site";
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import "./globals.css";
@@ -14,9 +17,10 @@ import { ChunkLoadHandler } from "@/components/ChunkLoadHandler";
 import { PwaSwRegister } from "@/components/PwaSwRegister";
 
 // Origine canonique unique du site = apex blueprint-modular.com (décision UX/SEO).
-// NEXT_PUBLIC_APP_URL peut pointer vers l'hôte de déploiement ; le défaut reste l'apex.
-const BASE_URL = process.env.NEXT_PUBLIC_APP_URL ?? "https://blueprint-modular.com";
-const DEFAULT_DESC = "Briques Python/React pour vos interfaces métier. Sans HTML ni JavaScript.";
+const DEFAULT_DESC = {
+  fr: "Briques Python/React pour vos interfaces métier. Sans HTML ni JavaScript.",
+  en: "Typed UI components for data apps, in React and Python, with an MCP server for AI agents.",
+};
 const FAVICON_QUERY = `?v=${process.env.NEXT_PUBLIC_FAVICON_V ?? APP_VERSION}`;
 
 // Langue de la planothèque (Atelier de .maker) : Geist pour l'interface,
@@ -40,10 +44,12 @@ const PLANO_THEME_COLOR_DARK = "#0a1626";
 // Une seule balise, posée dans <head> et pilotée par le script de thème et ThemeProvider.
 export const viewport: Viewport = {};
 
-export const metadata: Metadata = {
-  metadataBase: new URL(BASE_URL),
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  return {
+  metadataBase: new URL(SITE_ORIGIN),
   title: { default: "Blueprint Modular", template: "%s — Blueprint Modular" },
-  description: DEFAULT_DESC,
+  description: DEFAULT_DESC[locale],
   applicationName: "Blueprint Modular",
   manifest: "/manifest",
   // Pas de canonical global « fourre-tout » : il forçait chaque page (dont les
@@ -60,20 +66,21 @@ export const metadata: Metadata = {
   appleWebApp: { capable: true, statusBarStyle: "default", title: "BPM" },
   openGraph: {
     type: "website",
-    locale: "fr_FR",
+    locale: locale === "en" ? "en_US" : "fr_FR",
     siteName: "Blueprint Modular",
     title: "Blueprint Modular",
-    description: DEFAULT_DESC,
-    url: BASE_URL,
+    description: DEFAULT_DESC[locale],
+    // No url here: children inherit it, and would all announce the same address.
     images: [{ url: "/img/og-cover.png", width: 1200, height: 630, alt: "Blueprint Modular" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Blueprint Modular",
-    description: DEFAULT_DESC,
+    description: DEFAULT_DESC[locale],
     images: ["/img/og-cover.png"],
   },
-};
+  };
+}
 
 export default async function RootLayout({
   children,
@@ -108,23 +115,8 @@ export default async function RootLayout({
         />
       </head>
       <body>
-        <script
-          type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              "@context": "https://schema.org",
-              "@type": "SoftwareApplication",
-              name: "Blueprint Modular",
-              description: DEFAULT_DESC,
-              url: BASE_URL,
-              applicationCategory: "DeveloperApplication",
-              operatingSystem: "Web",
-              offers: { "@type": "Offer", price: "0", priceCurrency: "EUR" },
-              inLanguage: "fr",
-            }),
-          }}
-        />
-        <a href="#main-content" className="skip-nav">Aller au contenu principal</a>
+        <JsonLd data={softwareJsonLd()} />
+        <a href="#main-content" className="skip-nav">{locale === "en" ? "Skip to main content" : "Aller au contenu principal"}</a>
         <LocaleProvider initialLocale={locale}>
           <ThemeProvider>
             <AuthProvider>

@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { localizedAlternates, localizedUrl } from "@/lib/i18n/paths";
 import { getDict } from "@/lib/i18n/server";
 import { fmt } from "@/lib/i18n";
 import { JsonLd } from "@/components/site/JsonLd";
@@ -10,11 +11,11 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: { absolute: dict.mcp.metaTitle },
     description: dict.mcp.metaDescription,
-    alternates: { canonical: "https://blueprint-modular.com/mcp" },
+    alternates: localizedAlternates("/mcp", locale),
     openGraph: {
       type: "article",
       siteName: dict.common.brand,
-      url: "https://blueprint-modular.com/mcp",
+      url: localizedUrl("/mcp", locale),
       title: dict.mcp.metaTitle,
       description: dict.mcp.metaDescription,
       locale: locale === "en" ? "en_US" : "fr_FR",
@@ -28,18 +29,18 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function McpPage() {
-  const { dict } = await getDict();
+  const { locale, dict } = await getDict();
 
   const techArticle = {
     "@context": "https://schema.org",
     "@type": "TechArticle",
     headline: dict.mcp.title,
     description: fmt(dict.mcp.metaDescription, { count: COMPONENT_COUNT }),
-    url: "https://blueprint-modular.com/mcp",
+    url: localizedUrl("/mcp", locale),
     about: "Model Context Protocol",
     keywords: "MCP, Model Context Protocol, Blueprint Modular, connecteur, agents",
     publisher: { "@type": "Organization", name: dict.common.brand },
-    mainEntityOfPage: { "@type": "WebPage", "@id": "https://blueprint-modular.com/mcp" },
+    mainEntityOfPage: { "@type": "WebPage", "@id": localizedUrl("/mcp", locale) },
   };
 
   return (

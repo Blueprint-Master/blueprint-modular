@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { getLocale } from "@/lib/i18n/server";
 import { FicheWorkbench } from "@/components/plano/FicheWorkbench";
 
 /**
@@ -8,11 +9,11 @@ import { FicheWorkbench } from "@/components/plano/FicheWorkbench";
  * (page.tsx), pas ici, pour ne pas l'imposer aux fiches enfants ; chaque fiche
  * [slug] définit le sien via generateMetadata.
  */
-export const metadata: Metadata = {
-  title: "Composants",
-  description:
-    "Catalogue des composants Blueprint Modular — recherche, catégories et aperçus en direct, dans le shell de l'application.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return (await getLocale()) === "en"
+    ? { title: "Components", description: "Blueprint Modular component catalog: search, categories and live previews." }
+    : { title: "Composants", description: "Catalogue des composants Blueprint Modular : recherche, familles et aperçus en direct." };
+}
 
 export default function ComposantsLayout({ children }: { children: React.ReactNode }) {
   return (

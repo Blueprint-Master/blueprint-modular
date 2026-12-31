@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { CodeBlock } from "@/components/bpm";
 import { getLocale } from "@/lib/i18n/server";
 import { str } from "../strings";

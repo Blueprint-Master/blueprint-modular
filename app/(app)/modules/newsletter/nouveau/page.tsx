@@ -1,7 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useRouter } from "next/navigation";
 import { Button, Card, Input, Textarea } from "@/components/bpm";
 import { useI18n } from "@/lib/i18n/LocaleProvider";

@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { CodeBlock, Tabs } from "@/components/bpm";
 import { ModulePageHeader } from "@/components/site/ModulePageHeader";

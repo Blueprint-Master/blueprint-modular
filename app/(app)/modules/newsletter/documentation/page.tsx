@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { CodeBlock } from "@/components/bpm";
 
 export default function NewsletterDocumentationPage() {

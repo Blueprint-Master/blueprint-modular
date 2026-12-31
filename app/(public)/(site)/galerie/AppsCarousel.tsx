@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useRef } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import type { CuratedApp } from "@/lib/gallery/types";
 
 export interface AppsCarouselLabels {

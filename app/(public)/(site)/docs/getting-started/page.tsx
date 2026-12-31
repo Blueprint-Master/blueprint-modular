@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { CodeBlock } from "@/components/bpm/CodeBlock";
 import { Metric } from "@/components/bpm/Metric";
 import registry from "@/lib/generated/bpm-components.json";

@@ -1,8 +1,9 @@
 "use client";
 import {useEffect,useRef,useState} from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import {usePathname} from "next/navigation";
 import {BookOpen,Braces,Grid2X2,PanelsTopLeft,LayoutTemplate,X,Menu} from "lucide-react";
+import {englishPath,routePath} from "@/lib/i18n/paths";
 import {useI18n} from "@/lib/i18n/LocaleProvider";
 import logo from "@/studio/src/logo.js";
 export const STUDIO="https://app.blueprint-modular.com/studio";
@@ -15,7 +16,8 @@ const links=[
 ];
 export function SiteNav(){
  const {locale,dict,setLocale}=useI18n();
- const en=locale==="en",path=usePathname()||"/";
+ const en=locale==="en",path=routePath(usePathname()||"/");
+ const other=englishPath(path)&&(en?path:englishPath(path));
  const [opened,open]=useState<string|null>(null),expanded=opened===path;
  const trigger=useRef<HTMLButtonElement>(null);
  useEffect(()=>{
@@ -32,7 +34,8 @@ export function SiteNav(){
  <nav id="msLinks" data-expanded={expanded} aria-label={dict.nav.ariaMain}>
  {links.map(({href,fr,en:english,icon:Icon})=><Link key={href} href={href} aria-current={path===href||path.startsWith(href+"/")||(href==="/mcp"&&path==="/built-for-ai")?"page":undefined} onClick={()=>open(null)}><Icon aria-hidden/>{en?english:fr}</Link>)}
  </nav>
- <div className="msActions"><button aria-label={en?"Passer en français":"Switch to English"} lang={en?"fr":"en"} onClick={()=>setLocale(en?"fr":"en")}>{en?"FR":"EN"}</button>
+ <div className="msActions">{other?<a className="msLang" href={other} hrefLang={en?"fr":"en"} lang={en?"fr":"en"} aria-label={en?"Passer en français":"Switch to English"} onClick={e=>{e.preventDefault();setLocale(en?"fr":"en")}}>{en?"FR":"EN"}</a>
+ :<button aria-label={en?"Passer en français":"Switch to English"} lang={en?"fr":"en"} onClick={()=>setLocale(en?"fr":"en")}>{en?"FR":"EN"}</button>}
  <a href={STUDIO} className="msAction">{en?"Open Studio":"Ouvrir Studio"}</a></div>
  </div></header>
 }

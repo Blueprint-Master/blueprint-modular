@@ -1,11 +1,14 @@
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import type { Metadata } from "next";
+import { localizedAlternates } from "@/lib/i18n/paths";
 import { getDict } from "@/lib/i18n/server";
 import changelog from "@/lib/generated/changelog.json";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "https://blueprint-modular.com/docs/changelog" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, dict } = await getDict();
+  const { title, lead } = dict.changelogPage;
+  return { title: { absolute: `${title} · Blueprint Modular` }, description: lead, alternates: localizedAlternates("/docs/changelog", locale) };
+}
 
 /** Tons de badge câblés : seuls feat/fix/perf ont une couleur dédiée, le reste est neutre. */
 const TONED = new Set(["feat", "fix", "perf"]);

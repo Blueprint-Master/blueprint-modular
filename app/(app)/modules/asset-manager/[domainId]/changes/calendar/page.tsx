@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { readResponse } from "../../../lib/read-response";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useParams } from "next/navigation";
 import { Button, Card, Panel, Spinner } from "@/components/bpm";
 import { useI18n } from "@/lib/i18n/LocaleProvider";

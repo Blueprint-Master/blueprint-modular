@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import registry from "@/lib/generated/bpm-components.json";
-import { getDict } from "@/lib/i18n/server";
+import { localizedAlternates } from "@/lib/i18n/paths";
+import { getDict, getLocale } from "@/lib/i18n/server";
 import { fmt } from "@/lib/i18n";
 
-export const metadata: Metadata = {
-  alternates: { canonical: "https://blueprint-modular.com/docs" },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  return { alternates: localizedAlternates("/docs", await getLocale()) };
+}
 
 type CardKey = "gettingStarted" | "catalog" | "gallery" | "llms" | "changelog" | "database";
 

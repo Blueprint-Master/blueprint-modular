@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useRef } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { Badge, Button } from "@/components/bpm";

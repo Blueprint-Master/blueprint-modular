@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { Badge, Button, Card, Chip, CodeBlock, Input, Message } from "@/components/bpm";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { fmt, plural } from "@/lib/i18n";

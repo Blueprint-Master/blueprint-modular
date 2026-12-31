@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import AuthSimulateur from "../simulateur-content";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { STR } from "../strings";

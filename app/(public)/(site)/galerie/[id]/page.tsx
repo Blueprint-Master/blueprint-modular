@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { localizedAlternates, localizedUrl } from "@/lib/i18n/paths";
 import { getDict } from "@/lib/i18n/server";
 import { JsonLd } from "@/components/site/JsonLd";
 import { getCuratedApp } from "@/lib/gallery/curated";
@@ -10,8 +11,7 @@ export const dynamic = "force-dynamic";
 
 type Props = { params: Promise<{ id: string }> };
 
-const GALLERY_URL = "https://blueprint-modular.com/galerie";
-const pageUrl = (id: string) => `${GALLERY_URL}/${encodeURIComponent(id)}`;
+const pagePath = (id: string) => `/galerie/${encodeURIComponent(id)}`;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
@@ -25,11 +25,11 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title: { absolute: title },
     description,
-    alternates: { canonical: pageUrl(id) },
+    alternates: localizedAlternates(pagePath(id), locale),
     openGraph: {
       type: "article",
       siteName: dict.common.brand,
-      url: pageUrl(id),
+      url: localizedUrl(pagePath(id), locale),
       title,
       description,
       locale: locale === "en" ? "en_US" : "fr_FR",
@@ -45,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function GalerieDetailPage({ params }: Props) {
   const { id } = await params;
-  const { dict } = await getDict();
+  const { locale, dict } = await getDict();
   const g = dict.galleryPage;
   const app = await getCuratedApp(id);
   if (!app) notFound();
@@ -56,13 +56,13 @@ export default async function GalerieDetailPage({ params }: Props) {
     "@type": "CreativeWork",
     name: app.title,
     description: app.prompt || g.metaDescription,
-    url: pageUrl(id),
+    url: localizedUrl(pagePath(id), locale),
     dateCreated: app.createdAt,
     ...(app.screenshotUrl ? { image: app.screenshotUrl } : {}),
     isPartOf: {
       "@type": "CollectionPage",
       name: g.title,
-      url: GALLERY_URL,
+      url: localizedUrl("/galerie", locale),
     },
   };
 

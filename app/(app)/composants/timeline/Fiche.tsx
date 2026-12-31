@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { Timeline, CodeBlock } from "@/components/bpm";
 import type { TimelineItem } from "@/components/bpm";
 import { getPrevNext } from "@/lib/docPages";

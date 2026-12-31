@@ -574,7 +574,7 @@ const fr = {
     semanticTemporality: "Temporalité",
     semanticGuidanceUse: "Quand l'employer",
     semanticGuidancePair: "S'associe avec",
-    semanticGuidanceAvoid: "À éviter pour",
+    semanticGuidanceAvoid: "Limites et alternatives",
     semanticRelations: "Relations d'indicateurs",
     semanticContext: "Contexte attendu",
     semanticStatus: "Statut",

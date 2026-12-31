@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { SkeletonLayout, type SkeletonAssembly } from "@/components/bpm/SkeletonLayout";
 import { Slider, Selectbox } from "@/components/bpm";
 import { useI18n } from "@/lib/i18n/LocaleProvider";

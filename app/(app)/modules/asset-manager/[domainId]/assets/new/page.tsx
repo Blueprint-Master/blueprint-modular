@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useParams, useRouter } from "next/navigation";
 import { Card, Caption, Divider, Button, Input, Selectbox, Spinner } from "@/components/bpm";
 import type { DomainConfig } from "@/lib/asset-manager/get-domain-config";

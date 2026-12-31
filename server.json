@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.blueprint-modular/catalogue",
+  "title": "Blueprint Modular",
+  "description": "Pick typed UI components for a data app: exact props, types, compiled examples. Read-only.",
+  "version": "1.3.0",
+  "websiteUrl": "https://blueprint-modular.com/mcp",
+  "repository": {
+    "url": "https://github.com/Blueprint-Master/blueprint-modular",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.blueprint-modular.com/api/mcp"
+    }
+  ]
+}

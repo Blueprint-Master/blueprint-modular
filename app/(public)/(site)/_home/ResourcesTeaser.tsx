@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import type { Dictionary } from "@/lib/i18n";
 
 export function ResourcesTeaser({ dict }: { dict: Dictionary }) {

@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { Search, Download } from "lucide-react";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { showcases, exerciseId } from "@/studio/src/showcases.js";

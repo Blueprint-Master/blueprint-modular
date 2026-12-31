@@ -1,6 +1,7 @@
 "use client";
 
-import Link from "next/link";
+import { routePath } from "@/lib/i18n/paths";
+import Link from "@/components/site/LocalLink";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { useSession, signOut } from "next-auth/react";
@@ -145,7 +146,7 @@ const navItems: { href: string; key: NavKey; icon: React.ElementType }[] = [
 ];
 
 export function Sidebar() {
-  const pathname = usePathname();
+  const pathname = routePath(usePathname() ?? "/");
   const { data: session } = useSession();
   const { theme, toggleTheme } = useTheme();
   const { locale } = useI18n();

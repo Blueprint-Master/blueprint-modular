@@ -1,7 +1,7 @@
 "use client";
 
 import { hasIdentity, ListFailure, useAnalysisList } from "@/lib/documents/analysis-list";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useRouter } from "next/navigation";
 import { Button, Card, Spinner } from "@/components/bpm";
 import { useI18n } from "@/lib/i18n/LocaleProvider";

@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { documentPoints } from "@/lib/documents/formats";
 import { Panel, Card, Spinner, Message, Button } from "@/components/bpm";
 import { useI18n } from "@/lib/i18n/LocaleProvider";

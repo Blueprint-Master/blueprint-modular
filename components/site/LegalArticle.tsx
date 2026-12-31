@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { fmt, type Dictionary, type Locale } from "@/lib/i18n";
 
 /** Date de dernière révision des pages légales (constante, pas la date du jour). */

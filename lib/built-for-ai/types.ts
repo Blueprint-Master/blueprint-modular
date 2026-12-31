@@ -18,7 +18,6 @@ export interface DemoMeaning {
   directionality?: string;
   use: string;
   pairWith: string[];
-  status: string;
 }
 
 /** Une suggestion enrichie : donnée catalogue + vérification barrel + sens. */
@@ -86,8 +85,7 @@ export const FALLBACK_RESULT: DemoResult = {
           "bpm.timeline",
           "bpm.badge",
           "bpm.card"
-        ],
-        "status": "proposed"
+        ]
       }
     },
     {
@@ -112,8 +110,7 @@ export const FALLBACK_RESULT: DemoResult = {
           "bpm.metricRow",
           "bpm.lineChart",
           "bpm.badge"
-        ],
-        "status": "proposed"
+        ]
       }
     },
     {
@@ -135,8 +132,7 @@ export const FALLBACK_RESULT: DemoResult = {
           "bpm.metric",
           "bpm.dateRangePicker",
           "bpm.caption"
-        ],
-        "status": "proposed"
+        ]
       }
     },
     {
@@ -159,8 +155,7 @@ export const FALLBACK_RESULT: DemoResult = {
           "bpm.metric",
           "bpm.filterPanel",
           "bpm.caption"
-        ],
-        "status": "proposed"
+        ]
       }
     }
   ]

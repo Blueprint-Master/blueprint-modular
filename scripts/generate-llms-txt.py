@@ -369,7 +369,13 @@ def parse_bpm_tsx_local_interfaces(source: str) -> list[dict]:
 # ---------------------------------------------------------------------------
 
 HEADER_FULL = """\
-# Blueprint Modular — Agent Context File
+# Blueprint Modular
+
+> Typed UI components for data apps (dashboards, tables, charts, forms, maps), in React (`@blueprint-modular/core`) and Python (`blueprint-modular`), with a public read-only MCP server. Apache-2.0. Not affiliated with Palantir Blueprint (`@blueprintjs`).
+
+This file is long. Fetch one page of the index below instead of reading it all, or call the MCP server: https://mcp.blueprint-modular.com/api/mcp (suggest_composition for a need, get_component for exact props, types and a compiled example).
+
+{index}
 # Version React (@blueprint-modular/core, npm) : {core_version}
 # Version Python (blueprint-modular, PyPI)      : {python_version}
 # Date    : {date}
@@ -489,6 +495,17 @@ export async function POST(req: Request) {
 // INTERDIT : NextApiRequest / export default dans app/api/
 ```
 '''
+
+
+def component_index(names: list[str]) -> str:
+    """Index court du catalogue : une page Markdown par composant, décrite en anglais."""
+    described = json.loads((REPO_ROOT / "lib/mcp/descriptions-en.json").read_text(encoding="utf-8"))
+    lines = [
+        f"- [bpm.{name}](https://blueprint-modular.com/composants/{name.lower()}.md): {described[name.lower()]}"
+        for name in sorted(names, key=str.lower)
+        if name.lower() in described
+    ]
+    return "## Components\n\n" + "\n".join(lines) + "\n"
 
 
 def semantic_lines(bpm_key: str) -> list[str]:
@@ -758,7 +775,8 @@ def main():
     print(f"Générés : {len(components)} composants ({len(skipped)} exclus, {extras_added} extras)")
 
     # --- Générer llms.txt complet ---
-    full_lines = [HEADER_FULL.format(core_version=core_version, python_version=python_version, date=today)]
+    full_lines = [HEADER_FULL.format(
+        core_version=core_version, python_version=python_version, date=today, index=component_index(barrel_names))]
     full_lines.append("## COMPOSANTS\n")
     for comp in components:
         full_lines.append(format_component_full(comp))

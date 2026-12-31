@@ -1,7 +1,7 @@
 "use client";
 
 import { StudioShell } from "@/components/site/StudioShell";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { usePathname } from "next/navigation";
 import { useState, useEffect, useRef } from "react";
 import { Sidebar } from "@/components/Sidebar";
@@ -12,6 +12,7 @@ import { AssistantProvider } from "@/lib/ai/assistant-context";
 import { APP_VERSION } from "@/lib/version";
 import { AIHeaderProvider, useAIHeader } from "@/contexts/AIHeaderContext";
 import { SidebarProvider, useSidebar } from "@/contexts/SidebarContext";
+import { routePath } from "@/lib/i18n/paths";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { BpmI18nProvider } from "@/components/bpm/i18n";
 import type { Locale } from "@/lib/i18n";
@@ -49,7 +50,7 @@ import { AssetManagerSidebar } from "@/app/(app)/modules/asset-manager/[domainId
 const ASSISTANT_NAME = "Assistant";
 
 function AIHeaderIconButtons() {
-  const pathname = usePathname();
+  const pathname = routePath(usePathname() ?? "/");
   const ctx = useAIHeader();
   const isIAPage = pathname === "/modules/ia";
   if (!isIAPage || !ctx) return null;
@@ -99,7 +100,7 @@ const SECONDARY_SIDEBAR_TRANSITION_MS = 250;
 function AppLayoutInner({ children }: { children: React.ReactNode }) {
   const sidebar = useSidebar();
   const collapsed = sidebar?.collapsed ?? false;
-  const pathname = usePathname();
+  const pathname = routePath(usePathname() ?? "/");
   const hasSecondarySidebar = ASSET_MANAGER_PATH.test(pathname ?? "");
   const domainId = (pathname ?? "").match(ASSET_MANAGER_PATH)?.[1] ?? "";
 
@@ -210,8 +211,8 @@ function BpmLocaleBridge({ children }: { children: React.ReactNode }) {
 }
 
 export function AppLayoutClient({ children }: { children: React.ReactNode }) {
-  const page = usePathname();
-  const catalog=page==="/composants"||page?.startsWith("/composants/");
+  const page = routePath(usePathname() ?? "/");
+  const catalog=page==="/composants"||page.startsWith("/composants/");
   return (
     <BpmLocaleBridge>
       <AIHeaderProvider>

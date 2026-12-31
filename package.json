@@ -17,6 +17,7 @@
     "generate:llms": "python scripts/generate-llms-txt.py",
     "generate:mcp-registry": "node scripts/generate-mcp-registry.mjs",
     "generate:mcp-types": "node scripts/generate-mcp-types.mjs",
+    "generate:component-markdown": "node scripts/generate-component-markdown.mjs",
     "generate:component-examples": "node scripts/generate-component-examples.mjs",
     "deploy": "echo 'Deploy: run .\\\\scripts\\\\deploy-vps-remote.ps1 (PowerShell) — une commande SSH qui lance deploy/deploy.sh sur le VPS'",
     "publish:core": "cd packages/core && npm ci --no-audit --no-fund && npm run build && npm publish --access public",

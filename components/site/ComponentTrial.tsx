@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { Monitor, Smartphone, Moon, Sun, RotateCcw, Plus, X, ArrowUpRight } from "lucide-react";
 import { STUDIO } from "./SiteNav";
 import registry from "@/lib/generated/bpm-components.json";
+import english from "@/lib/mcp/descriptions-en.json";
 
 import { weekCount, weekNames, weekSample } from "@/studio/src/week.js";
 
@@ -52,6 +53,7 @@ export function ComponentTrial({name, en, suggested, initialOthers = []}: {
   const { total, target } = weekSample(en, stopped);
   const key = ["trial",phone?"app":"site",dark?"dark":"light",
     ...(shared && stopped ? ["~stop"] : []), ...short].join(":");
+  const [browsing, browse] = useState(false);
   const lang = en ? "en" : "fr";
   const args = encodeURIComponent(key) + "&lang=" + lang;
   const frame = args + "-" + cycle;
@@ -68,9 +70,10 @@ export function ComponentTrial({name, en, suggested, initialOthers = []}: {
   const toggle = (n:string) => change(others.includes(n) ? others.filter(v=>v!==n) : [...others,n].slice(0,2));
   function reset() { stop(false); restart(c=>c+1); }
   const score = (n:string) => (count && weekNames.includes(n.slice(4)) ? 2 : 0) + Number(suggested.includes(n));
+  const about = (c:{slug:string;description:string}) => en ? (english as Record<string,string>)[c.slug] ?? c.description : c.description;
   const normalize = (s:string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
   const options = registry.components.filter(c => !names.includes(c.name) &&
-    normalize(c.name + " " + c.description).includes(normalize(query.trim())))
+    normalize(c.name + " " + about(c)).includes(normalize(query.trim())))
     .sort((a,b)=> score(b.name)-score(a.name));
   const mode = phone ? (en?"Phone":"Mobile") : (en?"Website":"Site");
   const title = en?"Interactive trial":"Essai interactif";
@@ -105,13 +108,14 @@ export function ComponentTrial({name, en, suggested, initialOthers = []}: {
       {count===1 && !others.length && <button className="btQuick" type="button"
         onClick={()=>change(["bpm.metric","bpm.lineChart","bpm.table"].filter(n=>n!==name).slice(0,2))}>
         <Plus/>{en?"Try a production dashboard":"Essayer un suivi de production"}</button>}
-      {others.length<2 && <details>
+      {others.length<2 && <details onToggle={e=>browse(e.currentTarget.open)}>
         <summary ref={addControl}><Plus/>{en?"Combine with another component":"Associer un composant"}</summary>
         <input type="search" value={query} onChange={e=>search(e.target.value)}
           aria-label={en?"Find a component":"Chercher un composant"} placeholder={en?"Search by name":"Nom ou usage"}/>
-        <div className="btOptions">{options.map(c=><button key={c.slug} type="button" onClick={()=>toggle(c.name)}>
-          <b>{c.name}</b><span>{c.description}</span></button>)}
-          {!options.length && <span role="status">{en?"No match":"Aucun résultat"}</span>}</div>
+        {/* Built on demand: in the page source, 187 descriptions drowned the component's own text. */}
+        <div className="btOptions">{browsing && options.map(c=><button key={c.slug} type="button" onClick={()=>toggle(c.name)}>
+          <b>{c.name}</b><span>{about(c)}</span></button>)}
+          {browsing && !options.length && <span role="status">{en?"No match":"Aucun résultat"}</span>}</div>
       </details>}
       <div className="btFoot"><small>{shared
         ? (en ? count+" blocks share this example. In Studio, each copy is editable separately." :

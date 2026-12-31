@@ -8,6 +8,7 @@ import registry from "@/lib/generated/bpm-components.json";
 import { PlanBlueprint, seedOf } from "@/components/plano/PlanBlueprint";
 import { archetypeOf } from "@/lib/plano/archetypes";
 import { familyOf } from "@/lib/plano/families";
+import { routePath } from "@/lib/i18n/paths";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 
 /**
@@ -99,7 +100,7 @@ export function FicheWorkbench() {
 }
 
 function FicheControls() {
-  const pathname = usePathname() ?? "";
+  const pathname = routePath(usePathname() ?? "/");
   const { locale } = useI18n();
   const t = STRINGS[locale === "en" ? "en" : "fr"];
   const slug = /^\/composants\/([^/]+)/.exec(pathname)?.[1] ?? null;
