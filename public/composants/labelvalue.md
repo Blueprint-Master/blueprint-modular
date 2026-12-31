@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.labelValue({ label: "Référence", value: "REF-001", copyable: true, valueStyle: "bold" })
 ```

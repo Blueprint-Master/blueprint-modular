@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.orbitalSystem({ bodies: [{ id: "star", label: "Étoile", kind: "star", color: "#ffc778" }, { id: "planet", label: "Planète", parentId: "star", orbit: { semiMajorAxis: 70, period: 30, eccentricity: 0.2 } }] })
 ```

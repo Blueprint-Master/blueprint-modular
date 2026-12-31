@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.emailComposer({ to: "client@exemple.fr", templates: [{ id: "relance", label: "Relance", subject: "Facture en attente", bodyHtml: "<p>Bonjour,</p>" }], onSend: sendEmail, useRichText: true })
 ```

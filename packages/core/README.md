@@ -16,7 +16,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 const invoices = [
   { client: "Acme", amount: 1250 },
@@ -52,6 +52,9 @@ to `content` in `tailwind.config.js`:
 ```js
 content: ["./node_modules/@blueprint-modular/core/dist/**/*.{js,mjs}"]
 ```
+
+`complete.css` needs nothing else. If your project already compiles Tailwind over
+the components, import `@blueprint-modular/core/dist/style.css` instead.
 
 [`USAGE.md`](./USAGE.md) covers CSS, Next.js server rendering and the `--bpm-*`
 theme variables.

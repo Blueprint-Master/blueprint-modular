@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.groupedList({ items: [{ name: "Marie", department: "Finance" }, { name: "Paul", department: "Ventes" }], groupBy: "department", renderItem: (user) => <span>{String(user.name)}</span>, collapsible: true })
 ```

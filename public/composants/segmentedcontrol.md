@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.segmentedControl({label:"Durée", options:["Jour","Mois"], value:"Jour",onChange:()=>{}})
 ```

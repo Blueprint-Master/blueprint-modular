@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.skyMap({ points: [{ id: "s1", label: "Sirius", ra: "06:45:09", dec: "-16:42:58" }] })
 ```

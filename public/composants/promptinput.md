@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.promptInput({ value: question, onChange: setQuestion, onSubmit: handleSend, placeholder: "Posez votre question...", isLoading: false })
 ```

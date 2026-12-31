@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.drillDown({ levels: [{ key: "region", label: "Régions", columns: [{ key: "name", label: "Région" }, { key: "sales", label: "Ventes" }], items: [{ name: "Nord", sales: 120 }, { name: "Sud", sales: 95 }] }], currentLevel: 0, onDrill: (item, next) => setLevel(next), onBack: () => setLevel(0) })
 ```

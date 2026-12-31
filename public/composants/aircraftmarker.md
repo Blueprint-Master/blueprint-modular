@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.aircraftMarker({ kind: "jet", heading: 45, color: "#80d9ff", label: "Avion sélectionné" })
 ```

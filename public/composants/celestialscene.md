@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.celestialScene({ title: "Système binaire", objects: [{ id: "a", label: "Étoile A", x: -35, y: 0, kind: "star", color: "#ffc778" }, { id: "b", label: "Étoile B", x: 35, y: 0, kind: "star", color: "#85caff" }] })
 ```

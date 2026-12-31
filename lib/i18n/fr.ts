@@ -508,7 +508,7 @@ const fr = {
     reactTrack: {
       label: "React / JSX : @blueprint-modular/core",
       body: "Le paquet npm @blueprint-modular/core expose le même objet bpm et les composants en JSX. C'est la surface lue par le connecteur MCP. Installez, importez la feuille de style, composez.",
-      usageNote: "N'oubliez pas la feuille de style : import '@blueprint-modular/core/dist/style.css'.",
+      usageNote: "N'oubliez pas la feuille de style : import '@blueprint-modular/core/complete.css'. Si votre projet compile déjà Tailwind sur les composants, prenez plutôt '@blueprint-modular/core/dist/style.css'.",
     },
     steps: [
       {

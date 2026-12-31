@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "blueprint-modular"
-version = "0.1.57"
+version = "0.1.58"
 description = "Build data apps in Python: dashboards, tables, charts and forms from ready-made typed components"
 readme = "README.md"
 requires-python = ">=3.9"

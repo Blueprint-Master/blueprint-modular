@@ -35,7 +35,7 @@ function page(c) {
     `${en[c.slug]} Part of Blueprint Modular (\`@blueprint-modular/core\`), typed React and Python components for data apps.`,
     `*${c.description}*`,
     "```bash\nnpm install @blueprint-modular/core\n```",
-    `## Example\n\n\`\`\`tsx\nimport { bpm } from "@blueprint-modular/core";\nimport "@blueprint-modular/core/dist/style.css";\n\n${c.example}\n\`\`\``,
+    `## Example\n\n\`\`\`tsx\nimport { bpm } from "@blueprint-modular/core";\nimport "@blueprint-modular/core/complete.css";\n\n${c.example}\n\`\`\``,
     `## Props\n\nA star marks a required prop.\n\n\`\`\`ts\n${(c.props ?? "").trim()}\n\`\`\``,
     types[c.slug] && `## Types\n\n\`\`\`ts\n${types[c.slug].trim()}\n\`\`\``,
     c.semantics && `## When to use it\n\n${c.semantics.agentGuidance.use}${c.semantics.agentGuidance.avoid ? `\n\nAvoid: ${c.semantics.agentGuidance.avoid}` : ""}`,

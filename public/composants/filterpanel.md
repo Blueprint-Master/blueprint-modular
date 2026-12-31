@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.filterPanel({ filters: [{ key: "status", label: "Statut", type: "select", options: [{ label: "Actif", value: "active" }, { label: "Archivé", value: "archived" }] }, { key: "client", label: "Client", type: "text" }], values: { status: "active" }, onChange: handleChange, onReset: reset })
 ```

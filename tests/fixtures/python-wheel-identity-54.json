@@ -40,7 +40,7 @@
     },
     {
       "id": "release-mode-is-explicit",
-      "expectedVersion": "0.1.57",
+      "expectedVersion": "0.1.58",
       "expectation": "Release mode preserves the base version, remains opt-in and is not used by CI candidate workflows."
     },
     {

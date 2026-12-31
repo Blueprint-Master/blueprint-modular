@@ -396,7 +396,7 @@ Fournir un repère et son sens seulement si le brief les établit.
 
 ## IMPORT OBLIGATOIRE
 import {{ bpm }} from '@blueprint-modular/core'
-import '@blueprint-modular/core/dist/style.css'
+import '@blueprint-modular/core/complete.css'
 INTERDIT : import {{ bpm.modal }} ou tout autre destructuring
 
 ## RÈGLES CRITIQUES

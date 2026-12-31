@@ -508,7 +508,7 @@ const en: Dictionary = {
     reactTrack: {
       label: "React / JSX — @blueprint-modular/core",
       body: "The npm package @blueprint-modular/core exposes the same bpm object and components as JSX. This is the surface read by the MCP connector. Install, import the stylesheet, compose.",
-      usageNote: "Don't forget the stylesheet: import '@blueprint-modular/core/dist/style.css'.",
+      usageNote: "Don't forget the stylesheet: import '@blueprint-modular/core/complete.css'. If your project already compiles Tailwind over the components, use '@blueprint-modular/core/dist/style.css' instead.",
     },
     steps: [
       {

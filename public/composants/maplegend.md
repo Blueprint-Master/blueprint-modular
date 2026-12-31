@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.mapLegend({ items: [{ id: "river", label: "Fleuve", color: "#167fa6", shape: "line" }, { id: "parcel", label: "Parcelle", color: "#8ea45e" }] })
 ```

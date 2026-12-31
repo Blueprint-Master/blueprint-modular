@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.swatchPicker({label:"Encre",options:[{label:"Nuit",hex:"#153758"}],value:"#153758",onChange:()=>{}})
 ```

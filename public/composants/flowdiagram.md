@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.flowDiagram({ states: [{ value: "pending", label: "En attente" }, { value: "approved", label: "Validée", color: "success", terminal: true }], transitions: [{ from: "pending", to: "approved", label: "Valider" }], currentState: "pending", onTransition: handleTransition })
 ```

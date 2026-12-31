@@ -7,7 +7,7 @@ Version du core préparée : **0.3.14**, après la 0.3.13 de `skyMap`. Le workfl
 ```tsx
 import { bpm, createSolarSystemBodies } from '@blueprint-modular/core';
 import type { OrbitalBody, CelestialObject, FlightPosition, CabinRow } from '@blueprint-modular/core';
-import '@blueprint-modular/core/style.css';
+import '@blueprint-modular/core/complete.css';
 ```
 
 | Composant | Rôle | Liberté de composition |

@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.flightMap({ flights: [{ id: "demo", label: "Vol de démonstration", lat: 48, lon: 4, heading: 80 }], airports: [{ id: "cdg", code: "CDG", lat: 49.01, lon: 2.55 }] })
 ```

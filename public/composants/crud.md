@@ -12,7 +12,7 @@ npm install @blueprint-modular/core
 
 ```tsx
 import { bpm } from "@blueprint-modular/core";
-import "@blueprint-modular/core/dist/style.css";
+import "@blueprint-modular/core/complete.css";
 
 bpm.crud({ title: "Clients", endpoint: "/api/clients", columns: [{ key: "name", label: "Nom", sortable: true }, { key: "city", label: "Ville" }], fields: [{ key: "name", label: "Nom", type: "text", required: true }, { key: "city", label: "Ville", type: "text" }] })
 ```
