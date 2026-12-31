@@ -4,7 +4,7 @@ import { useState, useEffect, useMemo, useRef, useCallback } from "react";
 import { relationNeighbours } from "@/lib/asset-manager/relation-neighbours";
 import { symmetricRelation } from "@/lib/asset-manager/relation-types";
 import { readResponse } from "../../lib/read-response";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useParams, useSearchParams } from "next/navigation";
 import { Panel, EmptyState, Spinner, Button } from "@/components/bpm";
 import { useI18n } from "@/lib/i18n/LocaleProvider";

@@ -50,7 +50,7 @@ import { AssetManagerSidebar } from "@/app/(app)/modules/asset-manager/[domainId
 const ASSISTANT_NAME = "Assistant";
 
 function AIHeaderIconButtons() {
-  const pathname = usePathname();
+  const pathname = routePath(usePathname() ?? "/");
   const ctx = useAIHeader();
   const isIAPage = pathname === "/modules/ia";
   if (!isIAPage || !ctx) return null;
@@ -100,7 +100,7 @@ const SECONDARY_SIDEBAR_TRANSITION_MS = 250;
 function AppLayoutInner({ children }: { children: React.ReactNode }) {
   const sidebar = useSidebar();
   const collapsed = sidebar?.collapsed ?? false;
-  const pathname = usePathname();
+  const pathname = routePath(usePathname() ?? "/");
   const hasSecondarySidebar = ASSET_MANAGER_PATH.test(pathname ?? "");
   const domainId = (pathname ?? "").match(ASSET_MANAGER_PATH)?.[1] ?? "";
 

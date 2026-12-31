@@ -3,7 +3,7 @@
 import { ticketSla } from "@/lib/asset-manager/ticket-sla";
 import { readHistory, readResponse } from "../../lib/read-response";
 import { useState, useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
 import { Download, Ticket as TicketIcon, ChevronDown, ChevronUp } from "lucide-react";
 import { Table, Spinner, Panel, Button, Chip, EmptyState } from "@/components/bpm";

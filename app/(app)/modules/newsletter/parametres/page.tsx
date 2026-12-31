@@ -2,7 +2,7 @@
 
 import { useState, useEffect } from "react";
 import { newsletterHeaderUrl } from "@/lib/newsletter-header";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { Button, Card, Input } from "@/components/bpm";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { STR } from "../strings";

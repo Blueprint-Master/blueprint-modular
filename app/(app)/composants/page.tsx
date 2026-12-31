@@ -13,7 +13,7 @@ import { ComponentsCatalogue } from "@/components/site/ComponentsCatalogue";
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const count = registry.components.length;
-  const title = locale === "en" ? `${count} React and Python components for data apps · Blueprint Modular` : `${count} composants React et Python pour applications de données · Blueprint Modular`;
+  const title = locale === "en" ? `${count} React and Python components · Blueprint Modular` : `${count} composants React et Python · Blueprint Modular`;
   const description = locale === "en"
     ? "Tables, charts, forms, maps, planning and AI components, with live previews, typed props and examples. Search by need or browse by category."
     : "Tableaux, graphiques, formulaires, cartes, planning et IA : aperçus en direct, props typées et exemples. Recherche par besoin ou par famille.";

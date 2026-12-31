@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef } from "react";
 import { readResponse } from "../../lib/read-response";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useParams, useSearchParams } from "next/navigation";
 import { ClipboardList, ChevronDown, ChevronUp } from "lucide-react";
 import { Input, Button, Panel, Spinner, Chip, Table, EmptyState } from "@/components/bpm";

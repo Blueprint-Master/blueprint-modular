@@ -1,6 +1,6 @@
 "use client";
 import { useState } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import Board from "../Board";
 

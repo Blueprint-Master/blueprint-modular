@@ -31,11 +31,26 @@ export async function middleware(req: NextRequest) {
     return response;
   }
 
+  // On a translated page the address alone decides the language: the cookie would
+  // otherwise turn half of an open French page to English on the next click.
+  // An /en address comes back here once rewritten: its language is already decided.
+  // (Sent by a caller, the header only changes the page that caller gets: nothing is cached.)
+  if (englishPath(pathname) && headers.get(LOCALE_HEADER) !== "en") {
+    const returning = pathname === "/" && req.headers.get("sec-fetch-dest") === "document" && req.cookies.get(LOCALE_COOKIE)?.value === "en";
+    if (returning) return NextResponse.redirect(new URL("/en", req.url));
+    headers.set(LOCALE_HEADER, "fr");
+  }
+
   // Plus de redirection vers /login : l'app est accessible sans authentification.
   headers.set(PATH_HEADER, pathname);
   return NextResponse.next({ request: { headers } });
 }
 
 export const config = {
-  matcher: ["/settings", "/dashboard/:path*", "/docs/:path*", "/modules/:path*", "/en", "/en/:path*"],
+  matcher: [
+    "/settings", "/dashboard/:path*", "/en", "/en/:path*",
+    // The French side of the pages listed in lib/i18n/paths.ts.
+    "/", "/docs/:path*", "/modules/:path*", "/composants/:path*", "/galerie/:path*",
+    "/mcp", "/built-for-ai", "/presentation", "/manifeste", "/resources",
+  ],
 };

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useMemo, useCallback } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { Button, Modal, Input, Textarea, Chip, Selectbox } from "@/components/bpm";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { addMonths, eventDates, formatDateKey, getISOWeekNumber, MAX_OCCURRENCES, type Frequency } from "@/lib/calendar/civil-days";

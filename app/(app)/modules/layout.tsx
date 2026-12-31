@@ -4,7 +4,6 @@ import { PATH_HEADER } from "@/lib/i18n/constants";
 import { localizedAlternates } from "@/lib/i18n/paths";
 import { getLocale } from "@/lib/i18n/server";
 import modules from "@/lib/modules.json";
-import { SITE_ORIGIN } from "@/lib/site";
 
 /** Module pages are client components: their title comes from the address the middleware passes on. */
 export async function generateMetadata(): Promise<Metadata> {
@@ -28,7 +27,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { absolute: `${label}${suffix} · ${en ? "Blueprint Modular module" : "Module Blueprint Modular"}` },
     description,
     // Records inside a module (an article, a contract) keep their own address.
-    ...(!view || suffix ? { alternates: { canonical: `${SITE_ORIGIN}${path}` } } : {}),
+    ...(!view || suffix ? { alternates: localizedAlternates(path, locale) } : {}),
   };
 }
 

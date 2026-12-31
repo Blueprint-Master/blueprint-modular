@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useRef, useCallback } from "react";
 import { useParams, useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useSession } from "next-auth/react";
 import { Button, Panel, Toggle, Selectbox } from "@/components/bpm";
 import { WikiEditorToolbar } from "@/components/wiki/WikiEditorToolbar";

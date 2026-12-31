@@ -3,7 +3,7 @@
 import { useState, useEffect } from "react";
 import { contractDocumentHref, contractNumber, coveredIds } from "@/lib/asset-manager/contract-terms";
 import { readResponse } from "../../../lib/read-response";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useParams, useRouter } from "next/navigation";
 import { Panel, Button, Spinner, Selectbox, Input, Badge, Card, Divider } from "@/components/bpm";
 import { FicheHeader, FicheSectionCard, FicheFieldGrid, FicheNav, FicheSkeleton } from "@/components/fiche";

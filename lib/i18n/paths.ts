@@ -30,9 +30,13 @@ export const TRANSLATED_PATHS = Object.keys(EN);
 
 const FR = new Map(Object.entries(EN).map(([fr, en]) => [en, fr]));
 
+/** A module, its documentation, its simulator. The records a module holds keep one address. */
+const MODULE_PAGE = /^\/modules\/[^/]+(\/(documentation|simulateur))?$/;
+
 /** English address of a French path, or undefined when the page is not translated. */
 export function englishPath(path: string): string | undefined {
   if (EN[path]) return EN[path];
+  if (MODULE_PAGE.test(path)) return `/en${path}`;
   const family = FAMILIES.find((f) => path.startsWith(`${f}/`) && !path.slice(f.length + 1).includes("/") && !path.endsWith(".md"));
   return family && EN[family] + path.slice(family.length);
 }
@@ -42,6 +46,7 @@ export function routePath(path: string): string {
   const clean = path.length > 1 ? path.replace(/\/+$/, "") : path;
   const exact = FR.get(clean);
   if (exact) return exact;
+  if (clean.startsWith("/en/modules/") && MODULE_PAGE.test(clean.slice(3))) return clean.slice(3);
   const family = FAMILIES.find((f) => clean.startsWith(`${EN[f]}/`));
   return family ? family + clean.slice(EN[family].length) : clean;
 }
@@ -55,7 +60,8 @@ export function localizedHref(href: string, locale: Locale): string {
 
 export function localizedUrl(path: string, locale: Locale): string {
   const target = localizedHref(path, locale);
-  return SITE_ORIGIN + (target === "/" ? "/" : target);
+  // Same writing as the canonical tag Next renders for the home page.
+  return target === "/" ? SITE_ORIGIN : SITE_ORIGIN + target;
 }
 
 /** Canonical address and language versions, for a page's metadata. */

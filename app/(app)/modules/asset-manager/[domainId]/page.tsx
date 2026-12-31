@@ -4,7 +4,7 @@ import { ticketSla } from "@/lib/asset-manager/ticket-sla";
 import { useState, useEffect, useRef, useCallback } from "react";
 import { readHistory, readResponse } from "../lib/read-response";
 import { contractAlert } from "@/lib/asset-manager/contract-terms";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useParams } from "next/navigation";
 import { Monitor, Ticket, UserCheck, FileText, BookOpen, RefreshCw } from "lucide-react";
 import { Button, Spinner, Metric, Table, Panel } from "@/components/bpm";

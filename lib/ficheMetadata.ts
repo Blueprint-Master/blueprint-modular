@@ -10,6 +10,11 @@ export function componentCanonical(slug: string): string {
   return `${SITE_ORIGIN}/composants/${slug}`;
 }
 
+/** Coupe au mot : au-delà, un moteur tronque lui-même, n'importe où. */
+function clip(text: string, max: number): string {
+  return text.length > max ? `${text.slice(0, max).replace(/[\s,:;(]+\S*$/, "")}…` : text;
+}
+
 /**
  * Métadonnée SEO d'une fiche composant `/composants/<slug>`, dérivée du registre
  * (`lib/generated/bpm-components.json`, source de vérité des noms/descriptions).
@@ -30,9 +35,9 @@ export function ficheMetadata(slug: string, locale: Locale = "fr"): Metadata {
   const en = locale === "en";
   const text = en ? (english as Record<string, string>)[slug] ?? entry.description : entry.description;
   const what = text.split(/[.:(]/)[0].trim();
-  const short = what.length > 48 ? `${what.slice(0, 48).replace(/\s+\S*$/, "")}…` : what;
+  const short = clip(what, 65 - entry.name.length - " · ".length * 2 - "Blueprint Modular".length);
   const title = `${entry.name} · ${short} · Blueprint Modular`;
-  const description = `${text.replace(/\.?$/, ".")} ${en ? "React and Python component: props, types and example." : "Composant React et Python : props, types et exemple."}`;
+  const description = `${clip(text, 105).replace(/[.…]?$/, (end) => end || ".")} ${en ? "React and Python component: props, types and example." : "Composant React et Python : props, types et exemple."}`;
   return {
     title: { absolute: title },
     description,

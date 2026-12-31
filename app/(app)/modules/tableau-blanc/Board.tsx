@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useCallback, useEffect } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { Button, Textarea } from "@/components/bpm";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { STR, SEED_POSTITS, type ColumnId, type SeedContent } from "./strings";

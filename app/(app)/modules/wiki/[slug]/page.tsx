@@ -4,7 +4,7 @@ import { ArticleComments } from "@/components/comments/ArticleComments";
 
 import { useEffect, useState, useRef } from "react";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useSession } from "next-auth/react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";

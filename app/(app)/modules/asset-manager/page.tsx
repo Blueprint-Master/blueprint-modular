@@ -4,7 +4,7 @@ import { useEffect } from "react";
 import { useModuleRead } from "@/hooks/useModuleRead";
 import { z } from "zod";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { Button, Panel, Spinner } from "@/components/bpm";
 import { ModulePageHeader } from "@/components/site/ModulePageHeader";
 import { useI18n } from "@/lib/i18n/LocaleProvider";

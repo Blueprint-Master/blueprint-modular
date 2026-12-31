@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useModuleRead } from "@/hooks/useModuleRead";
 import { z } from "zod";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useRouter } from "next/navigation";
 import { Table, Spinner, EmptyState, Button, Selectbox } from "@/components/bpm";
 import { ModulePageHeader } from "@/components/site/ModulePageHeader";

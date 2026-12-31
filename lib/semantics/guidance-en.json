@@ -92,7 +92,7 @@
   "avoid": "Simple spacing (bpm.container) or structured editorial emphasis (bpm.highlightBox)."
  },
  "cartographicmap": {
-  "use": "Build an atlas from layers: land parcels, farming, terrain, bathymetry, rivers, cities, nautical, aeronautical or historical maps. Choose the data, layer order, groups, rules and adapters instead of one component per domain.",
+  "use": "Build an atlas from layers: land parcels, farming, terrain, bathymetry, rivers, cities, nautical, aeronautical, historical, modern or military maps. Choose the data, layer order, groups, rules and adapters instead of one component per domain.",
   "avoid": "Never invent real data, attribution, licence or precision. Themes only change the look. 3D and vector tiles need an adapter. For the equatorial sky, use bpm.skyMap."
  },
  "celestialbody": {
@@ -156,7 +156,7 @@
   "avoid": "A list of facts without ranking belongs in bpm.table. Leave highlighting out when no preference order is defined."
  },
  "confirmmodal": {
-  "use": "A guard before an irreversible or costly action: require explicit confirmation.",
+  "use": "A guard before an irreversible or costly action: require explicit confirmation (danger, warning or info).",
   "avoid": "Ordinary reversible actions, where it only adds friction, or extra data entry (bpm.modal)."
  },
  "conflictresolver": {
@@ -620,7 +620,7 @@
   "avoid": "A compact status in a list (bpm.badge) or a response to an action (bpm.message)."
  },
  "statustracker": {
-  "use": "Where a record really stands in a process with standard steps, such as an order or a case.",
+  "use": "Where a record really stands in a process with standard steps, such as an order or a case. Each step is completed, current, pending or in error.",
   "avoid": "A data entry journey driven by the user (bpm.stepper) or a continuous percentage (bpm.progress)."
  },
  "stepper": {
@@ -697,7 +697,7 @@
  },
  "titlebpm": {
   "use": "Set a title whose level from 1 to 4 depends on the content structure.",
-  "avoid": "Default use. Prefer bpm.title or bpm.title1 to bpm.title4."
+  "avoid": "Default use. Prefer bpm.title, or the level you need among bpm.title1, bpm.title2, bpm.title3 and bpm.title4."
  },
  "toast": {
   "use": "Briefly confirm the outcome of an action without interrupting the flow.",

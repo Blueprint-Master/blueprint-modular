@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { Button, Card, ConfirmModal, Input, Selectbox } from "@/components/bpm";
 import { useI18n } from "@/lib/i18n/LocaleProvider";
 import { formatDateKey } from "@/lib/calendar/civil-days";

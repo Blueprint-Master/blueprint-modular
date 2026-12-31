@@ -29,7 +29,7 @@ export function ComponentUsage({ slug, locale }: { slug: string; locale: Locale 
   const en = locale === "en";
   const rows: [string, string][] = [
     [en ? "When to use" : "Quand l’utiliser", guidance.use],
-    [en ? "Choose something else for" : "Préférer autre chose pour", guidance.avoid],
+    [en ? "Limits and alternatives" : "Limites et alternatives", guidance.avoid],
     [en ? "Goes well with" : "S’associe à", guidance.pairWith.join(", ")],
   ];
   return (

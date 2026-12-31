@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect, useMemo, useCallback } from "react";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useParams } from "next/navigation";
 import { Button, Card, EmptyState, Spinner, Table } from "@/components/bpm";
 import type { TableColumn } from "@/components/bpm";

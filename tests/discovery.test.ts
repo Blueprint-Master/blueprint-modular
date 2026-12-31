@@ -75,7 +75,7 @@ describe("découverte", () => {
   });
 
   it("chaque page traduite a son adresse anglaise, et l'aller-retour est exact", () => {
-    const paths = [...TRANSLATED_PATHS, ...slugs.map((slug) => `/composants/${slug}`), "/galerie/abc"];
+    const paths = [...TRANSLATED_PATHS, ...slugs.map((slug) => `/composants/${slug}`), "/galerie/abc", "/modules/wiki", "/modules/wiki/documentation"];
     const addresses = paths.map((p) => englishPath(p)!);
     expect(new Set(addresses).size).toBe(paths.length);
     paths.forEach((p, i) => {
@@ -85,7 +85,7 @@ describe("découverte", () => {
     expect(routePath("/en/components/")).toBe("/composants");
     expect(localizedHref("/composants/table?x=1#api", "en")).toBe("/en/components/table?x=1#api");
     // No English address: files, legal pages, module records.
-    for (const p of ["/composants/table.md", "/legal", "/modules/wiki"]) expect(localizedHref(p, "en")).toBe(p);
+    for (const p of ["/composants/table.md", "/legal", "/modules/wiki/mon-article"]) expect(localizedHref(p, "en")).toBe(p);
   });
 
   it("les deux langues se désignent l'une l'autre, dans les pages et dans le plan du site", () => {

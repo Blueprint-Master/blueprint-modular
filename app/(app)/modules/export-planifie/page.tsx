@@ -1,6 +1,6 @@
 "use client";
 
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { WorkerConsole } from "@/components/module-workers/WorkerConsole";
 import { CodeBlock, Tabs } from "@/components/bpm";
 import { ModulePageHeader } from "@/components/site/ModulePageHeader";

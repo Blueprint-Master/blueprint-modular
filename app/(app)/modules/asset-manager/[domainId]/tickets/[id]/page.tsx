@@ -3,7 +3,7 @@
 import { ticketSla } from "@/lib/asset-manager/ticket-sla";
 import { useState, useEffect } from "react";
 import { readResponse } from "../../../lib/read-response";
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { useAuditAccess } from "../../../lib/useAuditAccess";
 import { useParams } from "next/navigation";
 import { Panel, Button, Spinner, Selectbox, Badge, Card, Divider, Progress } from "@/components/bpm";
