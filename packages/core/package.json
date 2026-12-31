@@ -33,6 +33,7 @@
     },
     "./style.css": "./dist/style.css",
     "./dist/style.css": "./dist/style.css",
+    "./complete.css": "./dist/complete.css",
     "./artifact": {
       "types": "./dist/packages/core/src/artifact/index.d.ts",
       "import": "./dist/artifact/index.mjs",
@@ -98,18 +99,18 @@
     "NOTICE"
   ],
   "scripts": {
-    "build": "vite build && node bin/assert-types-self-contained.mjs && node ../../scripts/build-artifact.mjs --package && node bin/check-package.mjs",
+    "build": "vite build && node bin/build-complete-css.mjs && node bin/assert-types-self-contained.mjs && node ../../scripts/build-artifact.mjs --package && node bin/check-package.mjs",
     "dev": "vite build --watch",
     "gate:test": "vitest run gate/",
     "gate:types": "tsc --noEmit"
   },
   "peerDependencies": {
+    "leaflet": ">=1.9.0",
+    "plotly.js": ">=2.35.0",
     "react": ">=18",
     "react-dom": ">=18",
-    "leaflet": ">=1.9.0",
     "react-leaflet": ">=4.0.0",
-    "react-plotly.js": ">=2.6.0",
-    "plotly.js": ">=2.35.0"
+    "react-plotly.js": ">=2.6.0"
   },
   "peerDependenciesMeta": {
     "leaflet": {
@@ -131,14 +132,15 @@
     "@types/react": "^18.3.12",
     "@types/react-dom": "^18.3.1",
     "@vitejs/plugin-react": "^4.3.4",
+    "esbuild": "0.21.5",
     "jsdom": "^25.0.1",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
+    "tailwindcss": "^3.4.19",
     "typescript": "^5.6.3",
     "vite": "^5.4.11",
     "vite-plugin-dts": "^4.3.0",
-    "vitest": "^2.1.8",
-    "esbuild": "0.21.5"
+    "vitest": "^2.1.8"
   },
   "license": "Apache-2.0",
   "dependencies": {

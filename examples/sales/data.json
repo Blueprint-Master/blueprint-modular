@@ -1,0 +1,39 @@
+{
+  "months": [
+    {
+      "x": "2026-07-01",
+      "y": 106000
+    },
+    {
+      "x": "2026-08-01",
+      "y": 115300
+    },
+    {
+      "x": "2026-09-01",
+      "y": 125000
+    }
+  ],
+  "orders": [
+    {
+      "client": "Acme",
+      "region": "North",
+      "amount": 48200
+    },
+    {
+      "client": "Globex",
+      "region": "South",
+      "amount": 31500
+    },
+    {
+      "client": "Initech",
+      "region": "North",
+      "amount": 27300
+    },
+    {
+      "client": "Umbrella",
+      "region": "West",
+      "amount": 18000
+    }
+  ],
+  "budget": 120000
+}

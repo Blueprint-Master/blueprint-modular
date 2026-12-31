@@ -25,6 +25,9 @@ describe("offline HTML renderer", () => {
       const {spec: recovered, observations} = JSON.parse(run("--inspect", "dashboard.html"));
       expect(recovered).toEqual(spec);
       expect(observations[1]).toMatchObject({difference:-1.2, differenceUnit:"pt", unit:"%", assessment:"unfavorable", referenceLabel:"Marge du mois précédent (%)"});
+      const sales = run(join(process.cwd(), "examples/sales/report/report.json"));
+      expect(sales).toContain("125,000");
+      expect(sales).not.toMatch(/<script src|https?:\/\//);
       expect(JSON.parse(run("--schema")).properties.blocks).toBeDefined();
       expect(JSON.parse(run("--example"))).toEqual(example);
       writeFileSync(join(cwd, "spec.json"), JSON.stringify({...spec, blocks:[{kind:"status",label:"Clôturé"}]}));

@@ -10,6 +10,13 @@ export interface MetricRowProps {
   className?: string;
 }
 
+/** The documented call passes a fragment: its metrics are the items, not the fragment. */
+function items(children: React.ReactNode): React.ReactNode {
+  return React.isValidElement<{ children?: React.ReactNode }>(children) && children.type === React.Fragment
+    ? items(children.props.children)
+    : children;
+}
+
 /**
  * @component bpm.metricRow
  * @description Ligne horizontale de KPIs (bpm.metric) pour tableaux de bord et résumés chiffrés.
@@ -35,7 +42,7 @@ export function MetricRow({ children, className = "" }: MetricRowProps) {
       }}
     >
       <style>{`.bpm-metric-row::-webkit-scrollbar { display: none; }`}</style>
-      {React.Children.map(children, (child) => (
+      {React.Children.map(items(children), (child) => (
         <div style={{ minWidth: 180, flex: "0 0 auto" }}>
           {child}
         </div>

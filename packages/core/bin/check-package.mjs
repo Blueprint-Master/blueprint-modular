@@ -32,11 +32,17 @@ assert.ok(names.length && names.every((k) => typeof bpm[k] === "function"));
 for (const x of components) {
   assert.ok(x.props && x.example && x.semantics.agentGuidance.use, x.name);
 }
-for (const path of ["shell.css", "style.css","portable.css"]) {
+for (const path of ["shell.css", "style.css", "complete.css", "portable.css"]) {
   assert.ok(
     readFileSync(require.resolve("@blueprint-modular/core/" + path)).length,
   );
 }
+// Without Tailwind in the project, complete.css alone must dress what the table and metric render.
+const complete = readFileSync(require.resolve("@blueprint-modular/core/complete.css"), "utf8");
+for (const markup of [bpm.table({ columns: [{ key: "a", label: "A" }], data: [{ a: 1 }] }), bpm.input({ label: "A" })].map(renderToStaticMarkup))
+  for (const name of markup.matchAll(/class="([^"]*)"/g))
+    for (const utility of name[1].split(/\s+/).filter((c) => /^(w-full|border|p[xy]?-\d+|text-(sm|left|right)|rounded|flex)$/.test(c)))
+      assert.ok(complete.includes(`.${utility}{`), utility + " is missing from complete.css");
 const shell = createElement(
   ProductShell,
   {
