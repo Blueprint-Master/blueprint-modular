@@ -3,7 +3,7 @@ BPM — Blueprint Modular runtime.
 Registry $ (refs réactives) et @ (inscription / décorateurs).
 APIs composants (title, button, write, metric, etc.) pour bpm run app.py.
 """
-__version__ = "0.1.58"
+__version__ = "0.1.59"
 
 from typing import Any, Callable, Optional, TypeVar, Union
 
@@ -481,8 +481,10 @@ def divider(label: Optional[str] = None, orientation: str = "horizontal") -> Non
 
 
 def toggle(label: str, value: bool = False, key: Optional[str] = None) -> bool:
-    _node("toggle", label=label, value=value, key=key or f"toggle_{len(_current_nodes)}")
-    return session_state.get(f"_toggle_{key or f'toggle_{len(_current_nodes)-1}'}", value)
+    k = key or f"toggle_{len(_current_nodes)}"
+    current = session_state.get(f"_toggle_{k}", value)
+    _node("toggle", label=label, value=current, key=k)
+    return current
 
 
 def panel(title_text: str, body: str = "", variant: str = "info") -> None:
@@ -506,8 +508,9 @@ def input(
     disabled: bool = False,
 ) -> str:
     k = key or f"input_{len(_current_nodes)}"
-    _node("input", label=label, value=value, placeholder=placeholder, type=type, key=k, disabled=disabled)
-    return str(session_state.get(f"_input_{k}", value))
+    current = str(session_state.get(f"_input_{k}", value))
+    _node("input", label=label, value=current, placeholder=placeholder, type=type, key=k, disabled=disabled)
+    return current
 
 
 def textarea(

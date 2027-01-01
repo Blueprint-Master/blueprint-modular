@@ -1,4 +1,5 @@
 import { StudioScreen } from './StudioScreen'
+import { LabelledLineChart } from './LabelledLineChart'
 import React from 'react'
 import { bpm, SkeletonLayout, type SkeletonAssembly } from '@blueprint-modular/core'
 
@@ -160,6 +161,9 @@ export function NodeRenderer({ node, onAction }: Props) {
       )
     }
 
+    case 'lineChart':
+      return <LabelledLineChart {...(props as unknown as React.ComponentProps<typeof LabelledLineChart>)} />
+
     case 'button':
       return (
         <button
@@ -189,13 +193,14 @@ export function NodeRenderer({ node, onAction }: Props) {
 
     case 'input':
       return (
-        <div className="bpm-input-wrap">
+        <div key={String(props.key)} className="bpm-input-wrap">
           {Boolean(props.label) && <label className="bpm-input-label">{String(props.label)}</label>}
           <input
             className="bpm-input"
             type={String(props.type || 'text')}
             placeholder={String(props.placeholder || '')}
-            defaultValue={String(props.value || '')}
+            defaultValue={String(props.value ?? '')}
+            disabled={Boolean(props.disabled)}
             onChange={e => onAction('input_change', { key: props.key, value: e.target.value })}
           />
         </div>
@@ -203,7 +208,7 @@ export function NodeRenderer({ node, onAction }: Props) {
 
     case 'toggle':
       return (
-        <label className="bpm-toggle-wrap">
+        <label key={String(props.key)} className="bpm-toggle-wrap">
           <span>{String(props.label)}</span>
           <input
             type="checkbox"
