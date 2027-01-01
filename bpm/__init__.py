@@ -78,7 +78,14 @@ def button(label: str, key: Optional[str] = None) -> bool:
 
 def _plain(value: Any) -> Any:
     """Valeur Python d'un scalaire NumPy : df["x"].sum() rend un np.int64, pas un int."""
-    return value.item() if hasattr(value, "dtype") and getattr(value, "ndim", None) == 0 else value
+    if not hasattr(value, "dtype") or getattr(value, "ndim", None) != 0:
+        return value
+    kind = getattr(value.dtype, "kind", "")
+    if kind in ("m", "M"):  # en nanosecondes, .item() rend un entier au lieu d'une date
+        value = value.astype("datetime64[us]" if kind == "M" else "timedelta64[us]")
+    elif kind == "f" and value.dtype.itemsize < 8:  # float32 : 1.1, pas 1.100000023841858
+        return float(str(value))
+    return value.item()
 
 
 def _is_missing(value: Any) -> bool:
@@ -146,7 +153,7 @@ def _comparison(context):
 
 
 def _axis_value(value: Any) -> Any:
-    """Un jour donné en objet date, datetime à minuit ou Timestamp s'écrit AAAA-MM-JJ."""
+    """Valeur affichable. Un jour donné en objet date, datetime à minuit ou Timestamp s'écrit AAAA-MM-JJ."""
     from datetime import date, datetime, time
 
     value = _plain(value)
@@ -181,6 +188,8 @@ def line_chart(data: list[dict], *, context: Optional[dict] = None) -> None:
     xs = [_axis_value(row.get("x")) for row in data]
     civil_dates = bool(data) and isinstance(xs[0], str)
     parse_x = _civil_date_axis if civil_dates else _instrument_number
+    if any(hasattr(x, "isoformat") for x in xs):
+        raise ValueError("line_chart: x must be a day without time or time zone; use .dt.strftime('%Y-%m-%d')")
     points = [dict(x=parse_x(x), y=None if "y" in row and _is_missing(row["y"]) else _instrument_number(row.get("y")))
               for x, row in zip(xs, data)]
     if civil_dates and context is None:
@@ -416,6 +425,7 @@ def _day_columns(rows: list) -> list:
     seen: dict[Any, bool] = {}
     for row in rows:
         for key, value in row.items():
+            value = _plain(value)
             if isinstance(value, datetime) and not _is_missing(value):
                 seen[key] = seen.get(key, True) and isinstance(_axis_value(value), str)
     days = {key for key, whole in seen.items() if whole}
@@ -442,9 +452,12 @@ def table(data: Any) -> None:
 def data_explorer(data: list[dict], *, columns: Optional[list[dict]] = None,
                   mode: str = "classic", page_size: Optional[int] = None,
                   exportable: bool = False) -> None:
-    """Explore flat rows locally. Explicit columns limit which values reach the browser."""
+    """Explore flat rows locally. Explicit columns limit which values reach the browser.
+
+    Empty pandas cells (NaN, NaT, NA) stay empty; days may be date objects.
+    """
     import math
-    from datetime import date
+    from datetime import date, datetime
 
     if mode not in ("classic", "analytics") or not isinstance(exportable, bool):
         raise ValueError("Invalid explorer mode or export option")
@@ -498,7 +511,11 @@ def data_explorer(data: list[dict], *, columns: Optional[list[dict]] = None,
         visible = {}
         for col in result:
             key, kind = col["key"], col.get("type")
-            value = row.get(key)
+            value = _axis_value(row.get(key))
+            if _is_missing(value):
+                value = None
+            elif kind != "date" and isinstance(value, datetime):
+                value = str(value)
             if value is not None:
                 numeric = (type(value) is int and abs(value) <= 2**53 - 1 or
                            type(value) is float and math.isfinite(value))

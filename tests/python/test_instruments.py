@@ -78,6 +78,27 @@ class Instruments(unittest.TestCase):
         self.assertEqual((judged["props"]["value"], judged["props"]["context"]["reference"]), (125000, 125000))
         self.assertEqual(chart["props"]["data"], [{"x": 125000, "y": 125000}])
 
+    def test_numpy_nanoseconds_stay_dates_and_durations(self):
+        from datetime import datetime, timedelta
+        class Nano:
+            ndim = 0
+            def __init__(self, kind, unit="ns"): self.kind, self.unit = kind, unit
+            @property
+            def dtype(self): return type("D", (), {"kind": self.kind, "itemsize": 8})()
+            def astype(self, target): return Nano(self.kind, target[-3:-1])
+            def item(self):
+                if self.unit == "ns": return 1782864000000000000
+                return datetime(2026, 7, 1) if self.kind == "M" else timedelta(hours=1)
+
+        bpm.table([{"jour": Nano("M")}])
+        self.assertEqual(bpm.get_current_nodes()[-1]["props"]["rows"], [{"jour": "2026-07-01"}])
+        bpm.metric("Durée", Nano("m"))
+        self.assertEqual(bpm.get_current_nodes()[-1]["props"]["unavailable"], "value")
+        bpm.line_chart([{"x": Nano("M"), "y": 1}])
+        self.assertEqual(bpm.get_current_nodes()[-1]["props"]["data"], [{"x": "2026-07-01", "y": 1}])
+        with self.assertRaises(ValueError):
+            bpm.line_chart([{"x": 1, "y": Nano("m")}])
+
     def test_date_objects_name_the_same_days_as_text(self):
         from datetime import date, datetime, timezone
         bpm.line_chart([{"x": date(2026, 7, 1), "y": 1}, {"x": datetime(2026, 8, 1), "y": 2}])
