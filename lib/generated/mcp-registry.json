@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T11:29:04.376Z",
+  "generatedAt": "2027-01-01T11:38:11.752Z",
   "source": "lib/generated/bpm-components.json + public/llms.txt + lib/semantics/bpm-semantics.json",
   "total": 188,
   "categories": [
@@ -1184,7 +1184,7 @@
       "description": "Sélecteur de date.",
       "category": "Interaction",
       "status": "uncurated",
-      "fullDescription": "Champ de saisie de date avec calendrier popover et format FR (JJ/MM/AAAA).",
+      "fullDescription": "Champ de saisie de date avec calendrier popover ; affichage JJ/MM/AAAA, ou « Jul 2, 2026 » en anglais.",
       "props": "  label?: string\n  value?: Date | string | null\n  onChange?: (value: Date | null) => void\n  disabled?: boolean\n  help?: string | null\n  min?: Date | string | null\n  max?: Date | string | null\n  error?: string | null  — Message d'erreur du CHAMP : contour rouge + message sous le champ (role=alert, aria-invalid). Additif : défaut null = rendu inchangé.",
       "example": "bpm.dateInput({ label: \"Date de livraison\", value: new Date(), onChange: setDate })",
       "associated": [
@@ -1207,7 +1207,7 @@
         ],
         "status": "proposed"
       },
-      "_haystack": "bpm.dateInput dateinput Sélecteur de date. Interaction Champ de saisie de date avec calendrier popover et format FR (JJ/MM/AAAA).   label?: string\n  value?: Date | string | null\n  onChange?: (value: Date | null) => void\n  disabled?: boolean\n  help?: string | null\n  min?: Date | string | null\n  max?: Date | string | null\n  error?: string | null  — Message d'erreur du CHAMP : contour rouge + message sous le champ (role=alert, aria-invalid). Additif : défaut null = rendu inchangé. bpm.dateRangePicker saisie entity Saisir une date ponctuelle (Field date/datetime) : échéance, date d'événement. bpm.wizardForm bpm.timeInput Période ou intervalle (bpm.dateRangePicker), heure seule (bpm.timeInput). Format ISO en donnée, affichage localisé (AppSpecMeta.locale)."
+      "_haystack": "bpm.dateInput dateinput Sélecteur de date. Interaction Champ de saisie de date avec calendrier popover ; affichage JJ/MM/AAAA, ou « Jul 2, 2026 » en anglais.   label?: string\n  value?: Date | string | null\n  onChange?: (value: Date | null) => void\n  disabled?: boolean\n  help?: string | null\n  min?: Date | string | null\n  max?: Date | string | null\n  error?: string | null  — Message d'erreur du CHAMP : contour rouge + message sous le champ (role=alert, aria-invalid). Additif : défaut null = rendu inchangé. bpm.dateRangePicker saisie entity Saisir une date ponctuelle (Field date/datetime) : échéance, date d'événement. bpm.wizardForm bpm.timeInput Période ou intervalle (bpm.dateRangePicker), heure seule (bpm.timeInput). Format ISO en donnée, affichage localisé (AppSpecMeta.locale)."
     },
     {
       "slug": "daterangepicker",
