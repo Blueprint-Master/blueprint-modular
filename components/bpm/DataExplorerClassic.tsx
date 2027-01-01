@@ -4,6 +4,7 @@ import React, { useMemo, useState } from "react";
 import { Input } from "./Input";
 import { Button } from "./Button";
 import { Pagination } from "./Pagination";
+import { calendarCellText } from "./calendar-days";
 import { useBpmLocale } from "./i18n";
 
 const STRINGS = {
@@ -54,8 +55,7 @@ function inferColumns(data: Record<string, unknown>[]): ColumnDef[] {
 function formatCell(value: unknown, type: ColumnDef["type"]): React.ReactNode {
   if (value == null) return "—";
   if (type === "date") {
-    const d = value instanceof Date ? value : new Date(String(value));
-    return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleDateString("fr-FR");
+    return calendarCellText(value instanceof Date ? value : String(value), "fr-FR");
   }
   if (type === "number") return Number(value).toLocaleString("fr-FR");
   if (type === "badge")

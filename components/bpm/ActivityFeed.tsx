@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { isCivilDate } from "./calendar-days";
+import { isCivilDate, isTimestamp } from "./calendar-days";
 import { formatEventDate } from "./event-date";
 import { useBpmLocale } from "./i18n";
 
@@ -199,7 +199,7 @@ export function ActivityFeed({
               </div>
               <p style={{ margin: 0, flex: 1, color: "var(--bpm-text-primary)", lineHeight: 1.4 }}>
                 <strong>{a.actor}</strong> {a.action} {a.target}{" "}
-                <span style={{ color: "var(--bpm-text-secondary)" }}>· {isCivilDate(a.timestamp) ? formatEventDate(a.timestamp, bpmLocale) : formatActivityTime(a.timestamp, t)}</span>
+                <span style={{ color: "var(--bpm-text-secondary)" }}>· {isCivilDate(a.timestamp) || !isTimestamp(a.timestamp) ? formatEventDate(a.timestamp, bpmLocale) : formatActivityTime(a.timestamp, t)}</span>
               </p>
               {a.icon && (
                 <span

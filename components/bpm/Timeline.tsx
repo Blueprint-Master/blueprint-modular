@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { isTimestamp } from "./calendar-days";
 import { dayHeading, eventTime, formatEventDate } from "./event-date";
 import { useBpmLocale } from "./i18n";
 
@@ -67,7 +68,7 @@ function itemsToEvents(items: TimelineItem[]): TimelineEvent[] {
  * @example
  * bpm.timeline({ events: [{ date: "2026-06-01", title: "Création", description: "Dossier ouvert" }] })
  * @props
- * - events (TimelineEvent[], optionnel) — Événements { date, title, description?, icon? } (API recommandée). Une date seule (AAAA-MM-JJ) s'affiche sans heure.
+ * - events (TimelineEvent[], optionnel) — Événements { date, title, description?, icon? } (API recommandée). Une date seule (AAAA-MM-JJ) s'affiche sans heure, un texte déjà rédigé tel quel.
  * - items (TimelineItem[], optionnel) — Ancienne API, conservée pour compatibilité.
  * - maxItems (number, optionnel) — Limite d’éléments affichés.
  * - sortOrder ("asc"|"desc", optionnel) — Ordre chronologique. Default: "desc".
@@ -90,9 +91,12 @@ export function Timeline({
 
   const events = useMemo(() => {
     const raw = eventsProp?.length ? eventsProp : items ? itemsToEvents(items) : [];
+    // Jalons rédigés à la main dont un au moins n'a pas de date lisible
+    // (« 26 jan. – 13 mars ») : seul l'auteur connaît leur ordre.
+    if (!raw.some(e => isTimestamp(e.date)) && raw.some(e => eventTime(e.date) === null)) return raw;
     const sorted = [...raw].sort((a, b) => {
-      const ta = eventTime(a.date);
-      const tb = eventTime(b.date);
+      const ta = eventTime(a.date) ?? 0;
+      const tb = eventTime(b.date) ?? 0;
       return sortOrder === "desc" ? tb - ta : ta - tb;
     });
     return sorted;
@@ -188,9 +192,9 @@ export function Timeline({
                         </span>
                       )}
                     </div>
-                    {ev.date && (
+                    {ev.date ? (
                       <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)", marginTop: 4 }}>{formatEventDate(ev.date, locale)}</div>
-                    )}
+                    ) : null}
                     {ev.actor && (
                       <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
                         <div

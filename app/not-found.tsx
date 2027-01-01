@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/site/LocalLink";
 import { getDict } from "@/lib/i18n/server";
 
 /** Chaîne bilingue locale — portée : page 404 uniquement. Le lien retour réutilise dict.legal.backHome. */

@@ -101,14 +101,17 @@ jobs:
       - name: Vérification sur le registre
         run: |
           VERSION="$(node -p "require('./packages/core/package.json').version")"
-          # Le registre a mis ~3 min à exposer 0.3.16 (15/11) : 60 s faisaient
-          # échouer un run dont la publication avait RÉUSSI. Fenêtre de 5 min.
-          for i in $(seq 1 30); do
-            if npm view "@blueprint-modular/core@${VERSION}" version >/dev/null 2>&1; then
-              echo "✅ @blueprint-modular/core@${VERSION} publié et visible sur le registre."
+          # Délais mesurés : 3 min pour 0.3.16 ; pour 0.4.5, 11 min avant que la
+          # version soit listée, puis 5 min avant que son archive se télécharge.
+          # On attend l'archive : sans elle, toute installation échoue.
+          ARCHIVE="https://registry.npmjs.org/@blueprint-modular/core/-/core-${VERSION}.tgz"
+          for i in $(seq 1 90); do
+            if npm view "@blueprint-modular/core@${VERSION}" version --prefer-online >/dev/null 2>&1 \
+              && curl -fsSIL -o /dev/null "${ARCHIVE}" 2>/dev/null; then
+              echo "✅ @blueprint-modular/core@${VERSION} publié et installable."
               exit 0
             fi
-            sleep 10
+            sleep 20
           done
-          echo "✖ Publication annoncée mais version introuvable sur le registre après 5 min."
+          echo "✖ L'envoi a réussi, mais ${VERSION} n'est pas installable après 30 min. Ne pas relancer : vérifier d'abord le registre."
           exit 1

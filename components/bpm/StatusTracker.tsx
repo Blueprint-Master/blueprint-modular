@@ -30,7 +30,7 @@ export interface StatusTrackerProps {
  * bpm.statusTracker({ stages: [{ label: "Reçu", status: "completed" }, { label: "En cours", status: "current" }, { label: "Livré", status: "pending" }] })
  * @props
  * - stages (StatusTrackerStage[], obligatoire) — Étapes { label, status: completed|current|pending|error } — la clé est `status` (pas `state`).
- *   `date` (ISO, optionnel) : une date seule (AAAA-MM-JJ) s'affiche sans heure.
+ *   `date` (ISO, optionnel) : une date seule (AAAA-MM-JJ) s'affiche sans heure, un texte déjà rédigé tel quel.
  * - direction ("horizontal"|"vertical", optionnel) — Orientation. Default: "horizontal".
  * - compact (boolean, optionnel) — Affichage condensé. Default: false.
  * - className (string, optionnel) — Classes CSS additionnelles.
@@ -80,7 +80,7 @@ export function StatusTracker({
               <div style={{ fontWeight: s.status === "current" ? 600 : 500, color: s.status === "error" ? "var(--bpm-error)" : "var(--bpm-text-primary)" }}>
                 {s.label}
               </div>
-              {s.date && <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)", marginTop: 6 }}>{formatEventDate(s.date, locale)}</div>}
+              {s.date ? <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)", marginTop: 6 }}>{formatEventDate(s.date, locale)}</div> : null}
             </div>
           ))}
         </div>
@@ -138,9 +138,9 @@ export function StatusTracker({
               <div style={{ fontSize: 11, fontWeight: s.status === "current" ? 600 : 400, color: "var(--bpm-text-primary)" }}>
                 {s.label}
               </div>
-              {s.date && (
+              {s.date ? (
                 <div style={{ fontSize: 10, color: "var(--bpm-text-secondary)", marginTop: 2 }}>{formatEventDate(s.date, locale)}</div>
-              )}
+              ) : null}
             </div>
           ))}
         </div>
@@ -207,7 +207,7 @@ export function StatusTracker({
                 </span>
               )}
             </div>
-            {s.date && <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)" }}>{formatEventDate(s.date, locale)}</div>}
+            {s.date ? <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)" }}>{formatEventDate(s.date, locale)}</div> : null}
             {s.actor && <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)", marginTop: 4 }}>{s.actor}</div>}
             {s.description && <div style={{ fontSize: 13, color: "var(--bpm-text-secondary)", marginTop: 8 }}>{s.description}</div>}
           </li>

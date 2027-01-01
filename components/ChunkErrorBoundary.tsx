@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { unstable_rethrow } from "next/navigation";
 
 function isChunkLoadError(error: unknown): boolean {
   if (error instanceof Error) {
@@ -25,6 +26,8 @@ export class ChunkErrorBoundary extends React.Component<Props, State> {
   }
 
   static getDerivedStateFromError(error: unknown): State {
+    // notFound() et redirect() passent par une exception : ce sont des réponses, pas des pannes.
+    unstable_rethrow(error);
     return {
       hasError: true,
       isChunkError: isChunkLoadError(error),

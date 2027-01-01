@@ -2095,7 +2095,7 @@ export default function Workshop() {
             instrument. Le nom .modular reprend ce geste pour évoquer
             l’assemblage de briques qui partagent les mêmes règles.
           </p>
-          <p>Studio 2.5 · Core 0.4.5</p>
+          <p>Studio 2.5 · Core 0.4.6</p>
           <button className="border" onClick={() => output("log")}>
             Lire decisions.md
           </button>

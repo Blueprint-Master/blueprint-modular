@@ -195,8 +195,8 @@ This file is long. Fetch one page of the index below instead of reading it all, 
 - [bpm.wizardForm](https://blueprint-modular.com/composants/wizardform.md): Multi-step wizard form with validation.
 - [bpm.worldClock](https://blueprint-modular.com/composants/worldclock.md): World clock across several time zones.
 
-# Version React (@blueprint-modular/core, npm) : 0.4.5
-# Version Python (blueprint-modular, PyPI)      : 0.1.61
+# Version React (@blueprint-modular/core, npm) : 0.4.6
+# Version Python (blueprint-modular, PyPI)      : 0.1.62
 # Date    : 2027-01-01
 # URL canonique : https://blueprint-modular.com/llms.txt
 #
@@ -2562,7 +2562,7 @@ INTERDIT : Never attach a verdict for another sample to the displayed reading.
 ```
 
 ## bpm.statusTracker
-@component bpm.statusTracker @description Historique réel d'un objet : étapes completed / current / pending / error. @example bpm.statusTracker({ stages: [{ label: "Reçu", status: "completed" }, { label: "En cours", status: "current" }, { label: "Livré", status: "pending" }] }) @props - stages (StatusTrackerStage[], obligatoire) — Étapes { label, status: completed|current|pending|error } — la clé est `status` (pas `state`). `date` (ISO, optionnel) : une date seule (AAAA-MM-JJ) s'affiche sans heure. - direction ("horizontal"|"vertical", optionnel) — Orientation. Default: "horizontal". - compact (boolean, optionnel) — Affichage condensé. Default: false. - className (string, optionnel) — Classes CSS additionnelles. @parent bpm.card, bpm.masterDetail, bpm.page @associated bpm.stepper, bpm.timeline, bpm.badge @forbidden Saisie multi-étapes — utiliser bpm.stepper/wizardForm
+@component bpm.statusTracker @description Historique réel d'un objet : étapes completed / current / pending / error. @example bpm.statusTracker({ stages: [{ label: "Reçu", status: "completed" }, { label: "En cours", status: "current" }, { label: "Livré", status: "pending" }] }) @props - stages (StatusTrackerStage[], obligatoire) — Étapes { label, status: completed|current|pending|error } — la clé est `status` (pas `state`). `date` (ISO, optionnel) : une date seule (AAAA-MM-JJ) s'affiche sans heure, un texte déjà rédigé tel quel. - direction ("horizontal"|"vertical", optionnel) — Orientation. Default: "horizontal". - compact (boolean, optionnel) — Affichage condensé. Default: false. - className (string, optionnel) — Classes CSS additionnelles. @parent bpm.card, bpm.masterDetail, bpm.page @associated bpm.stepper, bpm.timeline, bpm.badge @forbidden Saisie multi-étapes — utiliser bpm.stepper/wizardForm
 @semantic role=indicateur frame=workflow type=progression,statut direction=borne-cible temporalite=instantane status=proposed
 @guidance Position réelle d'une instance dans un processus à étapes normées (commande, dossier) : completed/current/pending/error. Associer : bpm.timeline, bpm.badge, bpm.card. Éviter : Parcours de saisie piloté par l'utilisateur (bpm.stepper) ou pourcentage continu (bpm.progress).
 @hint Étapes = WorkflowStates ordonnés ; l'étape courante vient du stateField de l'instance.
@@ -2749,7 +2749,7 @@ INTERDIT : Tableau de données — obligatoire. INTERDIT : JSX dans data[], util
 ```
 
 ## bpm.timeline
-@component bpm.timeline @description Frise chronologique verticale (événements ou ancienne prop items). @example bpm.timeline({ events: [{ date: "2026-06-01", title: "Création", description: "Dossier ouvert" }] }) @props - events (TimelineEvent[], optionnel) — Événements { date, title, description?, icon? } (API recommandée). Une date seule (AAAA-MM-JJ) s'affiche sans heure. - items (TimelineItem[], optionnel) — Ancienne API, conservée pour compatibilité. - maxItems (number, optionnel) — Limite d’éléments affichés. - sortOrder ("asc"|"desc", optionnel) — Ordre chronologique. Default: "desc". - groupByDate (boolean, optionnel) — Regroupe les événements par date. - className (string, optionnel) — Classes CSS additionnelles. @parent bpm.card, bpm.drawer, bpm.page @associated bpm.activityFeed, bpm.statusTracker @forbidden Flux non daté en continu — utiliser bpm.activityFeed
+@component bpm.timeline @description Frise chronologique verticale (événements ou ancienne prop items). @example bpm.timeline({ events: [{ date: "2026-06-01", title: "Création", description: "Dossier ouvert" }] }) @props - events (TimelineEvent[], optionnel) — Événements { date, title, description?, icon? } (API recommandée). Une date seule (AAAA-MM-JJ) s'affiche sans heure, un texte déjà rédigé tel quel. - items (TimelineItem[], optionnel) — Ancienne API, conservée pour compatibilité. - maxItems (number, optionnel) — Limite d’éléments affichés. - sortOrder ("asc"|"desc", optionnel) — Ordre chronologique. Default: "desc". - groupByDate (boolean, optionnel) — Regroupe les événements par date. - className (string, optionnel) — Classes CSS additionnelles. @parent bpm.card, bpm.drawer, bpm.page @associated bpm.activityFeed, bpm.statusTracker @forbidden Flux non daté en continu — utiliser bpm.activityFeed
 @semantic role=affichage frame=event status=needs-curation
 @guidance Historique ordonné d'événements datés : audit d'une instance, jalons d'un dossier. Associer : bpm.badge, bpm.card, bpm.statusTracker. Éviter : Flux social avec acteurs (bpm.activityFeed) ou suivi d'étapes normées (bpm.statusTracker).
 @hint Événements ISO datés (DomainEvent), groupables par date ; ordre chronologique signifiant.

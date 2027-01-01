@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
-import { asCalendarDate, isCivilDate } from "./calendar-days";
+import { asCalendarDate, dateText, isCivilDate, isTimestamp } from "./calendar-days";
 import { dayHeading } from "./event-date";
 import { useBpmLocale, type BpmLocale } from "./i18n";
 
@@ -32,8 +32,9 @@ function fmt(v: string | number | boolean | null): string {
 
 /** Moment exact de la modification ; une date seule n'a pas d'heure à montrer. */
 function when(value: string, locale: BpmLocale): string {
-  const date = asCalendarDate(value);
-  if (!date) return value;
+  const text = dateText(value);
+  const date = isTimestamp(text) ? asCalendarDate(text) : null;
+  if (!date) return text;
   const tag = locale === "en" ? "en-US" : "fr-FR";
   return isCivilDate(value) ? date.toLocaleDateString(tag) : date.toLocaleString(tag);
 }
