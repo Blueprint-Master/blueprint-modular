@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { isCivilDate } from "./calendar-days";
+import { formatEventDate } from "./event-date";
 import { useBpmLocale, type BpmLocale } from "./i18n";
 
 const STRINGS = {
@@ -271,7 +273,7 @@ export function NotificationCenter({
               )}
             </div>
             <p style={{ margin: "6px 0 0", fontSize: 14, color: "var(--bpm-text-secondary)" }}>{n.message}</p>
-            <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)", marginTop: 6 }}>{formatNotifTime(n.timestamp, t)}</div>
+            <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)", marginTop: 6 }}>{isCivilDate(n.timestamp) ? formatEventDate(n.timestamp, bpmLocale) : formatNotifTime(n.timestamp, t)}</div>
             {n.actionLabel && (
               <button
                 type="button"

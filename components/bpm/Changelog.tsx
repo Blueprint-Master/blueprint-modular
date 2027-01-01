@@ -1,6 +1,9 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { asCalendarDate, isCivilDate } from "./calendar-days";
+import { dayHeading } from "./event-date";
+import { useBpmLocale, type BpmLocale } from "./i18n";
 
 export interface ChangelogEntry {
   field: string;
@@ -27,16 +30,12 @@ function fmt(v: string | number | boolean | null): string {
   return String(v);
 }
 
-function groupLabel(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const t = new Date();
-  const a = new Date(t.getFullYear(), t.getMonth(), t.getDate()).getTime();
-  const b = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const diff = Math.round((a - b) / 86400000);
-  if (diff === 0) return "Aujourd'hui";
-  if (diff === 1) return "Hier";
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+/** Moment exact de la modification ; une date seule n'a pas d'heure à montrer. */
+function when(value: string, locale: BpmLocale): string {
+  const date = asCalendarDate(value);
+  if (!date) return value;
+  const tag = locale === "en" ? "en-US" : "fr-FR";
+  return isCivilDate(value) ? date.toLocaleDateString(tag) : date.toLocaleString(tag);
 }
 
 function initial(s: string): string {
@@ -58,6 +57,7 @@ function initial(s: string): string {
  * @associated bpm.activityFeed, bpm.timeline, bpm.diffViewer
  */
 export function Changelog({ changes, groupByDate = false, maxItems, className = "" }: ChangelogProps) {
+  const locale = useBpmLocale();
   const [expanded, setExpanded] = useState(false);
   const limit = maxItems ?? changes.length;
   const slice = expanded ? changes : changes.slice(0, limit);
@@ -67,7 +67,7 @@ export function Changelog({ changes, groupByDate = false, maxItems, className = 
     const m: { label: string; items: ChangelogEntry[] }[] = [];
     let cur = "";
     for (const c of slice) {
-      const lab = groupLabel(c.date);
+      const lab = dayHeading(c.date, locale);
       if (!m.length || lab !== cur) {
         m.push({ label: lab, items: [c] });
         cur = lab;
@@ -76,10 +76,10 @@ export function Changelog({ changes, groupByDate = false, maxItems, className = 
       }
     }
     return m.map((g) => ({ label: g.label as string | null, items: g.items }));
-  }, [slice, groupByDate]);
+  }, [slice, groupByDate, locale]);
 
   return (
-    <div className={`bpm-changelog ${className}`.trim()} role={slice.length ? "feed" : "region"} aria-label="Journal des modifications">
+    <div className={`bpm-changelog ${className}`.trim()} role={slice.length ? "feed" : "region"} aria-label={locale === "en" ? "Change log" : "Journal des modifications"}>
       {groups.map((g, gi) => (
         <div key={gi}>
           {g.label && (
@@ -115,7 +115,7 @@ export function Changelog({ changes, groupByDate = false, maxItems, className = 
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)" }}>
-                  {c.actor} · {new Date(c.date).toLocaleString("fr-FR")}
+                  {c.actor} · {when(c.date, locale)}
                 </div>
                 <div style={{ fontWeight: 600, marginTop: 4, color: "var(--bpm-text-primary)" }}>{c.fieldLabel ?? c.field}</div>
                 <div style={{ display: "flex", flexWrap: "wrap", gap: 8, alignItems: "center", marginTop: 8 }}>
@@ -168,7 +168,7 @@ export function Changelog({ changes, groupByDate = false, maxItems, className = 
             fontWeight: 600,
           }}
         >
-          Voir plus
+          {locale === "en" ? "Show more" : "Voir plus"}
         </button>
       )}
     </div>

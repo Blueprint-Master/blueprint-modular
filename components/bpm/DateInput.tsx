@@ -2,8 +2,9 @@
 
 import React, { useState, useRef } from "react";
 import { DatePickerPopover } from "./DatePickerPopover";
+import { useBpmLocale } from "./i18n";
 
-import { asCalendarDate, formatCalendarDate } from "./calendar-days";
+import { asCalendarDate, calendarFieldText } from "./calendar-days";
 
 /**
  * @component bpm.dateInput
@@ -23,7 +24,7 @@ export interface DateInputProps {
 
 /**
  * @component bpm.dateInput
- * @description Champ de saisie de date avec calendrier popover et format FR (JJ/MM/AAAA).
+ * @description Champ de saisie de date avec calendrier popover ; affichage JJ/MM/AAAA, ou « Jul 2, 2026 » en anglais.
  * @example
  * bpm.dateInput({ label: "Date de livraison", value: new Date(), onChange: setDate })
  *
@@ -51,6 +52,7 @@ export function DateInput({
   max = null,
   error = null,
 }: DateInputProps) {
+  const locale = useBpmLocale();
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLDivElement>(null);
   const dateVal = asCalendarDate(value);
@@ -96,7 +98,7 @@ export function DateInput({
           boxShadow: open ? "0 0 0 2px var(--bpm-accent-soft)" : "none",
         }}
       >
-        <span>{formatCalendarDate(dateVal) || "JJ/MM/AAAA"}</span>
+        <span>{calendarFieldText(dateVal, locale)}</span>
         <span style={{ color: "var(--bpm-text-muted)", flexShrink: 0 }} aria-hidden>
           <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
             <path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V9h14v11zM9 11H7v2h2v-2zm4 0h-2v2h2v-2zm4 0h-2v2h2v-2z" />

@@ -43,8 +43,9 @@ try {
   writeFileSync(destination, archive);
   const lockPath = join(studio, "package-lock.json");
   const lock = JSON.parse(readFileSync(lockPath, "utf8"));
-  lock.packages["node_modules/@blueprint-modular/core"].integrity =
-    "sha512-" + createHash("sha512").update(archive).digest("base64");
+  const entry = lock.packages["node_modules/@blueprint-modular/core"];
+  entry.version = JSON.parse(readFileSync(join(core, "package.json"), "utf8")).version;
+  entry.integrity = "sha512-" + createHash("sha512").update(archive).digest("base64");
   writeFileSync(lockPath, JSON.stringify(lock, null, 2) + "\n");
   console.log(JSON.stringify({ bytes: archive.length, sha256: createHash("sha256").update(archive).digest("hex") }));
 } finally {

@@ -1,6 +1,8 @@
 "use client";
 
 import React, { useMemo, useState } from "react";
+import { dayHeading, eventTime, formatEventDate } from "./event-date";
+import { useBpmLocale } from "./i18n";
 
 /** @deprecated Utilisez TimelineEvent avec la prop `events`. Conservé pour rétrocompatibilité. */
 export interface TimelineItem {
@@ -36,42 +38,6 @@ export interface TimelineProps {
   className?: string;
 }
 
-function parseIso(d: string): number {
-  const t = Date.parse(d);
-  return Number.isNaN(t) ? 0 : t;
-}
-
-function formatEventDate(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  const diffMs = Date.now() - d.getTime();
-  const seven = 7 * 24 * 60 * 60 * 1000;
-  if (diffMs >= 0 && diffMs < seven) {
-    const sec = Math.floor(diffMs / 1000);
-    if (sec < 60) return "à l'instant";
-    const min = Math.floor(sec / 60);
-    if (min < 60) return `il y a ${min} min`;
-    const h = Math.floor(min / 60);
-    if (h < 24) return `il y a ${h} h`;
-    const days = Math.floor(h / 24);
-    if (days === 1) return "hier";
-    return `il y a ${days} j`;
-  }
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "short", year: "numeric", hour: "2-digit", minute: "2-digit" });
-}
-
-function groupLabelForDate(iso: string): string {
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return "";
-  const today = new Date();
-  const startToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
-  const startD = new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime();
-  const diffDays = Math.round((startToday - startD) / (24 * 60 * 60 * 1000));
-  if (diffDays === 0) return "Aujourd'hui";
-  if (diffDays === 1) return "Hier";
-  return d.toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
-}
-
 const EVENT_COLORS: Record<string, { dot: string; ring: string }> = {
   default: { dot: "var(--bpm-accent)", ring: "var(--bpm-surface)" },
   info: { dot: "var(--bpm-info, var(--bpm-accent))", ring: "var(--bpm-surface)" },
@@ -101,7 +67,7 @@ function itemsToEvents(items: TimelineItem[]): TimelineEvent[] {
  * @example
  * bpm.timeline({ events: [{ date: "2026-06-01", title: "Création", description: "Dossier ouvert" }] })
  * @props
- * - events (TimelineEvent[], optionnel) — Événements { date, title, description?, icon? } (API recommandée).
+ * - events (TimelineEvent[], optionnel) — Événements { date, title, description?, icon? } (API recommandée). Une date seule (AAAA-MM-JJ) s'affiche sans heure.
  * - items (TimelineItem[], optionnel) — Ancienne API, conservée pour compatibilité.
  * - maxItems (number, optionnel) — Limite d’éléments affichés.
  * - sortOrder ("asc"|"desc", optionnel) — Ordre chronologique. Default: "desc".
@@ -119,13 +85,14 @@ export function Timeline({
   groupByDate = false,
   className = "",
 }: TimelineProps) {
+  const locale = useBpmLocale();
   const [expanded, setExpanded] = useState(false);
 
   const events = useMemo(() => {
     const raw = eventsProp?.length ? eventsProp : items ? itemsToEvents(items) : [];
     const sorted = [...raw].sort((a, b) => {
-      const ta = parseIso(a.date);
-      const tb = parseIso(b.date);
+      const ta = eventTime(a.date);
+      const tb = eventTime(b.date);
       return sortOrder === "desc" ? tb - ta : ta - tb;
     });
     return sorted;
@@ -141,7 +108,7 @@ export function Timeline({
     const m: { label: string; evs: TimelineEvent[] }[] = [];
     let currentLabel = "";
     for (const ev of visible) {
-      const lab = groupLabelForDate(ev.date) || "Date inconnue";
+      const lab = dayHeading(ev.date, locale) || (locale === "en" ? "Unknown date" : "Date inconnue");
       if (!m.length || lab !== currentLabel) {
         m.push({ label: lab, evs: [ev] });
         currentLabel = lab;
@@ -150,7 +117,7 @@ export function Timeline({
       }
     }
     return m.map((g) => ({ label: g.label as string | null, evs: g.evs }));
-  }, [visible, groupByDate]);
+  }, [visible, groupByDate, locale]);
 
   return (
     <div className={`bpm-timeline ${className}`.trim()} style={{ color: "var(--bpm-text-primary)" }}>
@@ -222,7 +189,7 @@ export function Timeline({
                       )}
                     </div>
                     {ev.date && (
-                      <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)", marginTop: 4 }}>{formatEventDate(ev.date)}</div>
+                      <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)", marginTop: 4 }}>{formatEventDate(ev.date, locale)}</div>
                     )}
                     {ev.actor && (
                       <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
@@ -279,7 +246,9 @@ export function Timeline({
             cursor: "pointer",
           }}
         >
-          Voir {remaining} autre{remaining > 1 ? "s" : ""} événement{remaining > 1 ? "s" : ""}
+          {locale === "en"
+            ? `Show ${remaining} more event${remaining > 1 ? "s" : ""}`
+            : `Voir ${remaining} autre${remaining > 1 ? "s" : ""} événement${remaining > 1 ? "s" : ""}`}
         </button>
       )}
     </div>
