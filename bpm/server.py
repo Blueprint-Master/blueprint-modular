@@ -6,6 +6,7 @@ Expose /api/nodes et /api/action.
 from __future__ import annotations
 
 import json
+import math
 import mimetypes
 import os
 import runpy
@@ -25,6 +26,17 @@ STATIC_DIR = Path(__file__).parent / "static"
 SERVER_URL = os.environ.get("BPM_SERVER_URL", "").rstrip("/")
 # The embedded runtime shares one node buffer, session and working directory.
 _runtime_lock = threading.RLock()
+
+
+def _json_safe(value: Any) -> Any:
+    """NaN et l'infini n'existent pas en JSON : une cellule vide de pandas blanchissait la page."""
+    if isinstance(value, float):
+        return value if math.isfinite(value) else None
+    if isinstance(value, dict):
+        return {key: _json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [_json_safe(item) for item in value]
+    return value
 
 
 def _page(nodes: list[dict]) -> dict:
@@ -144,7 +156,7 @@ class BPMHandler(BaseHTTPRequestHandler):
             try:
                 nodes = _run_script(self.script_path)
                 body = json.dumps(
-                    {"nodes": nodes, **_page(nodes)},
+                    {"nodes": _json_safe(nodes), **_page(nodes)},
                     default=str,
                     ensure_ascii=False
                 ).encode()

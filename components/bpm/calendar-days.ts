@@ -1,11 +1,11 @@
 /**
- * Écritures de machine : ISO avec heure, Date.toString() et toUTCString(). Rien ne
- * suit l'heure, et « 2026-07-02 09:00-12:00 » est une plage, pas un fuseau.
+ * Écritures de machine : ISO avec heure, puis celles de JavaScript, de Java, de
+ * ctime et des courriels. Aucun commentaire ne suit l'heure, et « 2026-07-02 09:00-12:00 » est une plage, pas un fuseau.
  */
 const MACHINE_TIME = [
   /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}([.,]\d+)?)?(Z|[+-]\d{2}(:?\d{2})?)?$/,
-  /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2}([.,]\d+)?( ?(Z|UTC|[+-]\d{2}(:?\d{2})?))?)?$/,
-  /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),? [\w ]+ \d{2}:\d{2}:\d{2} GMT([+-]\d{4}( \(.*\))?)?$/,
+  /^\d{4}-\d{2}-\d{2} \d{2}:\d{2}(:\d{2}([.,]\d+)?( ?[+-]\d{2}(:?\d{2})?)?)?( ?(Z|UTC))?$/,
+  /^(Mon|Tue|Wed|Thu|Fri|Sat|Sun),? [\w ]+ \d{2}:\d{2}:\d{2}( (GMT|UTC)?([+-]\d{4})?)?( \d{4})?( \(.*\))?$/,
 ];
 const civilDate = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/;
 
@@ -22,6 +22,8 @@ const DATE_WORDS = /^(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|a
  * Sans année, sans ordre certain ou avec un mot inconnu, on ne devine pas.
  */
 function isReadable(text: string): boolean {
+  if (MACHINE_TIME.some(shape => shape.test(text))) return true;
+  if (/^\d{4}-\d{2}-\d{2}[T ]/.test(text)) return false;
   const plain = text.replace(/\([^)]*\)/g, "");
   return /(^|\D)\d{4}(\D|$)/.test(plain)
     && !/(^|\D)\d{1,2}\s*[/.-]\s*\d{1,2}\s*[/.-]\s*\d/.test(plain)
@@ -37,7 +39,7 @@ export function dateText(value: unknown): string {
   const time = value instanceof Date ? value.getTime()
     : typeof value === "number" && Math.abs(value) >= 1e11 ? value : NaN;
   return Math.abs(time) <= 8.64e15 ? new Date(time).toISOString()
-    : value instanceof Date ? "" : String(value);
+    : value instanceof Date || Number.isNaN(value) ? "" : String(value);
 }
 
 /** Date lue dans une donnée : un instant, ou un jour sans heure. Un texte rédigé n'est ni l'un ni l'autre. */
@@ -95,7 +97,7 @@ export function calendarFieldText(date: Date | null, locale: "fr" | "en"): strin
 /** Date d'une cellule. Un texte déjà rédigé reste tel que son auteur l'a écrit. */
 export function calendarCellText(value: Date | string, tag: string): string {
   if (typeof value === "string" && !isTimestamp(value)) return value;
-  return asCalendarDate(value)?.toLocaleDateString(tag) ?? String(value);
+  return asCalendarDate(value)?.toLocaleDateString(tag) ?? dateText(value);
 }
 
 export function dayOrder(date: Date): number {

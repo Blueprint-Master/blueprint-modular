@@ -192,9 +192,9 @@ export function Timeline({
                         </span>
                       )}
                     </div>
-                    {ev.date && (
+                    {ev.date ? (
                       <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)", marginTop: 4 }}>{formatEventDate(ev.date, locale)}</div>
-                    )}
+                    ) : null}
                     {ev.actor && (
                       <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}>
                         <div

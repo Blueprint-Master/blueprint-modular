@@ -18,6 +18,9 @@ const clock = /\d{1,2}:\d{2}|il y a \d+ (min|h)|\d+ (min|h) ago/;
 const html = (locale: "fr" | "en", node: ReactNode) =>
   renderToStaticMarkup(createElement(BpmI18nProvider, { locale, children: node }));
 
+const titles = (dates: string[], sortOrder?: "asc" | "desc") =>
+  [...html("fr", createElement(Timeline, { sortOrder, events: dates.map((date, i) => ({ date, title: `#${i}#` })) })).matchAll(/#(\d)#/g)].map(m => Number(m[1]));
+
 beforeAll(() => { vi.useFakeTimers(); vi.setSystemTime(now); });
 afterAll(() => { vi.useRealTimers(); });
 
@@ -96,28 +99,31 @@ describe("dates d'événement", () => {
       createElement(NotificationCenter, { onMarkRead() {}, notifications: [{ id: "1", title: "T", message: "m", type: "info", timestamp: date, read: false }] } as never),
     ].map(node => html(locale, node));
     for (const date of [moment, moment.getTime()]) for (const text of shown(date)) expect(text).toMatch(/5 janv|05\/01\/2026/);
-    for (const date of [null, undefined, "", new Date(NaN)]) for (const text of shown(date)) expect(text).not.toMatch(/Invalid|NaN|null|undefined|1970/);
+    for (const date of [null, undefined, "", NaN, new Date(NaN)]) for (const text of shown(date)) expect(text).not.toMatch(/Invalid|NaN|null|undefined|1970/);
     expect(shown(null)[1]).toContain("Date inconnue");
+    expect(titles(["2026-07-02 14:30:00.5-07", "2026-01-02 14:30:00.12-07"], "asc")).toEqual([1, 0]);
+    expect(calendarCellText(new Date(NaN), "fr-FR")).toBe("");
     for (const text of shown(2026)) expect(text).toContain("2026");
   });
 
   it("lit encore les dates écrites par une machine", () => {
     const moment = new Date(2026, 0, 5, 14, 30);
-    for (const text of [moment.toISOString(), moment.toString(), moment.toUTCString(), "2026-01-05 14:30:00", "2026-01-05T14:30"]) {
+    const minutes = -moment.getTimezoneOffset();
+    const offset = `${minutes < 0 ? "-" : "+"}${String(Math.abs(minutes) / 60).padStart(2, "0")}:00`;
+    for (const text of [moment.toISOString(), moment.toString(), moment.toUTCString(), "2026-01-05 14:30:00", "2026-01-05T14:30",
+      "Mon Jan  5 14:30:00 2026", "Mon, 05 Jan 2026 14:30:00 " + offset.replace(":", ""), `2026-01-05 14:30:00.5${offset}`, `2026-01-05T14:30:00.12${offset}`, `2026-01-05 14:30:00.123456${offset.slice(0, 3)}`]) {
       expect(formatEventDate(text, "fr", now), text).toMatch(/^5 janv\. 2026.*\d{2}:30$/);
     }
     expect(calendarCellText("2026-07-02", "fr-FR")).toBe("02/07/2026");
   });
 
   it("ne devine jamais l'ordre jour-mois dans un champ", () => {
-    for (const text of ["02/07/2026", "Le 02/07/2026", "02.07.2026", "2-7-2026", "02/07", "avril 2026", "Livraison 2026"]) expect(asCalendarDate(text), text).toBeNull();
+    for (const text of ["02/07/2026", "Le 02/07/2026", "02.07.2026", "2-7-2026", "02/07", "avril 2026", "Livraison 2026", "2026-07-02 14:30-16:00"]) expect(asCalendarDate(text), text).toBeNull();
     expect(asCalendarDate("2026/07/02")?.getMonth()).toBe(6);
     expect(asCalendarDate("Jul 2, 2026")?.getMonth()).toBe(6);
   });
 
   it("la frise garde l'ordre de l'auteur quand ses jalons ne se trient pas", () => {
-    const titles = (dates: string[], sortOrder?: "asc" | "desc") =>
-      [...html("fr", createElement(Timeline, { sortOrder, events: dates.map((date, i) => ({ date, title: `#${i}#` })) })).matchAll(/#(\d)#/g)].map(m => Number(m[1]));
     expect(titles(["12 jan. 2026", "26 jan. – 13 mars 2026", "15 avr. 2026"], "asc")).toEqual([0, 1, 2]);
     expect(titles(["03/02/2026", "01/03/2026"])).toEqual([0, 1]);
     const months = ["janvier 2026", "février 2026", "mars 2026", "avril 2026", "mai 2026"];
