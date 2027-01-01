@@ -29,6 +29,11 @@ class Explorer(unittest.TestCase):
         bpm.data_explorer([{"d": datetime(2026, 7, 1)}], columns=[dict(key="d", label="D", type="date")], mode="analytics")
         self.assertEqual(bpm.get_current_nodes()[1]["props"]["data"], [{"d": "2026-07-01"}])
 
+    def test_a_column_with_hours_keeps_them_on_every_row(self):
+        from datetime import datetime
+        bpm.data_explorer([{"h": datetime(2026, 7, 10, 9, 30)}, {"h": datetime(2026, 7, 2)}])
+        self.assertEqual([r["h"] for r in bpm.get_current_nodes()[0]["props"]["data"]], ["2026-07-10 09:30:00", "2026-07-02 00:00:00"])
+
     def test_rejects_bad_inputs_atomically(self):
         col = dict(key="n", label="Lots", type="number")
         for options in [dict(mode="analytics"), dict(mode="unknown"), dict(columns=[]),

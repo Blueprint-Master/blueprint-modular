@@ -188,7 +188,7 @@ def line_chart(data: list[dict], *, context: Optional[dict] = None) -> None:
     xs = [_axis_value(row.get("x")) for row in data]
     civil_dates = bool(data) and isinstance(xs[0], str)
     parse_x = _civil_date_axis if civil_dates else _instrument_number
-    if any(hasattr(x, "isoformat") for x in xs):
+    if any(hasattr(x, "isoformat") and not _is_missing(x) for x in xs):
         raise ValueError("line_chart: x must be a day without time or time zone; use .dt.strftime('%Y-%m-%d')")
     points = [dict(x=parse_x(x), y=None if "y" in row and _is_missing(row["y"]) else _instrument_number(row.get("y")))
               for x, row in zip(xs, data)]
@@ -507,15 +507,17 @@ def data_explorer(data: list[dict], *, columns: Optional[list[dict]] = None,
         result.append(dict(col))
 
     rows = []
-    for row in data:
+    for row in _day_columns(data):
         visible = {}
         for col in result:
             key, kind = col["key"], col.get("type")
-            value = _axis_value(row.get(key))
+            value = _plain(row.get(key))
             if _is_missing(value):
                 value = None
             elif kind != "date" and isinstance(value, datetime):
                 value = str(value)
+            else:
+                value = _axis_value(value)
             if value is not None:
                 numeric = (type(value) is int and abs(value) <= 2**53 - 1 or
                            type(value) is float and math.isfinite(value))
