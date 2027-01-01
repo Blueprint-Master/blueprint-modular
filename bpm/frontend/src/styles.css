@@ -116,6 +116,15 @@ html, body {
 
 .bpm-metrics-row > * { flex: 1 1 160px; min-width: 0; max-width: 100%; overflow-wrap: anywhere; }
 
+/* Line chart: values on the left, dates below, facing the curve */
+.bpm-runtime-chart { display: flex; gap: 8px; color: var(--bpm-text-secondary); font-size: 0.75rem; font-variant-numeric: tabular-nums; line-height: 16px; }
+/* Same cell for every label: the widest one sets the width of the column. */
+.bpm-runtime-chart-values { display: grid; align-items: center; justify-items: end; white-space: nowrap; }
+.bpm-runtime-chart-values > span { grid-area: 1 / 1; position: relative; }
+.bpm-runtime-chart-plot { flex: 1; min-width: 0; }
+.bpm-runtime-chart-points { position: relative; height: 16px; margin-top: 4px; white-space: nowrap; }
+.bpm-runtime-chart-points > span { position: absolute; }
+
 .bpm-metric-card {
   display: flex;
   flex-direction: column;

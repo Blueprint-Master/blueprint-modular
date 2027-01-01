@@ -31,6 +31,18 @@ class RuntimeFields(unittest.TestCase):
                 self.assertEqual(function("Label", key="k", **options), sent)
                 self.assertEqual(bpm.get_current_nodes()[-1]["props"]["value"], sent)
 
+    def test_input_and_toggle_show_the_kept_value_after_a_reload(self):
+        for function, action, sent in ((bpm.input, "input_change", "Grace"), (bpm.toggle, "toggle_change", True)):
+            for key in ("k", None):
+                with self.subTest(function=function.__name__, key=key):
+                    self.setUp()
+                    function("Label", key=key)
+                    emitted = bpm.get_current_nodes()[-1]["props"]
+                    server._apply_action(action, {"key": emitted["key"], "value": sent})
+                    bpm.reset_current_nodes()
+                    self.assertEqual(function("Label", key=key), sent)
+                    self.assertEqual(bpm.get_current_nodes()[-1]["props"]["value"], sent)
+
     def test_unknown_field_types_do_not_reach_the_session(self):
         server._apply_action("field_change", {"type": "clicked", "key": "pay", "value": True})
         self.assertEqual(dict(bpm.session_state), {})
