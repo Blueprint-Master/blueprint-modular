@@ -17,7 +17,7 @@ import {
  * bpm.lineChart({ data: [{ x: 0, y: 10 }, { x: 1, y: 25 }], color: "#3b82f6" })
  *
  * @param {object} props
- * @param {LineChartDatum[]} props.data - Tableau de points { x, y }. Obligatoire.
+ * @param {LineChartDatum[]} props.data - Tableau de points { x, y } ; y null laisse un trou dans la ligne. Obligatoire.
  * @param {number} [props.width=400] - Largeur du SVG. Optionnel.
  * @param {number} [props.height=200] - Hauteur du SVG. Optionnel.
  * @param {string} [props.color="var(--bpm-accent)"] - Couleur de la ligne. Optionnel.
@@ -30,8 +30,11 @@ import {
  */
 export interface LineChartDatum {
   x: number | string;
-  y: number;
-}/**
+  /** null : mesure manquante, la ligne s'interrompt. */
+  y: number | null;
+}
+
+/**
  * @component bpm.lineChart
  * @description Graphique en courbes.
  */
@@ -48,12 +51,13 @@ export interface LineChartProps {
 export function LineChart(p: LineChartProps) {
   const locale = useBpmLocale();
   const { data, width = 400, height = 200, color = "var(--bpm-accent)", className = "", context } = p;
-  const source = useMemo(() => plotInput(data), [data]);
-  const invalid = !source || !Number.isFinite(width) || !Number.isFinite(height) ||
+  const source = useMemo(() => plotInput(data, false, true), [data]);
+  const present = useMemo(() => source ? data.filter(d => d.y !== null).length : 0, [data, source]);
+  const invalid = !source || (data.length > 0 && !present) || !Number.isFinite(width) || !Number.isFinite(height) ||
     width <= 0 || height <= 0;
   const judgment = useMemo(() => {
     if (!context || !source || !data.length) return null;
-    return interpret(data.map((d,i)=>({ t: source.ordered ? source.xs[i] : NaN, v:d.y })), context);
+    return interpret(data.map((d,i)=>({ t: source.ordered ? source.xs[i] : NaN, v:d.y ?? NaN })), context);
   }, [data, source, context]);
   const geom = useMemo(() => {
     if (invalid || !source || !data.length) return null;
@@ -67,21 +71,37 @@ export function LineChart(p: LineChartProps) {
     const y = (v:number) => height - pad - unitPosition(v,minY,maxY)*h;
     const refY = reference === undefined ? null : y(reference);
     const order = reference === undefined ? undefined : xs.map((_,i)=>i).sort((a,b)=>xs[a]-xs[b]);
-    const indices=representatives(data,w,order);
-    const line="M"+indices.map(i=>x(xs[i])+","+y(data[i].y)).join("L");
-    const point = data.length === 1 ? { cx: width/2, cy: refY === null ? height/2 : y(data[0].y) } : null;
-    return { point, pad, refY, count:indices.length, path:line };
-  }, [data, width, height, judgment, context, color, source, invalid]);
+    const values = data as { x: number | string; y: number }[];
+    // Une suite de mesures par tronçon ; une mesure entre deux trous devient un point.
+    const runs: (number[] | undefined)[] = [];
+    if (present === data.length) runs.push(order);
+    else {
+      let run: number[] = [];
+      for (const i of order ?? xs.map((_,i)=>i)) {
+        if (data[i].y !== null) run.push(i);
+        else if (run.length) { runs.push(run); run = []; }
+      }
+      if (run.length) runs.push(run);
+    }
+    const drawn = runs.map(run => representatives(values, run ? w*run.length/data.length : w, run));
+    const line = drawn.filter(run => run.length > 1)
+      .map(run => "M"+run.map(i=>x(xs[i])+","+y(values[i].y)).join("L")).join("");
+    const points = data.length === 1 ? [{ cx: width/2, cy: refY === null ? height/2 : y(values[0].y) }]
+      : drawn.filter(run => run.length === 1).map(([i]) => ({ cx: x(xs[i]), cy: y(values[i].y) }));
+    return { points, pad, refY, count: drawn.reduce((n, run) => n + run.length, 0), path: line };
+  }, [data, present, width, height, judgment, context, color, source, invalid]);
   if (invalid || (context && !data.length)) return <div role="status" data-judgment="abstain">{locale === "en" ? "Series unavailable" : "Série indisponible"}</div>;
+  const missing = data.length - present;
+  const gaps = !missing ? "" : locale === "en" ? `, ${missing} missing` : `, ${missing} manquante${missing > 1 ? "s" : ""}`;
   const summary = source ? (locale === "en" ?
-    data.length + " values, range " + source.minY + " to " + source.maxY :
-    data.length + " valeurs, de " + source.minY.toLocaleString("fr-FR",{maximumSignificantDigits:17}) + " à " + source.maxY.toLocaleString("fr-FR",{maximumSignificantDigits:17})) : undefined;
+    present + " values" + gaps + ", range " + source.minY + " to " + source.maxY :
+    present + " valeurs" + gaps + ", de " + source.minY.toLocaleString("fr-FR",{maximumSignificantDigits:17}) + " à " + source.maxY.toLocaleString("fr-FR",{maximumSignificantDigits:17})) : undefined;
   if (!geom) return <div className={"bpm-line-chart w-full max-w-full " + className} style={{ aspectRatio: `${width}/${height}`, maxWidth: width, background: "var(--bpm-bg-secondary)", borderRadius: "var(--bpm-radius)" }} />;
   const stroke = judgment ? judgmentColor(judgment) : color;
   const label = judgment ? judgmentLabel(judgment, { locale, language: locale }) : summary;
   const abstained = judgment?.level.status === "abstain";
   return (
-    <div className="w-full max-w-full overflow-hidden" style={{ aspectRatio: abstained || geom.count < data.length ? undefined : `${width}/${height}` }}>
+    <div className="w-full max-w-full overflow-hidden" style={{ aspectRatio: abstained || geom.count < present ? undefined : `${width}/${height}` }}>
       <svg
         viewBox={`0 0 ${width} ${height}`}
         className={"bpm-line-chart " + className}
@@ -103,12 +123,12 @@ export function LineChart(p: LineChartProps) {
             opacity={0.6}
           />
         )}
-        {geom.point ? <circle {...geom.point} r={Math.min(3,geom.pad)} fill={stroke}/> :
-          <path d={geom.path} fill="none" stroke={stroke} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />}
+        {geom.path && <path d={geom.path} fill="none" stroke={stroke} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />}
+        {geom.points.map((point, i) => <circle key={i} {...point} r={Math.min(3,geom.pad)} fill={stroke}/>)}
       </svg>
-      {geom.count < data.length && <small>{locale === "en" ?
-        geom.count + " of " + data.length + " points shown" :
-        geom.count + " points affichés sur " + data.length}</small>}
+      {geom.count < present && <small>{locale === "en" ?
+        geom.count + " of " + present + " points shown" :
+        geom.count + " points affichés sur " + present}</small>}
       {abstained && (
         <p aria-hidden="true" style={{
           color: "var(--bpm-text-secondary, currentColor)", fontSize: "0.875rem", margin: "0.25rem 0 0",

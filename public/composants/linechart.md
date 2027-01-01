@@ -35,7 +35,8 @@ data*: LineChartDatum[]
 ```ts
 interface LineChartDatum {
   x: number | string;
-  y: number;
+  /** null : mesure manquante, la ligne s'interrompt. */
+  y: number | null;
 }
 interface InterpretContext {
   /** Repère contre lequel la valeur est jugée (cible, seuil, budget…). */

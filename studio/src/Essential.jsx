@@ -1700,7 +1700,7 @@ export function Essential({ x, p, t }) {
           bpm.activityFeed({
             activities: r.map(([date, actor, action, target], i) => ({
               id: String(i),
-              timestamp: date + "T12:00:00",
+              timestamp: date,
               actor,
               action,
               target,
@@ -1729,7 +1729,7 @@ export function Essential({ x, p, t }) {
         return wrap(
           bpm.timeline({
             events: r.map(([date, title, description]) => ({
-              date: date + "T12:00:00",
+              date,
               title,
               description,
             })),
@@ -1739,7 +1739,7 @@ export function Essential({ x, p, t }) {
         return wrap(
           bpm.changelog({
             changes: r.map(([date, actor, field, before, after]) => ({
-              date: date + "T12:00:00",
+              date,
               actor,
               field,
               before,

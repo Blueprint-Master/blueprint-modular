@@ -30,13 +30,16 @@ _runtime_lock = threading.RLock()
 
 def _json_safe(value: Any) -> Any:
     """NaN et l'infini n'existent pas en JSON : une cellule vide de pandas blanchissait la page."""
+    value = bpm._plain(value)
     if isinstance(value, float):
         return value if math.isfinite(value) else None
     if isinstance(value, dict):
         return {key: _json_safe(item) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
         return [_json_safe(item) for item in value]
-    return value
+    if value is None or isinstance(value, (str, int)):
+        return value
+    return None if bpm._is_missing(value) else value
 
 
 def _page(nodes: list[dict]) -> dict:

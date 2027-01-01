@@ -3,7 +3,7 @@ BPM — Blueprint Modular runtime.
 Registry $ (refs réactives) et @ (inscription / décorateurs).
 APIs composants (title, button, write, metric, etc.) pour bpm run app.py.
 """
-__version__ = "0.1.62"
+__version__ = "0.1.63"
 
 from typing import Any, Callable, Optional, TypeVar, Union
 
@@ -76,8 +76,33 @@ def button(label: str, key: Optional[str] = None) -> bool:
     return session_state.get(f"_clicked_{key or f'btn_{len(_current_nodes)-1}'}") is True
 
 
+def _plain(value: Any) -> Any:
+    """Valeur Python d'un scalaire NumPy : df["x"].sum() rend un np.int64, pas un int."""
+    if not hasattr(value, "dtype") or getattr(value, "ndim", None) != 0:
+        return value
+    kind = getattr(value.dtype, "kind", "")
+    if kind in ("m", "M"):  # en nanosecondes, .item() rend un entier au lieu d'une date
+        value = value.astype("datetime64[us]" if kind == "M" else "timedelta64[us]")
+    elif kind == "f" and value.dtype.itemsize < 8:  # float32 : 1.1, pas 1.100000023841858
+        return float(str(value))
+    return value.item()
+
+
+def _is_missing(value: Any) -> bool:
+    """None, NaN, et les cellules vides de pandas (NaT, NA)."""
+    if value is None:
+        return True
+    try:
+        return bool(value != value)
+    except TypeError:  # pd.NA refuse d'être vrai ou faux
+        return True
+    except ValueError:  # un tableau
+        return False
+
+
 def _instrument_number(value):
     import math
+    value = _plain(value)
     if ((type(value) is int and abs(value) <= 2**53 - 1) or
             (type(value) is float and math.isfinite(value))):
         return value
@@ -127,6 +152,18 @@ def _comparison(context):
     return {"context": out}
 
 
+def _axis_value(value: Any) -> Any:
+    """Valeur affichable. Un jour donné en objet date, datetime à minuit ou Timestamp s'écrit AAAA-MM-JJ."""
+    from datetime import date, datetime, time
+
+    value = _plain(value)
+    if _is_missing(value) or not isinstance(value, date):
+        return value
+    if isinstance(value, datetime) and (value.time() != time() or value.tzinfo):
+        return value
+    return value.strftime("%Y-%m-%d") if value.year >= 1000 else value.isoformat()[:10]
+
+
 def _civil_date_axis(value: Any) -> str:
     from datetime import date
 
@@ -144,13 +181,17 @@ def line_chart(data: list[dict], *, context: Optional[dict] = None) -> None:
 
     Without a comparison, civil dates are distinct and plotted chronologically.
     Comparison series go to Core in the supplied order for its judgment.
+    A missing y (None, NaN or an empty pandas cell) leaves a gap in the line.
     """
     if not isinstance(data, list) or not all(isinstance(row, dict) for row in data):
         raise ValueError("Expected a list of points")
-    civil_dates = bool(data) and isinstance(data[0].get("x"), str)
+    xs = [_axis_value(row.get("x")) for row in data]
+    civil_dates = bool(data) and isinstance(xs[0], str)
     parse_x = _civil_date_axis if civil_dates else _instrument_number
-    points = [dict(x=parse_x(row.get("x")), y=_instrument_number(row.get("y")))
-              for row in data]
+    if any(hasattr(x, "isoformat") and not _is_missing(x) for x in xs):
+        raise ValueError("line_chart: x must be a day without time or time zone; use .dt.strftime('%Y-%m-%d')")
+    points = [dict(x=parse_x(x), y=None if "y" in row and _is_missing(row["y"]) else _instrument_number(row.get("y")))
+              for x, row in zip(xs, data)]
     if civil_dates and context is None:
         if len({point["x"] for point in points}) != len(points):
             raise ValueError("Expected distinct civil dates")
@@ -175,6 +216,7 @@ def _metric_scalar(value: Any):
     """Display-only scalars must survive a strict JSON round trip to JavaScript."""
     from decimal import Decimal
     import math
+    value = _plain(value)
     if isinstance(value, str):
         return value if value.strip() else None
     if isinstance(value, bool):
@@ -374,6 +416,24 @@ def anomaly_alert(
     )
 
 
+def _day_columns(rows: list) -> list:
+    """Une colonne de jours ne montre pas minuit : pandas n'a qu'un type pour les deux."""
+    from datetime import datetime
+
+    if not all(isinstance(row, dict) for row in rows):
+        return rows
+    seen: dict[Any, bool] = {}
+    for row in rows:
+        for key, value in row.items():
+            value = _plain(value)
+            if isinstance(value, datetime) and not _is_missing(value):
+                seen[key] = seen.get(key, True) and isinstance(_axis_value(value), str)
+    days = {key for key, whole in seen.items() if whole}
+    if not days:
+        return rows
+    return [{key: _axis_value(value) if key in days else value for key, value in row.items()} for row in rows]
+
+
 def table(data: Any) -> None:
     """Accepte une liste de dicts ou un objet avec .to_dict('records').
 
@@ -386,15 +446,18 @@ def table(data: Any) -> None:
         rows = data
     else:
         rows = list(data) if data else []
-    _node("table", rows=rows)
+    _node("table", rows=_day_columns(rows))
 
 
 def data_explorer(data: list[dict], *, columns: Optional[list[dict]] = None,
                   mode: str = "classic", page_size: Optional[int] = None,
                   exportable: bool = False) -> None:
-    """Explore flat rows locally. Explicit columns limit which values reach the browser."""
+    """Explore flat rows locally. Explicit columns limit which values reach the browser.
+
+    Empty pandas cells (NaN, NaT, NA) stay empty; days may be date objects.
+    """
     import math
-    from datetime import date
+    from datetime import date, datetime
 
     if mode not in ("classic", "analytics") or not isinstance(exportable, bool):
         raise ValueError("Invalid explorer mode or export option")
@@ -444,11 +507,17 @@ def data_explorer(data: list[dict], *, columns: Optional[list[dict]] = None,
         result.append(dict(col))
 
     rows = []
-    for row in data:
+    for row in _day_columns(data):
         visible = {}
         for col in result:
             key, kind = col["key"], col.get("type")
-            value = row.get(key)
+            value = _plain(row.get(key))
+            if _is_missing(value):
+                value = None
+            elif kind != "date" and isinstance(value, datetime):
+                value = str(value)
+            else:
+                value = _axis_value(value)
             if value is not None:
                 numeric = (type(value) is int and abs(value) <= 2**53 - 1 or
                            type(value) is float and math.isfinite(value))

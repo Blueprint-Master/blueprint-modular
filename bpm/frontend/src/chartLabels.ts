@@ -1,4 +1,5 @@
-export interface Point { x: number | string; y: number }
+/** y null : mesure manquante. */
+export interface Point { x: number | string; y: number | null }
 export interface Label { at: number; text: string }
 
 /** Core draws inside this margin: labels must use the same one to face the curve. */
@@ -25,7 +26,7 @@ function dates(values: string[], tag: string) {
 export function valueLabels(data: Point[], height: number, reference?: number, tag = 'fr-FR'): Label[] {
   let min = reference ?? Infinity
   let max = reference ?? -Infinity
-  for (const { y } of data) { min = Math.min(min, y); max = Math.max(max, y) }
+  for (const { y } of data) if (y !== null) { min = Math.min(min, y); max = Math.max(max, y) }
   const text = numbers(max - min, tag)
   const at = (v: number) => height - PAD - share(v, min, max) * (height - 2 * PAD)
   if (reference === undefined && data.length === 1) return [{ at: height / 2, text: text(min) }]

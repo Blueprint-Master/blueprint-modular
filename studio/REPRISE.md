@@ -2,7 +2,7 @@
 
 # Prompt de reprise
 
-Je te confie les fichiers complets de Studio, une application Vite et React utilisant @blueprint-modular/core 0.4.6. Lis app.spec.json, app.schema.json et MODIFIER.md avant de modifier le projet.
+Je te confie les fichiers complets de Studio, une application Vite et React utilisant @blueprint-modular/core 0.4.7. Lis app.spec.json, app.schema.json et MODIFIER.md avant de modifier le projet.
 
 Évolution souhaitée : [décris le public, l’écran et la décision à faciliter].
 
