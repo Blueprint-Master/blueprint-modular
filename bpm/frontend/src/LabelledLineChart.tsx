@@ -1,11 +1,13 @@
 import React from 'react'
 import { bpm, interpret, type InterpretContext } from '@blueprint-modular/core'
+import { useTexts } from './locale'
 import { pointLabels, valueLabels, type Point } from './chartLabels'
 
 const HEIGHT = 240
 
 /** Core's curve at its real size on screen, with the values and dates a reader needs. */
 export function LabelledLineChart({ data, context }: { data: Point[]; context?: InterpretContext }) {
+  const { tag } = useTexts()
   const plot = React.useRef<HTMLDivElement>(null)
   const [width, setWidth] = React.useState(0)
   React.useLayoutEffect(() => {
@@ -24,8 +26,8 @@ export function LabelledLineChart({ data, context }: { data: Point[]; context?: 
   const judged = context && interpret(
     data.map(({ x, y }) => ({ t: typeof x === 'number' ? x : Date.parse(x), v: y })), context,
   ).level.status !== 'abstain'
-  const values = valueLabels(data, HEIGHT, judged ? context.reference : undefined)
-  const points = width ? pointLabels(data, width) : []
+  const values = valueLabels(data, HEIGHT, judged ? context.reference : undefined, tag)
+  const points = width ? pointLabels(data, width, tag) : []
 
   return (
     <div className="bpm-runtime-chart">

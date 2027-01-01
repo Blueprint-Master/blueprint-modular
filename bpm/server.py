@@ -27,6 +27,16 @@ SERVER_URL = os.environ.get("BPM_SERVER_URL", "").rstrip("/")
 _runtime_lock = threading.RLock()
 
 
+def _page(nodes: list[dict]) -> dict:
+    """Titre et langue posés par set_page_config ; le dernier appel l'emporte."""
+    page = {"title": "BPM App", "locale": "fr"}
+    for node in nodes:
+        if node["type"] == "page_config":
+            page["title"] = node["props"].get("page_title", page["title"])
+            page["locale"] = node["props"].get("locale", page["locale"])
+    return page
+
+
 def _run_script(script_path: str) -> list[dict]:
     """Exécute le script utilisateur et retourne les nœuds."""
     with _runtime_lock:
@@ -133,19 +143,14 @@ class BPMHandler(BaseHTTPRequestHandler):
         if path == "/api/nodes":
             try:
                 nodes = _run_script(self.script_path)
-                # Extraire le titre de la page depuis page_config
-                title = "BPM App"
-                for n in nodes:
-                    if n["type"] == "page_config":
-                        title = n["props"].get("page_title", title)
                 body = json.dumps(
-                    {"nodes": nodes, "title": title},
+                    {"nodes": nodes, **_page(nodes)},
                     default=str,
                     ensure_ascii=False
                 ).encode()
                 self._send(200, "application/json", body)
             except Exception as e:
-                err = json.dumps({"error": repr(e)}).encode()
+                err = json.dumps({"error": repr(e), "locale": _page(bpm.get_current_nodes())["locale"]}).encode()
                 self._send(500, "application/json", err)
             return
 

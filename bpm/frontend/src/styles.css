@@ -148,6 +148,7 @@ html, body {
   overflow-x: auto;
 }
 .bpm-table { width: 100%; border-collapse: collapse; }
+.bpm-table .bpm-table-number { text-align: right; font-variant-numeric: tabular-nums; }
 .bpm-table thead th {
   text-align: left;
   padding: 10px 16px;

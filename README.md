@@ -50,6 +50,22 @@ export default function Sales() {
 `complete.css` needs nothing else. If your project already compiles Tailwind over
 the components, import `@blueprint-modular/core/dist/style.css` instead.
 
+In Python, without writing JavaScript:
+
+```bash
+pip install blueprint-modular
+```
+
+```python
+import bpm
+
+bpm.set_page_config(page_title="Sales", locale="en")
+bpm.metric("Revenue", 128000, delta=12000)
+bpm.table([{"client": "Acme", "amount": 12500}, {"client": "Globex", "amount": 9800}])
+```
+
+Save it as `app.py`, then `bpm run app.py`.
+
 [One screen in React, Python and offline HTML](examples/sales), ready to run.
 
 ## For AI agents

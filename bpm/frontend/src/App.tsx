@@ -1,5 +1,7 @@
 import React, { useEffect, useState, useCallback } from 'react'
+import { BpmI18nProvider } from '@blueprint-modular/core'
 import { NodeRenderer } from './NodeRenderer'
+import { TextsProvider, textsFor, type Locale } from './locale'
 
 interface Node {
   type: string
@@ -11,11 +13,14 @@ export default function App() {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(true)
   const [appTitle, setAppTitle] = useState('BPM App')
+  const [locale, setLocale] = useState<Locale>('fr')
+  const t = textsFor(locale)
 
   const fetchNodes = useCallback(async () => {
     try {
       const res = await fetch('/api/nodes')
       const data = await res.json().catch(() => ({}))
+      if (data.locale) setLocale(data.locale)
       // The server says what the script did wrong: show that, not a status code.
       if (!res.ok) throw new Error(data.error || `Erreur ${res.status}`)
       setNodes(data.nodes || [])
@@ -34,6 +39,11 @@ export default function App() {
     const interval = setInterval(fetchNodes, 500)
     return () => clearInterval(interval)
   }, [fetchNodes])
+
+  useEffect(() => {
+    document.title = appTitle
+    document.documentElement.lang = locale
+  }, [appTitle, locale])
 
   const handleAction = useCallback(async (action: string, payload: unknown) => {
     await fetch('/api/action', {
@@ -72,18 +82,21 @@ export default function App() {
 
   if (error) return (
     <div className="bpm-error">
-      <h2>Erreur</h2>
+      <h2>{t.error}</h2>
       <pre>{error}</pre>
     </div>
   )
 
   return (
+    <BpmI18nProvider locale={locale}><TextsProvider value={t}>
     <div className="bpm-runtime">
       <header className="bpm-runtime-header">
         <span className="bpm-runtime-logo">⚡ BPM</span>
         <span className="bpm-runtime-title">{appTitle}</span>
         <button
           className="bpm-runtime-theme-toggle"
+          aria-label={t.theme}
+          title={t.theme}
           onClick={() => {
             const html = document.documentElement
             html.setAttribute('data-theme',
@@ -100,5 +113,6 @@ export default function App() {
         ))}
       </main>
     </div>
+    </TextsProvider></BpmI18nProvider>
   )
 }

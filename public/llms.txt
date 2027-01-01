@@ -196,7 +196,7 @@ This file is long. Fetch one page of the index below instead of reading it all, 
 - [bpm.worldClock](https://blueprint-modular.com/composants/worldclock.md): World clock across several time zones.
 
 # Version React (@blueprint-modular/core, npm) : 0.4.4
-# Version Python (blueprint-modular, PyPI)      : 0.1.59
+# Version Python (blueprint-modular, PyPI)      : 0.1.60
 # Date    : 2027-01-01
 # URL canonique : https://blueprint-modular.com/llms.txt
 #
