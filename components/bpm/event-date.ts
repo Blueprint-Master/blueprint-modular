@@ -1,4 +1,4 @@
-import { asCalendarDate, isCivilDate, localCalendarDate } from "./calendar-days";
+import { asCalendarDate, isCivilDate, isTimestamp, localCalendarDate } from "./calendar-days";
 import type { BpmLocale } from "./i18n";
 
 const TEXTS = {
@@ -30,17 +30,18 @@ function daysSince(date: Date, now: Date): number {
   return Math.round((start(now) - start(date)) / DAY);
 }
 
-/** Instant de tri ; une date seule vaut le début de sa journée locale. */
-export function eventTime(value: string): number {
-  return asCalendarDate(value)?.getTime() ?? 0;
+/** Instant de tri, ou null ; une date seule vaut le début de sa journée locale. */
+export function eventTime(value: string): number | null {
+  return asCalendarDate(value)?.getTime() ?? null;
 }
 
 /**
  * Date d'un événement. Une date seule (AAAA-MM-JJ) s'écrit sans heure : lui en
- * donner une montrerait une information que personne n'a saisie.
+ * donner une montrerait une information que personne n'a saisie. Un texte déjà
+ * rédigé (« 12 jan. 2026 », 02/07/2026) s'affiche tel quel, jamais réinterprété.
  */
 export function formatEventDate(value: string, locale: BpmLocale, now = new Date()): string {
-  const date = asCalendarDate(value);
+  const date = isTimestamp(value) ? asCalendarDate(value) : null;
   if (!date) return value;
   const t = TEXTS[locale];
   const days = daysSince(date, now);
@@ -63,10 +64,10 @@ export function formatEventDate(value: string, locale: BpmLocale, now = new Date
   });
 }
 
-/** Titre d'un groupe d'événements du même jour ; vide si la date est illisible. */
+/** Titre d'un groupe d'événements du même jour. Un texte déjà rédigé est son propre titre. */
 export function dayHeading(value: string, locale: BpmLocale, now = new Date()): string {
-  const date = asCalendarDate(value);
-  if (!date) return "";
+  const date = isTimestamp(value) ? asCalendarDate(value) : null;
+  if (!date) return value.trim();
   const t = TEXTS[locale];
   const days = daysSince(date, now);
   const word = days === 0 ? t.today : days === 1 ? t.yesterday : null;

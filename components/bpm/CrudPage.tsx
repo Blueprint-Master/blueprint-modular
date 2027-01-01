@@ -9,6 +9,7 @@ import { Input } from "./Input";
 import { Selectbox } from "./Selectbox";
 import { Textarea } from "./Textarea";
 import { Badge } from "./Badge";
+import { calendarCellText } from "./calendar-days";
 import { NumberInput } from "./NumberInput";
 import { DateInput } from "./DateInput";
 import { Toggle } from "./Toggle";
@@ -101,8 +102,7 @@ function formatCellValue(
   if (value == null) return "";
   if (type === "boolean") return value ? labels.yes : labels.no;
   if (type === "date" && (value instanceof Date || typeof value === "string")) {
-    const d = typeof value === "string" ? new Date(value) : value;
-    return Number.isNaN(d.getTime()) ? String(value) : d.toLocaleDateString("fr-FR");
+    return calendarCellText(value, "fr-FR");
   }
   return String(value);
 }

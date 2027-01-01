@@ -30,7 +30,7 @@ export interface StatusTrackerProps {
  * bpm.statusTracker({ stages: [{ label: "Reçu", status: "completed" }, { label: "En cours", status: "current" }, { label: "Livré", status: "pending" }] })
  * @props
  * - stages (StatusTrackerStage[], obligatoire) — Étapes { label, status: completed|current|pending|error } — la clé est `status` (pas `state`).
- *   `date` (ISO, optionnel) : une date seule (AAAA-MM-JJ) s'affiche sans heure.
+ *   `date` (ISO, optionnel) : une date seule (AAAA-MM-JJ) s'affiche sans heure, un texte déjà rédigé tel quel.
  * - direction ("horizontal"|"vertical", optionnel) — Orientation. Default: "horizontal".
  * - compact (boolean, optionnel) — Affichage condensé. Default: false.
  * - className (string, optionnel) — Classes CSS additionnelles.

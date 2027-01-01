@@ -1,8 +1,24 @@
+/** ISO avec heure, ou écriture de Date.toString() et toUTCString(). */
+const MACHINE_TIME = /^(\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}|(Mon|Tue|Wed|Thu|Fri|Sat|Sun),? .*\d{2}:\d{2}:\d{2})/;
 const civilDate = /^([0-9]{4})-([0-9]{2})-([0-9]{2})$/;
 
 /** Une journée sans heure, par opposition à un instant. */
 export function isCivilDate(value: unknown): value is string {
   return typeof value === "string" && civilDate.test(value);
+}
+
+/**
+ * JavaScript lit 02/07/2026 à l'américaine (7 février) et donne une année à « Étape 12 ».
+ * Sans année ou sans ordre certain, on ne devine pas.
+ */
+function isReadable(text: string): boolean {
+  return /(^|\D)\d{4}(\D|$)/.test(text) && !/(^|\D)\d{1,2}\s*[/.-]\s*\d{1,2}\s*[/.-]\s*\d/.test(text);
+}
+
+/** Date lue dans une donnée : un instant, ou un jour sans heure. Un texte rédigé n'est ni l'un ni l'autre. */
+export function isTimestamp(value: unknown): value is string {
+  return typeof value === "string"
+    && (civilDate.test(value) || (MACHINE_TIME.test(value) && asCalendarDate(value) !== null));
 }
 
 export function localCalendarDate(year: number, month: number, day: number): Date {
@@ -27,6 +43,7 @@ export function asCalendarDate(value: Date | string | null | undefined): Date | 
         ? date
         : null;
     }
+    if (!isReadable(value)) return null;
   }
   // Existing Date objects and timestamp strings still represent instants.
   const date = value instanceof Date ? value : new Date(value);
@@ -48,6 +65,12 @@ export function formatCalendarDate(date: Date | null): string {
 export function calendarFieldText(date: Date | null, locale: "fr" | "en"): string {
   if (locale === "fr") return formatCalendarDate(date) || "JJ/MM/AAAA";
   return date ? date.toLocaleDateString("en-US", { day: "numeric", month: "short", year: "numeric" }) : "Select a date";
+}
+
+/** Date d'une cellule. Un texte déjà rédigé reste tel que son auteur l'a écrit. */
+export function calendarCellText(value: Date | string, tag: string): string {
+  if (typeof value === "string" && !isTimestamp(value)) return value;
+  return asCalendarDate(value)?.toLocaleDateString(tag) ?? String(value);
 }
 
 export function dayOrder(date: Date): number {
