@@ -1,6 +1,8 @@
 "use client";
 
 import React from "react";
+import { formatEventDate } from "./event-date";
+import { useBpmLocale } from "./i18n";
 
 export interface StatusTrackerStage {
   label: string;
@@ -21,33 +23,6 @@ export interface StatusTrackerProps {
   className?: string;
 }
 
-function formatStageDate(iso?: string): string {
-  if (!iso) return "";
-  const d = new Date(iso);
-  if (Number.isNaN(d.getTime())) return iso;
-  const now = Date.now();
-  const diffMs = now - d.getTime();
-  const seven = 7 * 24 * 60 * 60 * 1000;
-  if (diffMs >= 0 && diffMs < seven) {
-    const sec = Math.floor(diffMs / 1000);
-    if (sec < 60) return "à l'instant";
-    const min = Math.floor(sec / 60);
-    if (min < 60) return `il y a ${min} min`;
-    const h = Math.floor(min / 60);
-    if (h < 24) return `il y a ${h} h`;
-    const days = Math.floor(h / 24);
-    if (days === 1) return "hier";
-    return `il y a ${days} j`;
-  }
-  return d.toLocaleDateString("fr-FR", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-  });
-}
-
 /**
  * @component bpm.statusTracker
  * @description Historique réel d'un objet : étapes completed / current / pending / error.
@@ -55,6 +30,7 @@ function formatStageDate(iso?: string): string {
  * bpm.statusTracker({ stages: [{ label: "Reçu", status: "completed" }, { label: "En cours", status: "current" }, { label: "Livré", status: "pending" }] })
  * @props
  * - stages (StatusTrackerStage[], obligatoire) — Étapes { label, status: completed|current|pending|error } — la clé est `status` (pas `state`).
+ *   `date` (ISO, optionnel) : une date seule (AAAA-MM-JJ) s'affiche sans heure.
  * - direction ("horizontal"|"vertical", optionnel) — Orientation. Default: "horizontal".
  * - compact (boolean, optionnel) — Affichage condensé. Default: false.
  * - className (string, optionnel) — Classes CSS additionnelles.
@@ -68,13 +44,15 @@ export function StatusTracker({
   compact = false,
   className = "",
 }: StatusTrackerProps) {
+  const locale = useBpmLocale();
+  const en = locale === "en";
   const n = stages.length;
   const completed = stages.filter((s) => s.status === "completed").length;
   const progress = n > 0 ? (completed / n) * 100 : 0;
 
   if (direction === "horizontal" && !compact) {
     return (
-      <div className={`bpm-status-tracker ${className}`.trim()} role="region" aria-label="Suivi de statut">
+      <div className={`bpm-status-tracker ${className}`.trim()} role="region" aria-label={en ? "Status tracker" : "Suivi de statut"}>
         <div
           style={{
             height: 8,
@@ -102,7 +80,7 @@ export function StatusTracker({
               <div style={{ fontWeight: s.status === "current" ? 600 : 500, color: s.status === "error" ? "var(--bpm-error)" : "var(--bpm-text-primary)" }}>
                 {s.label}
               </div>
-              {s.date && <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)", marginTop: 6 }}>{formatStageDate(s.date)}</div>}
+              {s.date && <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)", marginTop: 6 }}>{formatEventDate(s.date, locale)}</div>}
             </div>
           ))}
         </div>
@@ -112,7 +90,7 @@ export function StatusTracker({
 
   if (direction === "horizontal" && compact) {
     return (
-      <div className={`bpm-status-tracker ${className}`.trim()} role="region" aria-label="Suivi de statut">
+      <div className={`bpm-status-tracker ${className}`.trim()} role="region" aria-label={en ? "Status tracker" : "Suivi de statut"}>
         <div
           style={{
             height: 8,
@@ -161,7 +139,7 @@ export function StatusTracker({
                 {s.label}
               </div>
               {s.date && (
-                <div style={{ fontSize: 10, color: "var(--bpm-text-secondary)", marginTop: 2 }}>{formatStageDate(s.date)}</div>
+                <div style={{ fontSize: 10, color: "var(--bpm-text-secondary)", marginTop: 2 }}>{formatEventDate(s.date, locale)}</div>
               )}
             </div>
           ))}
@@ -171,7 +149,7 @@ export function StatusTracker({
   }
 
   return (
-    <div className={`bpm-status-tracker ${className}`.trim()} role="region" aria-label="Suivi de statut">
+    <div className={`bpm-status-tracker ${className}`.trim()} role="region" aria-label={en ? "Status tracker" : "Suivi de statut"}>
       <div
         style={{
           height: 8,
@@ -225,11 +203,11 @@ export function StatusTracker({
                     color: "var(--bpm-accent)",
                   }}
                 >
-                  En cours
+                  {en ? "In progress" : "En cours"}
                 </span>
               )}
             </div>
-            {s.date && <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)" }}>{formatStageDate(s.date)}</div>}
+            {s.date && <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)" }}>{formatEventDate(s.date, locale)}</div>}
             {s.actor && <div style={{ fontSize: 12, color: "var(--bpm-text-secondary)", marginTop: 4 }}>{s.actor}</div>}
             {s.description && <div style={{ fontSize: 13, color: "var(--bpm-text-secondary)", marginTop: 8 }}>{s.description}</div>}
           </li>

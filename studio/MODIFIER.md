@@ -59,7 +59,7 @@ Le score global est la moyenne arrondie des six notes. La critique classe les pe
 
 **Exporter** livre la spécification seule ou un projet Vite complet avec le code, le verrou de dépendances, le schéma, les tests et les deux guides. Le ZIP du projet s’ouvre sur la composition choisie. L’onglet Atelier redonne accès à l’édition. Le site ne demande ni clé ni service distant à l’exécution.
 
-L’interface utilise `@blueprint-modular/core@0.4.4`. Le seul composant local est `components/local/EditableBlock.jsx`. Il gère le glisser-déposer des blocs arbitraires et confie tout le contenu affiché à Blueprint. Les fonctions de présentation dans `src` assemblent les composants BPM. Les signatures ont été contrôlées via le connecteur public puis dans les déclarations de la version npm utilisée.
+L’interface utilise `@blueprint-modular/core@0.4.5`. Le seul composant local est `components/local/EditableBlock.jsx`. Il gère le glisser-déposer des blocs arbitraires et confie tout le contenu affiché à Blueprint. Les fonctions de présentation dans `src` assemblent les composants BPM. Les signatures ont été contrôlées via le connecteur public puis dans les déclarations de la version npm utilisée.
 
 ## Vérifier une modification
 

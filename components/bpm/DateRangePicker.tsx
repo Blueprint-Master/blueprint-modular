@@ -2,8 +2,9 @@
 
 import React, { useState, useRef } from "react";
 import { DatePickerPopover } from "./DatePickerPopover";
+import { useBpmLocale } from "./i18n";
 
-import { asCalendarDate, dayOrder, formatCalendarDate } from "./calendar-days";
+import { asCalendarDate, calendarFieldText, dayOrder } from "./calendar-days";
 
 /**
  * @component bpm.dateRangePicker
@@ -40,6 +41,7 @@ export interface DateRangePickerProps {
  */
 export function DateRangePicker(p: DateRangePickerProps) {
   const { label, start, end, onChange, disabled = false, min = null, max = null } = p;
+  const locale = useBpmLocale();
   const [openStart, setOpenStart] = useState(false);
   const [openEnd, setOpenEnd] = useState(false);
   const startRef = useRef<HTMLDivElement>(null);
@@ -92,7 +94,7 @@ export function DateRangePicker(p: DateRangePickerProps) {
           style={triggerStyle(openStart)}
         >
           <span style={{ color: startVal ? "var(--bpm-text-primary)" : "var(--bpm-text-muted)" }}>
-            {formatCalendarDate(startVal) || "JJ/MM/AAAA"}
+            {calendarFieldText(startVal, locale)}
           </span>
           <span style={{ color: "var(--bpm-text-muted)", flexShrink: 0 }}>
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
@@ -117,7 +119,7 @@ export function DateRangePicker(p: DateRangePickerProps) {
           style={triggerStyle(openEnd)}
         >
           <span style={{ color: endVal ? "var(--bpm-text-primary)" : "var(--bpm-text-muted)" }}>
-            {formatCalendarDate(endVal) || "JJ/MM/AAAA"}
+            {calendarFieldText(endVal, locale)}
           </span>
           <span style={{ color: "var(--bpm-text-muted)", flexShrink: 0 }}>
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor">

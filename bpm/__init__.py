@@ -3,7 +3,7 @@ BPM — Blueprint Modular runtime.
 Registry $ (refs réactives) et @ (inscription / décorateurs).
 APIs composants (title, button, write, metric, etc.) pour bpm run app.py.
 """
-__version__ = "0.1.60"
+__version__ = "0.1.61"
 
 from typing import Any, Callable, Optional, TypeVar, Union
 
@@ -301,7 +301,8 @@ def status_tracker(
 ) -> None:
     """Suivi de statut en étapes. stages: liste de (label, status) ou de dicts {label, status}.
 
-    status ∈ completed | current | pending | error.
+    status ∈ completed | current | pending | error. Un dict accepte aussi date (ISO) :
+    une date seule, "2026-07-02", s'affiche sans heure.
     """
     norm = [
         s if isinstance(s, dict) else {"label": s[0], "status": s[1]}

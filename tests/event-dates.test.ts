@@ -1,0 +1,77 @@
+import { createElement, type ReactNode } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { ActivityFeed } from "@/components/bpm/ActivityFeed";
+import { Changelog } from "@/components/bpm/Changelog";
+import { DateInput } from "@/components/bpm/DateInput";
+import { DateRangePicker } from "@/components/bpm/DateRangePicker";
+import { dayHeading, formatEventDate } from "@/components/bpm/event-date";
+import { BpmI18nProvider } from "@/components/bpm/i18n";
+import { NotificationCenter } from "@/components/bpm/NotificationCenter";
+import { StatusTracker } from "@/components/bpm/StatusTracker";
+import { Timeline } from "@/components/bpm/Timeline";
+
+const now = new Date(2026, 6, 10, 10, 0);
+const local = (day: number, hour: number) => new Date(2026, 6, day, hour).toISOString();
+const clock = /\d{1,2}:\d{2}|il y a \d+ (min|h)|\d+ (min|h) ago/;
+const html = (locale: "fr" | "en", node: ReactNode) =>
+  renderToStaticMarkup(createElement(BpmI18nProvider, { locale, children: node }));
+
+beforeAll(() => { vi.useFakeTimers(); vi.setSystemTime(now); });
+afterAll(() => { vi.useRealTimers(); });
+
+describe("dates d'événement", () => {
+  it("une date seule ne reçoit jamais d'heure, et garde son jour", () => {
+    for (const day of ["2026-01-02", "2026-07-04", "2026-07-09", "2026-07-10", "2027-03-01"]) {
+      for (const locale of ["fr", "en"] as const) expect(formatEventDate(day, locale, now), day).not.toMatch(clock);
+    }
+    expect(formatEventDate("2026-01-02", "fr", now)).toBe("2 janv. 2026");
+    expect(formatEventDate("2026-01-02", "en", now)).toBe("Jan 2, 2026");
+    expect(formatEventDate("2026-07-10", "fr", now)).toBe("aujourd'hui");
+    expect(formatEventDate("2026-07-09", "en", now)).toBe("yesterday");
+    expect(formatEventDate("2026-07-04", "en", now)).toBe("6 d ago");
+    expect(formatEventDate("2026-07-03", "en", now)).toBe("Jul 3, 2026");
+  });
+
+  it("un instant garde son heure, et « hier » veut dire la veille", () => {
+    expect(formatEventDate(local(10, 8), "fr", now)).toBe("il y a 2 h");
+    expect(formatEventDate(local(9, 9), "fr", now)).toBe("hier");
+    expect(formatEventDate(local(8, 11), "fr", now)).toBe("il y a 2 j");
+    expect(formatEventDate(local(1, 14), "en", now)).toMatch(/Jul 1, 2026.*2:00/);
+  });
+
+  it("rend telle quelle une date illisible", () => {
+    expect(formatEventDate("bientôt", "fr", now)).toBe("bientôt");
+    expect(dayHeading("bientôt", "fr", now)).toBe("");
+    expect(formatEventDate("2026-02-31", "fr", now)).toBe("2026-02-31");
+  });
+
+  it("aucun composant n'invente d'heure, dans aucune langue", () => {
+    const date = "2026-07-10";
+    const nodes = {
+      tracker: createElement(StatusTracker, { stages: [{ label: "A", status: "completed", date }] }),
+      trackerVertical: createElement(StatusTracker, { direction: "vertical", stages: [{ label: "A", status: "current", date }] }),
+      timeline: createElement(Timeline, { groupByDate: true, maxItems: 1, events: [{ title: "A", date }, { title: "B", date }] }),
+      changelog: createElement(Changelog, { groupByDate: true, maxItems: 1, changes: [1, 2].map(after => ({ field: "f", before: 0, after, actor: "M", date })) }),
+      feed: createElement(ActivityFeed, { activities: [{ id: "1", actor: "M", action: "a", timestamp: date }] } as never),
+      notifications: createElement(NotificationCenter, { onMarkRead() {}, notifications: [{ id: "1", title: "T", message: "m", type: "info", timestamp: date, read: false }] } as never),
+    };
+    for (const [name, node] of Object.entries(nodes)) {
+      const text = (locale: "fr" | "en") => html(locale, node).replace(/<[^>]*>/g, " ");
+      expect(text("fr"), name).not.toMatch(clock);
+      expect(text("en"), name).not.toMatch(clock);
+      expect(html("en", node), name).not.toMatch(/aujourd|Hier|Voir|En cours|Suivi|Journal/i);
+    }
+  });
+
+  it("le champ date nomme le mois en anglais et garde JJ/MM/AAAA en français", () => {
+    const value = "2026-07-02";
+    expect(html("fr", createElement(DateInput, { value }))).toContain("02/07/2026");
+    expect(html("fr", createElement(DateInput, {}))).toContain("JJ/MM/AAAA");
+    expect(html("en", createElement(DateInput, { value }))).toContain("Jul 2, 2026");
+    const range = html("en", createElement(DateRangePicker, { start: value }));
+    expect(range).toContain("Jul 2, 2026");
+    expect(range).toContain("Select a date");
+    expect(range).not.toContain("JJ/MM");
+  });
+});
