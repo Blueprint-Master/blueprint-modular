@@ -37,6 +37,12 @@ describe("repères de la courbe Python", () => {
     expect(plain(valueLabels([{ x: 1, y: 5 }, { x: 2, y: 5 }], 240))).toEqual([[230, "5"]]);
   });
 
+  it("garde l'abscisse d'une mesure manquante sans fausser l'échelle", () => {
+    const gap = months.map((m, i) => (i === 1 ? { ...m, y: null } : m));
+    expect(plain(valueLabels(gap, 240))).toEqual(plain(valueLabels(months, 240)));
+    expect(plain(pointLabels(gap, 800))).toEqual(plain(pointLabels(months, 800)));
+  });
+
   it("distingue des décimales proches", () => {
     expect(plain(valueLabels([{ x: 0, y: 1.001 }, { x: 1, y: 1.002 }], 240)).map(l => l[1])).toEqual(["1,002", "1,001"]);
   });

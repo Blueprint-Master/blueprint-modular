@@ -195,8 +195,8 @@ This file is long. Fetch one page of the index below instead of reading it all, 
 - [bpm.wizardForm](https://blueprint-modular.com/composants/wizardform.md): Multi-step wizard form with validation.
 - [bpm.worldClock](https://blueprint-modular.com/composants/worldclock.md): World clock across several time zones.
 
-# Version React (@blueprint-modular/core, npm) : 0.4.6
-# Version Python (blueprint-modular, PyPI)      : 0.1.62
+# Version React (@blueprint-modular/core, npm) : 0.4.7
+# Version Python (blueprint-modular, PyPI)      : 0.1.63
 # Date    : 2027-01-01
 # URL canonique : https://blueprint-modular.com/llms.txt
 #
@@ -1530,7 +1530,7 @@ INTERDIT : Decorative particles, never represented as measured catalog stars.
 ```
 
 ## bpm.lineChart
-@component bpm.lineChart @description Graphique en ligne SVG simple et responsive pour afficher une série de données. @example bpm.lineChart({ data: [{ x: 0, y: 10 }, { x: 1, y: 25 }], color: "#3b82f6" }) @param {object} props @param {LineChartDatum[]} props.data - Tableau de points { x, y }. Obligatoire. @param {number} [props.width=400] - Largeur du SVG. Optionnel. @param {number} [props.height=200] - Hauteur du SVG. Optionnel. @param {string} [props.color="var(--bpm-accent)"] - Couleur de la ligne. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @param {InterpretContext} [props.context] - Contexte de jugement : ligne de repère pointillée, couleur de série jugée, aria-label descriptif. Optionnel. @associated bpm.areaChart, bpm.barChart, bpm.scatterChart @parent bpm.card, bpm.grid, bpm.tableauxDeBord @forbidden Catégories discrètes — utiliser bpm.barChart
+@component bpm.lineChart @description Graphique en ligne SVG simple et responsive pour afficher une série de données. @example bpm.lineChart({ data: [{ x: 0, y: 10 }, { x: 1, y: 25 }], color: "#3b82f6" }) @param {object} props @param {LineChartDatum[]} props.data - Tableau de points { x, y } ; y null laisse un trou dans la ligne. Obligatoire. @param {number} [props.width=400] - Largeur du SVG. Optionnel. @param {number} [props.height=200] - Hauteur du SVG. Optionnel. @param {string} [props.color="var(--bpm-accent)"] - Couleur de la ligne. Optionnel. @param {string} [props.className=""] - Classes CSS additionnelles. Optionnel. @param {InterpretContext} [props.context] - Contexte de jugement : ligne de repère pointillée, couleur de série jugée, aria-label descriptif. Optionnel. @associated bpm.areaChart, bpm.barChart, bpm.scatterChart @parent bpm.card, bpm.grid, bpm.tableauxDeBord @forbidden Catégories discrètes — utiliser bpm.barChart
 @semantic role=indicateur frame=kpi type=tendance direction=contextuel temporalite=serie status=proposed
 @guidance Évolution continue d'une mesure dans le temps : tendance, saisonnalité, rupture. Associer : bpm.metric, bpm.dateRangePicker, bpm.caption. Éviter : Comparaison de catégories sans ordre (bpm.barChart) ou corrélation entre deux mesures (bpm.scatterChart). Règle apps générées : bpm.plotlyChart.
 @hint Série [{x, y}] avec x ordonné (temps) ; plusieurs séries comparables sur la même unité.

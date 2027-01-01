@@ -1,4 +1,5 @@
 """The page language reaches the browser, even when the script then fails."""
+from datetime import datetime
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -37,6 +38,20 @@ class RuntimeLocale(unittest.TestCase):
     def test_an_empty_pandas_cell_does_not_blank_the_page(self):
         handler_page = self.answer("import bpm\nbpm.table([{'a': float('nan'), 'b': [1.5, float('inf')]}])\n")[1]
         self.assertEqual(handler_page["nodes"][0]["props"]["rows"], [{"a": None, "b": [1.5, None]}])
+
+    def test_empty_pandas_dates_are_empty_cells(self):
+        class NaT(datetime):
+            """Comme pandas.NaT : un datetime différent de lui-même."""
+            def __eq__(self, other): return False
+            def __ne__(self, other): return True
+            __hash__ = datetime.__hash__
+
+        rows = [{"day": datetime(2026, 7, 1), "at": datetime(2026, 7, 1, 9)}, {"day": NaT(1, 1, 1), "at": datetime(2026, 7, 2)}]
+        bpm.table(rows)
+        sent = json.loads(json.dumps(server._json_safe(bpm.get_current_nodes()), default=str))[0]["props"]["rows"]
+        self.assertEqual(sent[0], {"day": "2026-07-01", "at": "2026-07-01 09:00:00"})
+        self.assertIsNone(sent[1]["day"])
+        self.assertEqual(rows[0]["day"], datetime(2026, 7, 1))
 
     def test_an_error_is_shown_in_the_chosen_language(self):
         status, page = self.answer("import bpm\nbpm.set_page_config(locale='en')\n1/0\n")

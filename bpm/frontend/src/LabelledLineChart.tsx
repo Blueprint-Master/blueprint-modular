@@ -20,11 +20,11 @@ export function LabelledLineChart({ data, context }: { data: Point[]; context?: 
     return () => observer.disconnect()
   }, [])
 
-  if (!data.length) return <div>{bpm.lineChart({ data, context })}</div>
+  if (data.every(({ y }) => y === null)) return <div>{bpm.lineChart({ data, context })}</div>
 
   // Core leaves the reference out of the drawing when it cannot judge the series.
   const judged = context && interpret(
-    data.map(({ x, y }) => ({ t: typeof x === 'number' ? x : Date.parse(x), v: y })), context,
+    data.map(({ x, y }) => ({ t: typeof x === 'number' ? x : Date.parse(x), v: y ?? NaN })), context,
   ).level.status !== 'abstain'
   const values = valueLabels(data, HEIGHT, judged ? context.reference : undefined, tag)
   const points = width ? pointLabels(data, width, tag) : []

@@ -16,7 +16,7 @@ import type { GeneratedApp, ExportPackage } from "./types";
 
 const SAFE_ID = /^[a-zA-Z0-9][a-zA-Z0-9._-]{0,63}$/;
 const FIXED_DEPENDENCIES = {
-  "@blueprint-modular/core": "0.4.6",
+  "@blueprint-modular/core": "0.4.7",
   next: "16.1.6",
   react: "18.3.1",
   "react-dom": "18.3.1",
