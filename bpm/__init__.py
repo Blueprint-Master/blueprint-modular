@@ -3,7 +3,7 @@ BPM — Blueprint Modular runtime.
 Registry $ (refs réactives) et @ (inscription / décorateurs).
 APIs composants (title, button, write, metric, etc.) pour bpm run app.py.
 """
-__version__ = "0.1.59"
+__version__ = "0.1.60"
 
 from typing import Any, Callable, Optional, TypeVar, Union
 
@@ -374,7 +374,11 @@ def anomaly_alert(
 
 
 def table(data: Any) -> None:
-    """Accepte une liste de dicts ou un objet avec .to_dict('records')."""
+    """Accepte une liste de dicts ou un objet avec .to_dict('records').
+
+    Les nombres suivent la langue de la page. Une colonne d'identifiants
+    (id, code, zip, ref…) garde ses chiffres tels quels, comme tout texte.
+    """
     if hasattr(data, "to_dict"):
         rows = data.to_dict("records")
     elif isinstance(data, list) and data and isinstance(data[0], dict):
@@ -653,9 +657,19 @@ def skeleton_chart(type: str = "bar") -> None:
 def set_page_config(
     page_title: str = "BPM App",
     layout: str = "centered",
+    *,
+    locale: Optional[str] = None,
     **kwargs: Any,
 ) -> None:
-    """Configure la page (titre, layout). Pour l'instant enregistré mais pas utilisé par le rendu."""
+    """Titre et langue de la page. layout est enregistré, sans effet sur le rendu.
+
+    locale: "fr" (défaut) ou "en", pour les textes, les nombres et les dates du runtime.
+    bpm.set_page_config(page_title="Sales review", locale="en")
+    """
+    if locale is not None:
+        if locale not in ("fr", "en"):
+            raise ValueError(f'Expected locale "fr" or "en", got {locale!r}')
+        kwargs["locale"] = locale
     _node("page_config", page_title=page_title, layout=layout, **kwargs)
 
 

@@ -1,6 +1,7 @@
 import { StudioScreen } from './StudioScreen'
 import { LabelledLineChart } from './LabelledLineChart'
 import React from 'react'
+import { formatNumber, tableColumns, useTexts } from './locale'
 import { bpm, SkeletonLayout, type SkeletonAssembly } from '@blueprint-modular/core'
 
 /**
@@ -60,6 +61,7 @@ function Field({ type, props, onAction }: { type: string; props: Record<string, 
 
 export function NodeRenderer({ node, onAction }: Props) {
   const { type, props } = node
+  const t = useTexts()
 
   switch (type) {
     case 'studio_screen':
@@ -111,8 +113,8 @@ export function NodeRenderer({ node, onAction }: Props) {
         const Metric = componentFor('metric')!
         return (
           <>
-            {Metric(props.context != null ? props : { ...props, currency: '' })}
-            {props.unavailable === 'delta' && <small role="status">Variation indisponible</small>}
+            {Metric({ ...props, valueLocale: t.tag, ...(props.context != null ? {} : { currency: '' }) })}
+            {props.unavailable === 'delta' && <small role="status">{t.deltaUnavailable}</small>}
           </>
         )
       }
@@ -123,12 +125,12 @@ export function NodeRenderer({ node, onAction }: Props) {
       return (
         <div className="bpm-metric-card" data-judgment={unavailable ? "abstain" : undefined}>
           <div className="bpm-metric-label">{String(props.label)}</div>
-          <div className="bpm-metric-value">{String(props.value)}</div>
-          {unavailable && <small role="status">Valeur indisponible</small>}
-          {props.unavailable === 'delta' && <small role="status">Variation indisponible</small>}
+          <div className="bpm-metric-value">{typeof props.value === 'number' ? formatNumber(props.value, t.tag) : String(props.value)}</div>
+          {unavailable && <small role="status">{t.valueUnavailable}</small>}
+          {props.unavailable === 'delta' && <small role="status">{t.deltaUnavailable}</small>}
           {(numeric || typeof delta === 'string') && (
             <div className={`bpm-metric-delta ${tone}`}>
-              {numeric ? (delta === 0 ? '0' : (delta > 0 ? '▲ ' : '▼ ') + Math.abs(delta).toLocaleString()) : delta}
+              {numeric ? (delta === 0 ? '0' : (delta > 0 ? '▲ ' : '▼ ') + formatNumber(Math.abs(delta), t.tag)) : delta}
             </div>
           )}
         </div>
@@ -137,21 +139,21 @@ export function NodeRenderer({ node, onAction }: Props) {
 
     case 'table': {
       const rows = (props.rows as Record<string, unknown>[]) || []
-      if (!rows.length) return <div className="bpm-empty">Aucune donnée</div>
-      const cols = Object.keys(rows[0])
+      if (!rows.length) return <div className="bpm-empty">{t.empty}</div>
+      const cols = tableColumns(rows, t.tag)
       return (
         <div className="bpm-table-wrapper">
           <div className="bpm-table-container">
             <table className="bpm-table bpm-table-striped bpm-table-hover">
               <thead>
                 <tr>
-                  {cols.map(c => <th key={c} className="bpm-table-th">{c}</th>)}
+                  {cols.map(c => <th key={c.key} className={`bpm-table-th${c.numeric ? ' bpm-table-number' : ''}`}>{c.key}</th>)}
                 </tr>
               </thead>
               <tbody>
                 {rows.map((row, i) => (
                   <tr key={i}>
-                    {cols.map(c => <td key={c}>{String(row[c] ?? '')}</td>)}
+                    {cols.map(c => <td key={c.key} className={c.numeric ? 'bpm-table-number' : undefined}>{c.cell(row[c.key])}</td>)}
                   </tr>
                 ))}
               </tbody>
@@ -221,7 +223,7 @@ export function NodeRenderer({ node, onAction }: Props) {
     case 'ai_response':
       return (
         <div className="bpm-ai-response">
-          <div className="bpm-ai-response-label">⚡ Réponse IA</div>
+          <div className="bpm-ai-response-label">⚡ {t.aiResponse}</div>
           <div className="bpm-ai-response-content">{String(props.content)}</div>
         </div>
       )

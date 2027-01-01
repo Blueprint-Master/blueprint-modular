@@ -24,8 +24,8 @@ describe("premier essai", () => {
   it("l'exemple Python s'exécute et donne les mêmes chiffres", () => {
     const code = "import json,runpy,bpm; runpy.run_path('examples/sales/python/app.py'); print(json.dumps(bpm.get_current_nodes()))";
     const nodes = JSON.parse(execFileSync("python3", ["-c", code], { cwd: root, encoding: "utf8" }));
-    expect(nodes.map((n: { type: string }) => n.type)).toEqual(["title", "metrics_row", "lineChart", "table"]);
-    expect(nodes[1].props.metrics[0].props.value).toBe(total);
+    expect(nodes.map((n: { type: string }) => n.type)).toEqual(["page_config", "title", "metrics_row", "lineChart", "table"]);
+    expect(nodes[2].props.metrics[0].props.value).toBe(total);
   });
 
   it("la page Python montre l'erreur du script, pas un code", () => {
